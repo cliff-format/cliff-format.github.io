@@ -1,0 +1,80 @@
+---
+title: "cliff_format"
+description: "파일 읽기 및 직렬화, 구문 및 semantics를 확인하고, 데이터 클래스와 항목을 편집합니다."
+section: python
+order: 30
+updatedAt: 2026-12-28
+---
+
+## 읽기 및 쓰기
+
+| 호출 | 뚱 베어 |
+| --- | --- |
+| `load(path, **limits)` | UTF-8 파일을 읽고 `CliffDocument.path`의 길을 유지. |
+| `parse(text, *, path=None, ...)` | 텍스트에서 모델을 만듭니다. 엄격한 독서에 기본. `validate_document`로 semantics를 확인하십시오. |
+| `parse_tolerant(text, *, path=None, **limits)` | `(document, corrections)`을 반환합니다. 기본값으로 수리 후 semantics를 확인합니다. |
+| `serialize(document, *, style=False)` | canonical 텍스트를 반환합니다. 기본적으로 버전과 이름을 보존합니다. `style`은 이름을 씁니다. |
+
+이 SDK 세트 `CANONICAL_VERSION` 에 `"1.1"`. 새로운 1.0 파일에 대 한 사용 `CliffDocument(spec_version="1.0")` 를 사용 하 고 네이밍 및 레이아웃 규칙을 시행. SDK 가져오기 기능으로 치료 tolerant 독서. 엄격 하 게 1.0 출력을 검증.
+
+### 자원 제한
+
+이 키워드는 두 가지 모드에 적용됩니다. `max_bytes`은 UTF-8 바이트를 계산합니다. 라인과 문자열 길이의 수 문자.
+
+| 주요 특징 | 기본 정보 |
+| --- | --- |
+| `max_bytes` | 16 미브 |
+| `max_lines`, `max_entries` | 1,000,000 |
+| `max_line_length`, `max_string_length` | 1,048,576 |
+| `max_group_segments` | 64 |
+| `max_list_items` | 10,000 |
+
+## 진단 및 예외
+
+`validate(text, path=...)` 및 `validate_document(doc)` 반품 `list[ValidationIssue]`. 둘 다 기본으로 `check_width`, `check_layout` 및 `style`, 모든 거짓을 허용한다. 레이아웃 검사는 오류에 mismatches를 촉진한다. 텍스트 검증은 또한 `tolerant=True`을 받아들입니다.
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+text = Path("zh-CN/settings.cliff").read_text(encoding="utf-8")
+try:
+    doc, repairs = cf.parse_tolerant(text, on_id_collision="error")
+except cf.CliffValidationError as exc:
+    for issue in exc.issues:
+        print(issue.line, issue.category, issue.message)
+    raise
+except cf.CliffParseError as exc:
+    print(exc.line, exc.text)
+    raise
+
+for repair in repairs:
+    print(repair.line, repair.category, repair.before, repair.after)
+output = cf.serialize(doc)
+issues = cf.validate(output)
+assert all(i.category in cf.ADVISORY_CATEGORIES for i in issues)
+assert cf.serialize(cf.parse(output)) == output
+```
+
+`CliffError`은 기본 예외입니다. `UnsupportedSpecVersion` 및 `CliffValidationError`은 `CliffParseError`에서 파생됩니다. 유효성 검사 실패는 `issues` 및 `corrections`을 수행합니다. `parse(..., tolerant=True, corrections=log)`은 목록을 부과합니다. `on_id_collision` 기본은 `"disambiguate"`이고 숫자 스프록스를 추가합니다. `check_semantics=False`을 설정하면 수리 된 모델을 별도로 검증합니다.
+
+`ValidationIssue`은 `line`, `text`, `category` 및 `message`을 노출합니다. `ADVISORY_CATEGORIES`은 `warning`, `extension`, `correction` 및 `style`을 포함합니다. 다른 카테고리를 오류로 치료하십시오.
+
+## 모델 및 상속
+
+`Header`은 언어 쌍, 네임스페이스 및 종족을 저장합니다. `Group.path`는 그룹 경로를 보유하고 있습니다. `Entry.target is None`은 영입 번역을 나타냅니다. `doc.entries()`는 문서 주문에 `(Group, Entry)` 쌍을 반환합니다.
+
+```python
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+for group, entry in doc.entries():
+    key = doc.canonical_id(group, entry)
+    print(key, cf.effective_type(entry, group), cf.effective_context(entry, group))
+```
+
+`effective_type`, `effective_emotion`, `effective_context` 및 `effective_max_width`는 현재 그룹을 입력합니다. 번역을 해산하기 전에 전체 키를 확인합니다.
+
+## Identifiers 및 변환
+
+사용 `is_name` 으로 `is_tag` 구문을 위해, `is_style_identifier` naming 작풍을 위해 `TYPE_TAGS`, `STATUS_TAGS`, `EMOTION_TAGS` 으로 `GLOSSARY_TYPES` 회원 가입. 키 가져 오기 `normalize_identifier` 으로 `unique_identifier`. `strip_line_terminator` 탈수의 궤적. 오른쪽을 선택하십시오 `to_*` 으로 `from_*` 쌍에서 [변환기 및 CLI](/ko/docs/1.0/python/conversion/).

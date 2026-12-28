@@ -1,0 +1,115 @@
+---
+title: "ブラウザー、Vite、React"
+description: "CLIFF 1.0のリソースをバンドルし、言語を変更したり、メッセージをレンダリングしたり、不足している翻訳を追跡したりします。"
+section: javascript
+order: 21
+updatedAt: 2026-12-28
+---
+
+Viteプロジェクトにパッケージをインストールします。 保存する [1.0 例](/ja/docs/1.0/specification/) ファイルとして `src/locales/zh-CN/settings.cliff`. 下のフルランタイムはMF1およびMF2を支えます。簡単なプレースホルダーのためにから輸入できます `@cliff-format/i18n/lite`.
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/i18n@0.2.1
+pnpm add -D @cliff-format/vite@0.2.1
+```
+
+## 1つのファイルをインポートするか、カタログ全体をインポートする
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+Vite を起動して宣言を生成します。 単一の `.cliff` のインポートは、デフォルトで生のテキストを返します。 `filePath`、`namespace`、`clan`、`locale`、`entryIds` を調べます。 仮想モジュールを使用して、ディレクトリをロードします。
+
+```ts title="src/i18n.ts"
+import { createI18n } from "@cliff-format/i18n";
+import { resources, files, type CliffCanonicalId } from "virtual:cliff";
+
+export const i18n = createI18n<CliffCanonicalId>({
+  locale: "zh-CN",
+  fallbackLocale: "en-US",
+  resources,
+  onDiagnostic: issue => console.warn(issue.code, issue.entryId),
+});
+export const video = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(video);
+console.log(files[0].entryIds, t("resolution").render());
+```
+
+コンソールは、正式な ID をリストし、“分辨率” を印刷します。 `scope` から `t` を取得します。 `t("resolution")` を呼び出すと、ビルダーを与えます。 `t("resolution", {})` を渡すと、すぐに文字列を取得できます。 ショート ID があいまいな場合は、 `demo.settings.video.resolution` を使用してください。
+
+## パラメータ化されたメッセージをレンダリングする
+
+`[video]`. CLIFF 1.0 にこのエントリが独立して各側面を検出します。 `format` フィールドを省略します。
+
+```cliff
+<file-count>
+source: "{count, plural, one {# file} other {# files}}"
+target: "{count, plural, other {# 个文件}}"
+status: translated
+```
+
+```ts
+console.log(t("file-count", { count: 2 })); // 2 个文件
+const parts = t("file-count").renderToParts({ count: 2 });
+const off = i18n.subscribe(() => console.log(i18n.getLocale()));
+i18n.setLocale("en-US");
+off();
+```
+
+locale を変更した後に `t` を呼び出します。 翻訳をミスすると、構成されたロケールを経由して、最終的にソースに戻ります。 `renderToParts` を使用して、リテラル、式、マークアップを個別に処理します。
+
+## React
+
+React プロジェクトでは、テキストを翻訳するコンポーネントの上のプロバイダをマウントします。 `useTranslation` は言語変更を購読します。 単独で `useI18n()` を使用してください。
+
+```tsx title="src/App.tsx"
+import { I18nProvider, useTranslation } from "@cliff-format/i18n/react";
+import { i18n, video } from "./i18n";
+
+function Resolution() {
+  const { t, i18n } = useTranslation(video);
+  return <button onClick={() => i18n.setLocale("zh-CN")}>
+    {t("resolution").render()}
+  </button>;
+}
+
+export default function App() {
+  return <I18nProvider i18n={i18n}><Resolution /></I18nProvider>;
+}
+```
+
+## ブラウザでファイルをチェックする
+
+ファイルピッカーやモジュールワーカーから UTF-8 バイトを使用してください。モデルを使用する前に診断を報告します。
+
+```ts
+import { hasErrors, parse, validate } from "@cliff-format/core";
+
+export async function readCatalog(file: File) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const issues = validate(bytes, { path: file.name });
+  if (hasErrors(issues)) return { issues };
+  return { issues, document: parse(bytes, { path: file.name }) };
+}
+```
+
+ブラウザなし `Intl.Segmenter`, 実際のフォントの emoji の幅を確認してください。ビルドが失敗した場合は、リソースを報告されたパスに修正し、チェックします。 [プラグインオプションとランタイム診断](/ja/docs/1.0/javascript/api/).
+
+## フォールバック、欠落キー、更新をデバッグ
+
+共有インスタンスを `src/i18n.ts` に保って下さい。 束ねられた中国語のサンプルだけを使って、 locale を `zh-CN` にリセットし、次の操作を確認します。
+
+| アクション | 期待される観察 | 故障の点検 |
+| --- | --- | --- |
+| `video` の `resolution` を調べる | “分辨率” | `files`のローカル、クラン、ID |
+| パス `demo.settings.video.resolution` | ショートネームと同じレコード | スコープ、名前空間、グループ |
+| `en-US`に転換して下さい | 解決されたレコードとソースのフォールバックを調べる | 英語リソースとフォールバック注文をロード |
+| `target` を編集し、保存して下さい | 再びレンダリングした後にテキストを更新 | 監視ディレクトリ、インスタンス、サブスクリプション |
+
+デバッグ中、セット `missing: "throw"` またはキー、ロケール、コードを記録します。 `onDiagnostic`. マニュアルのサブスクリプションをアンマウントするときに削除します。 サーバのレンダリングのために、リクエストごとに言語の state を隔離します。 `setLocale` 別の応答を変更することはできません。 参照 [runtime オプション](/ja/docs/1.0/javascript/api/i18n/I18nOptions/).

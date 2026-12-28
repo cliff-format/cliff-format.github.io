@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n"
+description: "카탈로그를 만들고 범위별 ID를 확인하며 대체 로캘과 ICU 메시지 서식을 설정합니다."
+section: dotnet
+order: 31
+updatedAt: 2026-12-28
+---
+
+## 런타임 설정
+
+[런타임 튜토리얼](/ko/docs/dotnet/runtime/)에서는 `CliffI18nOptions`를 설정합니다. 기본값은 `Locale = "en-US"`, `StrictEntryIds = true`, `Missing = CliffMissingBehavior.Key`입니다. `FallbackLocale`은 설정되지 않았습니다. `EnforceMaxWidth`, `Tolerant`, `BidiIsolation`는 꺼져 있습니다. 단축 이름, 미리 로드한 문서, 공유 값에는 `Aliases`, `Resources`, `DefaultParameters`를 사용하세요.
+
+`Scope`은 `CliffScope`를 반환하며 인덱서는 `CliffMessageBuilder`를 제공합니다. `Meta()`는 확인된 메타데이터를 반환하고 `Entry()`는 수정 가능한 항목을 노출합니다. `Missing`은 `Key`, `Source`, `Empty`, `Throw`을 허용합니다. 마지막 값은 `CliffMissingEntryException`을 발생시킵니다. 모호하면 `CliffAmbiguousEntryException.Candidates`를 확인하세요.

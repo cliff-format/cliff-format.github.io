@@ -1,0 +1,11 @@
+---
+title: "@cliff-format/vite"
+description: "Настройте поиск ресурсов, виртуальные модули, объявления типов и перезагрузку при разработке."
+section: javascript
+order: 36
+updatedAt: 2026-12-28
+---
+
+## Параметры плагина
+
+`cliff(options?)` возвращает плагин Vite. Относительные пути разрешаются от `root`. `dirs` имеет приоритет над `dir` и по умолчанию равно `src/locales`. `include` проверяет суффикс `.cliff`, а `exclude` пропускает `node_modules`. По умолчанию `virtualModule` равно `virtual:cliff`, а `dts` — `src/cliff-entry-ids.d.ts`. `typegen` и `reloadOnChange` включены по умолчанию. Для пропуска объявлений задайте `dts: false`. При сбое сканирования или преобразования проверьте `CliffPluginError`.

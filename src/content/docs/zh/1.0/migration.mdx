@@ -1,0 +1,58 @@
+---
+title: "升级指南"
+description: "从 CLIFF 1.0 迁移到 1.1，同时保持旧版工具可用。"
+section: format
+order: 2
+updatedAt: 2026-12-28
+---
+
+## 升级顺序
+
+1. 先升级读取端。1.1 读取器能直接接受 1.0 文件。
+2. 对原文件做解析和序列化往返测试，核对 ID、上下文和译文。
+3. 确认交付链不再依赖 1.0 读取器后，再更新版本行。
+
+## 兼容边界
+
+1.1 允许大写、下划线和数字开头的标识符。路径与头部不一致默认改为警告。标签仍然使用封闭的小写词表。不要自动改写已有 ID，否则会影响翻译匹配。参阅 [1.1 规范](/docs/1.1/specification/)。
+
+## 在副本上试一次升级
+
+先保存[基础格式](/docs/1.0/specification/)的文件，安装 `@cliff-format/core@0.2.1`。这次只升级语法版本，保留所有键和措辞。用下面的脚本检查原稿，在内存中生成 1.1，再按 1.0 写回一次作比较。
+
+```js title="upgrade.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const original = readFileSync(path, "utf8");
+const check = text => {
+  const issues = validate(text, { path, checkLayout: true });
+  if (hasErrors(issues)) throw new Error(JSON.stringify(issues));
+  return parse(text);
+};
+const oldDoc = check(original);
+if (oldDoc.specVersion !== "1.0") throw new Error("Expected CLIFF 1.0");
+const next = serialize(oldDoc, { version: "1.1" });
+const upgraded = check(next);
+if (upgraded.specVersion !== "1.1" ||
+    serialize(upgraded, { version: "1.0" }) !== serialize(oldDoc)) {
+  throw new Error("Check version and round trip");
+}
+writeFileSync("candidate.cliff", next, { flag: "wx" });
+```
+
+运行 `node upgrade.mjs`。成功时生成 `candidate.cliff`，首行为 `CLIFF 1.1`。校验使用原定交付路径，临时副本的文件名不代表新的家族。脚本只接受新文件名，已有候选文件会触发 `EEXIST`。检查结果后再决定如何替换发布目录中的副本。
+
+## 读懂比较结果
+
+比较规范化文本可以排除引号、注释、行尾和空行差异。另行保留原稿，以便找回未进入模型的维护说明。在真实仓库里按语言保存完整键清单、原文、译文、状态和语境，并检查导出器生成的下游键。
+
+| 升级后打算使用的写法 | 仍有 1.0 读取器时的选择 |
+| --- | --- |
+| 从引擎导入 `3D_View` | 保留 1.0 的原有键，单独记录映射 |
+| 文件名和家族名不同 | 交付时仍按头部生成目录与文件名 |
+| 行末添加逗号或分号 | 发布前用规范序列化移除 |
+| 宽容导入带引号的标签 | 检查修复记录，用严格读取器复查成果 |
+
+这项试验只证明示例能在两种规则下表示。使用新命名后，回退应恢复已保留的 1.0 副本和对应的资源包。升级到 1.2 还要重新检查祖先字段和消息格式，详见 [1.2 迁移清单](/blog/release-1-2/)。

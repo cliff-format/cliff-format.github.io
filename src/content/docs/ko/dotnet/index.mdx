@@ -1,0 +1,95 @@
+---
+title: ".NET 및 NuGet"
+description: "C#, RESX, MSBuild을 가진 CliffFormat 1.3.0를 사용하십시오."
+section: dotnet
+order: 22
+updatedAt: 2026-12-28
+---
+
+[.NET 1.3.0 API을 찾아보세요.](/ko/docs/dotnet/api/) · [런타임 및 카탈로그](/ko/docs/dotnet/runtime/) · [RESX 및 변환기](/ko/docs/dotnet/conversion/) · [빌드 및 코드 생성](/ko/docs/dotnet/build/)
+
+## 핵심 패키지 설치
+
+프로젝트 디렉토리에서 실행하십시오. NuGet 패키지 1.3.0는 CLIFF 1.0, 1.1 및 1.2 파일 형식을 지원합니다. 핵심 라이브러리는 .NET 표준 2.0 및 .NET 10을 대상으로합니다.
+
+```bash
+dotnet add package CliffFormat --version 1.3.0
+```
+
+## 읽기, 유효성 및 serialize
+
+더 보기 [빠른 시작 파일](/ko/docs/getting-started/) 으로 `zh-CN/settings.cliff` 작업 디렉토리에 상대. 콘솔 프로젝트의이 코드를 사용 `Program.cs`.
+
+```csharp
+using System;
+using CliffFormat;
+
+var document = Cliff.Load("zh-CN/settings.cliff");
+var diagnostics = Cliff.Validate(document, new CliffValidateOptions
+{
+    CheckWidth = true,
+    CheckLayout = true,
+    CheckStyle = true,
+});
+foreach (var issue in diagnostics)
+    Console.WriteLine(issue);
+
+if (diagnostics.HasErrors()) return 1;
+Console.WriteLine(document.Header.Clan);
+Console.WriteLine(Cliff.Serialize(document));
+return 0;
+```
+
+`Cliff.Load` 읽음 UTF-8 그리고 경로를 기록합니다. 사용 `Cliff.Parse(text)` in-memory strings. Syntax 오류가 파싱 중에 발생 할 수 있습니다. 파싱 후 사용 `HasErrors()` 스타일 조언에서 오류를 구별합니다. `Cliff.ValidateProject(documents)` 파일에 걸쳐 ID 충돌에 대한 체크.
+
+## 통합 선택
+
+| NuGet 패키지 | 용도 |
+| --- | --- |
+| `CliffFormat.I18n` | Locale fallback 및 ICU 메시지 |
+| `CliffFormat.Converters` | RESX, JSON, PO 및 XLIFF 변환 |
+| `CliffFormat.MSBuild` | 빌드 시간에 중립 및 현지화 RESX 생성 |
+| `CliffFormat.I18n.Generators` | 강력한 유형의 리소스 accessors |
+
+## 수출 RESX
+
+명령행 도구는 .NET 10을 요구합니다. 한번 설치하고, 유효하고 수출하십시오.
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.3.0
+cliff-format validate zh-CN/settings.cliff
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## 빌드 중에 디렉토리를 확인합니다.
+
+별도의 콘솔 프로젝트에서, 교체 `Program.cs` 이 예제와 복사 [표본 파일](/ko/docs/getting-started/) 프로젝트 디렉토리에. 실행 `dotnet run`. 각 문서를 확인한 후 같은 대상 언어의 파일에 대한 분쟁 ID를 확인합니다.
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+샘플만으로 마지막 라인은 `1` 및 출구 코드 0이어야합니다. 빈 입력은 1을 반환하므로 빈 디렉토리가 unnoticed를 통과 할 수 없습니다. 인코딩, 구조 및 파일 오류는로드를 중단 할 수 있습니다. per-file 오류를 수집하기 위해 경로와 호출 `Cliff.Load` 개별적으로. 보고서에 실패를 유지하고 성공적으로로드 된 문서를 확인합니다.
+
+평행한 번역을 위해, 동일한 네임스페이스와 그랑에 다른 현지인을 통과합니다. `Cliff.ValidateTranslationSet`. 누락된 키, 소스 드립 및 위주자 확인. 언어의 공유 ID가 예상됩니다. 참조 [유효성 검사](/ko/docs/dotnet/api/cliffformat/Cliff/).

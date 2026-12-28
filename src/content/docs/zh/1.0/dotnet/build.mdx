@@ -1,0 +1,113 @@
+---
+title: "构建与代码生成"
+description: "配置 MSBuild、Roslyn 和源码声明，从 CLIFF 1.0 生成资源文件、强类型键与 C# 目录。"
+section: dotnet
+order: 25
+updatedAt: 2026-12-28
+---
+
+把[基础格式示例](/docs/1.0/specification/)的文件复制到 `Localization/zh-CN/settings.cliff`。如果已经维护 CLIFF 文件，从资源生成或强类型键开始。如果原文由 C# 代码维护，从下方的源码声明开始。
+
+## 用 MSBuild 构建 RESX
+
+将以下内容放在项目文件的 `Project` 节点内，然后执行 `dotnet build`。
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.MSBuild" Version="1.2.0" PrivateAssets="all" />
+  <CliffResource Include="Localization/**/*.cliff" />
+</ItemGroup>
+<PropertyGroup>
+  <CliffResxOutputPath>$(IntermediateOutputPath)Resources</CliffResxOutputPath>
+  <CliffResxLogicalNamePrefix>$(RootNamespace).Resources</CliffResxLogicalNamePrefix>
+</PropertyGroup>
+```
+
+同一 `BaseName` 的文件组成翻译集，默认用家族名。检查输出目录中的 `settings.resx` 与 `settings.zh-CN.resx`。多语言项目只生成一份中性文件。文件冲突、缺键或原文不一致会使构建失败。
+
+| 属性 | 默认值与作用 |
+| --- | --- |
+| `CliffResxOutputPath` | 默认 `Resources`。示例改到中间输出目录。 |
+| `CliffResxLogicalNamePrefix` | 默认空。写入 `obj` 时设置稳定的清单名前缀。 |
+| `CliffResxKeyStyle` | 默认 `canonical`。只有短 ID 全局唯一时才用 `entry`。 |
+| `CliffResxIncludeComments` | 默认 `true`，保留元数据注释。 |
+| `CliffResxRemoveStale` | 默认 `false`。开启后会删除输出目录中本次未生成的 RESX，仅用于专用目录。 |
+
+## 用 Roslyn 生成强类型键
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.I18n" Version="1.2.0" />
+  <PackageReference Include="CliffFormat.I18n.Generators" Version="1.2.0" PrivateAssets="all" />
+</ItemGroup>
+```
+
+默认读取 `Localization/**/*.cliff`。显式选择目录可使用 `<CliffTranslation Include="Strings/**/*.cliff" />`。构建后，生成的 `CliffKeys.g.cs` 包含完整键常量和嵌套类。把下面一行加入[运行时示例](/docs/1.0/dotnet/runtime/)。
+
+```csharp
+string label = video[CliffFormat.Generated.CliffKeys.Settings.Video.Resolution].Render();
+```
+
+分析器对未知字面量键报告 `CLF1001`。若没有诊断，先确认编译器收到了附加文件。所有生成属性都以 `CliffI18n` 开头。
+
+| 属性后缀 | 默认值与用法 |
+| --- | --- |
+| `Namespace`, `ClassName` | `CliffFormat.Generated`, `CliffKeys` |
+| `NestedClass`, `Accessibility` | `true`, `public` 或改为 `internal` |
+| `DefaultTranslationPath` | `Localization/**/*.cliff` |
+| `AccessorStyle` | `keys` 生成常量， `resources` 生成 RESX 访问器。 |
+| `ResourceBaseName` | 默认空，示例 `$(RootNamespace).Resources.{clan}` |
+| `CultureProperty`, `ResourceKeyConstants` | `true`, `false` |
+
+## 从 C# 声明原文
+
+```bash
+dotnet add package CliffFormat.Authoring --version 1.2.0
+```
+
+```csharp title="Strings.cs"
+using CliffFormat.Authoring;
+
+[CliffCatalog("demo", "settings", SourceLanguage = "en-US")]
+internal static class Strings
+{
+    [CliffGroup(Type = "label", Context = "Video settings")]
+    internal static class Video
+    {
+        [CliffMessage(MaxWidth = 24)]
+        public const string Resolution = "Resolution";
+    }
+}
+```
+
+安装 [.NET CLI](/docs/1.0/dotnet/) 后，先预览同步结果，再生成访问器。此 SDK 新建文件采用 1.1，保留旧版项目时务必检查写出的版本和标识符。
+
+```bash
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --dry-run
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --output obj/CliffStrings.g.cs --class-name CliffStrings
+```
+
+`CliffMessage.Type` 优先，其次是组和目录默认值。`Context` 省略时可从 XML 摘要取得。`MaxWidth = 0` 表示未设置。`Title`、`Info`、`Standard`、`Dependencies` 对应头部。`--target-language` 可以重复。审校状态由译者维护。`--prune` 会移除已取消声明的条目，默认关闭。将生成的 `.cs` 加入 `Compile`，自动同步时在 `CoreCompile` 之前运行。
+
+## 生成独立目录
+
+```bash
+cliff-format generate Localization/zh-CN/settings.cliff --generator csharp --namespace Demo.Localization --class-name AppStrings --output obj/AppStrings.g.cs
+cliff-format generate Localization/zh-CN/settings.cliff --generator json --output obj/catalog.json
+```
+
+多语言时依次传入同一家族的文件。`generate` 读取已有译文，`sync` 从声明更新原文。自定义生成器可以用 `CliffTranslationSet.Create` 合并记录，再调用 [C# 或 JSON 生成器](/docs/1.0/dotnet/api/)。
+
+## 从一次干净构建定位问题
+
+在独立工作副本中准备 `Localization/zh-CN/settings.cliff`，先执行 `dotnet build`。确认输入被发现后再接入持续集成。
+
+| 现象 | 检查位置 | 处理方式 |
+| --- | --- | --- |
+| 缺少 RESX | `CliffResource`、输出目录 | 核对路径相对项目文件的位置。确认构建日志列出了输入 |
+| 找不到 `CliffKeys` | 分析器包、`CliffTranslation` | 检查生成器版本和输入匹配。需要查看实际源码时开启编译器生成文件输出 |
+| 生成的常量重名 | 键到 C# 成员名的映射 | 查找大小写、下划线和连字符转换后重合的成员，显式消除歧义 |
+| 翻译集构建失败 | 同一家族的语言文件 | 比较源语言、原文、完整 ID 和占位符，确认没有混入别的家族 |
+| 同步意外改动现有词条 | `sync --dry-run` 的差异 | 把键重命名与正文修改分开审查，保留已审校的版本 |
+
+约定每类文件的维护方。源代码维护原文时，译者编辑语言文件里的译文。CLIFF 文件维护原文时，生成的 C# 和 RESX 由构建重建。避免同时手改源文件与生成物，下一次构建会覆盖后者。

@@ -1,0 +1,76 @@
+---
+title: "JavaScript SDK"
+description: "Leia arquivos legados e preservar a linha de versão CLIFF 1.0."
+section: javascript
+order: 10
+updatedAt: 2026-12-28
+---
+
+[Navegue no JavaScript 0.2.1 API](/pt/docs/1.0/javascript/api/) · [Navegadores, Vite e React](/pt/docs/1.0/javascript/web/) · [JSON e tradução em lote](/pt/docs/1.0/javascript/tools/)
+
+## Instalar
+
+```bash
+pnpm add @cliff-format/core@0.2.1
+```
+
+## Ler e serializar
+
+Salvar o [Exemplo 1.0](/pt/docs/1.0/specification/) primeiro. Execute isto da raiz do projeto.
+
+```js
+import { readFileSync } from "node:fs";
+import { parse, serialize } from "@cliff-format/core";
+const doc = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+console.log(serialize(doc));
+```
+
+A primeira linha permanece `CLIFF 1.0` · [Guia de migração](/pt/docs/1.0/migration/)
+
+## Proteger 1.0 ficheiros durante as compilações
+
+Continue o exemplo acima para verificar caminhos e declarações. Este SDK também lê 1.1. Reveja as descobertas de estilo e mantenha 1.0 nomes para uma letra inicial minúscula seguida de letras minúsculas, dígitos ou hífens.
+
+```js
+import { hasErrors, validate } from "@cliff-format/core";
+
+const text = serialize(doc);
+const issues = validate(text, { path: "zh-CN/settings.cliff", checkLayout: true, style: true });
+if (hasErrors(issues) || parse(text).specVersion !== "1.0") throw new Error("Check 1.0 output");
+console.log(issues);
+```
+
+## Gate um lançamento em Node.js
+
+Começar com o [Exemplo `settings.cliff`](/pt/docs/1.0/specification/). Salve este arquivo na raiz do projeto e execute `node check-release.mjs`. O projeto de amostra aceita entradas revisadas e finais para lançamento.
+
+```js title="check-release.mjs"
+import { readFileSync as readText } from "node:fs";
+import * as cli from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const raw = readText(path, "utf8");
+const findings = cli.validate(raw, { path, checkLayout: true, style: true });
+for (const issue of findings) {
+  console.log(path, issue.line, issue.category, issue.message);
+}
+if (cli.hasErrors(findings)) throw new Error("Invalid catalog");
+
+const catalog = cli.parse(raw);
+if (catalog.specVersion !== "1.0") throw new Error("Unexpected edition");
+for (const section of catalog.groups) {
+  for (const item of section.entries) {
+    const key = cli.canonicalId(
+      catalog.header.namespace, catalog.header.clan, section.path, item.id,
+    );
+    console.log(key, item.status, item.target);
+    if (item.status !== "final" && item.status !== "reviewed") {
+      process.exitCode = 1;
+    }
+  }
+}
+```
+
+Procure `demo.settings.video.resolution final 分辨率`. Mude seu status para `translated`. O formato ainda é válido, mas o processo agora sai com o código 1. Isto separa um documento mal formado do trabalho que aguarda revisão.
+
+Para falhas de leitura, verifique a pasta de trabalho e codificação. Para erros estruturais, inspeccione o grupo e o item acima da linha relatada. Preservar IDs existentes válidos quando aparecer uma sugestão de estilo. Veja [campos de diagnóstico](/pt/docs/1.0/javascript/api/core/ValidationIssue/).

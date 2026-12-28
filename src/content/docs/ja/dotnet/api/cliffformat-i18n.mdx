@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n"
+description: "カタログを構築し、スコープ付き ID を解決し、フォールバックを設定して ICU メッセージを書式設定します。"
+section: dotnet
+order: 31
+updatedAt: 2026-12-28
+---
+
+## ランタイム設定
+
+[ランタイムのチュートリアル](/ja/docs/dotnet/runtime/) では `CliffI18nOptions` を設定します。既定値は `Locale = "en-US"`、`StrictEntryIds = true`、`Missing = CliffMissingBehavior.Key` です。`FallbackLocale` は未設定です。`EnforceMaxWidth`、`Tolerant`、`BidiIsolation` は無効です。ショートカット、事前読み込み文書、共有値には `Aliases`、`Resources`、`DefaultParameters` を使います。
+
+`Scope` は `CliffScope` を返し、そのインデクサーは `CliffMessageBuilder` を提供します。`Meta()` は解決済みメタデータを返し、`Entry()` は変更可能な項目を公開します。`Missing` は `Key`、`Source`、`Empty`、`Throw` を受け付けます。最後の値は `CliffMissingEntryException` を発生させます。曖昧な場合は `CliffAmbiguousEntryException.Candidates` を確認します。

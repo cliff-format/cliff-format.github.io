@@ -1,0 +1,103 @@
+---
+title: "런타임 및 카탈로그"
+description: "Locale fallback, ICU 렌더링 및 다중 언어 CLIFF 1.0 카탈로그에 대한 CliffFormat.I18n 1.2.0을 사용하십시오."
+section: dotnet
+order: 23
+updatedAt: 2026-12-28
+---
+
+런타임 패키지를 설치하고 넣어 `zh-CN/settings.cliff` 으로 [1.0 예](/ko/docs/1.0/specification/) 작업 디렉토리에.
+
+```bash
+dotnet add package CliffFormat.I18n --version 1.2.0
+```
+
+## 범위 및 fallback
+
+```csharp title="Program.cs"
+using System;
+using System.Collections.Generic;
+using CliffFormat.I18n;
+
+var i18n = new CliffI18n(new CliffI18nOptions
+{
+    Locale = "zh-CN",
+    FallbackLocale = "en-US",
+    Missing = CliffMissingBehavior.Throw,
+    EnforceMaxWidth = true,
+    OnDiagnostic = issue => Console.WriteLine(issue.Code),
+});
+i18n.AddFile("zh-CN/settings.cliff");
+var video = i18n.Scope("demo", "settings", "video");
+Console.WriteLine(video["resolution"].Render());
+Console.WriteLine(video["resolution"].Meta().Context);
+```
+
+첫 번째 라인은 “分辨率”을 인쇄합니다. 나무를로드하려면 `AddDirectory("Localization")`을 사용합니다. `SetLocale`을 호출하고 변경 언어 후에 다시 렌더링하십시오. `Missing`을 적용하기 전에 활성 로컬, `FallbackLocale` 및 소스 언어를 트리거합니다. 빈 유산 대상은 소스로 돌아갑니다.
+
+`Scope`은 네임스페이스와 랜턴이 필요합니다. 그룹은 선택 사항입니다. 이 범위 `resolution`, `video.resolution` 및 `demo.settings.video.resolution`은 동일한 항목을 식별합니다. `StrictEntryIds`은 기본으로 주변 스프록스를 거부합니다. Locale 태그는 무시합니다. ID는 case-sensitive입니다.
+
+## Plurals와 체재
+
+`[video]`로 메시지를 남겨주세요 그리고 프로그램을 다시 실행. 두 측면은 독립적으로 ICU를 감지. 형식 필드를 오스트.
+
+```cliff
+<items>
+source: "{count, plural, one {# item} other {# items}}"
+target: "{count, plural, other {# 项}}"
+status: translated
+```
+
+```csharp
+var values = new Dictionary<string, object?> { ["count"] = 2 };
+Console.WriteLine(video["items"].Render(values)); // 2 项
+```
+
+독립 메시지, `Format` 문자열을 반환하고 `FormatToParts` 의 목록 `MessagePart` 가치. MF1 복수 및 선택 지원. MF2 기능 및 일치 지점을 지원합니다. 할당 `IcuFunctionRegistry.CreateDefault()` 으로 `IcuFunctions` 프로젝트 기능을 등록하기 전에. 설정 `BidiIsolation` 양방향 텍스트의 상호 교환 된 값을 격리합니다.
+
+## Inspect 번역 진행
+
+```csharp
+var missing = i18n.Query(new CliffEntryQuery
+{
+    Namespace = "demo",
+    Clan = "settings",
+    Locale = "zh-CN",
+    Target = CliffTargetPresence.Missing,
+});
+Console.WriteLine(missing.Count);
+Console.WriteLine(i18n.ByStatus("final", video).Count);
+Console.WriteLine(i18n.Untranslated(video).Count);
+```
+
+`StatusCounts(video)`을 계산하고 `Diagnostics()`를 사용하여 가을 백, 누락 키 및 폭을 검색합니다. Isolate는 다중 서비스 또는 per-thread 인스턴스를 작성합니다.
+
+## 저자 및 병합 카탈로그
+
+```csharp
+var catalog = new CliffCatalogSetBuilder("demo", "settings", "en-US");
+catalog.Group("video", group => group
+    .Type("label")
+    .Entry("resolution")
+        .Source("Resolution")
+        .Target("zh-CN", "分辨率")
+        .Target("ja-JP", "解像度"));
+catalog.WriteTo("Localization");
+```
+
+이 글 `settings.cliff` 아래 세 개의 locale 폴더에 `Localization`. 이 빌더는 기본적으로 1.1 파일을 만듭니다. 1.0 배송을 위해 기존 1.0 모델을 편집하고 버전 라인을 보존하고 각 출력을 확인합니다. 사용 `CliffCatalogBuilder` 단일 언어에 대한. Merging은 omitted 항목을 유지하고 기본으로 검토 및 최종 목표를 보호합니다. 활성화하기 전에 분쟁 검토 `OverwriteReviewed`. 근원 선언을 위해, 전망 [통합 구축](/ko/docs/1.0/dotnet/build/).
+
+## 예상치 못한 fallback을 추적
+
+위의 `Program.cs`로 이러한 검사를 승인합니다. 첫 번째 루프는 현재 범위에서 보이는 키를 보여줍니다. 두 번째는이 인스턴스에 의해 생성 된 진단을 인쇄합니다.
+
+```csharp
+foreach (var id in i18n.EntryIds(video))
+    Console.WriteLine(id);
+foreach (var finding in i18n.Diagnostics())
+    Console.WriteLine($"{finding.Code} {finding.Locale} {finding.EntryId}");
+```
+
+키가 누락된 경우, 경로, 헤더, 그룹 및 철자 검사를 검사합니다. 키가 존재하지만 소스를 렌더링하면 현재 locale 레코드, fallback 레코드 및 인수를 검사합니다. 언어 변경 후 `Render`을 다시 호출하십시오. 이전 반환 문자열은 값을 유지하십시오.
+
+웹 서비스는 읽기 전용 리소스 소스를 공유 할 수 있습니다. 요청에 따라 분리 가능한 로컬, 기본 및 진단. 데스크톱 언어 변경 후 바인딩을 새로 고침합니다. 낙하 값을 지속하기 전에, 번역자가 공급 한 것을 확인하십시오. 낙하를 렌더링하면 번역 상태를 설정하지 않습니다.

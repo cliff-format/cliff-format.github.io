@@ -1,0 +1,24 @@
+---
+import Tabs from "@/components/ui/Tabs.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const items = [
+  { label: t(locale, "ui-actions"), icon: "layers", href: "#actions" },
+  { label: t(locale, "ui-navigation"), icon: "code", href: "#navigation" },
+  { label: t(locale, "ui-tab-cards"), icon: "workflow", href: "#cards" },
+] as const;
+---
+<div class="tab-directions">
+  <div>
+    <p>{t(locale, "ui-horizontal")}</p>
+    <Tabs label={t(locale, "ui-horizontal")} {items} />
+    <p class="tab-spacing" role="note">{t(locale, "ui-tab-spacing")}</p>
+  </div>
+  <div>
+    <p>{t(locale, "ui-vertical")}</p>
+    <Tabs orientation="vertical" label={t(locale, "ui-vertical")} {items} />
+  </div>
+</div>
+<style>
+  .tab-directions :global(.chapter-tabs) { --tab-padding: 1.25rem; }
+</style>

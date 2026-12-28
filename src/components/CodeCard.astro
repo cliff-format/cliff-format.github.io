@@ -1,34 +1,42 @@
 ---
 import Icon from "./Icon.astro";
-import LiquidGlass from "../lib/liquid-glass/LiquidGlass.astro";
+import Card from "./ui/Card.astro";
+import ValidationStatus from "./ui/ValidationStatus.astro";
 import { t, type Locale } from "../i18n";
+import { readFileSync } from "node:fs";
+import { parse, validate } from "@cliff-format/core";
 
-interface Props {
-  locale: Locale;
-}
-
+interface Props { locale: Locale }
 const { locale } = Astro.props;
+const sample = readFileSync("public/examples/player.cliff", "utf8");
+if (validate(sample).length) throw new Error("Invalid player.cliff");
+const entry = parse(sample).groups[0]!.entries[0]!;
+const lines = sample.trim().split(/\r?\n/);
 ---
-
-<LiquidGlass class="code-card pane" radius={40} depth={10} blur={3}>
-  <div class="code-surface pane-surface">
-    <div class="code-head">
-      <span class="code-file">
-        <Icon name="file" />
-        settings.zh-CN.cliff
-      </span>
-      <span class="code-valid">
-        <Icon name="check" />
-        {t(locale, "hero-validated")}
-      </span>
+<div class="sample-stage" data-example="product">
+  <Card class="sample-file">
+    <div class="sample-title">
+      <span><Icon name="file" />player.cliff</span>
+      <ValidationStatus {locale} />
     </div>
-    <div class="code-body">
-      <pre><code><span class="cl"><span class="c-dir">CLIFF 1.1</span></span><span class="cl"><span class="c-key">namespace</span><span class="c-op">:</span> <span class="c-lit">demo</span></span><span class="cl"><span class="c-key">clan</span><span class="c-op">:</span> <span class="c-lit">settings</span></span><span class="cl"><span class="c-key">source-language</span><span class="c-op">:</span> <span class="c-lit">en-US</span></span><span class="cl"><span class="c-key">target-language</span><span class="c-op">:</span> <span class="c-lit">zh-CN</span></span><span class="cl c-blank"></span><span class="cl"><span class="c-section">[Video]</span></span><span class="cl"><span class="c-key">type</span><span class="c-op">:</span> <span class="c-lit">label</span></span><span class="cl"><span class="c-key">context</span><span class="c-op">:</span> <span class="c-str">"设置 &gt; 视频"</span></span><span class="cl c-blank"></span><span class="cl c-focus"><span class="c-id">&lt;Resolution&gt;</span></span><span class="cl c-focus"><span class="c-key">source</span><span class="c-op">:</span> <span class="c-str">"Resolution"</span></span><span class="cl c-focus"><span class="c-key">target</span><span class="c-op">:</span> <span class="c-str" lang="zh-CN">"分辨率"</span></span><span class="cl c-focus"><span class="c-key">type</span><span class="c-op">:</span> <span class="c-lit">noun</span></span><span class="cl c-focus"><span class="c-key">status</span><span class="c-op">:</span> <span class="c-final">final</span></span></code></pre>
+    <pre dir="ltr"><code>{lines.map((line,i) => {
+      const sep = line.indexOf(":");
+      const key = sep < 0 ? "" : line.slice(0, sep);
+      const value = line.slice(sep + 2);
+      const token = key === "status" ? "c-final" : value.startsWith('"') ? "c-str" : "c-lit";
+      const section = line.startsWith("[") ? "c-section" : line.startsWith("<") ? "c-id" : "c-dir";
+      return <span class="sample-line" data-number={i+1}>{key ? <><span class="c-key">{key}</span><span class="c-op">: </span><span class={token}>{value}</span></> : <span class={section}>{line}</span>}{i < lines.length-1 && "\n"}</span>;
+    })}</code></pre>
+    <div class="sample-base">
+      <span class="sample-encoding">UTF-8</span>
+      <div class="player-preview" aria-label={t(locale,"play-preview")} role="img">
+        <div class="player-disc"><i></i></div>
+        <div class="player-track">
+          <span>{t(locale,"play-music")}</span>
+          <div class="player-wave">{Array.from({length:34},(_,i)=><i style={`--wave:${Math.round(18+74*Math.abs(Math.sin(i*1.72)*Math.cos(i*.28)))}%;--i:${i}`}></i>)}</div>
+        </div>
+        <div class="player-label" data-surface="solid"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2Q3 0 5 1L15 7Q16 8 15 9L5 15Q3 16 3 14Z"/></svg><span lang="zh-CN">{entry.target}</span></div>
+      </div>
     </div>
-    <div class="code-foot">
-      <span class="cf-item"><span class="cf-led" aria-hidden="true"></span>CLIFF 1.1</span>
-      <span class="cf-item">UTF-8</span>
-      <span class="cf-item cf-right">{t(locale, "hero-fixes")}</span>
-    </div>
-  </div>
-</LiquidGlass>
+  </Card>
+</div>

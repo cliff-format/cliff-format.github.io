@@ -1,0 +1,11 @@
+---
+import Spinner from "@/components/ui/Spinner.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="choice-group">
+  <Spinner size="sm" hideLabel label={tr("loading")} />
+  <Spinner hideLabel label={tr("loading")} />
+  <Spinner size="lg" label={tr("checking")} />
+</div>

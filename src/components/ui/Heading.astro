@@ -1,0 +1,10 @@
+---
+interface Props {
+  as?: "h1" | "h2" | "h3";
+  size?: "display" | "heading" | "title";
+  id?: string;
+  class?: string;
+}
+const { as: Element = "h2", size = "heading", id, class: className } = Astro.props;
+---
+<Element {id} class:list={["ui-heading", className]} data-size={size}><slot /></Element>

@@ -1,0 +1,81 @@
+---
+title: "Python SDK"
+description: "Прочтите устаревшие файлы и сохраните строку CLIFF 1.0 версии."
+section: python
+order: 11
+updatedAt: 2026-12-28
+---
+
+[Просмотреть Python 0.2.1 API](/ru/docs/1.0/python/api/) · [Преобразователи и CLI](/ru/docs/1.0/python/conversion/)
+
+## устанавливать
+
+```bash
+python -m pip install cliff-python==0.2.1
+```
+
+## Читать и сериализовать
+
+Спасти [Пример 1.0](/ru/docs/1.0/specification/) Во-первых, запустите это из корня проекта.
+
+```python
+import cliff_format
+doc = cliff_format.load("zh-CN/settings.cliff")
+print(cliff_format.serialize(doc))
+```
+
+Первая строка остается `CLIFF 1.0` · [Руководство по миграции](/ru/docs/1.0/migration/)
+
+## Защита 1.0 файлов во время сборки
+
+Продолжить приведенный выше пример, чтобы проверить пути и декларации. Этот SDK также читает 1.1. Обзор стилей выводов и сохранить 1.0 имена в строчную начальную букву, за которой следуют строчные буквы, цифры или дефисы.
+
+```python
+text = cliff_format.serialize(doc)
+issues = cliff_format.validate(text, path=doc.path, check_layout=True, style=True)
+for issue in issues:
+    print(issue.line, issue.message)
+assert all(i.category in cliff_format.ADVISORY_CATEGORIES for i in issues)
+assert cliff_format.parse(text).spec_version == "1.0"
+```
+
+## Проверить локальный каталог
+
+Положи. [образец файла](/ru/docs/1.0/specification/) в `zh-CN` бегать `python audit.py`Сценарий обрабатывает файлы в порядке имен файлов и собирает проблемы между читаемыми файлами. Этот проект требует, чтобы каждая запись имела перевод и вышла за рамки. `initial` перед освобождением.
+
+```python title="audit.py"
+from pathlib import Path
+import cliff_format as cf
+
+files = sorted(Path("zh-CN").glob("*.cliff"))
+if not files:
+    raise SystemExit("No CLIFF files in zh-CN")
+
+failed = False
+for file in files:
+    text = file.read_bytes().decode("utf-8")
+    issues = cf.validate(text, path=str(file), check_layout=True)
+    for issue in issues:
+        print(file, issue.line, issue.category, issue.message)
+    if any(i.category not in cf.ADVISORY_CATEGORIES for i in issues):
+        failed = True
+        continue
+
+    doc = cf.parse(text, path=str(file))
+    if doc.spec_version != "1.0":
+        print(file, "Unexpected version", doc.spec_version)
+        failed = True
+        continue
+    for group, item in doc.entries():
+        key = doc.canonical_id(group, item)
+        print(key, item.status, item.target)
+        if item.target is None or item.status == "initial":
+            failed = True
+
+if failed:
+    raise SystemExit(1)
+```
+
+Ищите `demo.settings.video.resolution final 分辨率`. Удалите эту цель и установите ее состояние на `initial`. Рабочий файл остается редактируемым, но этот скрипт выходит с кодом 1. Тестирование `is None` отличает отсутствующее значение от явно поставляемой пустой строки.
+
+Для ошибок чтения проверьте путь и кодировку UTF-8. `rglob` для рекурсивного обхода и сохранения вводимых и генерируемых каталогов отдельными по языку. В крупных проектах собирайте диагностику перед исследованием неудавшихся файлов с помощью языка [Исключения и ограничения](/ru/docs/1.0/python/api/).

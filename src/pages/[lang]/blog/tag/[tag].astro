@@ -1,0 +1,13 @@
+---
+import Topic from "../../../../views/blog/Topic.astro";
+import { getPosts, tagIndex } from "../../../../lib/content";
+import { localizedPaths } from "../../../../lib/locales";
+
+export function getStaticPaths() {
+  return localizedPaths(async locale => {
+    const tags = tagIndex(await getPosts(locale), locale);
+    return tags.map(tag => ({params: {tag: tag.slug}, props: tag}));
+  });
+}
+---
+<Topic {...Astro.props} />

@@ -1,0 +1,78 @@
+---
+title: "CLIFF 1.0 est disponible"
+description: "La première version réunit source, cible, contexte et état dans un fichier. Suivez une commande de menu de l’extraction à la révision."
+publishedAt: "2026-09-03"
+updatedAt: "2026-12-28"
+author: "Équipe CLIFF"
+tags: ["release","spec"]
+---
+
+La première version commence par un petit échange. Un développeur envoie « Save » et reçoit « 保存 ». Comment savent-ils de quelle action il s’agit ?
+
+## Le premier échange
+
+Voici le menu Fichier d’un éditeur. Enregistrez ceci sous `zh-CN/menu.cliff`. Le texte source est extrait et attend sa traduction.
+
+```cliff
+CLIFF 1.0
+namespace: demo
+clan: menu
+source-language: en-US
+target-language: zh-CN
+
+[file]
+context: "Commands for the current document."
+type: verb
+
+<save>
+source: "Save"
+status: initial
+```
+
+Le traducteur voit que l’action enregistre le document courant. Remplacez `status: initial` après la source par ces deux lignes.
+
+```cliff
+target: "保存"
+status: translated
+```
+
+Après révision, passez à `reviewed`. Définissez `final` quand tout est prêt. Les trois états exigent une cible. Le suivi de versions montre les lignes modifiées.
+
+## Une clé pour les deux échanges
+
+L’en-tête `demo` et `menu`, le groupe `file` et l’entrée `save` forment `demo.menu.file.save`. Si la source devient « Save document », les outils retrouvent la fiche. Un nom 1.0 commence par une minuscule et continue avec minuscules, chiffres ou tirets. Les chemins doivent correspondre à l’en-tête.
+
+## Que peut contenir une fiche ?
+
+Placez la seconde commande dans le même groupe `[file]`.
+
+```cliff
+<save-as>
+source: "Save As"
+target: "另存为"
+status: translated
+context: "Choose a new location and leave the existing file intact."
+max-width: 8
+reference: ["src/menu.ts:52"]
+```
+
+Le groupe fournit le contexte des fichiers et le type verbe. L’entrée précise qu’une copie laisse l’original intact. Le réviseur peut suivre la référence et le concepteur vérifier que « 另存为 » tient en huit cases. Une explication dans le seul script risque de disparaître au changement d’outil.
+
+L’en-tête répartit le travail de même. `info` décrit le public, `standard` fixe les conventions et `dependency` pointe vers les termes. Après accord sur un nom récurrent, l’équipe peut livrer un fichier `variant: glossary` avec les mêmes outils au prochain traducteur.
+
+## Contraintes du premier numéro
+
+1. **Structure par lignes.** Un marqueur sélectionne groupe ou entrée. Les champs suivants lui appartiennent. On peut remplacer une cible et couper les paragraphes entre chaînes complètes.
+2. **Noms vérifiables.** La 1.0 exige des noms uniques dans le fichier. Une autre commande d’enregistrement a son propre nom. Un chemin comme `[file.export]` fournit son type ou laisse chaque entrée le déclarer.
+3. **Progression explicite.** Chaque source exige type et état. Le type donne le ton par défaut. Les paramètres restent dans les chaînes et la 1.0 reconnaît la syntaxe au contenu.
+4. **Chemins concordants.** `zh-CN/menu.cliff` et `menu.zh-CN.cliff` identifient le fichier. Vérifiez noms et correspondances au changement d’application.
+
+## Accepter la première livraison
+
+Consignez les deux clés à l’extraction. Relisez le fichier traduit. Vérifiez sources, clés et états réels. Compilez les ressources et essayez les commandes. Save écrit dans le fichier courant et Save As ouvre un sélecteur de lieu. Les deux libellés peuvent passer la syntaxe et induire une mauvaise action.
+
+Pour migrer en 1.0, gardez les originaux et la correspondance des noms avec majuscules ou tirets bas. Le coût de cette correspondance nous a fait revoir les conventions.
+
+## Travailler avec les fichiers 1.0
+
+La spécification 1.0 est sortie sous le nom CLIF. Le projet a adopté CLIFF le 14 septembre. L’exemple suit l’orthographe archivée. Consultez [Format 1.0](/fr/docs/1.0/specification/) et les guides [JavaScript](/fr/docs/1.0/javascript/), [Python](/fr/docs/1.0/python/) ou [.NET](/fr/docs/1.0/dotnet/). Les [Notes de version 1.1](/fr/blog/release-1-1/) expliquent les changements de noms.

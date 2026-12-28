@@ -1,0 +1,12 @@
+---
+import GlassTool from "@/components/ui/GlassTool.astro";
+import ThemeToggle from "@/components/ui/ThemeToggle.astro";
+import Icon from "@/components/Icon.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="actions">
+  <GlassTool><button type="button" class="tool" data-search-open aria-label={tr("dialog")}><Icon name="search" class="tool-ico" /></button></GlassTool>
+  <ThemeToggle {locale} preview />
+</div>

@@ -1,0 +1,59 @@
+---
+title: "Resumen de la especificación"
+description: "Busque CLIFF 1.1 requisitos y la gramática normativa."
+section: reference
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Versión y codificación
+
+Usar UTF-8. Los lectores ignoran una BOM inicial y normalizan CRLF a LF. Una CR desnuda es inválida. La primera línea de no vacío comentarios externos declara `CLIFF 1.1`. Un lector de 1.1 también acepta 1.0.
+
+## Estructura
+
+Declare `namespace`, `clan`, `source-language` y `target-language` antes de cualquier sección o entradas. `[A-Za-z0-9_-]+`. Un punto separa los componentes de la ruta. Mantenga los IDs de entrada únicos en el archivo y el caso de conservación. `x-` para campos de extensión.
+
+## Campos de entrada
+
+| Campo | Requisitos | Herencia |
+| --- | --- | --- |
+| `source` | Texto requerido | Ninguno |
+| `target` | Requerido después de la inicial | Ninguno |
+| `type` | Etiquetas requeridas | Anulaciones de entrada |
+| `emotion` | Lista de cuestiones | Entrada reemplaza la lista |
+| `context` | Texto facultativo | Únete a un espacio |
+| `max-width` | entero positivo | Anulaciones de entrada |
+| `status` | Etiquetas requeridas | Ninguno |
+| `reference` | Lista opcional de cadenas | Ninguno |
+| `reviewer` | Texto facultativo | Ninguno |
+
+## Reglas Lexicales
+
+Los comentarios se mantienen fuera del modelo de datos. Poner instrucciones de traducción en metadatos. Las cadenas o listas adyacentes continúan un valor. Las listas requieren soportes incluso cuando contienen un artículo.
+
+## Fuentes normativas
+
+- [CLIFF 1.1.0 especificación](https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.1.0.md)
+- [Gramática ABNF](https://github.com/cliff-format/cliff/blob/main/spec/abnf/cliff-1.1.abnf)
+- [Decisiones de diseño](/es/blog/context-is-the-format/)
+- [Guía de estilo](https://github.com/cliff-format/cliff/blob/main/style/README.md)
+- [Pruebas de conformidad](https://github.com/cliff-format/cliff-test)
+
+Cuando este resumen es ambiguo, consulte el texto normativo.
+
+## Lo que cada etapa comprueba
+
+| Etapa | Operación | Evidencias para mantener el fracaso |
+| --- | --- | --- |
+| Autorización | Seleccione una familia, par de idiomas y nombres estables. Explicar cuerdas ambiguas | Clave original y pantalla |
+| Lectura | Chequear codificación, versión, ortografía y colocación de campo | Línea original y alcance circundante |
+| Validación | Compruebe duplicados, tipos eficaces, vocabulario, mensajes y estados | IDs, ubicaciones y categorías canónicas |
+| Escribir | Normalizar la sintaxis preservando contenido significativo, extensiones y orden autorizado | Diferencias de modelo y texto canónico |
+| Entrega | Verificar la cobertura, traducción y tamaño medido | Falta de llaves, argumentos de muestra, desbordamientos y casos no comprobados |
+
+## Opciones de estilo de proyecto
+
+Nuevos proyectos pueden usar nombres hipnotizados de minúsculas. Caso presto y subraya al importar claves válidas. Dar caminos un significado funcional. En `[video.advanced]`, el nombre local `<contrast>` ya identifica el control. Repetir el camino en cada nombre hace que el futuro se mueva más duro. Dejar líneas en blanco antes de grupos y entradas y utilizar `key: value` consistentemente en la salida.
+
+Para comprobar la escritura canónica, repetir el ciclo de lectura, validación y escritura. Espere la salida idéntica en el segundo paso. También compare IDs canónicas y contexto independientemente. Una conversión perdida puede ser estable. [flujo de trabajo de validación](/es/docs/1.1/validation/) y [diseño racional](/es/blog/context-is-the-format/).

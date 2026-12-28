@@ -1,0 +1,102 @@
+/* Both recesses use the same neutral fill. Only the walls differ. */
+:root {
+  --well: light-dark(rgb(28 28 28 / 10%), rgb(0 0 0 / 28%));
+  --well-stroke: light-dark(rgb(21 22 23 / 15%), #0005);
+  --well-shadow: inset 1px 3px 6px -1px rgb(0 0 0 / 19%), 0 1px 2px #fffc;
+  /* Draw the stroke without moving text when a control becomes recessed. */
+  --recessed: 0 0 0 1px var(--well-stroke), var(--well-shadow);
+}
+html[data-theme="dark"] {
+  /* Light from the upper left reaches the opposite wall of a recess. */
+  --well-shadow:
+    inset 1px 3px 7px -1px #000d,
+    0.5px 1px 1px #ffffff28,
+    0 1px 4px -1px #ffffff1f;
+}
+
+/* Resolve the shadows again on glass buttons so local brand tints apply. */
+:root, .lg-btn.lg-inset {
+  --button-well: var(--well);
+  --button-shade: light-dark(rgb(0 0 0 / 14%), rgb(0 0 0 / 72%));
+  --button-left-shadow: inset 3px 0 5px -2px var(--button-shade);
+  --button-rim: #ffffff45;
+  --button-glint: light-dark(#ffffffbd, #ffffff59);
+  --button-hover: light-dark(#10111325, #ededed20);
+  --button-shadow:
+    var(--button-left-shadow),
+    inset 1px 3px 5px -1px var(--button-shade),
+    inset 1px 5px 10px -3px var(--button-shade),
+    inset -1px -2px 5px -2px var(--button-glint),
+    inset 0 0 7px -1px var(--button-rim);
+  --button-press-shadow:
+    var(--button-left-shadow),
+    inset 1px 7px 10px -3px var(--button-shade),
+    inset 0 1px 8px -2px var(--button-shade),
+    inset -1px -4px 8px -3px var(--button-glint);
+}
+
+:where([data-surface="inset"]),
+.ui-field :is(input, select, textarea) {
+  border: 1px solid var(--well-stroke);
+  border-radius: var(--radius-inset);
+  background: var(--well) padding-box;
+  box-shadow: var(--well-shadow);
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  [data-surface="inset"], .ui-field :is(input, select, textarea) { border-color: var(--line); }
+}
+/* Panels already have a divider. Keycaps and nested fields need a stroke
+   that does not change their dimensions. */
+.story :is(.sheet-body, .diff-body),
+.sample-file pre {
+  background: var(--well);
+  box-shadow: var(--well-shadow);
+}
+/* A continuous fill leaves no second edge for the lens to displace.
+   Paint the recess walls above the lens, aligned with the scrolling area. */
+:is(.prose-scroll-pane, .file-tree) > .lg-content { background: var(--well); }
+:is(.prose-code, .file-tree) > .lg-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.prose-code pre, .file-tree [data-glass-code],
+:is(.prose-code, .file-tree) > .lg-content::after { grid-area: 2 / 1; }
+:is(.prose-code, .file-tree) > .lg-content::after,
+.prose-table tbody::after {
+  content: "";
+  z-index: 2;
+  box-shadow: var(--well-shadow);
+  pointer-events: none;
+}
+.prose kbd, .search-keys kbd,
+.prose :is(details, .lg-content) :is(details:not(:where(.file-tree *)), select, textarea, input:not([type="checkbox"], [type="radio"])) {
+  background: var(--well);
+  box-shadow: var(--recessed);
+}
+[data-surface="button"] { border: 1px solid transparent; }
+[data-surface="button"],
+.prose :is(details, .lg-content) button:not(.code-copy, .scroll-direction, .lg-btn *),
+.lang-list:not([data-menu-recess]) :is(a, option):is([aria-current], :checked, :hover, :focus-visible),
+.lang-list[data-menu-recess]::before {
+  background: var(--well);
+  box-shadow: var(--button-shadow);
+}
+
+/* Keep the copy lens isolated on an opaque approximation of the parent glass. */
+.foot-install[data-surface="inset"] {
+  background-color: var(--canvas-mid);
+  background-image:
+    linear-gradient(var(--well), var(--well)),
+    linear-gradient(var(--glass-frost), var(--glass-frost)),
+    linear-gradient(var(--glass-tint), var(--glass-tint));
+}
+
+.docs-topic-list a:active,
+.prose :is(details, .lg-content) button:not(.code-copy, .scroll-direction, .lg-btn *):active,
+[data-surface="button"]:active,
+.lang-list[data-menu-recess]:has(:is(a, option, button):active)::before,
+.lang-list:not([data-menu-recess]) :is(a, option):active {
+  background-color: var(--well);
+  box-shadow: var(--button-press-shadow), var(--button-shadow);
+}
+.docs-topic-list a:active { transition-property: none; }

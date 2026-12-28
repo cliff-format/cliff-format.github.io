@@ -1,0 +1,118 @@
+---
+title: 文档结构与语法
+description: 一份 CLIFF 1.1 文档由版本行、header 字段、section 和 entry 组成；掌握这些规则就能读写任何 CLIFF 文件。
+section: format
+order: 10
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+CLIFF 的语法是逐行的。空行和缩进只帮助人阅读，真正决定结构的是版本行、方括号里的 group 路径和尖括号里的 entry ID。
+
+## 顶层顺序
+
+```text
+CLIFF 1.1
+header 字段…
+
+[group.path]
+组元数据…
+
+<entryId>
+entry 字段…
+```
+
+版本行必须是第一个非空、非注释行。当前 CLIFF 1.1 实现同时接受 `CLIFF 1.0` 与 `CLIFF 1.1`；其他版本会被拒绝。
+
+## Header 字段
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `namespace` | 是 | 项目或产品的命名空间 |
+| `clan` | 是 | 文件所属的文本家族，一个文件一个 clan |
+| `source-language` | 是 | 源语言的 BCP 47 标签 |
+| `target-language` | 是 | 目标语言的 BCP 47 标签 |
+| `version` | 否 | 这份译文对应的产品版本，不是 CLIFF 规范版本 |
+| `variant` | 否 | `standard`（默认）或 `glossary` |
+| `title` / `info` / `standard` | 否 | 文件级标题、背景说明与翻译原则 |
+| `dependency` | 否 | 字符串列表，指向相对路径的术语表或参考资料 |
+
+`info` 和 `standard` 适合放整份文件共享的语境和规范；entry 级细节留在 entry 上。
+
+## Group 与 entry
+
+```cliff
+[video.advanced]
+context: "Advanced video settings overlay."
+type: label
+
+<contrast>
+source: "Contrast"
+target: "对比度"
+status: translated
+```
+
+- `[video.advanced]` 是完整 group 路径，每段都是 name：只允许 ASCII 字母、数字、`_` 和 `-`，不允许 `.`。
+- group 路径在文件里唯一。每个 group 可以带 `context`、`type`、`emotion`、`max-width` 四种元数据，它们会被组内 entry 继承。
+- `<contrast>` 是 entry ID。它区分大小写，在文件内必须唯一，不包含 `.`。
+- 规范建议用一个空行分隔每个 section 和 entry。
+
+## 字段值的形状
+
+| 形状 | 写法 | 例子 |
+| --- | --- | --- |
+| 文本 | 引号 | `target: "分辨率"` |
+| 标签 | 不带引号的小写词 | `type: noun`、`status: final` |
+| 列表 | `[ ]`，允许一个尾随逗号 | `emotion: [objective, calm]` |
+| 整数 | 裸数字 | `max-width: 12` |
+| 名称 / 语言标签 | 裸词 | `clan: settings`、`source-language: en-US` |
+
+字段分隔符用 `:` 或 `=` 都可以，规范输出统一使用 `key: value`。文本可以使用单引号或双引号；双引号里的 `\"`、`\\`、`\n`、`\t` 等转义遵循规范。字符串不能直接跨物理行，长文本可以用相邻字符串续行：
+
+```cliff
+info: "A long family description "
+      "continued on the next line."
+```
+
+相邻字符串会原样拼接，不会自动补空格。
+
+## 必填项与约束
+
+每个 entry 必须有 `source`、有效的 `type`（自身或继承）和 `status`。`target` 只在 `status: initial` 时可以省略；`translated`、`reviewed`、`final` 都必须有目标文本。
+
+<Callout title="重复字段是错误" tone="warning">
+同一个 scope（header、group 或 entry）里，每个 key 最多出现一次。`emotion`、`dependency`、`reference` 这种多值字段要写成列表，不能写两行同名 key。
+</Callout>
+
+扩展字段必须以 `x-` 开头，例如 `x-engine-key: "video.contrast"`，并且不会被继承。
+
+## 规范化输出
+
+`serialize()` 会保持作者顺序，输出规范空格、统一双引号、去掉可有可无的行尾标点。往返解析应当得到等价文档。只在你确认校验通过后再调用序列化器，避免把坏数据「整理」掉。
+
+## 手算一次续行和转义
+
+把这个片段附加到[快速开始](/docs/1.1/getting-started/)的 `[video]` 组末尾。连续的字符串和列表分别组成一个值。
+
+```cliff
+<warning>
+source: "Click \"Apply\". "
+        "Changes take effect immediately."
+target: "点击“应用”。\n更改立即生效。"
+type: prompt
+status: translated
+reference: ["src/video.ts:41"]
+           ["design/video.md"]
+```
+
+- `source` 解码后是一行 `Click "Apply". Changes take effect immediately.`。空格来自第一个片段的末尾。
+- `target` 在句号后有一个真正的换行。若要显示反斜杠和字母 n 本身，写 `\\n`。
+- `reference` 保留两个位置及其顺序。第二行直接写列表，再写一遍字段名会造成重复。
+- 把空行或 `#` 注释放到两个片段之间会中断续行。把说明放在整个值之前或之后。
+
+## 按位置定位语法错误
+
+先找最近的 `[组路径]` 和 `<条目名>`。如果当前组还没出现条目，那么 `context` 写在组上。第一个条目标记出现后，同样一行就只属于这个条目。在下一组开始之前无法通过改变缩进退回组级。
+
+解析失败时先检查外层引号、括号、转义和字段位置。能读出模型后，再检查[标签与状态](/docs/1.1/vocabularies/)和[消息语法](/docs/1.1/icu/)。在原稿上收集行号，避免规范化改变位置。

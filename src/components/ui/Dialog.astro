@@ -1,0 +1,38 @@
+---
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import { requireStandalone } from "@/lib/lens-glass/context";
+import Button from "./Button.astro";
+
+interface Props {
+  id: string;
+  title: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  alert?: boolean;
+}
+requireStandalone("Dialog");
+const { id, title, confirmLabel, cancelLabel, alert } = Astro.props;
+---
+<dialog {id} class="ui-dialog" role={alert ? "alertdialog" : undefined}
+  aria-labelledby={id + "-title"} aria-describedby={id + "-body"}>
+  <LensGlass class="feedback-pane" radius="dialog">
+    <div class="ui-dialog-body">
+      <h3 id={id + "-title"}>{title}</h3>
+      <div id={id + "-body"}><slot /></div>
+      <form method="dialog">
+        {cancelLabel && <Button type="submit" value="cancel" autofocus>{cancelLabel}</Button>}
+        <Button type="submit" tone="brand" value="confirm">{confirmLabel}</Button>
+      </form>
+    </div>
+  </LensGlass>
+</dialog>
+
+<script>
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>(".ui-dialog")) {
+    // Escape must not reuse a previous confirmation.
+    dialog.addEventListener("cancel", event => {
+      event.preventDefault();
+      dialog.close("cancel");
+    });
+  }
+</script>

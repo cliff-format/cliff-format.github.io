@@ -1,0 +1,176 @@
+CLIFF 1.2
+namespace: cliff
+clan: blog
+source-language: zh-CN
+target-language: ko-KR
+format: mf2
+title: "블로그"
+
+[listing]
+type: label
+
+<blog-name>
+source: "CLIFF 博客"
+target: "CLIFF 블로그"
+status: translated
+
+<blog-description>
+source: "CLIFF 的设计理念、1.0 至 1.2 版本发布记录和宽容解析器的实现思路。"
+target: "CLIFF의 설계 철학, 1.0~1.2 릴리스 기록 및 관대한 파서의 구현 방식."
+status: translated
+
+<blog-heading>
+source: "写本地化，"
+target: "현지화를 작성하고,"
+status: translated
+
+<blog-heading-end>
+source: "也写格式本身。"
+target: "형식 자체도 작성합니다."
+status: translated
+
+<blog-lede>
+source: "从一词多义的界面文案出发，看 CLIFF 如何记录翻译语境、演进语法，以及处理模型写错的文件。"
+target: "여러 의미를 지닌 UI 문구를 예로 CLIFF가 번역 문맥을 기록하고 구문을 발전시키며 모델이 잘못 작성한 파일을 처리하는 방법을 살펴봅니다."
+status: translated
+
+<blog-subscribe>
+source: "订阅与统计"
+target: "구독 및 통계"
+status: translated
+
+<blog-posts>
+source: "{$count :number} 篇文章"
+target: ".input {$count :number}\n.match $count\n* {{{$count} 개 글}}"
+status: translated
+
+<blog-featured>
+source: "封面文章"
+target: "추천 글"
+status: translated
+
+<blog-read>
+source: "阅读文章"
+target: "글 읽기"
+status: translated
+
+<blog-tags>
+source: "文章标签"
+target: "글 태그"
+status: translated
+
+<blog-all>
+source: "全部文章"
+target: "모든 글"
+status: translated
+
+<blog-filter>
+source: "按标签浏览"
+target: "태그별로 보기"
+status: translated
+
+<blog-every>
+source: "全部"
+target: "전체"
+status: translated
+
+<blog-empty>
+source: "订阅 RSS，获取更多文章。"
+target: "RSS를 구독해 더 많은 글을 받아보세요."
+status: translated
+
+<blog-tag>
+source: "博客标签"
+target: "블로그 태그"
+status: translated
+
+[article]
+type: label
+
+<blog-share>
+source: "如果这篇文章对你有帮助，可以把它留给下一个需要的人。"
+target: "이 글이 도움이 되었다면 필요한 사람과 공유해 주세요."
+status: translated
+
+<blog-copy>
+source: "复制链接"
+target: "링크 복사"
+status: translated
+
+<blog-copied>
+source: "已复制链接"
+target: "링크 복사됨"
+status: translated
+
+<blog-page>
+source: "文章翻页"
+target: "글 페이지 이동"
+status: translated
+
+<blog-older>
+source: "更早的一篇"
+target: "이전 글"
+status: translated
+
+<blog-newer>
+source: "较新的一篇"
+target: "새 글"
+status: translated
+
+<blog-return>
+source: "返回全部文章"
+target: "모든 글로 돌아가기"
+status: translated
+
+<blog-related>
+source: "继续阅读"
+target: "계속 읽기"
+status: translated
+
+<blog-more>
+source: "同一主题下的更多文章。"
+target: "같은 주제의 글을 더 살펴보세요."
+status: translated
+
+<blog-team>
+source: "CLIFF 团队"
+target: "CLIFF 팀"
+status: translated
+
+[tags]
+type: label
+
+<tag-design>
+source: "设计"
+target: "설계"
+status: translated
+
+<tag-release>
+source: "版本发布"
+target: "릴리스"
+status: translated
+
+<tag-spec>
+source: "规范"
+target: "명세"
+status: translated
+
+<tag-icu>
+source: "ICU"
+target: "ICU"
+status: translated
+
+<tag-ai>
+source: "AI"
+target: "AI"
+status: translated
+
+<tag-practice>
+source: "实践"
+target: "실습"
+status: translated
+
+<tag-tooling>
+source: "工具"
+target: "도구"
+status: translated

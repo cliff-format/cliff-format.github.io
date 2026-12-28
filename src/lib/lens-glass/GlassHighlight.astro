@@ -1,0 +1,7 @@
+---
+interface Props { inline?: true }
+const Layer = Astro.props.inline ? "span" : "div";
+---
+<Layer class="lg-highlight" aria-hidden="true">
+  <canvas width="128" height="128"></canvas>
+</Layer>

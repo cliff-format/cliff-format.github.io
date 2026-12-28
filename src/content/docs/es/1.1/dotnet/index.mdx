@@ -1,0 +1,95 @@
+---
+title: ".NET y NuGet"
+description: "Use CliffFormat 1.2.0 con C#, RESX y MSBuild."
+section: dotnet
+order: 22
+updatedAt: 2026-12-28
+---
+
+[Examine el .NET 1.2.0 API](/es/docs/1.1/dotnet/api/) · [Tiempo de ejecución y catálogos](/es/docs/1.1/dotnet/runtime/) · [RESX y convertidores](/es/docs/1.1/dotnet/conversion/) · [Construcción y generación de código](/es/docs/1.1/dotnet/build/)
+
+## Instalar el paquete de núcleo
+
+Ejecutar esto en el directorio del proyecto. NuGet paquete 1.2.0 admite los formatos de archivo CLIFF 1.0 y 1.1. La biblioteca principal se dirige a .NET Standard 2.0 y .NET 10.
+
+```bash
+dotnet add package CliffFormat --version 1.2.0
+```
+
+## Leer, validar y serializar
+
+Guardar el [inicio rápido](/es/docs/1.1/getting-started/) en `zh-CN/settings.cliff` relativo al directorio de trabajo. Utilice este código en el proyecto de consola `Program.cs`.
+
+```csharp
+using System;
+using CliffFormat;
+
+var document = Cliff.Load("zh-CN/settings.cliff");
+var diagnostics = Cliff.Validate(document, new CliffValidateOptions
+{
+    CheckWidth = true,
+    CheckLayout = true,
+    CheckStyle = true,
+});
+foreach (var issue in diagnostics)
+    Console.WriteLine(issue);
+
+if (diagnostics.HasErrors()) return 1;
+Console.WriteLine(document.Header.Clan);
+Console.WriteLine(Cliff.Serialize(document));
+return 0;
+```
+
+`Cliff.Load` lee UTF-8 y registra el camino. Usar `Cliff.Parse(text)` para cadenas en memoria. Los errores sintaxis pueden lanzar durante el examen. Después de analizar, utilice `HasErrors()` para distinguir errores de consejos de estilo. `Cliff.ValidateProject(documents)` cheques para colisiones de ID en archivos.
+
+## Elija una integración
+
+| Paquete NuGet | Propósito |
+| --- | --- |
+| `CliffFormat.I18n` | Retroceso local y ICU mensajes |
+| `CliffFormat.Converters` | Conversión de RESX, JSON, PO y XLIFF |
+| `CliffFormat.MSBuild` | Generar neutral y localizado RESX en tiempo de construcción |
+| `CliffFormat.I18n.Generators` | Acceder a los recursos fuertemente clasificados |
+
+## Exportación RESX
+
+La herramienta de línea de comandos requiere .NET 10. Instala una vez, luego valida y exporta.
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.2.0
+cliff-format validate zh-CN/settings.cliff
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## Verifique un directorio durante la construcción
+
+En un proyecto de consola separado, sustitúyase `Program.cs` con este ejemplo y copiar el [muestra de archivo](/es/docs/1.1/getting-started/) en el directorio del proyecto. `dotnet run`. Compruebe cada documento, a continuación, verifique si hay identificaciones en conflicto entre archivos en el mismo idioma de destino.
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+Con la muestra por sí sola la última línea debe ser `1` y el código de salida 0. La entrada vacía devuelve 1 para que un directorio vacío no pueda pasar desapercibido. Los errores de codificación, estructurales y de archivo pueden interrumpir la carga. Para recopilar errores de fichero, enumerar caminos y llamar a `Cliff.Load` individualmente. Mantener fallos en el informe y comprobar los documentos cargados con éxito.
+
+Para traducciones paralelas, pase diferentes locales en el mismo espacio de nombres y clan a `Cliff.ValidateTranslationSet`. Compruebe las claves desaparecidas, la deriva de la fuente y los titulares de lugares. Se espera un ID compartido entre los idiomas. [sobrecargas de validación](/es/docs/1.1/dotnet/api/cliffformat/Cliff/).

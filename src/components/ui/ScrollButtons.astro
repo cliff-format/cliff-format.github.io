@@ -1,0 +1,19 @@
+---
+import { t, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+{["up", "down"].map((direction) => {
+  const label = t(locale, `site-scroll-${direction}`);
+  return (
+    <button type="button" class="scroll-direction" data-scroll-toward={direction} data-pagefind-ignore
+      aria-label={label} title={label} hidden>
+      <span class="scroll-ticks" aria-hidden="true"></span>
+    </button>
+  );
+})}

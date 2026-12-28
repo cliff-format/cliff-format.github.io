@@ -1,0 +1,86 @@
+---
+title: "RESX とコンバーター"
+description: "CLIFF 1.1から中立およびローカライズ RESX をエクスポートし、サードパーティのファイルをインポートし、変換を生き残るものを確認してください。"
+section: dotnet
+order: 24
+updatedAt: 2026-12-28
+---
+
+利用条件 `zh-CN/settings.cliff` から、 [クイックスタート](/ja/docs/1.1/getting-started/). インストール [.NET ツール](/ja/docs/1.1/dotnet/) シェル例とC#用のコンバーターパッケージ。
+
+```bash
+dotnet add package CliffFormat.Converters --version 1.2.0
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## 輸出入 RESX
+
+`Resources/settings.resx` と `Resources/settings.zh-CN.resx` を期待します。ニュートラルファイルがソースを保持します。 文化固有のファイルは、翻訳されたエントリが含まれています。 マッチングソースとターゲット言語は、ニュートラルファイルのみを生成します。 重要なデフォルトは、正式な ID です。
+
+```csharp
+using System;
+using CliffFormat;
+using CliffFormat.Converters;
+
+var doc = Cliff.Load("zh-CN/settings.cliff");
+ResxExporter.ExportToDirectory(doc, "Resources", new ResxExportOptions
+{
+    BaseName = "Settings",
+    IncludeComments = true,
+    Role = ResxExportRole.Both,
+});
+var result = ResxImporter.ImportFiles(
+    "Resources/Settings.resx", "Resources/Settings.zh-CN.resx",
+    new ResxImportOptions {
+        Namespace = "demo", Clan = "settings",
+        SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+    });
+foreach (var issue in result.Diagnostics)
+    Console.WriteLine(issue);
+```
+
+利用条件 `ResxImporter.Import` XML 文字列。 バッチでは、 `Role = ResxExportRole.Neutral` 一度に `Target` それぞれの文化のために。マッチ `BaseName` アプリケーションリソースベースへ。 `ResourceManager` 中立テキストに戻る。 ICU パターンはまだ必要 [runtime のフォーマット](/ja/docs/1.1/dotnet/runtime/).
+
+## PO、JSON、その他のフォーマットを変換
+
+```bash
+cliff-format export zh-CN/settings.cliff --format po --output settings.po
+cliff-format import settings.po --format po --namespace demo --clan settings --target-language zh-CN --output imported.cliff
+cliff-format validate imported.cliff
+```
+
+```csharp
+using System.IO;
+using CliffFormat;
+using CliffFormat.Converters;
+
+IResourceConverter po = new PoResourceConverter();
+var imported = po.Read(File.ReadAllText("settings.po"), new ResourceReadOptions
+{
+    Namespace = "demo", Clan = "settings",
+    SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+});
+if (!imported.Diagnostics.HasErrors() && !Cliff.Validate(imported.Document).HasErrors())
+    File.WriteAllText("settings.json", new JsonResourceConverter().Write(imported.Document));
+```
+
+`Read` は、一致した名前空間とクランの接頭辞を削除し、残りの部分をグループパスとエントリ ID に分割します。 `Diagnostics` をインスペクトし、名前付きキーと衝突を識別します。 ターゲットにデフォルトを単一値します。 ソースリソースをインポートする `ValueIsTarget = false` を設定します。
+
+| `--format` | 変換の動作 |
+| --- | --- |
+| `json`, `yaml` | フラットペアやメタデータでオブジェクトをエントリします。 |
+| `csv` | キー、ソース、ターゲット、状態、タイプ、コンテキストの列。 |
+| `po` | `msgctxt` はキーを運びます。Fuzzy フラグはステータスのみを保持します。Plural レコードはサポートされていないと報告されます。 |
+| `xliff` | 1.2 と 2.x を読み込み、2.0 を書きます。単位 ID はパスを運びます。任意のグループ階層は失われます。 |
+| `fluent`, `android`, `ios` | 単一値のエクスポートは、ターゲットが欠落している場合、ソーステキストを使用します。 流暢でAndroidは、元のキーを保持するためにコメントに依存します。 |
+
+`--no-comments` はメタデータを出力する。グループコンテキストはエントリに折り畳まれます。元の CLIFF ファイルを保存し、インポート後にcanonical ID でフィールドを比較します。
+
+## エクスポートされたリソースをアプリケーションで確認
+
+1. `Resolution`のニュートラルファイルと“分辨率”の中国ファイルと同じキーで`demo.settings.video.resolution`を確認してください。 短いキーの場合、同じマッピングを両方に適用します。
+2. アプリケーションをビルドします。リソースベース名とターゲット文化を確認します。ニュートラルテキストのみが表示された場合、衛星アセンブリと文化名を確認し、輸出業者が欠落したターゲットをスキップしたかどうかを確認します。
+3. リソースをインポートし、失われたフィールド、名前を変更し、衝突のために `Diagnostics` を検査します。 作業ファイルを完全にキーで一致し、状態を保持し、輸送をメタデータを運ぶことができません。
+4. 動的メッセージでは、フォーマッタを呼び出す前に `ResourceManager` で取得されたパターンを調べます。引数、エスケープ、ローカライズルールを確認します。
+
+コンバーターの設定、入力バージョン、パス、および診断をリリースで保持します。キー戦略を変更すると、アプリケーションが要求しなければならない識別子も変更します。 参照 [リソース書き込みオプション](/ja/docs/1.1/dotnet/api/cliffformat-converters/ResourceWriteOptions/).

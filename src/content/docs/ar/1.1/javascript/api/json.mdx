@@ -1,0 +1,15 @@
+---
+title: "@cliff-format/json"
+description: "حوّل المستندات من وإلى JSON المنظم والخرائط المسطحة والكائنات المتداخلة."
+section: javascript
+order: 34
+updatedAt: 2026-12-28
+---
+
+## الاستيراد والتصدير
+
+يغطي [دليل التحويل](/ar/docs/1.1/javascript/tools/) نموذج البيانات وJSON العادي. يحافظ `toCliJson` و`fromCliJson` على النموذج. يتعامل `toJsonString` و`fromJsonString` مع النص. يعيد `fromFlatJson` و`fromNestedJson` القيمة `{ document, warnings }`.
+
+- مطلوب للاستيراد · `namespace`, `clan`, `sourceLanguage`, `targetLanguage`
+- القيم الافتراضية للاستيراد · `valueRole: "target"`, `entryType: "sentence"`, `keySeparator: "."`, `maxDepth: 64`, `maxEntries: 1000000`. استخدم `entryStatus` لتجاوز الحالة التلقائية.
+- القيم الافتراضية للتصدير · `value: "target"`, `fallbackToSource: false`. القيمة الافتراضية لـ `toFlatJson` هي `keyStyle: "canonical"`. الأنماط الأخرى هي `group-entry` و`entry`. يتبع `toNestedJson` مسار المجموعة.

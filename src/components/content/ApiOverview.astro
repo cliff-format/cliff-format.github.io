@@ -1,0 +1,79 @@
+---
+import ApiFilter from "./ApiFilter.astro";
+import Card from "../ui/Card.astro";
+import Icon from "../Icon.astro";
+import { pageLocale, t } from "../../i18n";
+import { docSdk, docVersion } from "../../lib/routes";
+import { apiDirectory, memberLabel } from "../../lib/api/directory";
+
+const sdk = docSdk(Astro.url)!;
+const { pages, release, links, locale } = await apiDirectory(sdk, pageLocale(Astro.url), docVersion(Astro.url));
+const title = t(locale, "docs-" + sdk) + " " + release;
+const entries = pages.flatMap((page, pageIndex) => page.items.flatMap(item =>
+  [item, ...item.methods].map(part => ({
+    page: pageIndex, id: part.id, href: links.get(part.id),
+    label: item === part ? item.name : item.name + "." + memberLabel(item, part),
+    signature: part.signature,
+  })).concat(item.fields.flatMap(field => field.id ? [{
+    page: pageIndex, id: field.id, href: links.get(field.id), label: item.name + "." + field.name.replace(/^"|"$/g, ""),
+    signature: field.signature,
+  }] : []))
+));
+---
+
+<div class="api-index" data-api-overview>
+  <ApiFilter {title} total={entries.length} sample={pages[0].sample} overview />
+  <div id="api-groups" class="api-catalog">
+    {pages.map(page => (
+      <Card class="api-module">
+        <a class="api-module-link" href={page.href} data-api-module={page.group}>
+          <span class="api-module-name">{page.title}<Icon name="arrowRight" /></span>
+          <span class="api-module-intro">{page.description}</span>
+        </a>
+        <div class="api-shortcuts" data-pagefind-ignore>
+          {page.quick.map(part => <a href={links.get(part.id)}>{part.name}</a>)}
+        </div>
+        <div class="api-hits" hidden data-pagefind-ignore></div>
+      </Card>
+    ))}
+  </div>
+  <script type="application/json" is:inline data-api-lookup set:html={JSON.stringify(entries).replaceAll("<", "\\u003c")} />
+</div>
+
+<script>
+  import "../../scripts/api-lookup";
+</script>
+
+<style is:global>
+  .sdk-reference .prose:has([data-api-overview]) > h2:first-of-type { margin-block-start: 1.2rem; }
+  .api-catalog { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+  .api-catalog .api-module { margin: 0; }
+  .api-module .card-pane > .lg-content { padding: .95rem clamp(1rem, 2vw, 1.35rem); }
+  .prose .api-module a { text-decoration: none; }
+  .prose .api-module-link { display: block; }
+  .api-module-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    font: var(--fs-ui)/1.55 var(--font-mono);
+    color: var(--accent-text);
+  }
+  .api-module-name .ico { width: 1.15rem; height: 1.15rem; flex: none; }
+  .api-module-intro { display: block; margin-top: .35rem; color: var(--text-2); font-size: var(--fs-ui); line-height: 1.6; }
+  .api-module-link:hover .api-module-name { text-decoration: underline; text-underline-offset: .25em; }
+  .api-catalog :is(.api-shortcuts, .api-hits) {
+    display: flex;
+    gap: .4rem 1rem;
+    flex-wrap: wrap;
+    border-block-start: 1px solid var(--glass-line);
+    margin-block-start: .75rem;
+    padding-block-start: .65rem;
+  }
+  .prose .api-catalog :is(.api-shortcuts, .api-hits) a {
+    font: .87rem/1.6 var(--font-mono);
+    color: var(--secondary-text);
+    padding-block: .18rem;
+  }
+  .prose .api-catalog :is(.api-shortcuts, .api-hits) a:hover { text-decoration: underline; }
+</style>

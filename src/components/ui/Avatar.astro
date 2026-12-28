@@ -1,0 +1,10 @@
+---
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+interface Props { name:string; src?:string; size?:"sm"|"md"|"lg" }
+const {name,src,size="md"}=Astro.props;
+---
+<span role="img" aria-label={name} class="kit-avatar" data-size={size}>
+  <LensGlass inline control class="kit-inline avatar-glass" radius="tool">
+    {src ? <img {src} alt="" /> : <slot>{name.split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase()}</slot>}
+  </LensGlass>
+</span>

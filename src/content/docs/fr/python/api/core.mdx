@@ -1,0 +1,81 @@
+---
+title: "cliff_format"
+description: "Lire et sérialiser les fichiers, vérifier la syntaxe et la sémantique, et éditer les entrées avec les classes de données."
+section: python
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Lecture et écriture
+
+| Appeler | Comportement |
+| --- | --- |
+| `load(path, **limits)` | Lit un fichier UTF-8 et conserve le chemin en `CliffDocument.path`. |
+| `parse(text, *, path=None, ...)` | Construit un modèle à partir de texte. Par défaut à la lecture stricte. Vérifiez sémantique avec `validate_document`. |
+| `parse_tolerant(text, *, path=None, **limits)` | Retourne `(document, corrections)`. Vérifie la sémantique après les réparations par défaut. |
+| `serialize(document, *, style=False, legacy_draft=False)` | Retourne le texte canonique. Préserve la version et les noms par défaut. `style` réécrit les noms. |
+
+En 1.2 bractées littérales ne permettent pas ICU. Sauver un modèle qui viole sa version déclarée peut échouer. Réservez `legacy_draft=True` pour les versions anciennes non vérifiées.
+
+### Limites de ressources
+
+Ces mots-clés s'appliquent dans les deux modes. `max_bytes` compte UTF-8 octets.
+
+| Mot-clé | Par défaut |
+| --- | --- |
+| `max_bytes` | 16 millions d'euros |
+| `max_lines`, `max_entries` | 1,000,000 |
+| `max_line_length`, `max_string_length` | 1,048,576 |
+| `max_group_segments` | 64 |
+| `max_list_items` | 10,000 |
+
+## Diagnostics et exceptions
+
+`validate(text, path=...)` et `validate_document(doc)` retourner `list[ValidationIssue]`. Les deux acceptent `check_width`, `check_layout` et `style`, tous faux par défaut. La vérification de la disposition favorise les erreurs d'appariement aux erreurs. La validation du texte accepte également `tolerant=True`.
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+text = Path("zh-CN/settings.cliff").read_text(encoding="utf-8")
+try:
+    doc, repairs = cf.parse_tolerant(text, on_id_collision="error")
+except cf.CliffValidationError as exc:
+    for issue in exc.issues:
+        print(issue.line, issue.category, issue.message)
+    raise
+except cf.CliffParseError as exc:
+    print(exc.line, exc.text)
+    raise
+
+for repair in repairs:
+    print(repair.line, repair.category, repair.before, repair.after)
+output = cf.serialize(doc)
+issues = cf.validate(output)
+assert all(i.category in cf.ADVISORY_CATEGORIES for i in issues)
+assert cf.serialize(cf.parse(output)) == output
+```
+
+`CliffError` est l'exception de base. `UnsupportedSpecVersion` et `CliffValidationError` proviennent de `CliffParseError`. Défauts de validation `issues` et `corrections`. `parse(..., tolerant=True, corrections=log)` annexe à votre liste. `on_id_collision` par défaut à `"disambiguate"` et ajoute des suffixes numériques sur l'entrée léguée seulement. `check_semantics=False`, valider le modèle réparé séparément.
+
+`ValidationIssue` expose `line`, `text`, `category` et `message`. `ADVISORY_CATEGORIES` ne contient que `warning`, `extension`, `correction` et `style`. Traiter les autres catégories comme des erreurs.
+
+## Modèles et héritage
+
+`Header` stocke la paire de langues, l'espace de noms et le clan. `Group.path` détient le chemin de groupe. `Entry.target is None` indique une traduction absente. `doc.entries()` retourne `(Group, Entry)` paires dans l'ordre du document.
+
+```python
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+for group, entry in doc.entries():
+    key = doc.canonical_id(group, entry)
+    fields = doc.resolve(group, entry)
+    print(key, fields["context"], fields["format"])
+```
+
+Recalculer le contexte hérité, format, type, émotion et largeur avec `doc.resolve` après les modifications. `inspect_identity(text, complete=True)` retourne les lots de conflits et la couverture. `check_rendered_width(limit, outputs, covered=True)` retour `(status, widest_cells)`. Ne réclamer la pleine protection qu'après avoir exercé chaque branche. `outputs=None` indique une cible absente. `None` échantillon est inconnu. `tab_size` pour les onglets.
+
+## Identification et conversion
+
+Utilisation `is_name` et `is_tag` pour la syntaxe, `is_style_identifier` pour nommer le style et `TYPE_TAGS`, `STATUS_TAGS`, `EMOTION_TAGS` et `GLOSSARY_TYPES` pour l'adhésion. Importer les clés avec `normalize_identifier` et `unique_identifier`. `strip_line_terminator` Sépare la ponctuation de la piste. Choisissez la bonne `to_*` et `from_*` couple en [Convertisseurs et CLI](/fr/docs/python/conversion/).

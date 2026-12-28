@@ -1,0 +1,57 @@
+---
+title: "Comparing formats and tests"
+description: "Interpret quality, token counts, field preservation and editing results. Repeat the CLIFF 1.2 comparisons on your own resources."
+section: reference
+order: 32
+updatedAt: 2026-12-28
+---
+
+List the facts that must survive the next edit. A release package may need only translated values. A file returning to a translator also needs keys, context, terminology, review states and message declarations.
+
+## Where does the same scene work best?
+
+The study used six English labels from Blender and Godot. Each of `Add`, `Start`, `Screen`, `Home`, `Delete` and `Left` had two documented uses. Each use was translated into Simplified Chinese, Japanese and German three times under identical instructions. Each layout received 6 × 2 × 3 × 3 = 108 trials.
+
+The CLIFF layouts differed only in the location of `context`. PO included the scene in `#.` and references in `#:`. Every input carried context. Each request contained a single label.
+
+| Layout | Pass / fail / unresolved | Pass rate | Estimated credits per 1,000 |
+| --- | --- | --- | --- |
+| Entry context | 98 / 10 / 0 | 90.74% | 15.92 |
+| Group context | 94 / 14 / 0 | 87.04% | 16.74 |
+| PO comments | 92 / 14 / 2 | 85.19% to 87.04% | 17.21 |
+
+Counting unresolved cases as failures gives the lower bound. Counting them as passes gives the upper bound. Only these 324 trials determine the main comparison. Additional probes were analyzed separately. Initial model reviews hid both scene and format. Only unresolved cases received a second stage with the scene visible. There was no independent human assessment.
+
+- **Quality.** Three of the four net gains over group context came from `Add`. Resampling the six labels 2,000 times gave a central 95% range of 0 to 9.26 percentage points for the difference. Longer batches need separate evaluation.
+- **Cost.** The fixed rates cover cached input, uncached input and output. They exclude review. At uncached input rates all three cost about 43.6 credits. The policy for retained English key names can also change the value ranking.
+
+Filter `comparison.csv` in the [study records](https://github.com/cliff-format/cliff-test/tree/4170079/benchmark/focused-v1.2) to `scope=official`. Aggregate results can be checked there. Replaying individual judgments requires the original local receipts.
+
+## What survives a round trip?
+
+The corpus contains 16 documents and 392 entries. The first two columns count untranslated file tokens under `o200k_base`, excluding instructions. The last two columns report what returned from bilingual files, out of 2,464 shared facts and 20 effective MF1 declarations.
+
+| Export | Stripped | Native context | Facts | MF1 declarations |
+| --- | ---: | ---: | ---: | ---: |
+| CLIFF | 24,198 | 47,375 | 2,464 | 20 |
+| PO | 26,738 | 61,484 | 2,414 | 0 |
+| JSON (plain) | 20,423 | 61,923 | 2,023 | 0 |
+| YAML (CLIFF) | 23,676 | 63,276 | 2,464 | 20 |
+| JSON (CLIFF) | 26,764 | 73,785 | 2,464 | 20 |
+| Fluent | 39,659 | 74,556 | 2,414 | 0 |
+| iOS | 41,028 | 75,925 | 2,414 | 0 |
+| Android | 43,479 | 77,980 | 2,414 | 0 |
+| XLIFF 2.1 | 29,624 | 105,932 | 2,464 | 0 |
+| CSV | 28,684 | 140,469 | 2,464 | 0 |
+
+Preserving pattern text and recovering `format: mf1` are separate checks. Loss in a specific adapter does not establish a limitation of every possible implementation. Plain JSON and the SDK’s full JSON representation use different schemas. The [offline report](https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md) identifies the converters and inputs.
+
+## Repeat the checks on your project
+
+1. Sample real resources with repeated local names, literal braces, dynamic plurals, empty targets, reviewed work and nested groups. Keep an untouched baseline.
+2. Fix the tokenizer and input when measuring file size. For request cost, also fix instructions, batch size, caching, output policy and retries.
+3. Export with the production converter and reopen the result. Match by canonical ID. Compare sources, targets, order, status, original declarations and effective fields. Record renames, losses and uncertain results separately.
+4. Edit one translation and one parent note. Predict which entries should change, then check the affected set. Render messages with real arguments in the intended interface.
+5. Arrange an independent language review. Count meaning errors, terminology disputes, structural failures and untested branches separately.
+
+The [external audit](https://github.com/cliff-format/cliff-test/blob/main/benchmark/external-v1.2/report.md) checked exact text recovery on 28,437 records from ten sources. Offline editing used deterministic operations. Neither result predicts how often a model will return a complete valid document. Check each batch using the [review workflow](/en/docs/translation-workflow/).

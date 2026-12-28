@@ -1,0 +1,92 @@
+---
+title: "Python SDK"
+description: "اقرأ وتحقق من UTF-8 ملفاً مع كليف بيثون 0.2.1 في نص بناء"
+section: python
+order: 21
+updatedAt: 2026-12-28
+---
+
+[تصفّح Python 0.2.1 API](/ar/docs/1.1/python/api/) · [المحولات وواجهة سطر الأوامر](/ar/docs/1.1/python/conversion/)
+
+## التثبيت
+
+استخدم Python 3.11 أو بعد ذلك، تركيب `cliff-python` واستيراد `cliff_format`.
+
+```bash
+python -m pip install cliff-python==0.2.1
+```
+
+## التحقق والقراءة
+
+أنقذوا [بدء ملف سريع](/ar/docs/1.1/getting-started/) as `zh-CN/settings.cliff`- تشغيل هذا النص من جذور المشروع، وقيم النص الأصلي أولاً، بحيث يشير كل تشخيص إلى الخط الصحيح.
+
+```python
+from pathlib import Path
+import cliff_format
+
+path = Path("zh-CN/settings.cliff")
+text = path.read_text(encoding="utf-8")
+issues = list(cliff_format.validate(text))
+for issue in issues:
+    print(path, issue.line, issue.category, issue.message)
+if any(i.category not in cliff_format.ADVISORY_CATEGORIES for i in issues):
+    raise SystemExit(1)
+
+doc = cliff_format.parse(text)
+print(doc.spec_version, doc.header.clan)
+print(doc.groups[0].entries[0].target)
+print(cliff_format.serialize(doc))
+```
+
+يطبع السطران الأولان `1.1 settings` و `分辨率` ويحافظ التسلسل على النسخة المعلن عنها، بالنسبة للدفعة، تضاعف أكثر من `Path("zh-CN").glob("*.cliff")`.
+
+## الواردات والتحول
+
+الفرز الدقيق هو التخلف عن الدفع، فبالنسبة للنص المتولد، حاول `cliff_format.parse(text, tolerant=True)`، أن تعيد النظر في الإصلاحات وتتحقق بدقة من النتيجة المتسلسلة.
+
+YAML يتطلب تبعية اختيارية.
+
+```bash
+python -m pip install "cliff-python[converters]==0.2.1"
+```
+
+## مراجعة حسابات دليل محلي
+
+ضع [ملف العينة](/ar/docs/1.1/getting-started/) في `zh-CN` وهرب `python audit.py`- يجهز السيناريو الملفات في ترتيب الأسماء الملفية ويجمع القضايا عبر الملفات القابلة للقراءة، ويشترط هذا المشروع أن يكون لدى كل مدخل ترجمة وأن ينتقل إلى ما بعد ذلك. `initial` قبل الإفراج.
+
+```python title="audit.py"
+from pathlib import Path
+import cliff_format as cf
+
+files = sorted(Path("zh-CN").glob("*.cliff"))
+if not files:
+    raise SystemExit("No CLIFF files in zh-CN")
+
+failed = False
+for file in files:
+    text = file.read_bytes().decode("utf-8")
+    issues = cf.validate(text, path=str(file), check_layout=True)
+    for issue in issues:
+        print(file, issue.line, issue.category, issue.message)
+    if any(i.category not in cf.ADVISORY_CATEGORIES for i in issues):
+        failed = True
+        continue
+
+    doc = cf.parse(text, path=str(file))
+    if doc.spec_version != "1.1":
+        print(file, "Unexpected version", doc.spec_version)
+        failed = True
+        continue
+    for group, item in doc.entries():
+        key = doc.canonical_id(group, item)
+        print(key, item.status, item.target)
+        if item.target is None or item.status == "initial":
+            failed = True
+
+if failed:
+    raise SystemExit(1)
+```
+
+`demo.settings.video.resolution final 分辨率` - إزالة هذا الهدف ووضع الولاية عليه إلى `initial` - لا يزال ملف العمل قابلا للتجزئة، ولكن هذا النص يخرج بالرمز 1 - يميز الاختبار `is None` قيمة غيابية عن سلسلة فارغة مزودة صراحة.
+
+للقراءة، وفحص المسار و UTF-8 الترميز `rglob` (أ) جمع التشخيصات قبل التحقيق في الملفات الفاشلة باستخدام اللغة. [الاستثناءات والحدود](/ar/docs/1.1/python/api/).

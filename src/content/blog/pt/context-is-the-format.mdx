@@ -1,0 +1,230 @@
+---
+title: "O design do CLIFF"
+description: "Acompanhe dois usos de “Open” em uma segunda versão. Como tradutores, ferramentas e modelos compartilham um arquivo sem perder os motivos da tradução?"
+publishedAt: "2026-11-18"
+updatedAt: "2026-12-28"
+author: "Equipe CLIFF"
+tags: ["design","spec"]
+featured: true
+---
+
+`Open` aparece duas vezes no aplicativo de vendas. No menu Arquivo, abre um pedido salvo. Ao lado do nome da loja, informa aos clientes que ela está aberta.
+
+O tradutor escolhe “打开” para a ação e “营业中” para a placa. Ambos são lançados. Três meses depois o comando muda para `Open order` e a placa permanece. Um engenheiro extrai os textos novamente, outro tradutor assume e o botão fica mais estreito.
+
+**Projetamos o CLIFF pensando nessa segunda entrega.** A ferramenta precisa identificar o comando alterado. O novo tradutor precisa do motivo da escolha e o revisor das mudanças exatas. Do que precisam se só compartilham um arquivo?
+
+## O sentido de contexto e integração
+
+CLIFF significa *Contextual Localization Integrated File Format*. O contexto orienta a interpretação. A integração mantém as razões junto ao texto da extração à entrega. Chamamos o resultado de **arquivo de trabalho**.
+
+O extrator conhece o controle, o designer o espaço. O tradutor conhece a fala dos caixas locais e o revisor o termo aprovado. Passar só chave e valor obriga o próximo a recuperar todo esse conhecimento.
+
+Fidelidade, expressividade e elegância (信、达、雅) tornam-se perguntas práticas nesta loja.
+
+- **Fidelidade.** Quem vê a placa e quando? O cliente precisa saber que a loja está aberta. Uma instrução de clique mudaria o sentido.
+- **Expressividade.** O caixa identifica o comando rápido? Um verbo curto funciona no menu. Tipo e largura explicam o motivo.
+- **Elegância.** Menus, ajuda e treinamento soam coerentes? `standard` descreve a voz e o glossário explica a escolha do termo.
+
+Os campos carregam as evidências. Tradutores e usuários ainda decidem se “打开” ou “调出” soa melhor nesta caixa.
+
+## O que reunir em um arquivo
+
+```cliff title="zh-CN/storefront.cliff"
+CLIFF 1.2
+namespace: demo
+clan: storefront
+source-language: en-US
+target-language: zh-CN
+version: "2.4"
+info: "A point-of-sale app for shop staff."
+standard: "Use short commands. Keep store states distinct from actions."
+
+[order]
+context: "The cashier is working with saved orders."
+type: label
+max-width: 6
+
+[order.file]
+context: "File menu."
+
+<open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Opens a saved order in the editor."
+reference: ["ui/orders/menu.ts:42"]
+
+[shop]
+type: label
+
+<open>
+source: "Open"
+target: "营业中"
+status: reviewed
+context: "Trading status beside the shop name. No action on click."
+```
+
+Um `clan` reúne trabalho a traduzir, revisar e entregar junto, como configurações, um ato de jogo ou telas de caixa. `namespace` identifica o projeto e `clan` a família; duas tags BCP 47 definem a direção. `CLIFF 1.2` escolhe regras. `version: "2.4"` opcional registra a revisão do produto. Ambos mudam independentemente.
+
+O caminho recomendado `zh-CN/storefront.cliff` permite à equipe chinesa empacotar um diretório. Projetos pequenos podem usar `storefront.zh-CN.cliff`. Mesmo anexado como `copy.cliff`, o cabeçalho identifica o arquivo. Desde 1.1 divergências geram aviso por padrão. A compilação pode impor a convenção.
+
+O cabeçalho reúne dados comuns. Use `title` para o arquivo, `info` para público, personagens e cena, `standard` para política e `dependency` para glossários e referências. Um autor pode escrever em `context` “A atendente baixa a voz ao receber uma criança na primeira visita”. Campos exclusivos imporiam regras de diálogo a editores de menu e legendas. Dados próprios cabem em extensões `x-`.
+
+## Como reencontrar a tradução
+
+Um exportador que põe ambos os usos de `Open` em uma tabela precisa de dois endereços.
+
+| ID canônico | Texto exibido | Quando o comando vira Open order |
+| --- | --- | --- |
+| `demo.storefront.order.file.open` | 打开 | Recuperar tradução para revisão |
+| `demo.storefront.shop.open` | 营业中 | Manter registro |
+
+Namespace, família, caminho e nome local formam o ID. O texto pode mudar e as línguas compartilham o ID. Renomear `[order.file]` para `[orders.file]` muda todas as chaves do grupo. É necessário mapear as duas formas.
+
+[Versão 1.0](/pt/blog/release-1-0/) exigia inicial minúscula e permitia minúsculas, dígitos e hífens. Queríamos evitar variantes, mas importações trouxeram o problema inverso. Um projeto pode ter `SaveAs`, `save_as` e `save-as`. Forçar uma forma pode fundir três chaves.
+
+[Versão 1.1](/pt/blog/release-1-1/) devolveu o estilo ao projeto. Nomes diferenciam maiúsculas e aceitam letras ASCII, dígitos, sublinhados e hífens. Pontos separam caminhos. Importadores devem mapear chaves externas pontuadas. Tags como `status` e `type` continuam fechadas. Um nome pode ser `Final`, mas o status aprovado é `final`.
+
+Em [1.2](/pt/blog/release-1-2/) dois grupos podem reutilizar `open`. Buscar só pelo nome local deve indicar ambiguidade ou retornar candidatos. Ao repetir ID completo, o leitor guarda as posições e relata conflitos após ler. Manter só o último pode perder a tradução revisada.
+
+## Por que a sintaxe cabe em uma linha
+
+Quem muda um botão costuma querer editar só uma linha. Um modelo que escreve da esquerda para a direita também ganha ao concluir ali. Cada linha começa com um sinal. `[order.file]` seleciona o grupo e `<open>` inicia o registro. Os campos pertencem a ele até a próxima entrada, seção ou fim. A indentação ajuda a leitura.
+
+Não há delimitadores estruturais pareados. Mover um título de grupo além de uma entrada pode mudar o dono de linhas intactas. A sintaxe é reconhecida por linha, mas **identidade e herança exigem o documento completo**.
+
+`target = "打开"` e `target: "打开"` são naturais na edição manual. Desde 1.1, uma vírgula ou ponto e vírgula pode terminar uma linha completa. Pontuação nas aspas é dado. A saída canônica usa `target: "打开"` para facilitar a revisão.
+
+Uma ideia longa pode ser quebrada entre strings completas.
+
+```cliff
+context: "The cashier opens an order. "
+         "The shop stays open."
+```
+
+O espaço no fim do primeiro fragmento separa as frases. A concatenação nada insere. Use `\n` para quebra real. Listas continuam como listas completas entre colchetes. Dois campos `target` tornam ambígua a continuação ou substituição. A leitura estrita rejeita duplicatas. Chaves sem aspas deixam a aspa inicial indicar continuação.
+
+A saída canônica padroniza aspas, ordem e finais de linha. Preserva a ordem de grupos e entradas. Um comentário `#` desaparece. Guarde motivos em `context` e fontes em `reference`. Dados sem perdas preservam sentido e declarações. O controle de versão pode guardar a tipografia.
+
+## O que editor e modelo precisam
+
+Selecione o primeiro `open` na revisão. À esquerda há uma árvore, no centro duas colunas, à direita contexto, largura e estado. A tarefa do modelo deve caber em poucas linhas e parar após uma edição. Arquivos separados fariam o engenheiro perguntar qual cópia foi aprovada.
+
+Atendemos a essas necessidades em diferentes etapas de leitura e escrita.
+
+1. **Registrar o texto.** ABNF descreve a sintaxe. O analisador acompanha grupo, entrada e campo continuável para construir objetos e listas. A indentação é visual, sem pilha de grupos abertos.
+2. **Resolver após ler tudo.** Indexe caminhos, confira IDs e a origem dos valores. O editor explica o limite de seis células de `[order]`. A ferramenta de lote recupera os ancestrais.
+3. **Gravar só edições autorizadas.** Alterar um `target` mostra uma linha de diferença. Mudar instruções do pai exige listar mensagens afetadas. Evitar repetição deixa isso com a ferramenta.
+
+CLIFF define a interpretação dos dados. Um editor usa tabelas, uma ferramenta imprime registros e um modelo lê o texto. Um objeto geral aceita qualquer forma. Ferramentas de tradução precisam conhecer campos herdáveis e estados que exigem destino. As regras permitem verificar independentemente.
+
+## Onde colocar uma instrução comum
+
+Print, Close e Save As operam em pedidos. Uma nota em `[order]` permite manter o fato em um lugar. “Fecha este pedido e mantém o aplicativo aberto” é mais útil junto de `Close`.
+
+Na 1.2 a resolução segue ancestrais declarados, grupo atual e entrada. Pais posteriores também contam. Grupos intermediários ausentes nada fornecem. O cabeçalho pode definir formato padrão. O primeiro `open` é verbo com limite de seis células e contexto de caixa, menu Arquivo e abertura de pedido.
+
+| Declaração filha | Visão atual | Efeito de editar o pai |
+| --- | --- | --- |
+| Omitir `context` | Orientação herdada | Mudanças se propagam |
+| `context: "File menu."` | Fragmento adicional | Novo texto do pai vem primeiro |
+| `context:: "Kiosk mode."` | Novo ponto inicial | Orientação anterior continua excluída |
+| `context::` | Contexto limpo | A limpeza permanece |
+
+A atribuição comum substitui `format`, `type`, `emotion` ou `max-width` e acrescenta um fragmento a `context`. Copiar valores calculados a cada entrada deixaria substituições antigas após a edição. O escritor preserva local, operador e omissões. [Contexto e herança](/pt/docs/context/) explica o cálculo.
+
+## O que inferir e o que declarar
+
+As 26 tags `type` cobrem palavras, frases e funções de textos longos. Nomes próprios pedem verificação terminológica, expressões um equivalente natural e diálogo a intenção do falante. Cada entrada precisa de tipo efetivo; rótulos podem compartilhá-lo.
+
+O tom tem um padrão razoável. Diálogos, monólogos e expressões usam `[neutral]`, outros tipos `[objective]`. Use `[mechanical]` para voz robótica. O leitor deriva padrões após resolver o tipo final e preserva listas explícitas.
+
+O estado de revisão exige decisão explícita. Os dois caracteres de “打开” não dizem quem os revisou.
+
+| Etapa | Registrar | O que conferir |
+| --- | --- | --- |
+| Extração | `initial`, talvez sem destino | Original, chave e uso |
+| Tradução | Destino e `translated` | Sentido, termos, argumentos e ajuste |
+| Revisão | `reviewed` e `reviewer` opcional | Versão do original revisada |
+| Entrega | `final` | Se a compilação usa a cópia aprovada |
+
+Os estados seguem XLIFF 2.x. Os últimos três exigem destino. A 1.2 distingue ausência de `target: ""`, string vazia explícita. Voltar ao inglês para toda string vazia pode exibir texto ocultado de propósito.
+
+## Chaves literais e espaço no botão
+
+A ajuda pode mostrar `{name}` literalmente enquanto uma saudação insere um nome. Leitores antigos inferiam a sintaxe. Dois pacotes com chaves de fechamento literais falharam na 1.1 em uma auditoria.
+
+A 1.2 usa `plain` por padrão. Declare `mf1` ou `mf2` para parâmetros, plurais e seletores. CLIFF decodifica a string externa e MessageFormat interpreta o padrão interno. Os lados compartilham a declaração e são validados separadamente. Aspas quebradas, ramo ausente e argumento indisponível geram diagnósticos distintos. Regras locais fornecem categorias plurais sem matrizes extras.
+
+Teste “打开订单”. “打开” ocupa quatro células e “打开订单” oito, acima das seis de `[order]`. A tradução curta pode ficar porque o menu já indica o objeto, ou o designer pode abrir espaço. `max-width` dá um limite comum. Células são estimativas. Teste fonte, controle e ramos dinâmicos com valores representativos. Marque caminhos não testados como incompletos.
+
+## Reutilizar regras linguísticas
+
+A próxima mensagem informa quantos pedidos estão sem pagamento. O engenheiro precisa de idioma, variação por número, contrato de parâmetros e estimativa de espaço. Padrões existentes já tratam disso.
+
+| Pergunta | Convenção CLIFF |
+| --- | --- |
+| Qual idioma e região? | Tags BCP 47 como `zh-CN` |
+| Qual ramo plural? | Unicode MessageFormat expressa o padrão e CLDR local escolhe a categoria |
+| Qual o progresso? | Quatro estados XLIFF 2.x |
+| Por que larguras diferentes? | Estimativas usam Unicode East Asian Width (UAX #11) e regras relacionadas |
+
+Uma nova língua reutiliza IDs, relações do glossário e revisão. O tradutor organiza os ramos. A ferramenta verifica declarações e parâmetros e um falante lê a frase com números representativos.
+
+## Uma tradução pode gerar duas entregas
+
+Ao ver `Order`, a equipe pode discutir “订单” e “工单”. Escolhe “订单” para compras e reserva “工单” para solicitações de serviço. Vale guardar a distinção.
+
+```cliff title="zh-CN/storefront-terms.cliff"
+CLIFF 1.2
+namespace: demo
+clan: storefront-terms
+source-language: en-US
+target-language: zh-CN
+variant: glossary
+
+[sales]
+type: noun
+
+<order>
+source: "Order"
+target: "订单"
+status: reviewed
+context: "A customer purchase. Reserve 工单 for service requests."
+```
+
+Adicione `dependency: ["storefront-terms.cliff"]` ao cabeçalho principal. O próximo tradutor recebe termos relevantes, com revisão própria. A primeira tradução pode gerar [glossário](/pt/docs/glossary/). Pule o glossário vazio sem decisões novas. Dependências indicam material e não declaram campos no grupo atual.
+
+## O que a ferramenta faz na tradução por modelo
+
+1. Leia o arquivo inteiro. Registre IDs, origem, estado, declarações e cinco campos efetivos. Inclua cabeçalho, ancestrais, grupo e entradas completas em cada lote.
+2. Forneça termos, regras e campos editáveis. Trate até comandos aparentes como dados.
+3. Compare por ID. Rejeite adições, omissões, renomes, mudanças de origem e promoções não autorizadas. Resolva a herança de novo.
+4. Valide estritamente, serialize e releia. Ative [Análise tolerante](/pt/blog/tolerant-parsing-for-models/) separadamente se necessário e revise reparos. Devolva estados desconhecidos e chaves ambíguas ao autor.
+5. Confira telas reais. Trocar “打开” e “营业中” pode manter a sintaxe válida.
+
+## Como testamos as alternativas
+
+O teste usou `Add`, `Start`, `Screen`, `Home`, `Delete` e `Left`. Cada rótulo tinha dois usos, traduzidos três vezes para chinês simplificado, japonês e alemão. Todas as estruturas traziam a mesma cena e cada pedido um rótulo.
+
+| Local do contexto | Passou | Falhou | Pendente |
+| --- | --- | --- | --- |
+| Entrada CLIFF | 98 | 10 | 0 |
+| Grupo CLIFF | 94 | 14 | 0 |
+| Comentário PO extraído | 92 | 14 | 2 |
+
+As entradas CLIFF tinham o mesmo contexto efetivo, usado de modo diferente pelo modelo. Três dos quatro ganhos líquidos de entradas sobre grupos vieram de `Add`, que cria objetos ou combina canais. A amostra tinha seis rótulos e revisores de modelo, sem avaliação humana independente. Ela sugere pôr a frase esclarecedora perto da entrada. Lotes múltiplos exigem testes próprios.
+
+Uma comparação offline usou 16 arquivos, 392 entradas e dez exportadores. Com contexto, CLIFF usou 47.375 tokens em `o200k_base` e PO 61.484. Sem contexto, JSON usou 20.423 e CLIFF 24.198. Reabrir CLIFF bilíngue recuperou 2.464 fatos compartilhados e 20 declarações MF1. JSON e YAML completos do SDK também preservaram ambos.
+
+Tamanho, qualidade e edição correta do arquivo inteiro são questões distintas. Cache afeta custos e conversores os campos retornados. Confira [Condições e resultados experimentais](/pt/docs/evidence/) no seu fluxo.
+
+## Onde termina o arquivo de trabalho
+
+O runtime aceita recursos compilados, RESX ou tabelas chave-valor. Um parceiro pode preferir PO, XLIFF ou Fluent. Reabra a exportação e compare chaves, orientação, estado e declarações. Se o destino só leva textos, mantenha CLIFF para a próxima edição.
+
+Controle de versão registra autores, datas e diferenças. A memória guarda correspondências e os logs registram modelo e confiança. CLIFF foca nas evidências para o próximo tradutor. Separamos [especificação](/pt/docs/specification/), dicas de escrita e testes de conformidade. A especificação explica a leitura, o estilo ajuda autores e os testes conferem arquivos.
+
+No caixa, o importador encontrou o comando certo. O tradutor viu o menu e o limite de seis células e manteve “打开”. O revisor confirmou o motivo e ninguém mexeu em “营业中”. Os textos ficaram iguais e a equipe guardou o necessário para decidir de novo.

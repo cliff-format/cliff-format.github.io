@@ -1,0 +1,27 @@
+---
+title: "JavaScript API リファレンス"
+description: "コア、i18n、React、JSON、トランスレート、Viteの@cliff-format 0.3.0エクスポート、タイプ、デフォルト、エラーを表示します。"
+section: javascript
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+パッケージで関数、タイプ、定数をブラウズします。 始めるには、 [ファイルを読み込む](/ja/docs/javascript/).
+
+## API インデックス
+
+<ApiOverview />
+
+## タスクの戻り値を選択してください
+
+| タスク | APIと通訳 |
+| --- | --- |
+| エディタラインの注釈 |[`validate`](/ja/docs/javascript/api/core/validate/) 問題を返します。 元のテキストにそれらを検索し、アドバイザリーを保持します |
+| チェックされた入力を読んで下さい |[`parse`](/ja/docs/javascript/api/core/parse/) ドキュメントをビルドします。 編集後にモデルを検証します。 |
+| インポート修理のレビュー |[`parseTolerant`](/ja/docs/javascript/api/core/parseTolerant/) モデルと修正を返します。 例外の診断を調べる |
+| ローカルのレンダリングと検査 |[`createI18n`](/ja/docs/javascript/api/i18n/createI18n/) インスタンスを作成します。 ローカルキーをスコープ化し、クエリのロケールを指定します。 |
+| 交換編集可能な構造 |[`toCliJson`](/ja/docs/javascript/api/json/toCliJson/) オブジェクトを生成します。下流キー値ビューにフラット出力を使用します。 |
+
+`@cliff-format/i18n/lite` は主要なランタイム インターフェイスを共有します。 `createI18n` は軽量のフォーマッタを選びます。 主要な記入項目から `createFullIcu` を輸入して下さい。 React 結合は `@cliff-format/i18n/react` を使用します。 パーシングの限界を `maxDiagnostics` から別に構成して、保持されたランタイムの診断を妨げます。

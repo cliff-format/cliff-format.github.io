@@ -1,0 +1,22 @@
+---
+title: "@cliff-format/translate"
+description: "翻訳クライアントの作成、バッチ処理、返された変更と診断の検査。"
+section: javascript
+order: 35
+updatedAt: 2026-12-28
+---
+
+## クライアントとバッチオプション
+
+`createDeepSeekClient` は `complete(messages, options)` を提供します。 `createDeepSeekTranslator` は `translate` と `translateDocument` を加え、 `Promise<TranslationResult>` を返します。 プレビュー メッセージ `buildTranslationMessages` または既存のクライアントを `translateWithClient` に渡します。
+
+| オプション | デフォルト |
+| --- | --- |
+| `baseUrl`, `endpointPath` | `https://api.deepseek.com`, `/chat/completions` |
+| `model`, `thinking` | `deepseek-flash`, `"off"` |
+| `temperature`, `topP`, `maxTokens` | 1.3, 1, 8192 |
+| `timeoutMs`, `maxRetries`, `retryDelayMs` | 180000, 2, 1000 |
+| `overwrite`, `status` | `"initial"`, `"translated"` |
+| `batchSize`, `maxRepairAttempts` | 100, 1 |
+
+`apiKey` または認可ヘッダーをサーバー クライアントに渡します。 `overwrite: "none"` はエントリを選択しません。 `instructions`、`glossary`、`targetLanguage`、`signal`、`onProgress` を必要に応じて供給します。 `cliff` を保存する前に `untranslated`、`structuralChanges`、`issues`、`corrections` をチェックします。 構成と HTTP の失敗は `DeepSeekConfigError` と `DeepSeekHttpError` を上げます。 無効な応答は `TranslationParseError` または `TranslationValidationError` を上げます。

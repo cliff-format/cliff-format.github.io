@@ -1,0 +1,80 @@
+---
+title: "cliff_format"
+description: "Leia e serialize arquivos, verifique sintaxe e semântica e edite entradas com classes de dados."
+section: python
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Leitura e escrita
+
+| Chamada | Comportamento |
+| --- | --- |
+| `load(path, **limits)` | Lê um arquivo UTF-8 e mantém o caminho em `CliffDocument.path`. |
+| `parse(text, *, path=None, ...)` | Compila um modelo do texto. O padrão é a leitura rigorosa. Verifique a semântica com `validate_document`. |
+| `parse_tolerant(text, *, path=None, **limits)` | Retorna `(document, corrections)`. Verifica a semântica após reparos por padrão. |
+| `serialize(document, *, style=False)` | Retorna o texto canônico. Preserva a versão e os nomes por padrão. `style` reescreve os nomes. |
+
+`CANONICAL_VERSION` é `"1.1"`. Arquivos 1.0 analisados mantêm sua declaração. Cada lado da mensagem é interpretado separadamente e grupos pontilhados são independentes.
+
+### Limites de recursos
+
+Estas palavras-chave aplicam- se em ambos os modos. `max_bytes` conta UTF-8 bytes. Os comprimentos de linha e de cadeia contam caracteres.
+
+| Palavra- chave | Predefinição |
+| --- | --- |
+| `max_bytes` | 16 MiB |
+| `max_lines`, `max_entries` | 1,000,000 |
+| `max_line_length`, `max_string_length` | 1,048,576 |
+| `max_group_segments` | 64 |
+| `max_list_items` | 10,000 |
+
+## Diagnósticos e exceções
+
+`validate(text, path=...)` e `validate_document(doc)` retornam `list[ValidationIssue]`. Ambos aceitam `check_width`, `check_layout` e `style`, todos falsos por padrão. A verificação de layout promove descompassos com erros. A validação de texto também aceita `tolerant=True`.
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+text = Path("zh-CN/settings.cliff").read_text(encoding="utf-8")
+try:
+    doc, repairs = cf.parse_tolerant(text, on_id_collision="error")
+except cf.CliffValidationError as exc:
+    for issue in exc.issues:
+        print(issue.line, issue.category, issue.message)
+    raise
+except cf.CliffParseError as exc:
+    print(exc.line, exc.text)
+    raise
+
+for repair in repairs:
+    print(repair.line, repair.category, repair.before, repair.after)
+output = cf.serialize(doc)
+issues = cf.validate(output)
+assert all(i.category in cf.ADVISORY_CATEGORIES for i in issues)
+assert cf.serialize(cf.parse(output)) == output
+```
+
+`CliffError` é a exceção base. `UnsupportedSpecVersion` e `CliffValidationError` derivam de `CliffParseError`. Falhas de validação carregam `issues` e `corrections`. `parse(..., tolerant=True, corrections=log)` anexos à sua lista. `on_id_collision` predefinições a `"disambiguate"` e adiciona sufixos numéricos. Se você definir `check_semantics=False`, validar o modelo reparado separadamente.
+
+`ValidationIssue` expõe `line`, `text`, `category` e `message`. `ADVISORY_CATEGORIES` contém apenas `warning`, `extension`, `correction` e `style`. Tratar outras categorias como erros.
+
+## Modelos e herança
+
+`Header` armazena o par de idioma, namespace e clã. `Group.path` mantém o caminho do grupo. `Entry.target is None` denota uma tradução ausente. `doc.entries()` retorna `(Group, Entry)` pares em ordem de documento.
+
+```python
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+for group, entry in doc.entries():
+    key = doc.canonical_id(group, entry)
+    print(key, cf.effective_type(entry, group), cf.effective_context(entry, group))
+```
+
+`effective_type`, `effective_emotion`, `effective_context` e `effective_max_width` combinam o grupo atual com uma entrada. Verifique a chave completa antes de mesclar traduções.
+
+## Identificadores e conversão
+
+Utilização `is_name` e `is_tag` para a sintaxe, `is_style_identifier` para o estilo de nomeação e `TYPE_TAGS`, `STATUS_TAGS`, `EMOTION_TAGS` e `GLOSSARY_TYPES` para a associação. Importar chaves com `normalize_identifier` e `unique_identifier`. `strip_line_terminator` separa a pontuação que se segue. Escolha a direita `to_*` e `from_*` par em [Conversores e CLI](/pt/docs/1.1/python/conversion/).

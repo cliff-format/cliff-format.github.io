@@ -1,0 +1,27 @@
+---
+title: "API-Referenz für JavaScript"
+description: "Schauen Sie sich @cliff-Format 0.3.0 Exporte, Typen, Standardwerte und Fehler für Core, i18n, React, JSON, translate und Vite an."
+section: javascript
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Funktionen, Typen und Konstanten nach Paketen durchsuchen. [Lesen Sie eine Datei](/de/docs/javascript/).
+
+## API Index
+
+<ApiOverview />
+
+## Wählen Sie einen Rückgabewert für die Aufgabe
+
+| Aufgabe | API und Interpretation |
+| --- | --- |
+| Annotate Editor Zeilen |[`validate`](/de/docs/javascript/api/core/validate/) Rückgabeprobleme. Suchen Sie sie im Originaltext und behalten Sie die Hinweise bei |
+| Geprüfte Eingabedaten lesen |[`parse`](/de/docs/javascript/api/core/parse/) Erstellt das Dokument. Validieren Sie das Modell nach dem Bearbeiten |
+| Überprüfung von Importreparaturen |[`parseTolerant`](/de/docs/javascript/api/core/parseTolerant/) Gibt ein Modell und Korrekturen zurück, auch die Diagnose von Ausnahmen prüfen |
+| Rendern und inspizieren Sie ein Locale |[`createI18n`](/de/docs/javascript/api/i18n/createI18n/) Erzeugt die Instanz. Erfassen Sie lokale Schlüssel und geben Sie die Abfrage-Locale an. |
+| Exchange Editable Struktur |[`toCliJson`](/de/docs/javascript/api/json/toCliJson/) Erzeugt ein Objekt. Verwenden Sie Flat Output für eine nachgelagerte Key-Value-Ansicht |
+
+`@cliff-format/i18n/lite` teilt sich die Hauptlaufzeitschnittstelle. Seine `createI18n` wählt den leichtgewichtigen Formatierer aus. Importieren `createFullIcu` aus dem Haupteintrag. React Bindungen verwenden `@cliff-format/i18n/react`. Konfigurieren Sie die Parsing-Grenzen getrennt von `maxDiagnostics`, was die beibehaltene Laufzeitdiagnostik begrenzt.

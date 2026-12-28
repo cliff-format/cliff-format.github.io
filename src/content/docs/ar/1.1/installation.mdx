@@ -1,0 +1,84 @@
+---
+title: "التثبيت والأدوات"
+description: "اختر SDK ونظّم مواردك اللغوية"
+section: start
+order: 2
+updatedAt: 2026-12-28
+---
+
+## اختيار التنفيذ
+
+| SDK | التثبيت | الأفضل |
+| --- | --- | --- |
+|[JavaScript](/ar/docs/1.1/javascript/)| `pnpm add @cliff-format/core@0.2.1` | التطبيقات وVite والتحقق |
+|[Python](/ar/docs/1.1/python/)| `python -m pip install cliff-python==0.2.1` | مخطوطات البناء والمحولات |
+|[.NET](/ar/docs/1.1/dotnet/)| `dotnet add package CliffFormat --version 1.2.0` | ‏C# وRESX وMSBuild |
+
+## JavaScript طردا
+
+اختر مدير الطرد الخاص بك وإدارة القيادة في دليل المشروع.
+
+```bash group="Package manager" tab="pnpm"
+pnpm add @cliff-format/core@0.2.1
+```
+
+```bash group="Package manager" tab="npm"
+npm install @cliff-format/core@0.2.1
+```
+
+```bash group="Package manager" tab="Yarn"
+yarn add @cliff-format/core@0.2.1
+```
+
+ويوفِّر الشركة صالون ومصدِّق ومصفِّح متسلسل. () يضاف `@cliff-format/i18n` للرسائل غير المتكررة و`@cliff-format/json` ICU للتحول إلى JSON، أو `@cliff-format/translate` للترجمة إلى جانب الخادم، وتحتاج أدوات البناء إلى Node.js 22 أو بعد ذلك.
+
+## مخطط المشروع
+
+```filetree title="Language resources"
+locales/
+  zh-CN/  # Simplified Chinese
+    settings.cliff
+    terms.cliff
+  en-US/  # US English
+    settings.cliff
+    terms.cliff
+```
+
+استخدام ملف واحد لكل لغة مستهدفة وملف واحد لكل عشيرة، ويمكن أن تستخدم مشاريع أصغر حجما `settings.zh-CN.cliff`. ويحتاج المخططان إلى إعلانات لغوية صريحة داخل الملف.
+
+## موارد استيراد مع Vite
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+البلوغ يجمع الوثائق في `virtual:cliff` ويولد أنواعاً لتحديد هوية الدخول، ويستخدم هذا الموقع هذه الموارد لضوابطه. [المواصفات](/ar/docs/1.1/specification/) من أجل متطلبات الملفات
+
+## الحشد حسب اللغة
+
+| التعليم | أدلة التكامل | API مرجعا |
+| --- | --- | --- |
+|[JavaScript](/ar/docs/1.1/javascript/)|[المتصفحات وVite وReact](/ar/docs/1.1/javascript/web/) · [JSON وترجمة دفعة](/ar/docs/1.1/javascript/tools/)|[JavaScript 0.2.1](/ar/docs/1.1/javascript/api/)|
+|[Python](/ar/docs/1.1/python/)|[المحولات وواجهة سطر الأوامر](/ar/docs/1.1/python/conversion/)|[Python 0.2.1](/ar/docs/1.1/python/api/)|
+|[.NET](/ar/docs/1.1/dotnet/)|[وقت العمل والكتالوجات](/ar/docs/1.1/dotnet/runtime/) · [RESX ومحولات](/ar/docs/1.1/dotnet/conversion/) · [التشييد وتوليد الرموز](/ar/docs/1.1/dotnet/build/)|[.NET 1.2.0](/ar/docs/1.1/dotnet/api/)|
+
+## التحقق من نفس الملف عبر الأدوات
+
+أنقذوا [ابدأوا](/ar/docs/1.1/getting-started/) ملف `zh-CN/settings.cliff`اقرأه في المحطة مع SDK ثم احمل نفس الملف من خلال التطبيق أو بناء البلوغين `demo.settings.video.resolution` إلى “分辨率”.
+
+| الرمز | الشيكات الأولى |
+| --- | --- |
+| الملف المفقود في المحطة | تحقق من دليل العمل، القضية، التمديد `.cliff`، تبدأ المسارات في العينة في دليل العمل |
+| Vite لا يمكن العثور على `virtual:cliff` | التأكيد على أن الوصية النشطة تشمل `cliff()`، واستعادة Vite، والتحقق من استخدامات الجذر `dirs` |
+| المحرر لا يقدم أي مفاتيح | تشغيل الخادم أو بناء مرة واحدة. `.d.ts` ينتمي إلى TypeScript المشروع |
+| `cliff-format` حجج غير متوقعة | Python و .NET كلاهما يقدمان هذه القيادة تحقق من `cliff-format --help` بيئة نشطة |
+| إعلان غير مدعوم | تحقق من الرزمة ونسخ الملفات بشكل منفصل، رفع القارئ أولاً وحافظ على الإعلان الأصلي |
+
+## جعل البناء قابلاً للاستنساخ
+
+:: إصدارات التبعية للسجلات وملفات القفل في مراقبة النسخ - تثمّن مدخلات المجموعة المحلية - تثمّن النسخ الأصلية قبل توليد الموارد والمواقع التي تولّد ملفات خارج شجرة المدخلات، وعند رفع مستوى مجموعة من المواد، تقارن النواتج الكانتونية، والهويات، والترجمة المختارة قبل النشر.

@@ -1,0 +1,77 @@
+---
+title: "CLIFF 1.2 est disponible"
+description: "Déclarez la syntaxe, héritez du contexte par les chemins et vérifiez les identifiants du document. Examinez trois changements avant la migration."
+publishedAt: "2026-12-25"
+updatedAt: "2026-12-28"
+author: "Équipe CLIFF"
+tags: ["release","spec","icu"]
+---
+
+Un réglage demande de saisir `{name}`. Un salut à l’écran remplace `{name}` par un nom réel. Comment le formateur les distingue-t-il ? En 1.2, l’auteur déclare la différence.
+
+## Lever l’ambiguïté des accolades
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[profile]
+context: "Account profile."
+type: prompt
+
+<example>
+source: "Type {name} here."
+target: "在这里输入 {name}。"
+status: reviewed
+
+[profile.preview]
+context: "Preview after signing in."
+
+<greeting>
+format: mf1
+source: "Hello, {name}!"
+target: "你好，{name}！"
+status: translated
+```
+
+`example` utilise `plain` par défaut, donc l’utilisateur voit `{name}`. `greeting` déclare `mf1` et affiche « 你好，小林！ » pour 小林. Source et cible partagent un format et sont vérifiées séparément. Utilisez `mf2` pour MessageFormat 2.
+
+## Hériter du contexte le long du chemin
+
+`profile.preview` hérite de `type: prompt` depuis `profile`. Les notes donnent « Account profile. Preview after signing in. ». Le résultat reste identique si l’ancêtre est déclaré plus tard.
+
+Pour un aperçu autonome, écrivez `context:: "Public preview."` pour remplacer les notes héritées. `context::` seul les efface. Seuls les ancêtres déclarés fournissent des valeurs.
+
+## Identifiants canoniques et cibles vides
+
+Chaque groupe peut définir `<title>`. Un identifiant canonique répété exige un diagnostic indiquant les conflits. L’outil ne peut renommer la seconde occurrence. `target: ""` demande explicitement une chaîne vide. Une cible omise est absente.
+
+## Migrer un écran deux fois
+
+Supposons que les consignes de `[profile]` visaient le formulaire du compte. Les visiteurs ouvrent aussi l’aperçu et « Account profile. » peut induire un mauvais public. En 1.1, ces groupes étaient indépendants. Notez leur rôle avant de vérifier ce qui est transmis.
+
+| Comportement à conserver | Après modification de la seule version | Expression en 1.2 |
+| --- | --- | --- |
+| Afficher `{name}` littéralement dans un tutoriel | Le défaut affiche du texte brut | Gardez `plain`. Définissez `format: plain` si un ancêtre déclare un motif |
+| Insérer un nom dans le salut | Le défaut affiche `{name}` littéralement | Définissez `format: mf1` et testez un nom court et un nom long |
+| Donner ses consignes à l’aperçu public | Les consignes du formulaire touchent aussi les visiteurs | Définissez `context:: "Public preview."` sur le groupe d’aperçu |
+| Limiter le formulaire à 12 cases | La limite du parent s’applique aussi à l’aperçu | Effacez-la avec `max-width::` sur l’aperçu ou déplacez-la aux entrées du formulaire |
+
+Passez maintenant la limite du parent de 12 à 10. Le formulaire doit suivre, l’aperçu rester libre. Un convertisseur ayant copié 12 dans chaque entrée bloquerait la mise à jour. La seconde modification révèle l’erreur.
+
+Chaque entrée a un format effectif. Si la source salue par nom et la traduction demande de saisir un marqueur littéral, vérifiez l’écran. Si les deux usages sont nécessaires, attribuez des identifiants stables distincts et mettez à jour les appels ensemble. Gardez le fichier fonctionnel jusqu’à résolution.
+
+## Ce qu’apporte la ligne supplémentaire
+
+Lors d’un audit externe, deux paquets contenaient des accolades fermantes littérales rejetées par 1.1. La 1.2 les a acceptées comme `plain`. Nous avons mesuré le coût. Sur 16 fichiers et 392 entrées, 20 déclarations MF1 ont ajouté 100 jetons à 1.1 avec `o200k_base`.
+
+Python, JavaScript et .NET ont traité chacun 7 313 entrées, source et référence comptées séparément. Champs résolus et sortie canonique concordaient avant et après la même modification. Cela vérifie lecture et écriture. L’équipe doit encore juger la formulation et tester un nom long à l’écran. Voir [Comparaisons des formats et méthodes de test](/fr/docs/evidence/).
+
+## Liste de migration
+
+1. Lisez la déclaration avec [JavaScript 0.3.0](/fr/docs/javascript/), [Python 0.3.0](/fr/docs/python/) ou [.NET 1.3.0](/fr/docs/dotnet/).
+2. Inventoriez les textes avec accolades. Vérifiez [Formats et arguments des messages](/fr/docs/icu/) des deux côtés et comparez [Métadonnées effectives](/fr/docs/context/) pour chaque groupe enfant.
+3. Vérifiez collisions et cibles vides par identifiant canonique. Testez des valeurs représentatives et leurs largeurs avant 1.2.

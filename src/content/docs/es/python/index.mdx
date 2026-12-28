@@ -1,0 +1,92 @@
+---
+title: "Python SDK"
+description: "Lea y valide archivos UTF-8 con acantilado-python 0.3.0 en un script de construcción."
+section: python
+order: 21
+updatedAt: 2026-12-28
+---
+
+[Examine el Python 0.3.0 API](/es/docs/python/api/) · [convertidores y CLI](/es/docs/python/conversion/)
+
+## Instala
+
+Usar Python 3.11 o más tarde. Instalar `cliff-python` e importar `cliff_format`.
+
+```bash
+python -m pip install cliff-python==0.3.0
+```
+
+## Validar y leer
+
+Guardar el [inicio rápido](/es/docs/getting-started/) como tal `zh-CN/settings.cliff`. Ejecutar este script desde la raíz del proyecto. Validar el texto original primero por lo que cada punto de diagnóstico a la línea correcta.
+
+```python
+from pathlib import Path
+import cliff_format
+
+path = Path("zh-CN/settings.cliff")
+text = path.read_text(encoding="utf-8")
+issues = list(cliff_format.validate(text))
+for issue in issues:
+    print(path, issue.line, issue.category, issue.message)
+if any(i.category not in cliff_format.ADVISORY_CATEGORIES for i in issues):
+    raise SystemExit(1)
+
+doc = cliff_format.parse(text)
+print(doc.spec_version, doc.header.clan)
+print(doc.groups[0].entries[0].target)
+print(cliff_format.serialize(doc))
+```
+
+Las dos primeras líneas imprimen `1.2 settings` y `分辨率`. La serialización conserva la versión declarada. Para un lote, iterate más de `Path("zh-CN").glob("*.cliff")`.
+
+## Importación y conversión
+
+Para el texto generado, prueba `cliff_format.parse(text, tolerant=True)`, revisa las reparaciones y valida estrictamente el resultado serializado.
+
+YAML requiere una dependencia opcional.
+
+```bash
+python -m pip install "cliff-python[converters]==0.3.0"
+```
+
+## Auditoría de un directorio local
+
+Ponga el [muestra de archivo](/es/docs/getting-started/) en `zh-CN` y correr `python audit.py`. El script procesa archivos en orden de nombre de archivo y recoge problemas en archivos legibles. Este proyecto requiere que cada entrada tenga una traducción y que haya ido más allá `initial` antes de la liberación.
+
+```python title="audit.py"
+from pathlib import Path
+import cliff_format as cf
+
+files = sorted(Path("zh-CN").glob("*.cliff"))
+if not files:
+    raise SystemExit("No CLIFF files in zh-CN")
+
+failed = False
+for file in files:
+    text = file.read_bytes().decode("utf-8")
+    issues = cf.validate(text, path=str(file), check_layout=True)
+    for issue in issues:
+        print(file, issue.line, issue.category, issue.message)
+    if any(i.category not in cf.ADVISORY_CATEGORIES for i in issues):
+        failed = True
+        continue
+
+    doc = cf.parse(text, path=str(file))
+    if doc.spec_version != "1.2":
+        print(file, "Unexpected version", doc.spec_version)
+        failed = True
+        continue
+    for group, item in doc.entries():
+        key = doc.canonical_id(group, item)
+        print(key, item.status, item.target)
+        if item.target is None or item.status == "initial":
+            failed = True
+
+if failed:
+    raise SystemExit(1)
+```
+
+Busque `demo.settings.video.resolution final 分辨率`. Eliminar ese objetivo y establecer su estado a `initial`. El archivo de trabajo sigue siendo editable pero este script sale con el código 1. Pruebas `is None` distingue un valor ausente de una cadena vacía explícitamente suministrada.
+
+Para errores de lectura, inspeccionar el camino y la codificación UTF-8. Uso `rglob` para el traversal recursivo y mantener los directorios de entrada y generados separados por el lenguaje. En grandes proyectos, recoger el diagnóstico antes de investigar archivos fallidos utilizando los [excepciones y límites](/es/docs/python/api/).

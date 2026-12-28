@@ -1,0 +1,28 @@
+---
+import sharp from "sharp";
+
+// The film is seen in close-up. Sample through the whole face, bending
+// rays most at the bevel and slightly magnifying the middle of the pane.
+const width = 312;
+const height = 184;
+const pixels = Buffer.alloc(width * height * 3);
+function channel(n: number, aspect: number) {
+  const distance = (1 - Math.abs(n)) * aspect;
+  const bend = .17 * n + .82 * Math.sign(n) * Math.exp(-distance * 5);
+  return Math.round(127.5 * (1 - bend));
+}
+for (let i = 0; i < width * height; i++) {
+  pixels[3 * i] = channel(2 * (i % width) / (width - 1) - 1, width / height);
+  pixels[3 * i + 1] = channel(2 * Math.floor(i / width) / (height - 1) - 1, 1);
+}
+const map = await sharp(pixels, { raw: { width, height, channels: 3 } }).png().toBuffer();
+---
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <filter id="cliff-film-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage href={"data:image/png;base64," + map.toString("base64")} preserveAspectRatio="none" result="field" />
+      <feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" scale="110" />
+      <feGaussianBlur stdDeviation="0.8" edgeMode="duplicate" />
+    </filter>
+  </defs>
+</svg>

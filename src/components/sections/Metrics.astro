@@ -1,34 +1,39 @@
 ---
-import { t, type Locale } from "../../i18n";
-
-interface Props {
-  locale: Locale;
-}
-
+import FeatureTokens from "./FeatureTokens.astro";
+import ScrollStage from "./ScrollStage.astro";
+import Icon from "../Icon.astro";
+import { t, localize, type Locale } from "../../i18n";
+import { benchmark } from "../../lib/scenes";
+interface Props { locale: Locale }
 const { locale } = Astro.props;
-
-const metrics = [
-  { id: "metrics-token", value: "47,499" },
-  { id: "metrics-context", value: "100%" },
-  { id: "metrics-fixes", value: "0.00" },
-  { id: "metrics-rewrite", value: "91.7%" },
+const [cliff, po] = benchmark;
+const pct = new Intl.NumberFormat(locale, {style:"percent", maximumFractionDigits:2});
+const results = [
+  ["CLIFF · <entry>", pct.format(98/108)],
+  ["CLIFF · [group]", pct.format(94/108)],
+  ["PO · #.", pct.format(92/108)+" – "+pct.format(94/108)],
 ];
 ---
-
-<section class="metrics wrap" aria-label={t(locale, "metrics-caption")}>
-  <div class="metrics-caption">
-    <span>{t(locale, "metrics-caption")}</span>
-    <span>{t(locale, "metrics-source")}</span>
+<ScrollStage class="evidence product-row" id="tokens" steps={4}>
+  <div class="product-copy" data-reveal>
+    <p class="section-index">{t(locale,"metrics-caption")}</p>
+    <h2>{t(locale,"metrics-title")}</h2>
+    <div class="readings" aria-live="polite">
+      <p data-reading>{t(locale, "metrics-compare", { files: 16, entries: 392, cliff: cliff[1], po: po[1] })}</p>
+      <p data-reading hidden>{t(locale,"metrics-plain")}</p>
+      <p data-reading hidden>{t(locale, "metrics-proof", { facts: cliff[3], declarations: cliff[4] })}</p>
+      <p data-reading hidden>{t(locale,"metrics-declarations")}</p>
+    </div>
+    <p class="method-note">{t(locale,"metrics-method")}</p>
+    <a href="https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md" target="_blank" rel="noreferrer">{t(locale,"footer-benchmark")}<Icon name="external" /></a>
   </div>
-  <div class="metric-grid">
-    {
-      metrics.map((metric) => (
-        <div class="metric">
-          <span class="m-k">{t(locale, `${metric.id}-key`)}</span>
-          <span class="m-v">{metric.value}</span>
-          <span class="m-d">{t(locale, `${metric.id}-detail`)}</span>
-        </div>
-      ))
-    }
-  </div>
+  <FeatureTokens {locale} />
+</ScrollStage>
+<section class="quality showcase-block">
+  <div class="tour-title" data-reveal><h2>{t(locale,"quality-title")}</h2></div>
+  <ul dir="ltr" data-reveal>
+    {results.map(([label,value]) => <li><code>{label}</code><strong>{value}</strong></li>)}
+  </ul>
+  <p>{t(locale,"quality-body")}</p>
+  <a href={localize(locale,"/docs/evidence/")}>{t(locale,"footer-benchmark")} <Icon name="arrowRight" /></a>
 </section>

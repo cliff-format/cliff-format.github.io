@@ -1,0 +1,22 @@
+---
+title: "@cliff-format/translate"
+description: ":: إنشاء عملاء في مجال الترجمة التحريرية، واستعادة رسائل العمليات في الخفافيش وفحص التغييرات والتشخيصات."
+section: javascript
+order: 35
+updatedAt: 2026-12-28
+---
+
+## خيارات العملاء والدفع
+
+`createDeepSeekClient` توفير الخدمات `complete(messages, options)`. `createDeepSeekTranslator` إضافة `translate` و `translateDocument`الذي يعود `Promise<TranslationResult>`رسائل استعراضية مع `buildTranslationMessages` أو تمرير عميل قائم `translateWithClient`.
+
+| الخيارات | التخلف عن الدفع |
+| --- | --- |
+| `baseUrl`, `endpointPath` | `https://api.deepseek.com`, `/chat/completions` |
+| `model`, `thinking` | `deepseek-flash`, `"off"` |
+| `temperature`, `topP`, `maxTokens` | 1.3, 1, 8192 |
+| `timeoutMs`, `maxRetries`, `retryDelayMs` | 180000, 2, 1000 |
+| `overwrite`, `status` | `"initial"`, `"translated"` |
+| `batchSize`, `maxRepairAttempts` | 100, 1 |
+
+مرر `apiKey` أو رئيس الرخصة لزبون الخادم `overwrite: "none"` لا تختار أي قيود. `instructions`, `glossary`, `targetLanguage`, `signal` و `onProgress` حسب الحاجة، تحقق `untranslated`, `structuralChanges`, `issues` و `corrections` قبل الادخار `cliff`زيادة الإخفاقات في التجمعات وحزب العمل الإنساني `DeepSeekConfigError` و `DeepSeekHttpError`الردود غير الصحيحة `TranslationParseError` أو `TranslationValidationError`.

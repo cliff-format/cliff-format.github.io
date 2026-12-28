@@ -1,0 +1,103 @@
+---
+title: "ランタイムとカタログ"
+description: "CliffFormat.I18n 1.2.0 は locale フォールバック、ICU レンダリング、多言語 CLIFF 1.0 カタログのオーサリングに使用します。"
+section: dotnet
+order: 23
+updatedAt: 2026-12-28
+---
+
+実行時間パッケージをインストールし、 `zh-CN/settings.cliff` から、 [1.0 例](/ja/docs/1.0/specification/) 作業ディレクトリに。
+
+```bash
+dotnet add package CliffFormat.I18n --version 1.2.0
+```
+
+## スコープとフォールバック
+
+```csharp title="Program.cs"
+using System;
+using System.Collections.Generic;
+using CliffFormat.I18n;
+
+var i18n = new CliffI18n(new CliffI18nOptions
+{
+    Locale = "zh-CN",
+    FallbackLocale = "en-US",
+    Missing = CliffMissingBehavior.Throw,
+    EnforceMaxWidth = true,
+    OnDiagnostic = issue => Console.WriteLine(issue.Code),
+});
+i18n.AddFile("zh-CN/settings.cliff");
+var video = i18n.Scope("demo", "settings", "video");
+Console.WriteLine(video["resolution"].Render());
+Console.WriteLine(video["resolution"].Meta().Context);
+```
+
+最初の行は “分辨率” を印刷します。ツリーをロードするには、`AddDirectory("Localization")` を使用します。`SetLocale` を呼び出して、言語を変更した後に再びレンダリングします。Lookup は、`Missing` を適用する前に、アクティブなロケール、`FallbackLocale` とソース言語を試します。空のレガシーターゲットは、そのソースに戻ります。
+
+`Scope` には、名前空間とクランが必要です。 グループはオプションです。 このスコープでは `resolution`, `video.resolution`, `demo.settings.video.resolution` は同じエントリを識別します。 `StrictEntryIds` はデフォルトであいまいな接尾辞を拒否します。 ロケールタグは、ケースを無視します。 ID はケースに敏感です。
+
+## 農村と書式
+
+`[video]`にメッセージを追加し、プログラムを再実行します。 2つの側面はICUを独立して検出します。 フォーマットフィールドを省略します。
+
+```cliff
+<items>
+source: "{count, plural, one {# item} other {# items}}"
+target: "{count, plural, other {# 项}}"
+status: translated
+```
+
+```csharp
+var values = new Dictionary<string, object?> { ["count"] = 2 };
+Console.WriteLine(video["items"].Render(values)); // 2 项
+```
+
+スタンドアローンメッセージでは、`Format` は文字列と `FormatToParts` を `MessagePart` の値のリストを返します。MF1 は複数をサポートし、選択します。MF2 は関数をサポートし、ブランチにマッチします。プロジェクト関数を登録する前に `IcuFunctionRegistry.CreateDefault()` を `IcuFunctions` に割り当てます。`BidiIsolation` を設定して、双方向テキストの補間値を分離します。
+
+## 翻訳の進捗状況を調べる
+
+```csharp
+var missing = i18n.Query(new CliffEntryQuery
+{
+    Namespace = "demo",
+    Clan = "settings",
+    Locale = "zh-CN",
+    Target = CliffTargetPresence.Missing,
+});
+Console.WriteLine(missing.Count);
+Console.WriteLine(i18n.ByStatus("final", video).Count);
+Console.WriteLine(i18n.Untranslated(video).Count);
+```
+
+`StatusCounts(video)` を使用して、州と `Diagnostics()` をカウントし、フォールバック、欠落キー、および幅の検索結果を確認します。 分離した書き込みは、マルチスレッドサービスで、またはスレッドインスタンスごとに作成します。
+
+## 著者とマージカタログ
+
+```csharp
+var catalog = new CliffCatalogSetBuilder("demo", "settings", "en-US");
+catalog.Group("video", group => group
+    .Type("label")
+    .Entry("resolution")
+        .Source("Resolution")
+        .Target("zh-CN", "分辨率")
+        .Target("ja-JP", "解像度"));
+catalog.WriteTo("Localization");
+```
+
+こういった書物 `settings.cliff` 下の 3 つの locale フォルダー `Localization`. このビルダーは、デフォルトで1.1ファイルを作成します。 1.0デリバリーでは、既存の1.0モデルを編集し、バージョンラインを保存し、各出力を確認します。 使用 `CliffCatalogBuilder` 単一言語で。マージは、省略されたエントリを保持し、デフォルトでレビューされた最終ターゲットを保護します。 有効化する前に、競合を見直します `OverwriteReviewed`. ソース宣言については、参照 [ビルド統合](/ja/docs/1.0/dotnet/build/).
+
+## 予期しないフォールバックをトレース
+
+これらのチェックを `Program.cs` 上に追加します。 最初のループは、現在のスコープで表示されているキーを表示します。 2 番目の出力は、このインスタンスによって生成された診断を出力します。
+
+```csharp
+foreach (var id in i18n.EntryIds(video))
+    Console.WriteLine(id);
+foreach (var finding in i18n.Diagnostics())
+    Console.WriteLine($"{finding.Code} {finding.Locale} {finding.EntryId}");
+```
+
+キーが見つからない場合、パス、ヘッダ、グループ、およびスペルを調べます。キーが存在しているが、そのソースをレンダーする場合、現在のロケールレコード、フォールバックレコード、および引数を調べます。言語を変更した後、もう一度`Render`に呼び出します。以前に返された文字列は値を保持します。
+
+ウェブサービスは、読み取り専用のリソースソースを共有することができます。 リクエストごとのミュータブルなロケール、デフォルト、および診断を分離します。 デスクトップの言語変更後のバインディングをリフレッシュします。 フォールバック値を主張する前に、翻訳者が実際にそれを供給していることを確認してください。 フォールバックをレンダリングすることは、翻訳された状態を確立しません。

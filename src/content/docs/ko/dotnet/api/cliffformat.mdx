@@ -1,0 +1,68 @@
+---
+title: "CliffFormat"
+description: "읽기 및 검증 파일, 상속, 광택 및 진단과 번역 및 작업을 비교합니다."
+section: dotnet
+order: 30
+updatedAt: 2026-12-28
+---
+
+## 읽음 및 검증
+
+| 의 특징 | 결과 및 사용 |
+| --- | --- |
+| `Cliff.Parse(text, options)`, `Cliff.Load(path, options)` | `CliffDocument`을 반환합니다. 로딩은 UTF-8을 읽고 파일 경로에 기록합니다. |
+| `Cliff.LoadAll(paths)`, `Cliff.LoadDirectory(directory)` | read-only list를 반환합니다. 기본값은 recursive `*.cliff` 검색입니다. |
+| `Cliff.ParseTolerant(text, options)` | 앱은 수리를보고 오류를 해결하기 위해 `CliffFormatException`을 던졌습니다. |
+| `Cliff.Validate(text)`, `Cliff.Validate(document)` | `IReadOnlyList<CliffDiagnostic>`을 반환합니다. 텍스트 과부하가 첫 번째를 파고 구문 오류에 던질 수 있습니다. |
+| `Cliff.ValidateProject(documents)` | 하나의 프로젝트에서 파일에 걸쳐 canonical ID 충돌을 확인합니다. |
+| `Cliff.ValidateTranslationSet(documents)` | 누락된 키, 중복된 로컬, 소스 드립 및 placeholder 차이에 대한 언어 변형을 확인합니다. |
+| `Cliff.Serialize(document, options)` | canonical 텍스트를 반환합니다. `CliffSerializeOptions.PreserveDeclaredVersion` 기본값은 `true`입니다. |
+
+`CliffVersion.Current`은 `V1_2`입니다. `SpecVersion`은 형식 버전입니다. `Header.Version`는 선택적 내용 메타데이터입니다. 이전 파일은 독립적 인 그룹과 메시지 감지를 유지합니다.
+
+### 옵션 및 예외
+
+```csharp
+using System;
+using CliffFormat;
+
+try
+{
+    var doc = Cliff.Load("zh-CN/settings.cliff", new CliffParseOptions
+    {
+        Tolerant = true,
+        CollisionBehavior = CliffCollisionBehavior.Reject,
+        MaxEntries = 5000,
+    });
+    foreach (var fix in doc.Repairs)
+        Console.WriteLine($"{fix.Line} {fix.Category} {fix.Before} -> {fix.After}");
+    var group = doc.Groups[0];
+    var entry = group.Entries[0];
+    Console.WriteLine(doc.Resolve(group, entry).Context);
+}
+catch (CliffFormatException error)
+{
+    Console.Error.WriteLine($"{error.Line} {error.Column} {error.Code} {error.Message}");
+    throw;
+}
+```
+
+`Tolerant` 디폴트를 false로 합니다. `CollisionBehavior` 디폴트를 `Disambiguate`으로 사용합니다. 충돌을 중지하려면 `Reject`를 사용하십시오. 버전 1.2 forbids 자동 충돌 이름을 변경합니다. 예외는 `Repairs` 이전에 유지됩니다. `CliffLimits`은 이러한 디폴트를 정의합니다.
+
+| `CliffParseOptions` | 기본 정보 |
+| --- | --- |
+| `MaxDocumentBytes` | 16 미브 |
+| `MaxLines` | 1,000,000 |
+| `MaxLineLength` | 65,536 |
+| `MaxStringLength` | 1,048,576 |
+| `MaxGroupPathSegments` | 32 |
+| `MaxListItems` | 1,024 |
+| `MaxEntries` | 100,000 |
+
+### 진단 및 상속
+
+`CheckWidth`, `CheckStyle` 과 `CheckLayout` 에 `CliffValidateOptions` 기본적으로 거짓. 첫 번째 두 경고를 추가. 마지막은 오류에 레이아웃 mismatches를 촉진합니다. `IcuArguments` 공급 폭 샘플을 제공합니다. `HasErrors()`은 `CliffSeverity.Error`을 감지합니다. `Code`, `Message`, `Line` 및 `Column` 각 찾기에 대한.
+
+`doc.Resolve(group, entry)`은 `Format`, `Context`, `Type`, `Emotion` 및 `MaxWidth`을 반환합니다. `doc.InspectIdentity()`은 완전성 및 충돌을보고합니다. `Key` 및 `Positions`를 모든 발생에 대해 검사합니다. `Cliff.CheckRenderedWidth(limit, outputs, covered, tabSize)`은 `Status` 및 `Cells`을 반환합니다. 모든 지점을 테스트 한 후 `covered`을 설정하십시오.
+
+광택에 대한 `CliffGlossaryMerger.Merge(existing, incoming)`을 사용합니다. `HasConflicts` 및 `Diagnostics`을 검사하기 전에 반환 `Document`.

@@ -1,0 +1,117 @@
+---
+title: "Quick start"
+description: "(أ) إنشاء وإقرار CLIFF 1.1 الملف - انظر كيف يسافر السياق بترجمة."
+section: start
+order: 1
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+CLIFF - تمثل شكل الواجهة المتكاملة للوضع المحلي، ويمكن لكل ترجمة أن تقول أين تظهر الخيوط، التي تقرأها وما هي النبرة التي تستخدمها.
+
+## ملفك الأول
+
+اصنع `zh-CN/settings.cliff` مع هذا المحتوى
+
+```cliff title="zh-CN/settings.cliff"
+CLIFF 1.1
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+title: "Demo settings"
+
+[video]
+context: "Video settings screen."
+type: label
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<Fullscreen>
+source: "Fullscreen"
+target: "全屏"
+status: reviewed
+context: "Toggle label on the video settings screen."
+```
+
+- السطر الأول يعلن النسخة CLIFF
+- وتحدد المجالات الأربعة المطلوبة الرئيسية المشروع وأسرة الخيوط وزوج اللغة.
+- تحدّد المجموعة `[video]` نوعًا وسياقًا مشتركين.
+- ويبدأ كل مؤشر مثل `<resolution>` وحدة ترجمة جديدة.
+
+> `Fullscreen` يرث نوعه من `[video]`. CLIFF ينضم إلى المجموعة ووصف الدخول مع حيز لتشكيل السياق الكامل.
+
+## ثلاثة قواعد
+
+1. :: نص فصلي مثل `source` و `target` - كتابة بطاقات من قبيل `type: label` دون اقتباسات.
+2. أبقوا الأقواس حتى لقيمة واحدة، كما هو الحال في `emotion: [objective]`.
+3. إعطاء كل مصدر، نوع فعال، وضع واضح، فقط `initial` يسمح بالهدف المفقود
+
+<Callout title="الحدود" tone="note">
+يبدأ كل حقل على خطه الخاص، فهى كاميرا أو شبه مستعمرة اختيارية وتختفي أثناء التسلسل الكانتوني.
+</Callout>
+
+## تحقق باستخدام JavaScript
+
+1. ** ضعوا الراقص**، وشغلوا القيادة لمدير الطرد الخاص بكم في دليل المشروع.
+
+   ```bash group="Package manager" tab="pnpm"
+   pnpm add @cliff-format/core@0.2.1
+   ```
+
+   ```bash group="Package manager" tab="npm"
+   npm install @cliff-format/core@0.2.1
+   ```
+
+   ```bash group="Package manager" tab="Yarn"
+   yarn add @cliff-format/core@0.2.1
+   ```
+
+2. ** إعادة الملف والتحقق منه**، احتفظ بهذا النص على أنه `check.mjs` ملفاً إلى جانب `zh-CN` ملفاً.
+
+   ```js title="check.mjs"
+   import { readFileSync } from "node:fs";
+   import { parse, validate } from "@cliff-format/core";
+
+   const text = readFileSync("zh-CN/settings.cliff", "utf8");
+   const issues = validate(text);
+   const optional = ["warning", "style", "extension", "correction"];
+   const errors = issues.filter(issue => !optional.includes(issue.category));
+
+   if (errors.length === 0) {
+     const document = parse(text);
+     console.log(document.groups[0]?.entries[0]?.target);
+   } else {
+     console.error(errors);
+   }
+   ```
+
+3. ** انظر النتيجة ** اركض `node check.mjs`، يجب أن ترى `分辨率` ترجمة أول مدخل.
+
+`parse` يقرأ الهيكل. `validate` أيضاً يفحص الحقول المطلوبة، والمفردات، والهوية، و ICU مركب.
+
+## الخطوات التالية
+
+استكشف [قواعد الصياغة](/ar/docs/1.1/syntax/), [السياق](/ar/docs/1.1/context/) أو [JavaScript SDK](/ar/docs/1.1/javascript/).
+
+## إجعلْ التحريرَ الحقيقيَ
+
+اظهروا هذا الدخول `[video]`- تشغيل الشيك قبل وبعد إمداده بترجمته.
+
+```cliff
+<brightness>
+source: "Brightness"
+status: initial
+context: "Label next to a slider that adjusts screen brightness."
+```
+
+1. `node check.mjs` مرة أخرى، النتيجة الأولى لا تزال “分辨率”، ويرث السجل الجديد `type: label` ومفتاحه الكامل `demo.settings.video.brightness`.
+2. غيروا مركزها إلى `translated` و إعادة تشغيلها وتوقعوا تشخيصاً مفقوداً، أضفوا `target: "亮度"` و أديروا الشيك مرة أخرى
+3. تغيير من `entries[0]` إلى `entries[2]` في العينة لرؤية “亮度” - يعمل الوصول إلى المواقع لهذه العملية الثابتة، وسجلات إنتاج ماتش بالهوية الكانتونية.
+4. وإذا فشل الشيك الأول، تأكدت من رقمه `zh-CN`، وتتأكد من UTF-8، وتتحقق من الإعلان `CLIFF 1.1`، وتفحص الخط الأول المبلّغ عنه وعلامة الدخول السابقة أو المجموعة.
+
+المجموعة `process.exitCode = 1` في فرع الخطأ لإيقاف البناء الآلي على الفشل [التركيب والأدوات](/ar/docs/1.1/installation/).

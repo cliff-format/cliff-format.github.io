@@ -1,0 +1,11 @@
+---
+import Article from "../../../views/docs/Article.astro";
+import { referencePaths } from "../../../lib/api/directory";
+
+import { localizedPaths } from "../../../lib/locales";
+
+export function getStaticPaths() {
+  return localizedPaths(referencePaths);
+}
+---
+<Article {...Astro.props} />

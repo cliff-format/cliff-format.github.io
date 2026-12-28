@@ -1,0 +1,74 @@
+---
+import LensGlass from "../lib/lens-glass/LensGlass.astro";
+import { getDocs, getPosts } from "../lib/content";
+import { docsHref, docSdk, blogHref, type Version } from "../lib/routes";
+import SearchField from "./ui/SearchField.astro";
+import GlassButton from "./GlassButton.astro";
+import Icon from "./Icon.astro";
+import { t, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+  version?: Version;
+}
+
+const { locale, version } = Astro.props;
+const sdk = version && docSdk(Astro.url);
+const items = version
+  ? (await getDocs(locale, version)).filter(doc => !sdk || doc.data.section === sdk)
+  : await getPosts(locale);
+const suggestions = items.map(({ slug, data }) => ({
+  title: data.title, href: version ? docsHref(slug, locale, version) : blogHref(slug, locale)
+})).filter(link => link.href !== Astro.url.pathname).slice(0, 3);
+---
+
+<dialog
+  id="site-search"
+  class="search-dialog"
+  aria-labelledby="site-search-title"
+  data-search-dialog
+  data-version={version}
+  data-sdk={sdk}
+  data-label-empty={t(locale, "site-search-empty")}
+  data-label-error={t(locale, "site-search-error")}
+  data-label-loading={t(locale, "site-search-loading")}
+>
+  <LensGlass class="pane search-pane" radius="dialog">
+    <div class="search-panel">
+      <div class="search-head">
+        <h2 id="site-search-title"><Icon name={version ? "book" : "lines"} />
+          {version ? t(locale, "search-scope", {
+            section: t(locale, sdk ? "docs-" + sdk : "site-nav-docs"), version,
+          }) : t(locale, "site-search-title")}
+        </h2>
+        <GlassButton inline class="search-close-glass" radius="copy">
+          <button class="search-icon-button" type="button" data-search-close aria-label={t(locale, "site-search-close")}>
+            <span class="btn__label"><Icon name="x" class="tool-ico" /></span>
+          </button>
+        </GlassButton>
+      </div>
+      <SearchField
+        placeholder={sdk ? t(locale, "docs-search-sdk", { sdk: t(locale, "docs-" + sdk) })
+          : t(locale, version ? "docs-search" : "site-search-placeholder")}
+        clearLabel={t(locale, "site-search-clear")}
+      />
+      <div class="search-body">
+        <div class="search-hint" data-search-hint>
+          <p>{t(locale, version ? "docs-nav" : "blog-name")}</p>
+          {suggestions.map(item => (
+            <a class="search-suggestion" href={item.href}>
+              <Icon name="file" /><span>{item.title}</span><Icon name="arrowRight" />
+            </a>
+          ))}
+        </div>
+        <p class="search-status" data-search-status role="status" aria-live="polite"></p>
+        <ol id="search-results" class="search-results" data-search-results aria-label={t(locale, "site-search-results")}></ol>
+      </div>
+      <div class="search-keys" aria-hidden="true">
+        <kbd>↑</kbd><kbd>↓</kbd>{t(locale, "site-search-select")}
+        <kbd>Enter</kbd>{t(locale, "site-search-visit")}
+        <kbd>Esc</kbd>{t(locale, "site-search-close")}
+      </div>
+    </div>
+  </LensGlass>
+</dialog>

@@ -1,0 +1,156 @@
+CLIFF 1.2
+namespace: cliff
+clan: film
+source-language: zh-CN
+target-language: de-DE
+format: mf2
+title: "Produktfilm"
+
+[controls]
+type: label
+
+<film-watch>
+source: "观看短片"
+target: "Film ansehen"
+status: translated
+
+<film-skip>
+source: "跳过"
+target: "Überspringen"
+status: translated
+
+<film-pause>
+source: "暂停"
+target: "Pausieren"
+status: translated
+
+<film-resume>
+source: "继续播放"
+target: "Wiedergabe fortsetzen"
+status: translated
+
+<film-sound-on>
+source: "开启声音"
+target: "Ton einschalten"
+status: translated
+
+<film-sound-off>
+source: "静音"
+target: "Stummschalten"
+status: translated
+
+[captions]
+type: label
+
+<film-in-player>
+source: "音乐播放器"
+target: "Musikplayer"
+status: translated
+
+<film-in-game>
+source: "游戏菜单"
+target: "Spielmenü"
+status: translated
+
+<film-diff>
+source: "逐行写，逐行审。"
+target: "Zeile für Zeile schreiben und prüfen."
+status: translated
+
+<film-changed>
+source: "只改了审校状态，译文保持不变。"
+target: "Nur der Prüfstatus wurde geändert, die Übersetzung bleibt gleich."
+status: translated
+
+<film-measure>
+source: "输入 Token 对比"
+target: "Vergleich der Eingabetokens"
+status: translated
+
+<film-fewer>
+source: "CLIFF 的输入 Token 比 PO 少"
+target: "CLIFF benötigt weniger Eingabetokens als PO"
+status: translated
+
+<film-sample>
+source: "含上下文 · 16 份文件 · 392 个条目"
+target: "Mit Kontext · 16 Dateien · 392 Einträge"
+status: translated
+
+<film-check>
+source: "交付前，先校验。"
+target: "Vor der Auslieferung prüfen."
+status: translated
+
+<film-syntax>
+source: "MF1 缺少右花括号"
+target: "In MF1 fehlt eine schließende geschweifte Klammer"
+status: translated
+
+<film-valid>
+source: "校验通过"
+target: "Validierung erfolgreich"
+status: translated
+
+<film-sdk>
+source: "一份文件，三套 SDK。"
+target: "Eine Datei, drei SDKs."
+status: translated
+
+<film-branch>
+source: "一条消息，多种结果。"
+target: "Eine Nachricht, mehrere Ergebnisse."
+status: translated
+
+<film-branch-detail>
+source: "MF2 按邮件数量选择分支。"
+target: "MF2 wählt den Zweig anhand der Anzahl der Nachrichten."
+status: translated
+
+<film-inherit>
+source: "写一次，一组共用。"
+target: "Einmal schreiben, in der Gruppe teilen."
+status: translated
+
+<film-inherit-detail>
+source: "条目继承类型和宽度，上下文逐层合并。"
+target: "Einträge erben Typ und Breite, der Kontext wird schichtweise zusammengeführt."
+status: translated
+
+<film-width>
+source: "按显示宽度，检查译文。"
+target: "Übersetzungen anhand der Anzeigebreite prüfen."
+status: translated
+
+<film-width-detail>
+source: "这里每个汉字占两格。"
+target: "Jedes chinesische Schriftzeichen belegt hier zwei Zellen."
+status: translated
+
+<film-over>
+source: "超出宽度"
+target: "Breite überschritten"
+status: translated
+
+<film-fit>
+source: "宽度合适"
+target: "Breite passt"
+status: translated
+
+<film-stages>
+source: "从提取，到定稿。"
+target: "Von der Extraktion bis zur Freigabe."
+status: translated
+
+<film-stages-detail>
+source: "译文和状态会变，条目 ID 保持不变。"
+target: "Übersetzung und Status ändern sich, die Eintrags-IDs bleiben gleich."
+status: translated
+
+[accessibility]
+type: label
+
+<film-summary>
+source: "Play 在播放器里译为“播放”，在游戏菜单里译为“游玩”。用 Git 逐行审查改动。对比 392 个含上下文的条目，CLIFF 比 PO 少用 22.9% 的输入 Token。校验 MF1 括号，用 MF2 按邮件数量选择提示语。工具栏的条目继承分组规则，交付前按显示格数检查译文。从提取到定稿，条目 ID 保持不变。JavaScript、Python 和 .NET 都能读取同一份文件。"
+target: "Play heißt im Player „Abspielen“ und im Spielmenü „Spielen“. Prüfen Sie Änderungen mit Git Zeile für Zeile. Beim Vergleich von 392 Einträgen mit Kontext benötigt CLIFF 22,9 % weniger Eingabetokens als PO. Prüfen Sie MF1-Klammern und wählen Sie mit MF2 den Text nach Nachrichtenanzahl. Werkzeugleisteneinträge erben Gruppenregeln. Prüfen Sie vor der Auslieferung die Anzeigebreite. Die IDs bleiben von der Extraktion bis zur Freigabe gleich. JavaScript, Python und .NET lesen dieselbe Datei."
+status: translated

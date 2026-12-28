@@ -1,0 +1,27 @@
+---
+title: "API-Referenz für Python"
+description: "Finden Sie öffentliche Funktionen, Datenklassen, Ausnahmen, Limits und Konverteroptionen im cliff_format 0.3.0."
+section: python
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Verwenden Sie `cliff_format` zum Lesen und Validieren von Dokumenten und `cliff_format.converter` zum Austausch von Ressourcen. Parameter nach `*` sind nur Keywords.
+
+## API Index
+
+<ApiOverview />
+
+## Unterscheidung von Input-, Edit- und Exportfehlern
+
+| Lage | Schnittstelle und Antwort |
+| --- | --- |
+| Fehlende oder unlesbare Datei | Handle `OSError` an der Grenze `load` und notiere den tatsächlichen Dateinamen |
+| Editor braucht Fehlerstandorte | Übergeben Sie die Quelle [`validate`](/de/docs/python/api/core/validate/). Aufbewahren `line`, `text` und `category`|
+| Nicht unterstützte Version im Text | Griff `UnsupportedSpecVersion` Behalten Sie die Erklärung bei und wählen Sie einen kompatiblen Leser |
+| Ziel oder Staat editiert | Überprüfen Sie das In-Memory-Modell mit [`validate_document`](/de/docs/python/api/core/validate_document/), dann serialisierten Text revalidieren |
+| Geänderte Schlüssel nach einem ausländischen Import | Vergleichen Sie `canonical_id` und die Ausgangssprache und prüfen Sie, wie der Konverter Namen aufteilt oder abbildet. |
+
+Bei Uploads sind Bytes vor dem Parsen und Konfigurieren von Zeilen-, String- und Eintragslimits zu begrenzen. Das `path`-Argument liefert Diagnose- und Layoutinformationen. Text-APIs erwarten immer noch, dass der Anrufer den Inhalt liest. Durch Iterieren `doc.entries()` bleibt die Eigentümergruppe erhalten. Allein durch das Zurückhalten `entry.id` wird der für eine vollständige Übereinstimmung erforderliche Pfad verloren.

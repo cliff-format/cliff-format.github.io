@@ -1,0 +1,81 @@
+---
+title: "cliff_format"
+description: "Read and serialize files, check syntax and semantics, and edit entries with data classes."
+section: python
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Reading and writing
+
+| Call | Behavior |
+| --- | --- |
+| `load(path, **limits)` | Reads a UTF-8 file and retains the path in `CliffDocument.path`. |
+| `parse(text, *, path=None, ...)` | Builds a model from text. Defaults to strict reading. Check semantics with `validate_document`. |
+| `parse_tolerant(text, *, path=None, **limits)` | Returns `(document, corrections)`. Checks semantics after repairs by default. |
+| `serialize(document, *, style=False, legacy_draft=False)` | Returns canonical text. Preserves the version and names by default. `style` rewrites names. |
+
+In 1.2 literal braces do not enable ICU. Saving a model that violates its declared version can fail. Reserve `legacy_draft=True` for unverified legacy drafts.
+
+### Resource limits
+
+These keywords apply in both modes. `max_bytes` counts UTF-8 bytes. Line and string lengths count characters.
+
+| Keyword | Default |
+| --- | --- |
+| `max_bytes` | 16 MiB |
+| `max_lines`, `max_entries` | 1,000,000 |
+| `max_line_length`, `max_string_length` | 1,048,576 |
+| `max_group_segments` | 64 |
+| `max_list_items` | 10,000 |
+
+## Diagnostics and exceptions
+
+`validate(text, path=...)` and `validate_document(doc)` return `list[ValidationIssue]`. Both accept `check_width`, `check_layout` and `style`, all false by default. Layout checking promotes mismatches to errors. Text validation also accepts `tolerant=True`.
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+text = Path("zh-CN/settings.cliff").read_text(encoding="utf-8")
+try:
+    doc, repairs = cf.parse_tolerant(text, on_id_collision="error")
+except cf.CliffValidationError as exc:
+    for issue in exc.issues:
+        print(issue.line, issue.category, issue.message)
+    raise
+except cf.CliffParseError as exc:
+    print(exc.line, exc.text)
+    raise
+
+for repair in repairs:
+    print(repair.line, repair.category, repair.before, repair.after)
+output = cf.serialize(doc)
+issues = cf.validate(output)
+assert all(i.category in cf.ADVISORY_CATEGORIES for i in issues)
+assert cf.serialize(cf.parse(output)) == output
+```
+
+`CliffError` is the base exception. `UnsupportedSpecVersion` and `CliffValidationError` derive from `CliffParseError`. Validation failures carry `issues` and `corrections`. `parse(..., tolerant=True, corrections=log)` appends to your list. `on_id_collision` defaults to `"disambiguate"` and adds numeric suffixes on legacy input only. If you set `check_semantics=False`, validate the repaired model separately.
+
+`ValidationIssue` exposes `line`, `text`, `category` and `message`. `ADVISORY_CATEGORIES` contains only `warning`, `extension`, `correction` and `style`. Treat other categories as errors.
+
+## Models and inheritance
+
+`Header` stores the language pair, namespace and clan. `Group.path` holds the group path. `Entry.target is None` denotes an absent translation. `doc.entries()` returns `(Group, Entry)` pairs in document order.
+
+```python
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+for group, entry in doc.entries():
+    key = doc.canonical_id(group, entry)
+    fields = doc.resolve(group, entry)
+    print(key, fields["context"], fields["format"])
+```
+
+Recompute inherited context, format, type, emotion and width with `doc.resolve` after edits. `inspect_identity(text, complete=True)` returns conflict batches and coverage. `check_rendered_width(limit, outputs, covered=True)` returns `(status, widest_cells)`. Only claim full coverage after exercising every branch. `outputs=None` denotes an absent target. A `None` sample is unknown. Supply `tab_size` for tabs.
+
+## Identifiers and conversion
+
+Use `is_name` and `is_tag` for syntax, `is_style_identifier` for naming style and `TYPE_TAGS`, `STATUS_TAGS`, `EMOTION_TAGS` and `GLOSSARY_TYPES` for membership. Import keys with `normalize_identifier` and `unique_identifier`. `strip_line_terminator` separates trailing punctuation. Choose the right `to_*` and `from_*` pair in [Converters and CLI](/en/docs/python/conversion/).

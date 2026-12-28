@@ -1,0 +1,13 @@
+---
+title: "cliff_format.converter"
+description: "JSON、YAML、CSV、PO、XLIFF、Fluent、モバイルプラットフォームのリソースをインポート、エクスポートします。"
+section: python
+order: 31
+updatedAt: 2026-12-28
+---
+
+## 変換関数の組を選択
+
+デコード済みテキストを `from_*` に、文書を対応する `to_*` 関数に渡します。メモリ内の辞書には `from_dict` と `to_dict` を使います。ヘッダーとグループを保持するには [`to_json`](/ja/docs/1.1/python/api/converter/to_json/)、単純なキーと値をインポートするには [`from_plain_json`](/ja/docs/1.1/python/api/converter/from_plain_json/) を選びます。
+
+往復変換後に正規 ID と言語の組を比較し、欠落した訳文、プレースホルダー、コメントを確認します。[コンバーターと CLI](/ja/docs/1.1/python/conversion/) を参照してください。

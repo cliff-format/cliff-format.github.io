@@ -1,0 +1,13 @@
+---
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+
+const { "data-prose-step": step, ...attrs } = Astro.props;
+---
+<li {...attrs}>
+  {step && (
+    <span class="prose-step" aria-hidden="true">
+      <LensGlass inline control radius="copy" class="kit-inline" />
+    </span>
+  )}
+  <slot />
+</li>

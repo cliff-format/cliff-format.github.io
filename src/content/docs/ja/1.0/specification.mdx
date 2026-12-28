@@ -1,0 +1,80 @@
+---
+title: "フォーマットの基本"
+description: "CLIFF 1.0 の版ライン、ヘッダー、グループおよび記入項目を読んで下さい。"
+section: format
+order: 1
+updatedAt: 2026-12-28
+---
+
+## 最小限の例
+
+この UTF-8 ドキュメントを `zh-CN/settings.cliff` として保存して、すべての 3 個の SDK の例を 保存します。
+
+```cliff
+CLIFF 1.0
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[video]
+type: label
+context: "Video settings."
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+```
+
+## コンテンツ
+
+- プロジェクト、クラン、言語のペアで `CLIFF 1.0` と 4 つの必須フィールドから始めましょう。
+- より低い文字の ASCII 文字で名前を 開始します。 文字、数字、ハイフンのみを使用してください。 ドットはグループパスセグメントを分けます。
+- 各エントリは、ユニークなID、ソース、タイプ、および明示的なステータスを必要とします。 タイプは継承することができます。 唯一の`initial`は、欠落した翻訳を可能にします。
+- グループとエントリーコンテキストをスペースで結合します。 文字列を引用し、タグを出し、リスト用のブラケットを使用します。
+
+## レイアウト
+
+フォルダレイアウト `zh-CN/settings.cliff` またはフラットな名前 `settings.zh-CN.cliff` ヘッダーにマッチしなければなりません。 読みます [1.0.0仕様](https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.0.0.md) とりあえず [マイグレーションガイド](/ja/docs/1.0/migration/).
+
+## ラインでファイルラインを読み込む
+
+最初の行は、1.0リーダーを選択します。ヘッダーは`namespace`と`clan`のプロジェクトと家族を識別します。言語タグは方向を与えます。例は`demo.settings.video.resolution`です。日本語ファイルの準備とターゲット言語とテキストを変更する際にそれを保ちます。
+
+最初のグループが翻訳者にポリシーを与える前に`standard: "Prefer short control labels."`を配置します。 `info`を使用して、背景と`dependency`リストをサポート材料。 ライターは、メンテナーのために意図した`#`コメントをドロップすることができます。 ヘッダーの`version`は、最初の行を変更することなく、製品のリビジョンを記録することができます。
+
+## サブグループとエントリを追加します。
+
+このフラグメントを例に追加します。
+
+```cliff
+[video.advanced]
+type: label
+context: "Advanced settings."
+
+<refresh-rate>
+source: "Refresh rate"
+target: "刷新率"
+status: translated
+context: "Monitor frequency in Hz."
+reference: ["src/settings/video.ts:48"]
+```
+
+Dots はキャノンキーのパスの一部です。 1.0 では `video.advanced` グループが独自のメタデータを供給しています。 `type: label` を再び宣言します。 エントリは `Advanced settings. Monitor frequency in Hz.` を受け取ります。 両親の `Video settings.` は除外されます。 異なるグループでも、全ファイル全体で `refresh-rate` ユニークにしてください。
+
+## 値とステータスの編集
+
+文字列を引用します。 実際の行の休憩のために `\n` を使用してください。 分離器なしで連結された連続した行に完全な文字列を隣接します。 リストにブラケットをキープします。 `max-width: 12` ほどの数値幅制限を記述します。 読者はテキスト内のメッセージパターンを認識します。 バージョン 1.0 には `format` フィールドまたはダブルコロン演算子はありません。
+
+| 編集する | 期待される解釈 |
+| --- | --- |
+| `target` を取除き、`initial` を置いて下さい | 翻訳の準備 |
+| `target` を取除き、`final` を保って下さい | 承認された翻訳を欠く |
+| 名称 `refresh-rate`～`Refresh_Rate` | Invalid 1.0 のスペル |
+| `emotion: [neutral]` を bare タグに書き込む | 無効なリスト形状 |
+| `[video.advanced]` で `<resolution>` を再度使用して下さい | ローカル名を繰り返す |
+
+## 配達を確認して下さい
+
+使用例をロードする [JavaScript](/ja/docs/1.0/javascript/), [Python](/ja/docs/1.0/python/) または [.NET](/ja/docs/1.0/dotnet/). ヘッダ、レイアウト、キャノンキー、ターゲット、状態をチェックします。 文書をシリアライズして再オープンします。 それでも始めるべきです。 `CLIFF 1.0`. 各ロケールの引数、用語、レンダリングされた幅を確認します。 ソースとキーマッピングをキーに保持します。 [マイグレーション](/ja/docs/1.0/migration/).

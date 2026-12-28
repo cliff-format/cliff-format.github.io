@@ -1,0 +1,11 @@
+---
+title: "CliffFormat.Converters"
+description: "Выберите адаптер, настройте локаль и сопоставление ключей, импортируйте или экспортируйте RESX и другие ресурсы."
+section: dotnet
+order: 32
+updatedAt: 2026-12-28
+---
+
+## Обмен ресурсами
+
+Для RESX и PO следуйте [руководство по обмену ресурсами](/ru/docs/dotnet/conversion/). `ResourceReadOptions` по умолчанию использует `imported` для пространства имён и клана, `en-US` для обоих языков, группу `main`, тип `sentence` и `ValueIsTarget = true`. `ResourceWriteOptions` использует канонические ID, целевые тексты и метаданные. `ResxExportOptions` проверяет данные, включает комментарии и выводит роли `Both` по умолчанию.

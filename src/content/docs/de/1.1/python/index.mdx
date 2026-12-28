@@ -1,0 +1,92 @@
+---
+title: "Python SDK"
+description: "Lesen und validieren Sie UTF-8 Dateien mit cliff-python 0.2.1 in einem Build-Skript."
+section: python
+order: 21
+updatedAt: 2026-12-28
+---
+
+[Durchsuchen Sie die Python 0.2.1 API](/de/docs/1.1/python/api/) · [Konverter und CLI](/de/docs/1.1/python/conversion/)
+
+## Installieren
+
+Verwenden Sie Python 3.11 oder höher. Installieren Sie `cliff-python` und importieren Sie `cliff_format`.
+
+```bash
+python -m pip install cliff-python==0.2.1
+```
+
+## Validieren und Lesen
+
+Rettung der [Schnellstartdatei](/de/docs/1.1/getting-started/) als `zh-CN/settings.cliff`. Führen Sie dieses Skript aus der Projektwurzel aus. Validieren Sie zuerst den Originaltext, damit jede Diagnose auf die richtige Linie zeigt.
+
+```python
+from pathlib import Path
+import cliff_format
+
+path = Path("zh-CN/settings.cliff")
+text = path.read_text(encoding="utf-8")
+issues = list(cliff_format.validate(text))
+for issue in issues:
+    print(path, issue.line, issue.category, issue.message)
+if any(i.category not in cliff_format.ADVISORY_CATEGORIES for i in issues):
+    raise SystemExit(1)
+
+doc = cliff_format.parse(text)
+print(doc.spec_version, doc.header.clan)
+print(doc.groups[0].entries[0].target)
+print(cliff_format.serialize(doc))
+```
+
+Die ersten beiden Zeilen drucken `1.1 settings` und `分辨率`. Die Serialisierung behält die deklarierte Version bei. Für einen Batch wird über `Path("zh-CN").glob("*.cliff")` iteriert.
+
+## Import und Konvertierung
+
+Für generierten Text versuchen Sie `cliff_format.parse(text, tolerant=True)`, überprüfen Sie Reparaturen und validieren Sie das serialisierte Ergebnis strikt.
+
+YAML erfordert eine optionale Abhängigkeit.
+
+```bash
+python -m pip install "cliff-python[converters]==0.2.1"
+```
+
+## Ein Locale-Verzeichnis prüfen
+
+Put the [Musterdatei](/de/docs/1.1/getting-started/) in `zh-CN` und laufen `python audit.py`. Das Skript verarbeitet Dateien in der Reihenfolge des Dateinamens und sammelt Probleme über lesbare Dateien hinweg. Dieses Projekt erfordert, dass jeder Eintrag eine Übersetzung hat und über die Datei hinausgeht. `initial` vor der Freigabe.
+
+```python title="audit.py"
+from pathlib import Path
+import cliff_format as cf
+
+files = sorted(Path("zh-CN").glob("*.cliff"))
+if not files:
+    raise SystemExit("No CLIFF files in zh-CN")
+
+failed = False
+for file in files:
+    text = file.read_bytes().decode("utf-8")
+    issues = cf.validate(text, path=str(file), check_layout=True)
+    for issue in issues:
+        print(file, issue.line, issue.category, issue.message)
+    if any(i.category not in cf.ADVISORY_CATEGORIES for i in issues):
+        failed = True
+        continue
+
+    doc = cf.parse(text, path=str(file))
+    if doc.spec_version != "1.1":
+        print(file, "Unexpected version", doc.spec_version)
+        failed = True
+        continue
+    for group, item in doc.entries():
+        key = doc.canonical_id(group, item)
+        print(key, item.status, item.target)
+        if item.target is None or item.status == "initial":
+            failed = True
+
+if failed:
+    raise SystemExit(1)
+```
+
+Suchen Sie nach `demo.settings.video.resolution final 分辨率`. Entfernen Sie dieses Ziel und setzen Sie seinen Zustand auf `initial`. Die Arbeitsdatei bleibt editierbar, aber dieses Skript wird mit Code 1 beendet. Testing `is None` unterscheidet einen fehlenden Wert von einer explizit gelieferten leeren Zeichenfolge.
+
+Für Lesefehler prüfen Sie den Pfad und die UTF-8-Codierung. `rglob` Für rekursives Traversal und halten Sie Eingabe- und generierte Verzeichnisse nach Sprachen getrennt in großen Projekten, sammeln Sie Diagnosen, bevor Sie fehlgeschlagene Dateien mithilfe der [Ausnahmen und Beschränkungen](/de/docs/1.1/python/api/).

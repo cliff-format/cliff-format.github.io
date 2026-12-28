@@ -1,0 +1,77 @@
+---
+title: "CLIFF 1.2 发布"
+description: "显式声明消息格式，沿组路径继承语境，用完整 ID 检查冲突。迁移旧文件前先核对三个容易改变译文的细节。"
+publishedAt: "2026-12-25"
+updatedAt: "2026-12-28"
+author: "CLIFF 团队"
+tags: ["release","spec","icu"]
+---
+
+设置页上有两句话。一句教用户输入 `{name}`，另一句在问候语里把 `{name}` 换成用户名。两者都有花括号，格式化器该怎么区分？1.2 把选择交给写文件的人。
+
+## 让花括号有明确的含义
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[profile]
+context: "Account profile."
+type: prompt
+
+<example>
+source: "Type {name} here."
+target: "在这里输入 {name}。"
+status: reviewed
+
+[profile.preview]
+context: "Preview after signing in."
+
+<greeting>
+format: mf1
+source: "Hello, {name}!"
+target: "你好，{name}！"
+status: translated
+```
+
+`example` 沿用默认的 `plain`，用户看到的就是 `{name}`。`greeting` 声明 `mf1`，传入名字“小林”时显示“你好，小林！”。同一条目的原文和译文共用格式，工具分别检查两侧。需要 MessageFormat 2 时声明 `mf2`。
+
+## 按组路径合并语境
+
+`profile.preview` 继承了 `profile` 的 `type: prompt`。两层语境按顺序拼成 “Account profile. Preview after signing in.”。即使把祖先组移到文件后面，结果仍然相同。
+
+如果预览属于独立场景，把子组说明改成 `context:: "Public preview."` 即可替换上游语境。单独写 `context::` 会清空它。只有明确声明过的祖先组才贡献默认值。
+
+## 完整 ID 和空译文
+
+不同组可以各有一个 `<title>`。同一完整 ID 出现两次时，诊断应指出冲突位置，工具不能自动给第二个名字加后缀。类似地，`target: ""` 明确要求显示空文本。省略 `target` 才表示没有提供译文。
+
+## 给旧文件做一次对照迁移
+
+假设上一版里，`[profile]` 的说明只适用于账号编辑表单。预览则允许访客打开，沿用 “Account profile.” 会误导译者。1.1 把这两个组分开处理。升级时先写下各自的用途，再看新规则把什么带到了子组。
+
+| 要保留的行为 | 只改版本行的结果 | 在 1.2 中表达意图 |
+| --- | --- | --- |
+| 教程里原样显示 `{name}` | 默认按普通文本显示 | 保持 `plain`。若上层声明了消息格式，在本条显式写 `format: plain` |
+| 问候语插入用户名 | 默认会显示字面量 `{name}` | 为问候语写 `format: mf1`，分别用短名和长名渲染 |
+| 访客预览有独立说明 | 账号表单的说明也传了下来 | 在预览组写 `context:: "Public preview."` |
+| 仅表单限制为 12 格 | 给父组加限制也会约束预览 | 在预览组写 `max-width::`，或把限制下移到表单条目 |
+
+再做一次反向检查。把父组的宽度从 12 改成 10，表单应该跟着变，访客预览仍应没有限制。如果迁移程序把每条消息今天得到的 12 都写回条目，下次改父组就会失效。比较两次修改可以发现这种问题。
+
+一条消息只有一份生效格式。如果原文真的要插入名字，译文却在教用户输入字面量，先回到界面确认用途。需要两种用途时，拆成两个稳定的键，并一起更新调用方。用途尚未确认时保留可用的旧文件，避免把冲突藏进一次批量替换。
+
+## 为什么值得多写一行
+
+外部文本测试中，有两包原始文案只因包含字面右花括号就被 1.1 拒绝。1.2 以 `plain` 接收了相同的文本。代价也可以量出来。在 16 份文件、392 个条目的同一组基准里，给 20 条 MF1 消息加上声明后，按 `o200k_base` 计算，文件合计比 1.1 增加了 100 个 token。
+
+我们还让 Python、JavaScript 和 .NET 各处理 7,313 份输入，原文版和参考译文版分别计数。三个实现对生效字段和规范化输出的判断一致，执行同一项预设编辑后仍然一致。这项测试覆盖了读写和编辑。译文是否合适、长用户名会不会遮住按钮，还要在产品里确认。详见[格式比较与测试方法](/docs/evidence/)。
+
+## 迁移检查表
+
+1. 用 [JavaScript 0.3.0](/docs/javascript/)、[Python 0.3.0](/docs/python/) 或 [.NET 1.3.0](/docs/dotnet/) 按原版本读取文件。
+2. 清点含花括号的消息，核对两侧的[格式与参数](/docs/icu/)。比较迁移前后每个子组的[生效值](/docs/context/)。
+3. 对照完整 ID 检查冲突和空译文。用真实语言与参数渲染，验收显示宽度，再提交 1.2 文件。

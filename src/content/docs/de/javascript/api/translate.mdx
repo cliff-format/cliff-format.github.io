@@ -1,0 +1,22 @@
+---
+title: "@cliff-format/translate"
+description: "Erstellen Sie Übersetzungsclients, verarbeiten Sie Nachrichten in Batches und prüfen Sie zurückgegebene Änderungen und Diagnosen."
+section: javascript
+order: 35
+updatedAt: 2026-12-28
+---
+
+## Client- und Batch-Optionen
+
+`createDeepSeekClient` bietet `complete(messages, options)`. `createDeepSeekTranslator` Zusätze `translate` und `translateDocument`, die zurückkehren `Promise<TranslationResult>`Vorschaunachrichten mit `buildTranslationMessages` oder einen bestehenden Kunden an `translateWithClient`.
+
+| Optionen | Ausfälle |
+| --- | --- |
+| `baseUrl`, `endpointPath` | `https://api.deepseek.com`, `/chat/completions` |
+| `model`, `thinking` | `deepseek-flash`, `"off"` |
+| `temperature`, `topP`, `maxTokens` | 1.3, 1, 8192 |
+| `timeoutMs`, `maxRetries`, `retryDelayMs` | 180000, 2, 1000 |
+| `overwrite`, `status` | `"initial"`, `"translated"` |
+| `batchSize`, `maxRepairAttempts` | 100, 1 |
+
+Geben Sie einen `apiKey`- oder Autorisierungs-Header an den Server-Client weiter. `overwrite: "none"` wählt keine Einträge aus. Geben Sie `instructions`, `glossary`, `targetLanguage`, `signal` und `onProgress` nach Bedarf ein. Überprüfen Sie `untranslated`, `structuralChanges`, `issues` und `corrections`, bevor Sie `cliff` speichern. Konfigurations- und HTTP-Fehler erhöhen `DeepSeekConfigError` und `DeepSeekHttpError`. Ungültige Antworten erhöhen `TranslationParseError` oder `TranslationValidationError`.

@@ -1,0 +1,16 @@
+---
+import Button from "@/components/ui/Button.astro";
+import { localize, pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+---
+<div class="button-sizes">
+  {(["md", "lg"] as const).map(size => (
+    <div class="button-row">
+      <code>{size === "md" ? "MD · 44 px · R20" : "LG · 48 px · R24"}</code>
+      <div class="actions">
+        <Button {size} href={localize(locale, "/docs/")}>{t(locale, "site-nav-docs")}</Button>
+        <Button {size} tone="brand" href={localize(locale, "/docs/")}>{t(locale, "site-nav-docs")}</Button>
+      </div>
+    </div>
+  ))}
+</div>

@@ -1,0 +1,8 @@
+---
+import SearchField from "@/components/ui/SearchField.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+---
+<form role="search" data-search-form>
+  <SearchField placeholder={t(locale, "site-search-placeholder")} clearLabel={t(locale, "site-search-clear")} />
+</form>

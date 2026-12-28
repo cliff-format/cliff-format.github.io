@@ -1,0 +1,64 @@
+---
+title: "ICU-Nachrichten"
+description: "Bewahren Sie mehrere Zweige und wählen Sie Zweige innerhalb der zitierten CLIFF-Strings."
+section: format
+order: 13
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+## Plurale
+
+```cliff
+<fileCount>
+source: "{count, plural, one {# file} other {# files}}"
+target: "{count, plural, one {# 个文件} other {# 个文件}}"
+type: label
+status: translated
+```
+
+Behalten Sie den Argumentnamen `count` in beiden Sprachen und übersetzen Sie die Branchs entsprechend dem Zielgebietsschema.
+
+## Den Dialekt erkennen
+
+Tools erkennen MessageFormat 2-Marker wie `{{`, `}}`, `.match`, `.input` oder `.local`. Ein einfaches `{name}`-Muster verwendet MessageFormat 1. Plain-Strings brauchen keine Formatierung. Es gibt kein separates `format`-Feld.
+
+<Callout title="Zitieren">
+CLIFF String-Escapes werden vorab verarbeitet ICU Syntax. Entfliehen Sie einem doppelten Zitat in einem doppelt zitierten Feld. CLIFF zu entkommen.
+</Callout>
+
+## Format zur Laufzeit
+
+Installieren `@cliff-format/i18n@0.2.1` in a Node.js Dieses Beispiel formatiert zwei übersetzte Muster direkt. `dialect` Die Option gehört der JavaScript Methode.
+
+```js title="format.mjs"
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({ locale: "zh-CN" });
+const pattern = "{count, plural, =0 {暂无文件} other {# 个文件}}";
+for (const count of [0, 1, 2]) {
+  console.log(i18n.format(pattern, { count }, { dialect: "mf1" }));
+}
+console.log(i18n.format("欢迎，{$name}！", { name: "小林" }, { dialect: "mf2" }));
+```
+
+Erwarten Sie “暂无文件”, “1 个文件”, “2 个文件” und “欢迎，小林！”. Der exakte `=0`-Fall gewinnt für Null. Der `other`-Fall deckt die verbleibenden Eingaben ab. In MF2 liest `{$name}` `name` vom Argumentobjekt.
+
+Der Haupteinstiegspunkt unterstützt beide ICU Dialekte, der Lite-Eintrittspunkt behandelt einfache Platzhalter und meldet nicht unterstützte Konstrukte.
+
+## Prüfbreite
+
+Rendered Display Cells über Zweige mit repräsentativen Argumenten messen breite Zeichen verwenden zwei Zellen und kombinierende Markierungen addieren keine. Eine Emoji-Sequenz, die mit Null-Breite-Anhängern verbunden ist, nimmt zwei Zellen ein.
+
+## Testfälle vor dem Versand
+
+| Input | Überprüfung |
+| --- | --- |
+| 0 | Der genaue Fall produziert “暂无文件” ohne verwaiste Einheit |
+| 1 und 2 | Überprüfen Sie die Nummernersetzung und die von jeder Sprache geforderten Kategorien |
+| 10000 | Messen Sie das lokalisierte Ergebnis, einschließlich Gruppierung Separatoren |
+| Fehlende `count` | Surface Formater Diagnose und Beheben des Anrufers vor der Veröffentlichung |
+| Ein langer Name | Überprüfen Sie den gesamten Satz, einschließlich der Endpunktion |
+
+Bewahren Sie das Originalmuster in der Datei auf. Lieferparameter beim Rendern. Speichern eines einzelnen gerenderten Musters als `target` Verliert die anderen Pfade. Überprüfen Sie zuerst die äußere Flucht, gefolgt von Nachrichtensyntax, Argumentnamen und Laufzeitwerten. [Browser und Vite](/de/docs/1.1/javascript/web/) oder die [.NET Laufzeit](/de/docs/1.1/dotnet/runtime/).

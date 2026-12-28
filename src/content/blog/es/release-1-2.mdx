@@ -1,0 +1,77 @@
+---
+title: "Publicado CLIFF 1.2"
+description: "Declara la sintaxis, hereda el contexto por rutas y comprueba la identidad en todo el documento. Revisa tres cambios antes de migrar."
+publishedAt: "2026-12-25"
+updatedAt: "2026-12-28"
+author: "Equipo de CLIFF"
+tags: ["release","spec","icu"]
+---
+
+Un ajuste pide escribir `{name}`. Un saludo en la misma pantalla sustituye `{name}` por un nombre real. ¿Cómo los distingue el formateador? En 1.2 el autor declara la diferencia.
+
+## Aclarar las llaves
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[profile]
+context: "Account profile."
+type: prompt
+
+<example>
+source: "Type {name} here."
+target: "在这里输入 {name}。"
+status: reviewed
+
+[profile.preview]
+context: "Preview after signing in."
+
+<greeting>
+format: mf1
+source: "Hello, {name}!"
+target: "你好，{name}！"
+status: translated
+```
+
+`example` usa el valor predeterminado `plain` y el usuario ve `{name}`. `greeting` declara `mf1` y muestra «你好，小林！» para 小林. Original y traducción comparten formato y se validan por separado. Usa `mf2` para MessageFormat 2.
+
+## Heredar contexto a lo largo de la ruta
+
+`profile.preview` hereda `type: prompt` de `profile`. Las notas forman «Account profile. Preview after signing in.». El resultado es igual si el ancestro se declara después.
+
+Para una vista previa independiente, escribe `context:: "Public preview."` para sustituir notas heredadas. `context::` sin valor las borra. Solo los ancestros declarados aportan valores.
+
+## ID canónicos y destinos vacíos
+
+Cada grupo puede definir `<title>`. Repetir un ID canónico exige un diagnóstico con las ubicaciones. La herramienta no puede renombrar el segundo. `target: ""` pide una cadena vacía explícita. Un destino omitido está ausente.
+
+## Migrar una pantalla dos veces
+
+Supón que las indicaciones de `[profile]` eran del formulario de cuenta. Los visitantes también abren la vista previa y «Account profile.» puede orientar la traducción al público equivocado. En 1.1 los grupos eran independientes. Anota su propósito antes de revisar la herencia.
+
+| Comportamiento a conservar | Tras cambiar solo la versión | Expresión en 1.2 |
+| --- | --- | --- |
+| Mostrar `{name}` literalmente en un tutorial | El valor predeterminado muestra texto plano | Conserva `plain`. Define `format: plain` si un ancestro declara un patrón |
+| Insertar un nombre en el saludo | Se muestra `{name}` literalmente | Define `format: mf1` y prueba un nombre corto y otro largo |
+| Dar instrucciones propias a la vista pública | Las instrucciones del formulario llegan a visitantes | Define `context:: "Public preview."` en la vista previa |
+| Limitar solo el formulario a 12 celdas | El límite del padre también afecta a la vista previa | Bórralo con `max-width::` en la vista previa o muévelo a los elementos del formulario |
+
+Cambia ahora el límite padre de 12 a 10. El formulario debe seguirlo y la vista previa quedar libre. Copiar 12 a cada entrada impediría la siguiente actualización. El segundo cambio revela el error.
+
+Cada entrada tiene un formato efectivo. Si el original saluda por nombre y la traducción pide escribir un marcador literal, revisa la pantalla. Si se necesitan ambos usos, dales ID estables distintos y actualiza las llamadas juntas. Conserva el archivo anterior hasta resolver la diferencia.
+
+## Qué aporta la línea adicional
+
+En una auditoría externa, dos paquetes tenían llaves de cierre literales rechazadas por 1.1. La 1.2 las aceptó como `plain`. Medimos el coste. En 16 archivos y 392 entradas, declarar 20 patrones MF1 añadió 100 tokens a 1.1 con `o200k_base`.
+
+Python, JavaScript y .NET procesaron 7.313 entradas cada uno, contando por separado origen y referencia. Coincidieron en campos y salida canónica antes y después de la misma edición. Esto comprueba lectura y escritura. El equipo aún debe juzgar el texto y probar nombres largos en pantalla. Consulta [Comparaciones de formatos y métodos de prueba](/es/docs/evidence/).
+
+## Lista de migración
+
+1. Lee la declaración original con [JavaScript 0.3.0](/es/docs/javascript/), [Python 0.3.0](/es/docs/python/) o [.NET 1.3.0](/es/docs/dotnet/).
+2. Inventaría textos con llaves. Revisa [Formatos y argumentos de mensajes](/es/docs/icu/) en ambos lados y compara [Metadatos efectivos](/es/docs/context/) por grupo hijo.
+3. Comprueba colisiones y destinos vacíos por ID canónico. Renderiza valores representativos y verifica anchos antes de adoptar 1.2.

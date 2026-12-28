@@ -1,0 +1,84 @@
+---
+title: "Instalação e ferramentas"
+description: "Escolha um SDK e organize seus recursos linguísticos."
+section: start
+order: 2
+updatedAt: 2026-12-28
+---
+
+## Escolha uma implementação
+
+| SDK | Instalar | Melhor para |
+| --- | --- | --- |
+|[JavaScript](/pt/docs/javascript/)| `pnpm add @cliff-format/core@0.3.0` | Aplicações, Vite e validação |
+|[Python](/pt/docs/python/)| `python -m pip install cliff-python==0.3.0` | Compila scripts e conversores |
+|[.NET](/pt/docs/dotnet/)| `dotnet add package CliffFormat --version 1.3.0` | C#, RESX e MSBuild |
+
+## JavaScript embalagens
+
+Escolha seu gerenciador de pacotes e execute o comando no diretório do projeto.
+
+```bash group="Package manager" tab="pnpm"
+pnpm add @cliff-format/core@0.3.0
+```
+
+```bash group="Package manager" tab="npm"
+npm install @cliff-format/core@0.3.0
+```
+
+```bash group="Package manager" tab="Yarn"
+yarn add @cliff-format/core@0.3.0
+```
+
+O Core fornece o analisador, o validador e o serializador. Adicione `@cliff-format/i18n` para as mensagens de execução e ICU, `@cliff-format/json` para a conversão de JSON, ou `@cliff-format/translate` para a tradução do lado do servidor. As ferramentas de compilação requerem Node.js 22.12 ou posterior.
+
+## Disposição do projeto
+
+```filetree title="Language resources"
+locales/
+  zh-CN/  # Simplified Chinese
+    settings.cliff
+    terms.cliff
+  en-US/  # US English
+    settings.cliff
+    terms.cliff
+```
+
+Use uma pasta por idioma de destino e um arquivo por clã. Projetos menores podem usar `settings.zh-CN.cliff`. Ambos os layouts requerem declarações explícitas de idioma dentro do arquivo.
+
+## Importação de recursos com Vite
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+O plug- in coleta documentos em `virtual:cliff` e gera tipos para IDs de entrada. Este site usa esses recursos para seus controles. [especificação](/pt/docs/specification/) Para os requisitos de ficheiros.
+
+## Navegar por idioma
+
+| Tutorial | Guias de integração | API referência |
+| --- | --- | --- |
+|[JavaScript](/pt/docs/javascript/)|[Navegadores, Vite e React](/pt/docs/javascript/web/) · [JSON e tradução em lote](/pt/docs/javascript/tools/)|[JavaScript 0.3.0](/pt/docs/javascript/api/)|
+|[Python](/pt/docs/python/)|[Conversores e CLI](/pt/docs/python/conversion/)|[Python 0.3.0](/pt/docs/python/api/)|
+|[.NET](/pt/docs/dotnet/)|[Tempo de execução e catálogos](/pt/docs/dotnet/runtime/) · [RESX e conversores](/pt/docs/dotnet/conversion/) · [Compila e gera código](/pt/docs/dotnet/build/)|[.NET 1.3.0](/pt/docs/dotnet/api/)|
+
+## Verificar o mesmo ficheiro entre as ferramentas
+
+Salvar o [início rápido](/pt/docs/getting-started/) arquivo em `zh-CN/settings.cliff`. Leia-o no terminal com o seu SDK, em seguida, carregar o mesmo arquivo através do aplicativo ou build plugin . Ambos devem resolver `demo.settings.video.resolution` até “分辨率”.
+
+| Sintoma | Primeiros controlos |
+| --- | --- |
+| Ficheiro em falta no terminal | Verifique a pasta de trabalho, o caso e a extensão `.cliff`. As localizações da amostra começam na pasta de trabalho |
+| Vite não consegue encontrar `virtual:cliff` | Confirme se a configuração ativa inclui `cliff()`, reinicie o Vite e verifique qual o root que o `dirs` usa |
+| O editor não oferece chaves | Executar o servidor dev ou compilar uma vez. Certifique-se de que o `.d.ts` gerado pertence ao projeto TypeScript |
+| `cliff-format` argumentos inesperados | Python e .NET ambos fornecem este comando. Verifique `cliff-format --help` e o ambiente ativo |
+| Declaração não suportada | Verifique o pacote e as versões do arquivo separadamente. Atualize o leitor primeiro e preserve a declaração original |
+
+## Tornar as construções reprodutíveis
+
+Gravar versões de dependência e ficheiros de bloqueio no controlo de versões. Agrupar entradas por locale. Validar os originais antes de gerar recursos e colocar os ficheiros gerados fora da árvore de entrada. Ao actualizar um pacote, compare a saída canónica, IDs e traduções seleccionadas antes de implantar.

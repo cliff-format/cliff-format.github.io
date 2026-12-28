@@ -1,0 +1,58 @@
+---
+title: "Guía de migración"
+description: "Actualizar a CLIFF 1.1 sin perder partidos de traducción."
+section: format
+order: 2
+updatedAt: 2026-12-28
+---
+
+## Actualización en orden
+
+1. Lectores de actualización primero. Un lector 1.1 acepta 1.0 archivos.
+2. Ida una vuelta a los documentos existentes y compare IDs, contextos y traducciones.
+3. Cambia la línea de la versión sólo después de retirar a todos los lectores de 1.0 solos.
+
+## Compatibilidad
+
+1.1 permite letras mayúsculas, subrayados y dígitos principales en nombres. Desarrollar desigualdades se convierten en advertencias por defecto. Tags conservan su vocabulario de minúscula cerrada. [la especificación 1.1](/es/docs/1.1/specification/).
+
+## Prueba una actualización en una copia
+
+Guardar el [ejemplo básico](/es/docs/1.0/specification/) e instalar `@cliff-format/core@0.2.1`. Cambiar sólo la versión de formato declarada. Este script valida el original, genera 1.1 en memoria y comprueba el resultado mediante la serialización de nuevo a 1.0.
+
+```js title="upgrade.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const original = readFileSync(path, "utf8");
+const check = text => {
+  const issues = validate(text, { path, checkLayout: true });
+  if (hasErrors(issues)) throw new Error(JSON.stringify(issues));
+  return parse(text);
+};
+const oldDoc = check(original);
+if (oldDoc.specVersion !== "1.0") throw new Error("Expected CLIFF 1.0");
+const next = serialize(oldDoc, { version: "1.1" });
+const upgraded = check(next);
+if (upgraded.specVersion !== "1.1" ||
+    serialize(upgraded, { version: "1.0" }) !== serialize(oldDoc)) {
+  throw new Error("Check version and round trip");
+}
+writeFileSync("candidate.cliff", next, { flag: "wx" });
+```
+
+Run `node upgrade.mjs`. Una carrera exitosa produce `candidate.cliff` comenzando con `CLIFF 1.1`. La validación utiliza la ruta de entrega prevista. El nombre de archivo temporal no renombra el clan. El escrito exclusivo devuelve `EEXIST` si un candidato ya existe. Inspeccione la salida antes de actualizar un directorio de lanzamiento.
+
+## Interpretar la comparación
+
+Comparando las formas canónicas elimina las diferencias en la clasificación, comentarios y espacio blanco. Mantenga el original para las notas omitidas del modelo. En un proyecto, también compare IDs canónicas, fuentes, objetivos, estados y contexto por locale. Compruebe las claves emitidas por los exportadores de aguas abajo.
+
+| Función prevista 1.1 | Mientras que 1.0 lectores permanecen |
+| --- | --- |
+| Importación `3D_View` de un motor | Mantenga la tecla 1.0 con una asignación separada |
+| Elija un nombre de archivo no relacionado con el clan | Generar el camino de liberación del encabezado |
+| Usar una coma o coma de semicolon | Canonicalizar antes de la entrega |
+| Importar etiquetas citadas tolerantemente | Revise las reparaciones y verifique con un lector estricto |
+
+Este ensayo comprueba si ambas reglas pueden representar este ejemplo. Después de adoptar nuevos nombres, vuelva a rodar con la copia 1.0 conservada y su paquete de recursos coincidentes. Una actualización a 1.2 también requiere una auditoría de campos heredados y sintaxis de mensajes. [1.2 lista de verificación para la migración](/es/blog/release-1-2/).

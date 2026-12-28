@@ -1,0 +1,104 @@
+---
+title: "コンテキストと継承"
+description: "翻訳者にファイル、グループ、エントリーレベルに必要な情報を入力します。"
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+「Open」は状態を表すことも、操作を指示することもあります。画面上での意味を翻訳者に伝えるためにコンテキストを指定します。
+
+## 3層
+
+```cliff
+CLIFF 1.1
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+ヘッダは、聴衆と用語を設定します。 グループは画面を記述します。 エントリは、特定の制御について説明します。
+
+## コンプライアンス
+
+- `context` はグループとエントリーテキストを 1 つのスペースで結合します。
+- `type`は2つのレベルのいずれかで必要です。エントリーが勝ちます。
+- `emotion` はグループリストを完全に置換します。
+- `max-width` はグループ限界を取り替えます。
+
+現地での滞在は、他のフィールドで行われます。
+
+<Callout title="フィールドオーダー">
+最初のエントリの前に共有フィールドを置きます。 エントリマーカーの後、フィールドはそのエントリに属します。
+</Callout>
+
+## 決定書を記述する
+
+ユーザーが何をできるかを言う, 制御は、のように見えるだけでなく、.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## 参照と依存関係
+
+利用条件 `reference` スクリーンショットやコードの場所のエントリに. 使用 `dependency` 共有するヘッダーに [用語集](/ja/docs/1.1/glossary/). プロジェクトの制御の下で相対パスを解決して下さい。
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## 支払いボタンの点はどういう意味ですか
+
+これらのグループをヘッダの後に置きます。 繰り返されたタイプ宣言に注意して下さい。
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+type: label
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+1.1, `checkout.payment` は独立したメタデータを供給します。ボタンは `Card payment. Charge the selected card.` と 8 セルの制限を取得します。子の種類と `confirm` は有効なタイプを欠きます。子の幅を削除し、限界は消えます。値 12 から `checkout` はパスを通過しません。
+
+現在のグループと宣言を各翻訳バッチで保持します。 必要に応じて共有ガイダンスを繰り返したり、プロジェクトの背景をヘッダ`info`で提供したりします。 リーダーは、エントリコンテキストから`info`を分離します。 1.2マイグレーション中にすべてのエントリを再入力し、新しく継承されたフラグメントを観察します。

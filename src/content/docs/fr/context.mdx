@@ -1,0 +1,121 @@
+---
+title: "Contexte et héritage"
+description: "Donnez aux traducteurs les informations dont ils ont besoin au niveau des fichiers, des groupes et des entrées."
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+« Open » peut indiquer un état ou désigner une commande. Précisez le contexte pour que la personne qui traduit sache quel sens retenir à l’écran.
+
+## Trois couches
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+L'en-tête définit l'audience et la terminologie. Le groupe décrit un écran. L'entrée décrit un contrôle spécifique.
+
+## Héritage
+
+Commencez par l'option `format` de l'en-tête. Marchez les ancêtres déclarés du chemin le plus court au plus long, puis le groupe actuel et l'entrée. Un ancêtre déclaré plus tard s'applique toujours.
+
+```cliff
+[video.advanced]
+context: "Advanced controls."
+
+<preview>
+source: "Play"
+context:: "Music player"
+target: "播放"
+status: translated
+```
+
+Ajouter cette section au premier fichier. L'entrée hérite de `type: label` et la limite de 14 cellules à partir de `[video]`. Son double côlon remplace les deux fragments de contexte par -Lecteur musical. Un nu `context::` efface le texte hérité.
+
+Un ordinaire `context` joint des fragments non vides avec un espace. La déclaration la plus proche gagne pour `type`, `emotion`, `max-width` et `format`. Effacer un champ supprime les valeurs en amont. Chaque entrée a encore besoin d'un type efficace. Voir [Formats de messages](/fr/docs/icu/).
+
+<Callout title="Commande sur le terrain">
+Placez les champs partagés avant la première entrée. Après un marqueur d'entrée, les champs appartiennent à cette entrée.
+</Callout>
+
+## Décrire la décision
+
+Dites ce que l'utilisateur peut faire, pas seulement à quoi ressemble le contrôle.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## Références et dépendances
+
+Utilisation `reference` sur une entrée pour une capture d'écran ou un emplacement de code. `dependency` dans l'en-tête pour un partage [glossaire](/fr/docs/glossary/). Résoudre les chemins relatifs sous contrôle du projet.
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## Résoudre un bouton de paiement étape par étape
+
+Gardez la [en-tête de démarrage rapide](/fr/docs/getting-started/) et ajouter les groupes suivants. La première fournit seulement les déclarations.
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+| Portée | Contexte efficace | Type | Largeur |
+| --- | --- | --- | --- |
+| `checkout` | Je vérifie. | étiquette | 12 |
+| `checkout.payment` | Paiement par carte. | étiquette | 8 |
+| `confirm` | Paiement par carte. Chargez la carte sélectionnée. | étiquette | 8 |
+
+Déplacez `[checkout]` et ses déclarations à la fin. Le résultat devrait rester le même. `[checkout2]` ne contribue rien. Le jumelage utilise des segments de chemin entiers sensibles à la casse. Éliminer la largeur de l'enfant donne 12. L'écriture `max-width::` supprime la limite. Avec `context:: "Refund."` le bouton lit maintenant `Refund. Charge the selected card.`.
+
+## Identifier les entrées concernées avant d'éditer un parent
+
+Comparer `format`, `context`, `type`, `emotion` et `max-width` par ID canonique avant et après le déplacement d'un groupe. Préserver des affectations explicites et effacer même lorsque les valeurs sont d'accord. Enregistrer un 12 hérité comme une constante enfant bloquerait la prochaine mise à jour parent. [examen du déroulement du travail](/fr/docs/translation-workflow/).

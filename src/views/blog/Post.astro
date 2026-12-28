@@ -1,0 +1,111 @@
+---
+import { t, pageLocale } from "../../i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "blog-" + key);
+import { render } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import PostCard from "../../components/content/PostCard.astro";
+import TableOfContents from "../../components/content/TableOfContents.astro";
+import SearchTrigger from "../../components/ui/SearchTrigger.astro";
+import Pager from "../../components/ui/Pager.astro";
+import ReadingProgress from "../../components/ui/ReadingProgress.astro";
+import { proseComponents } from "../../components/content/prose";
+import CopyLink from "../../components/ui/CopyLink.astro";
+import Card from "../../components/ui/Card.astro";
+import Icon from "../../components/Icon.astro";
+import { formatDate, getPosts, readingMinutes, relatedPosts } from "../../lib/content";
+import { blogHref, blogTagHref } from "../../lib/routes";
+import { blogPostingLd, breadcrumbLd } from "../../lib/seo";
+
+
+const post = Astro.props.post as import("../../lib/content").BlogEntry;
+const posts = await getPosts(locale);
+const index = posts.findIndex((item) => item.slug === post.slug);
+const newer = index > 0 ? posts[index - 1] : undefined;
+const older = index >= 0 && index < posts.length - 1 ? posts[index + 1] : undefined;
+const related = relatedPosts(post, posts, 2);
+const { Content, headings } = await render(post);
+const image = "/og/" + (locale !== "zh-CN" ? "en-" : "") + "blog-" + post.slug + ".png";
+const dateModified = post.data.updatedAt ?? post.data.publishedAt;
+const title = `${post.data.title} — ${tr("name")}`;
+---
+
+<SiteLayout
+  {locale}
+  nav="blog"
+  {title}
+  description={post.data.description}
+  type="article"
+  section={t(locale,"site-nav-blog")}
+  tags={post.data.tags.map(tag => t(locale,"tag-" + tag))}
+  publishedTime={post.data.publishedAt}
+  modifiedTime={dateModified}
+  {image}
+  jsonLd={[
+    blogPostingLd({ ...post.data, slug: post.slug, tags: post.data.tags.map(tag => t(locale,"tag-" + tag)), updatedAt: post.data.updatedAt, image }, locale),
+    breadcrumbLd([
+      { name: t(locale,"site-nav-blog"), path: blogHref("",locale) },
+      { name: post.data.title, path: blogHref(post.slug, locale) },
+    ]),
+  ]}
+>
+  <ReadingProgress />
+  <div class="blog-article wrap">
+    <div class="article-layout">
+      <article class="blog-article-body" data-pagefind-body data-reading-article>
+        <div class="article-tools" data-pagefind-ignore>
+          <a class="text-link" href={blogHref("", locale)}><Icon name="arrowLeft" />{tr("return")}</a>
+          <SearchTrigger {locale} />
+        </div>
+        <Card class="post-intro">
+          <header class="article-head pane-surface">
+            <h1 data-pagefind-meta="title">{post.data.title}</h1>
+            <p class="article-desc">{post.data.description}</p>
+            <div class="article-meta">
+              <span>{post.data.author}</span>
+              <span><time datetime={post.data.publishedAt}>{formatDate(post.data.publishedAt, locale)}</time></span>
+              <span><Icon name="clock" />{t(locale, "docs-minutes", { minutes: readingMinutes(post) })}</span>
+            </div>
+            <ul class="tag-list article-tags" aria-label={tr("tags")}>
+              {post.data.tags.map((tag) => <li><a href={blogTagHref(tag, locale)}>#{t(locale, "tag-" + tag)}</a></li>)}
+            </ul>
+          </header>
+        </Card>
+        <TableOfContents {headings} compact />
+
+        <div class="prose">
+          <Content components={proseComponents} />
+        </div>
+
+        <footer class="article-foot" data-pagefind-ignore>
+          <div class="article-share">
+            <p>{tr("share")}</p>
+            <CopyLink />
+          </div>
+          <Pager article label={tr("page")}
+              previous={older && { href: blogHref(older.slug, locale), label: tr("older"), title: older.data.title }}
+              next={newer && { href: blogHref(newer.slug, locale), label: tr("newer"), title: newer.data.title }} />
+          <p class="article-back"><a href={blogHref("",locale)}><Icon name="arrowLeft" />{tr("return")}</a></p>
+        </footer>
+      </article>
+
+      <aside class="article-aside">
+        <div class="article-aside-sticky">
+          <TableOfContents {headings} />
+        </div>
+      </aside>
+    </div>
+
+    {related.length > 0 && (
+      <section class="related-posts" aria-labelledby="related-title">
+        <div class="section-head">
+          <h2 class="section-title" id="related-title">{tr("related")}</h2>
+          <p class="section-lede">{tr("more")}</p>
+        </div>
+        <div class="post-grid">
+          {related.map((item) => <PostCard post={item} />)}
+        </div>
+      </section>
+    )}
+  </div>
+</SiteLayout>

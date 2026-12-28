@@ -1,0 +1,15 @@
+---
+title: "@cliff-format/json"
+description: "Convertissez des documents vers et depuis JSON structuré, des tables plates et des objets imbriqués."
+section: javascript
+order: 34
+updatedAt: 2026-12-28
+---
+
+## Import et export
+
+[guide de conversion](/fr/docs/1.1/javascript/tools/) couvre le modèle et JSON simple. `toCliJson` et `fromCliJson` préservent le modèle. `toJsonString` et `fromJsonString` traitent le texte. `fromFlatJson` et `fromNestedJson` renvoient `{ document, warnings }`.
+
+- Requis à l’import · `namespace`, `clan`, `sourceLanguage`, `targetLanguage`
+- Valeurs par défaut à l’import · `valueRole: "target"`, `entryType: "sentence"`, `keySeparator: "."`, `maxDepth: 64`, `maxEntries: 1000000`. Utilisez `entryStatus` pour remplacer l’état automatique.
+- Valeurs par défaut à l’export · `value: "target"`, `fallbackToSource: false`. `toFlatJson` utilise `keyStyle: "canonical"` par défaut. Les autres styles sont `group-entry` et `entry`. `toNestedJson` suit le chemin du groupe.

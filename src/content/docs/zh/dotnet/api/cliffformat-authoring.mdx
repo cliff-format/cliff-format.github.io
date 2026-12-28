@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.Authoring"
+description: "用 C# 特性声明目录、分组、消息和翻译所需的元数据。"
+section: dotnet
+order: 33
+updatedAt: 2026-12-28
+---
+
+## 声明层级
+
+从 [`CliffCatalogAttribute`](/docs/dotnet/api/cliffformat-authoring/CliffCatalogAttribute/) 声明项目与家族，再用 [`CliffGroupAttribute`](/docs/dotnet/api/cliffformat-authoring/CliffGroupAttribute/) 指定分组，给消息添加 [`CliffMessageAttribute`](/docs/dotnet/api/cliffformat-authoring/CliffMessageAttribute/)。改名时检查完整键，避免把已有翻译当成新消息。
+
+查看[构建与代码生成](/docs/dotnet/build/)中的项目配置和完整示例。

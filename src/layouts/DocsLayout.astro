@@ -1,0 +1,20 @@
+---
+import type { Props as BaseLayoutProps } from "./BaseLayout.astro";
+import BaseLayout from "./BaseLayout.astro";
+import DocsHeader from "../components/DocsHeader.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props extends BaseLayoutProps { hasToc?: boolean }
+
+import { pageLocale } from "../i18n";
+const { hasToc, ...head } = Astro.props;
+const locale = pageLocale(Astro.url);
+---
+
+<BaseLayout {...head} {locale} bodyClass="docs-mode">
+  <DocsHeader {hasToc} />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer {locale} />
+</BaseLayout>

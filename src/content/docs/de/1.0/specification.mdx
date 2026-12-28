@@ -1,0 +1,80 @@
+---
+title: "Grundlagen des Formats"
+description: "Lesen Sie Versionszeilen, Header, Gruppen und Einträge in CLIFF 1.0."
+section: format
+order: 1
+updatedAt: 2026-12-28
+---
+
+## Minimalbeispiel
+
+Speichern Sie dieses UTF-8-Dokument als `zh-CN/settings.cliff` für alle drei SDK-Beispiele.
+
+```cliff
+CLIFF 1.0
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[video]
+type: label
+context: "Video settings."
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+```
+
+## Struktur
+
+- Beginnen Sie mit `CLIFF 1.0` und den vier erforderlichen Feldern für Projekt, Clan und Sprachpaar.
+- Beginnen Sie Namen mit einem ASCII-Kleinbuchstaben, verwenden Sie nur Kleinbuchstaben, Ziffern und Bindestriche, trennen Sie Gruppenpfadsegmente.
+- Jeder Eintrag benötigt eine eindeutige ID, eine Quelle, einen Typ und einen expliziten Status. Typ kann vererbt werden. Nur `initial` erlaubt eine fehlende Übersetzung.
+- Gruppen- und Eingabekontext mit einem Leerzeichen verbinden, Zeichenfolgen anführen, Tags freilassen und Klammern für Listen verwenden.
+
+## Layout
+
+Das Ordnerlayout `zh-CN/settings.cliff` oder der flache Name `settings.zh-CN.cliff` muss mit dem Header übereinstimmen. [1.0.0 Spezifikation](https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.0.0.md) und [Migrationsleitfaden](/de/docs/1.0/migration/).
+
+## Lesen Sie die Datei Zeile für Zeile
+
+Die erste Zeile wählt den 1.0-Reader aus. Die Kopfzeile identifiziert das Projekt und die Familie mit `namespace` und `clan`. Die Sprach-Tags geben die Richtung an. Der Beispielschlüssel ist `demo.settings.video.resolution`. Behalten Sie es bei der Vorbereitung der japanischen Datei und ändern Sie die Zielsprache und den Text.
+
+`standard: "Prefer short control labels."` vor der ersten Gruppe, die den Übersetzern eine Richtlinie gibt. `info` für den Hintergrund und die `dependency`-Liste für unterstützendes Material verwenden. Ein Autor kann `#` Kommentare für Maintainer fallen lassen. Der Header `version` kann eine Produktrevision aufzeichnen, ohne die erste Zeile zu ändern.
+
+## Hinzufügen einer Untergruppe und Eintrag
+
+Fügen Sie dieses Fragment an das Beispiel an.
+
+```cliff
+[video.advanced]
+type: label
+context: "Advanced settings."
+
+<refresh-rate>
+source: "Refresh rate"
+target: "刷新率"
+status: translated
+context: "Monitor frequency in Hz."
+reference: ["src/settings/video.ts:48"]
+```
+
+Punkte sind Teil des Pfades im kanonischen Schlüssel. In 1.0 liefert die `video.advanced`-Gruppe alle ihre eigenen Metadaten. Deklarieren Sie `type: label` erneut. Der Eintrag erhält `Advanced settings. Monitor frequency in Hz.`. Die `Video settings.` des Elternteils ist ausgeschlossen. Halten Sie `refresh-rate` eindeutig über die gesamte Datei hinweg, auch über verschiedene Gruppen hinweg.
+
+## Werte und Status bearbeiten
+
+Anführungszeichenfolgen. Verwenden Sie `\n` für einen tatsächlichen Zeilenumbruch. Angrenzende vollständige Zeichenfolgen auf aufeinanderfolgenden Zeilen verketten sich ohne Trennzeichen. Halten Sie Klammern in Listen. Schreiben Sie eine numerische Breitenbegrenzung als `max-width: 12`. Der Leser erkennt Nachrichtenmuster im Text. Version 1.0 hat keine `format`-Feld- oder Doppelkolon-Operatoren.
+
+| Edit | Erwartete Interpretation |
+| --- | --- |
+| `target` entfernen und `initial` einstellen | Bereit für die Übersetzung |
+| `target` entfernen und `final` behalten | Fehlende genehmigte Übersetzung |
+| Umbenennung `refresh-rate` zu `Refresh_Rate` | Invalid 1.0 Schreibweise |
+| Schreibe `emotion: [neutral]` als Bare Tag | Form der ungültigen Liste |
+| Verwenden Sie `<resolution>` erneut in `[video.advanced]` | Wiederholte lokale Bezeichnung |
+
+## Überprüfen Sie die Lieferung
+
+Laden Sie das Beispiel mit [JavaScript](/de/docs/1.0/javascript/), [Python](/de/docs/1.0/python/) oder [.NET](/de/docs/1.0/dotnet/). Kopfzeile, Layout, sowohl kanonische Schlüssel, Ziele als auch Zustände überprüfen. Serialisieren und erneut öffnen des Dokuments. Es sollte trotzdem beginnen mit `CLIFF 1.0`. Argumente, Terminologie und gerenderte Breiten in jedem Gebietsschema überprüfen. [Migration](/de/docs/1.0/migration/).

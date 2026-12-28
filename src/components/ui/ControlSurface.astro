@@ -1,0 +1,14 @@
+---
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import { insideGlass, insideWell } from "@/lib/lens-glass/context";
+interface Props { class?: string; compact?: boolean }
+const { class: kind = "", compact } = Astro.props;
+const inset = insideGlass.getStore();
+if (insideWell.getStore()) throw new Error("A recessed control cannot contain another control surface.");
+const content = inset ? await insideWell.run(true, () => Astro.slots.render("default")) : undefined;
+---
+{inset ? (
+  <div class:list={["control-surface",kind]} data-surface="inset" set:html={content} />
+) : (
+  <LensGlass control radius={compact ? "inset" : "card"} class={"control-surface " + kind}><slot /></LensGlass>
+)}

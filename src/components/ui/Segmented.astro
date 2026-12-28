@@ -1,0 +1,14 @@
+---
+import TrackLens from "./TrackLens.astro";
+import { insideGlass } from "@/lib/lens-glass/context";
+interface Props { label: string; name?: string; options: string[]; index?: number }
+const { label, options, name = crypto.randomUUID(), index = 0 } = Astro.props;
+---
+<div class="kit-segments" data-track="" role="radiogroup" aria-label={label}
+  data-surface={insideGlass.getStore() ? "inset" : undefined}
+  style={{"--count":options.length}}>
+  {options.map((item, i) => (
+    <label><input type="radio" {name} value={item} checked={i === index} /><span>{item}</span></label>
+  ))}
+  <TrackLens />
+</div>

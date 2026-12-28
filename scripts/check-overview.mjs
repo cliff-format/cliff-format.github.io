@@ -1,0 +1,453 @@
+import assert from "node:assert/strict";
+import sharp from "sharp";
+import { chromium } from "./browser.mjs";
+import { readCatalogs } from "./catalogs.mjs";
+import { LOCALES, LOCALE_PREFIX } from "../src/lib/locales.ts";
+
+const origin = "http://127.0.0.1:" + (process.env.PORT ?? 4173);
+const browser = await chromium.launch({ channel: "msedge", headless: true });
+const errors = [];
+const home = code => "/" + (LOCALE_PREFIX[code] ? LOCALE_PREFIX[code] + "/" : "");
+async function open(locale, viewport, path = "/", touch = false) {
+  const page = await browser.newPage({ locale, viewport, hasTouch:touch, isMobile:touch });
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("console", m => {
+    if (m.type() === "error") errors.push([page.url(),m.location().url,m.text()]);
+  });
+  page.setDefaultTimeout(6500);
+  await page.goto(origin + path, {waitUntil:"commit"});
+  return page;
+}
+const desktop = {width:1440,height:900};
+const mobile = {width:390,height:844};
+
+// Check the fonts that painted the glyphs. A successful font download alone
+// doesn't tell us if the browser silently substituted an installed font.
+async function checkSupplement(page, locale) {
+  const face = locale === "ja-JP" ? "Japanese" : "Hangul";
+  const text = readCatalogs(undefined, [locale]).flatMap(doc =>
+    doc.groups.flatMap(group => group.entries.map(entry => entry.target ?? ""))).join("");
+  const chars = [...new Set(text)].filter(char => char.codePointAt(0) > 127).join("");
+  const client = await page.context().newCDPSession(page);
+  await client.send("DOM.enable");
+  await client.send("CSS.enable");
+  const probe = await page.evaluateHandle(async chars => {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;inset:0;overflow:hidden;pointer-events:none";
+    for (const tag of ["p","code"]) {
+      const line = document.createElement(tag);
+      line.textContent = chars;
+      probe.append(line);
+    }
+    probe.id = "font-coverage";
+    document.body.append(probe);
+    probe.getBoundingClientRect();
+    await document.fonts.ready;
+    return probe;
+  }, chars);
+  try {
+    const { root } = await client.send("DOM.getDocument");
+    for (const tag of ["p","code"]) {
+      const selector = "#font-coverage " + tag;
+      const { nodeId } = await client.send("DOM.querySelector", {nodeId:root.nodeId, selector});
+      const { fonts } = await client.send("CSS.getPlatformFontsForNode", {nodeId});
+      const supplement = "CLIFF" + face + "-Regular";
+      const allowed = ["SmileySans-Oblique", supplement, "JetBrainsMono-Regular"];
+      assert.ok(fonts.some(font => font.postScriptName === supplement), locale + " " + tag);
+      assert.ok(fonts.every(font => font.isCustomFont && allowed.includes(font.postScriptName)),
+        locale + " " + tag + " uses a fallback: " + JSON.stringify(fonts));
+    }
+  } finally {
+    await probe.evaluate(el => el.remove());
+    await client.detach();
+  }
+}
+
+// A declared filter can still sample an empty backdrop when a camera
+// ancestor has its own opacity group. Test the pixels inside the pane.
+async function checkRefraction(page) {
+  const pane = page.locator(".film-glass");
+  const { x, y, width, height } = await pane.boundingBox();
+  const clip = { x: x + width * .16, y: y + height * .16, width: width * .68, height: height * .68 };
+  const stripes = await page.addStyleTag({content: `
+    .film-silk { background: repeating-linear-gradient(35deg, white 0 12px, black 13px 36px) !important }
+    .film-silk i { display: none }
+  `});
+  const pixels = async () => sharp(await page.screenshot({clip})).greyscale().raw().toBuffer();
+  const bent = await pixels();
+  const reset = await page.addStyleTag({content: "#intro-film .film-glass::before { backdrop-filter: none !important }"});
+  const straight = await pixels();
+  const changed = bent.reduce((n, value, i) => n + (Math.abs(value - straight[i]) > 52), 0);
+  assert.ok(changed / bent.length > .1, "the film lens must displace the moving background inside the pane");
+  await reset.evaluate(el => el.remove());
+  await stripes.evaluate(el => el.remove());
+}
+
+async function checkFilm(page) {
+  const dialog = page.locator("[data-film]");
+  const pause = dialog.locator("[data-pause]");
+  await pause.waitFor();
+  if (await page.evaluate(() => navigator.maxTouchPoints)) await pause.tap();
+  else await page.keyboard.press("Space");
+  await page.locator("[data-film][data-paused]").waitFor();
+  const audio = dialog.locator("audio");
+  assert.equal(await dialog.evaluate(el => el.getAnimations().find(a => a.id === "film-clock").effect.getTiming().duration), 56000);
+  assert.ok(await audio.evaluate(el => el.paused));
+  await page.waitForFunction(() => document.querySelector("[data-film] audio").readyState >= 1);
+  assert.ok(await audio.evaluate(el => Math.abs(el.duration - 56) < .1), "score matches the full timeline");
+  assert.equal(await dialog.locator(".film-progress, .film-controls .lens-glass").count(), 0);
+  const controls = dialog.locator(".film-controls button");
+  assert.equal(await controls.count(), 3);
+  assert.ok(await controls.evaluateAll(buttons => buttons.every(el => {
+    const style = getComputedStyle(el);
+    return el.querySelector("svg") && !el.textContent.trim() && el.getAttribute("aria-label")?.trim() &&
+      el.offsetWidth >= 44 && el.offsetHeight >= 44 && style.backgroundColor === "rgba(0, 0, 0, 0)" &&
+      style.boxShadow === "none" && style.backdropFilter === "none";
+  })), "keep plain playback icons with labeled, full-size targets");
+
+  // Seek the paused Web Animations timeline without a test hook in production.
+  async function seek(ms) {
+    await page.evaluate(async time => {
+      for (const a of document.getAnimations()) {
+        if (a.constructor === Animation) a.currentTime = time;
+      }
+      await new Promise(requestAnimationFrame);
+    }, ms);
+  }
+  async function onScreen(ms, selector) {
+    await seek(ms);
+    const shot = dialog.locator(selector);
+    assert.ok(await shot.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return el.checkVisibility({opacityProperty:true}) && box.top >= 0 && box.bottom <= innerHeight &&
+        box.left >= 0 && box.right <= innerWidth;
+    }), selector + " at " + ms);
+    return shot;
+  }
+  const brand = await onScreen(1700, ".film-brand img");
+  assert.ok(await brand.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return box.left < innerWidth * .15 && box.top < innerHeight * .15 &&
+      !el.closest(".lens-glass, a, button");
+  }), "keep the film wordmark in the top left without adding a control");
+  const player = await onScreen(1700,".film-words [data-scene=player]");
+  assert.equal(await player.innerText(),"播放");
+  const game = await onScreen(3450,".film-words [data-scene=console]");
+  assert.equal(await game.innerText(),"游玩");
+  // The title stays visible until the editor has painted the same word.
+  await onScreen(4210, ".film-words [data-scene=console]");
+  const target = await onScreen(4450, ".film-word");
+  const from = await game.boundingBox();
+  const to = await target.boundingBox();
+  assert.ok(await game.evaluate(el => el.checkVisibility({opacityProperty:true})));
+  for (const [axis, length] of [["x", "width"], ["y", "height"]]) {
+    const distance = from[axis] + from[length] / 2 - to[axis] - to[length] / 2;
+    assert.ok(Math.abs(distance) < 10, "keep the translation centered through the cut");
+  }
+  // A font-size switch at 5.08 s used to lose the bottom half of the file.
+  const rig = dialog.locator(".film-rig");
+  const size = () => rig.evaluate(el => [el.offsetWidth, el.offsetHeight, getComputedStyle(el).scale]);
+  const initial = await size();
+  // A lower backing scale could hide stutter while softening the type.
+  const [width, , scale] = initial;
+  const backingWidth = width * await page.evaluate(() => devicePixelRatio);
+  const displayWidth = backingWidth * Number(scale);
+  const minimum = Math.min(2.25 * displayWidth, 2048 - displayWidth / 8);
+  assert.ok(backingWidth + 1 >= minimum, "retain the close-up text resolution");
+  for (const ms of [5040, 5090]) {
+    await onScreen(ms, ".film-word");
+    assert.deepEqual(await size(), initial, "keep the editor backing size stable through the pullback");
+  }
+  const clip = await target.boundingBox();
+  const pixels = await sharp(await page.screenshot({clip})).raw().toBuffer();
+  let green = 0;
+  for (let i = 0; i < pixels.length; i += 3) {
+    if (pixels[i + 1] > 194 && pixels[i + 1] - pixels[i] > 42) green++;
+  }
+  assert.ok(green > pixels.length / 300, "the lower half of the editor must paint the translation");
+  if (!await page.evaluate(() => navigator.maxTouchPoints)) await checkRefraction(page);
+  await seek(6800);
+  await checkRefraction(page);
+  const diff = await onScreen(7550,".film-diff");
+  assert.match(await diff.innerText(),/status: translated[\s\S]+status: reviewed/);
+  const metric = await onScreen(13300, ".film-metric h2");
+  assert.match(await metric.innerText(),/22\.9%/);
+  assert.deepEqual(await dialog.locator(".film-bars span").allTextContents(),["61,484","47,375"]);
+  await onScreen(17000, ".film-report p:first-child");
+  const brace = dialog.locator(".film-repair strong");
+  assert.equal(await brace.evaluate(el => el.offsetWidth), 0);
+  await onScreen(18900, ".film-report p:last-child");
+  assert.ok(await brace.evaluate(el => el.offsetWidth > 0));
+  assert.equal(await dialog.locator(".film-repair").textContent(),'target: "你好，{name}"');
+  const empty = await onScreen(22000, '[data-mail="0"] strong');
+  assert.equal(await empty.innerText(), "收件箱为空");
+  await onScreen(23550, '[data-mail="3"] strong');
+  const messages = await onScreen(26100, '[data-mail="12"] strong');
+  assert.equal(await messages.innerText(), "12 封新邮件");
+  for (const ms of [31800, 32490, 34600]) {
+    const commands = await onScreen(ms, ".film-commands");
+    assert.deepEqual(await commands.locator("div > span").allTextContents(), ["Inbox Toolbar", "Inbox Toolbar"]);
+    assert.deepEqual(await commands.locator("code:last-child").allTextContents(), ["verb · 4", "verb · 4"]);
+    // Compare local layout dimensions before the camera tilts the glass.
+    assert.ok(await commands.evaluate(row => {
+      const tree = row.offsetParent;
+      const bottom = tree.offsetHeight - row.offsetTop - row.offsetHeight;
+      return row.offsetLeft > 0 && Math.abs(bottom - row.offsetLeft) <= 2 &&
+        [...row.children].every(item => item.scrollHeight <= item.clientHeight + 1);
+    }), "leave equal space below and beside the inherited entries at " + ms);
+  }
+  const wide = await onScreen(38600, "[data-width=fail] code");
+  assert.equal(await wide.innerText(), "8 / 4");
+  await onScreen(39350, ".film-ruler");
+  const fits = await onScreen(41200, "[data-width=pass] code");
+  assert.equal(await fits.innerText(), "4 / 4");
+  for (const [index, state] of ["initial", "translated", "reviewed", "final"].entries()) {
+    const status = await onScreen(43400 + index * 1000, ".film-stages code span:nth-child(" + (index+1) + ")");
+    assert.equal(await status.innerText(), state);
+    assert.equal(await dialog.locator(".film-identity code").innerText(), "demo.inbox.mail.toolbar.reply");
+  }
+  const sdk = await onScreen(49750, ".film-sdks");
+  assert.deepEqual(await sdk.locator("p").allTextContents(),["JavaScript","Python",".NET"]);
+  assert.ok(await sdk.evaluate(el => !!el.closest(".film-glass")), "keep the SDK logos on the editor pane");
+  const lenses = page.locator(".film-glass, .file-glass");
+  assert.equal(await lenses.count(), 2);
+  assert.ok(await lenses.evaluateAll(nodes => nodes.every(el => el.matches(".lens-glass") &&
+    el.querySelector(".lg-content[data-embedded] [data-glass-code]") &&
+    getComputedStyle(el,"::before").backdropFilter.includes(el.matches(".film-glass") ? "#cliff-film-lens" : "#cliff-live-panel"))));
+  await seek(51700);
+  assert.ok(await brand.evaluate(el => el.checkVisibility({ opacityProperty: true })), "keep the wordmark through the SDK shot");
+  const pane = await rig.boundingBox();
+  const landing = await page.locator(".file-stage").boundingBox();
+  for (const key of ["x", "y", "width", "height"]) {
+    assert.ok(Math.abs(pane[key] - landing[key]) < 2, "align the glass with the live file on " + key);
+  }
+  const headerBrand = page.locator(".site-head .brand img:visible");
+  const start = await brand.boundingBox();
+  for (const ms of [53400, 54100, 55100, 55900]) {
+    await seek(ms);
+    if (await headerBrand.isVisible()) {
+      const header = await headerBrand.boundingBox();
+      for (const key of ["x", "y", "width", "height"]) {
+        assert.ok(Math.abs(start[key] - header[key]) < .5, "align the wordmarks on " + key + " at " + ms);
+      }
+    }
+  }
+  assert.ok(await brand.evaluate(el => !el.checkVisibility({ opacityProperty: true })), "hand off to the live wordmark");
+  const file = page.locator(".file-body");
+  const before = await file.boundingBox();
+  await pause.click();
+  await page.locator("[data-replay]:focus").waitFor();
+  assert.ok(await dialog.isHidden());
+  const after = await file.boundingBox();
+  assert.ok(Math.abs(before.x-after.x) < 1 && Math.abs(before.y-after.y) < 1, "the file settles in place");
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("in-film")), false);
+  assert.ok(await audio.evaluate(el => el.paused));
+}
+
+// Hold back only the below-the-fold CSS. Autoplay and the skip control
+// must still be ready, and replay must reuse the decoded homepage assets.
+async function checkWarmup() {
+  const page = await browser.newPage({ locale: "zh-CN", viewport: desktop });
+  const gate = Promise.withResolvers();
+  const requests = [];
+  page.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    if (/\/(?:chapters(?:\.[\w-]+)?\.css|SmileySans-.+\.woff2)$/.test(path)) requests.push(path);
+  });
+  await page.route(/\/chapters(?:\.[\w-]+)?\.css/, async route => {
+    await gate.promise;
+    await route.continue();
+  });
+  try {
+    await page.goto(origin + "/", {waitUntil: "commit"});
+    await page.locator("[data-film]:modal [data-pause]").waitFor({timeout: 7500});
+    assert.equal(await page.locator("link[data-chapters]").getAttribute("media"), "print");
+    await page.locator("[data-pause]").click();
+    gate.resolve();
+    await page.waitForFunction(() => {
+      const styles = document.querySelector("link[data-chapters]");
+      return styles.media === "all" && styles.sheet && getComputedStyle(document.querySelector(".scene-preview")).display === "grid"
+        && ["Smiley Sans", "JetBrains Mono", "Field Sans"].every(name => document.fonts.check('400 1em "' + name + '"'))
+        && [...document.querySelectorAll(".file-brand img, .film-sdks img")].every(img => img.complete && img.naturalWidth);
+    });
+    await page.locator("[data-skip]").click();
+    await page.locator("[data-replay]:focus").click();
+    await page.locator("[data-film]:modal [data-pause]").waitFor();
+    assert.equal(requests.filter(path => path.endsWith(".css")).length, 1);
+    assert.equal(requests.filter(path => path.endsWith(".woff2")).length, 1);
+  } finally {
+    gate.resolve();
+    await page.close();
+  }
+}
+
+try {
+  await checkWarmup();
+  for (const code of LOCALES) {
+    const page = await open(code === "ar" ? "ar-EG" : code, desktop, "/?t=light");
+    await page.waitForURL(origin + home(code) + "?t=light");
+    const dialog = page.locator("[data-film]:modal");
+    await dialog.waitFor();
+    assert.equal(await page.locator("html").getAttribute("lang"),code);
+    assert.equal(await page.locator("#lang-menu a").count(),10);
+    assert.equal(await page.locator("#mobile-lang-menu a").count(),10);
+    await dialog.locator("[data-pause]").waitFor();
+    for (const [width,height] of [[1440,800],[1024,640],[390,844],[600,360]]) {
+      await page.setViewportSize({width,height});
+      const bounds = await dialog.boundingBox();
+      assert.deepEqual(bounds, { x:0, y:0, width, height });
+      const skip = await dialog.locator("[data-skip]").boundingBox();
+      assert.ok(skip.x > 0 && skip.y > 0 && skip.x + skip.width <= width && skip.y + skip.height <= height);
+    }
+    await dialog.locator("[data-skip]").click();
+    await page.locator("[data-replay]:focus").waitFor();
+    await page.reload();
+    assert.equal(await dialog.count(),0);
+    await page.evaluate(() => document.fonts.ready);
+    if (code === "ja-JP" || code === "ko-KR") await checkSupplement(page, code);
+    if (code === "ar") {
+      const previews = await page.locator(".compare-source pre").evaluateAll(blocks =>
+        blocks.map(block => {
+          const style = getComputedStyle(block);
+          const lens = getComputedStyle(block.closest(".card-pane"), "::before");
+          return style.direction === "ltr" && Number(style.zIndex) > (Number(lens.zIndex) || 0);
+        }));
+      assert.equal(previews.length, 4);
+      assert.ok(previews.every(Boolean), "Arabic format examples stay above the refraction layer");
+    }
+    for (const width of [1440,820,620,390,320]) {
+      await page.setViewportSize({width,height:840});
+      const issues = await page.evaluate(async () => {
+        await new Promise(requestAnimationFrame);
+        const failures = [];
+        for (const el of document.querySelectorAll(".head-nav, .nav-tab, .chapter-tabs, .launch h1, .sdk-strip, .snippet, .kit-segments, .benchmark, .launch-actions, .product-copy, .file-map, .mail-stage, .width-lab, .compare-pane, .quality ul, .review-notes, .flow-track")) {
+          const box = el.getBoundingClientRect();
+          if (box.width && (box.left < -1 || box.right > innerWidth+1 || el.scrollWidth > el.clientWidth+2))
+            failures.push([el.className,Math.round(box.left),Math.round(box.right),el.scrollWidth]);
+        }
+        if (document.documentElement.scrollWidth > innerWidth) failures.push("viewport");
+        return failures;
+      });
+      if (issues.length) errors.push([code, width, issues]);
+    }
+    await page.close();
+  }
+
+  for (const touch of [false, true]) {
+    const page = await open(touch ? "ja-JP" : "zh-CN", touch ? mobile : desktop, "/", touch);
+    const dialog = page.locator("[data-film]");
+    const pause = dialog.locator("[data-pause]");
+    await checkFilm(page);
+    await page.click("[data-replay]");
+    await pause.waitFor();
+    await page.waitForFunction(() => {
+      const audio = document.querySelector("[data-film] audio");
+      return !audio.paused && audio.currentTime > .1;
+    });
+    const sound = dialog.locator("[data-sound]");
+    await sound.click();
+    assert.ok(await dialog.locator("audio").evaluate(el => el.paused));
+    await sound.click();
+    await page.waitForFunction(() => {
+      const audio = document.querySelector("[data-film] audio");
+      const clock = document.querySelector("[data-film]").getAnimations().find(a => a.id === "film-clock");
+      return !audio.paused && Math.abs(audio.currentTime - clock.currentTime / 1000) < .22;
+    });
+    await pause.click();
+    assert.ok(await dialog.locator("audio").evaluate(el => el.paused));
+    await page.keyboard.press("Escape");
+    await page.locator("[data-replay]:focus").waitFor();
+    assert.ok(await dialog.locator("audio").evaluate(el => el.paused));
+    await page.click("[data-replay]");
+    await pause.waitFor();
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    await dialog.locator("[data-skip]").click();
+    await page.locator("[data-replay]:focus").waitFor();
+    await page.reload();
+    assert.ok(await dialog.isHidden());
+    await page.goto(origin+"/fr/");
+    assert.ok(await dialog.isHidden());
+    await page.locator('input[name="play-context"]').nth(2).check();
+    await page.locator('[data-output="theater"]').waitFor();
+    await page.check('input[name="play-format"][value="mf1"]');
+    assert.equal(await page.locator('[data-example-format="mf1"] p').innerText(),"Hello, CLIFF");
+    await page.check('input[name="play-format"][value="mf2"]');
+    assert.equal(await page.locator('[data-example-format="mf2"] p').innerText(),"Hello, CLIFF");
+    await page.locator(".anatomy summary").last().click();
+    assert.equal(await page.locator(".anatomy details[open]").count(),1);
+    assert.equal(await page.locator(".file-map .full-id").innerText(), "demo.inbox.mail.toolbar.reply");
+    for (const [index,text] of ["收件箱为空","3 封新邮件","12 封新邮件"].entries()) {
+      await page.locator('input[name="play-count"]').nth(index).check();
+      assert.equal(await page.locator(".mail-preview p:visible").innerText(),text);
+    }
+    for (const [index,expected] of ["8 / 4","4 / 4"].entries()) {
+      await page.locator('input[name="play-width"]').nth(index).check();
+      assert.equal(await page.locator(".width-sample p:visible code").innerText(),expected);
+    }
+    for (const [index,ext] of ["cliff","json","po","xlf"].entries()) {
+      await page.locator('input[name="play-export"]').nth(index).check();
+      const panel = page.locator(".compare-pane [data-panel]:visible");
+      assert.equal(await panel.getAttribute("data-panel"),ext);
+      assert.equal(await panel.locator("mark").innerText(),"回复");
+      const colors = await panel.locator("pre.astro-code code span").evaluateAll(tokens =>
+        new Set(tokens.map(token => getComputedStyle(token).color)).size);
+      assert.ok(colors >= 3, ext + " keeps its syntax highlighting");
+    }
+    for (const [index,expected] of [[1,24198],[2,2464],[3,20],[0,47375]]) {
+      await page.locator('input[name="play-metric"]').nth(index).check();
+      assert.ok(await page.locator("[data-reading]").nth(index).isVisible());
+      const label = await page.locator(".benchmark li:first-child [data-percent]:visible").innerText();
+      assert.equal(Number(label.replace(/\D/g,"")),expected);
+      if (index === 2) {
+        const widths = await page.locator(".benchmark li i").evaluateAll(bars => bars.map(bar => bar.style.width));
+        assert.deepEqual(widths.slice(0,3), ["92.8%", "82.8%", "4.6%"]);
+      }
+    }
+    if (!touch) {
+      await page.click('.launch-actions a');
+      await page.waitForURL(origin+"/fr/docs/getting-started/");
+      assert.equal(await page.locator('#lang-menu [lang="fr-FR"]').getAttribute("hreflang"),"fr-FR");
+      await page.click("a.brand");
+      await page.waitForURL(origin+"/fr/");
+    }
+    await page.close();
+  }
+
+  const page = await open("it-IT",desktop,"/?t=dark#context");
+  await page.waitForURL(origin+"/en/?t=dark#context");
+  assert.equal(await page.locator("dialog:modal").count(),0);
+  // Let the native hash navigation finish before returning to the header.
+  await page.waitForFunction(() => document.getElementById("context").getBoundingClientRect().top < innerHeight * .2);
+  await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
+  await page.locator(".lang-btn:visible").click();
+  await page.locator('#lang-menu [lang="ko-KR"]').click();
+  await page.waitForURL(origin+"/ko/");
+  await page.locator("[data-skip]").click();
+  await page.goto(origin+"/",{waitUntil:"commit"});
+  await page.waitForURL(origin+"/ko/");
+  assert.ok(await page.locator("[data-film]").isHidden());
+  await page.locator(".lang-btn:visible").click();
+  await page.locator('#lang-menu [lang="zh-CN"]').click();
+  await page.waitForURL(origin+"/");
+  assert.equal(await page.locator("html").getAttribute("lang"),"zh-CN");
+  await page.close();
+  for (const path of ["/?static=1", "/#structure", "/#context", "/#checks", "/#compare", "/#tokens"]) {
+    const anchored = await open("zh-CN",mobile,path);
+    await anchored.waitForLoadState("load");
+    assert.ok(await anchored.locator("[data-film]").isHidden());
+    assert.equal(await anchored.evaluate(() => localStorage.getItem("cliff-film-v1")),null);
+    await anchored.close();
+  }
+  const reduced = await browser.newPage({ locale:"zh-CN", reducedMotion:"reduce" });
+  await reduced.goto(origin + "/");
+  assert.ok(await reduced.locator("[data-film]").isHidden());
+  await reduced.click("[data-replay]");
+  await reduced.locator("[data-film]:modal").waitFor();
+  await reduced.keyboard.press("Escape");
+  await reduced.locator("[data-replay]:focus").waitFor();
+  await reduced.close();
+  assert.deepEqual(errors,[]);
+  console.log("Overview, language negotiation, replay, context swaps, keyboard and mobile interactions passed.");
+} finally {
+  await browser.close();
+}

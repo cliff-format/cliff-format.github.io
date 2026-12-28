@@ -1,0 +1,104 @@
+---
+title: "السياق والوراثة"
+description: "أعطي المترجمين المعلومات التي يحتاجونها على مستوى الملف والمجموعة والدخول."
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+قد تدل كلمة «Open» على حالة أو أمر. استخدم السياق لتوضيح المعنى الذي يظهر على الشاشة للمترجم.
+
+## ثلاث طبقات
+
+```cliff
+CLIFF 1.1
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+ويعرض الرئيس الجمهور والمصطلحات، ويصف الفريق الشاشة، ويصف القيد مراقبة محددة.
+
+## الإرث
+
+- `context` ينضم إلى المجموعة ويدخل النص بحيز واحد.
+- `type` مطلوبة على أحد المستويين ويفوز الدخول
+- `emotion` يحل محل قائمة المجموعة بالكامل.
+- `max-width` يستعاض عن الحد الأقصى للمجموعة.
+
+الحقول الأخرى تبقى محلية في الدخول
+
+<Callout title="النظام الميداني">
+ضع الحقول المشتركة قبل الدخول الأول بعد علامة دخول، الحقول تنتمي إلى ذلك الدخول
+</Callout>
+
+## وصف المقرر
+
+قل ما يمكن للمستعمل أن يفعله، ليس فقط كيف تبدو السيطرة.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## المراجع والمعالين
+
+الاستخدام `reference` على مدخل لشاشة أو موقع رمزي `dependency` في الرأس لتقاسم [مسرد](/ar/docs/1.1/glossary/)- حل مسارات نسبية تحت سيطرة المشروع.
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## ما الذي تعنيه النقاط لزر الدفع
+
+ضعوا هذه المجموعات بعد رأسها لاحظوا الإعلان المكرر من النوع
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+type: label
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+في 1.1، `checkout.payment` يزود البيانات الفوقية المستقلة، ويحصل الزر على `Card payment. Charge the selected card.` وثمانية عجلات، وينقص نقل الطفل من النوع `confirm`، ويفتقر إلى نوع فعال، وينقطع عنابر الطفل، ويختفي الحد، ولا تتدفق القيمة 12 من `checkout` أبداً عبر الطريق.
+
+1 - إبقاء المجموعة والإعلانات الحالية مع كل دفعة ترجمة - كرر التوجيه المشترك عند الحاجة أو تقديم معلومات أساسية عن المشروع في العنوان `info` - يحتفظ القراء بـ `info` مستقلا عن سياق الدخول، ويعيدون حساب كل دخول خلال عملية هجرة بلغ عددها 1.2 عملية، ويراقبون الشظايا الموروثة حديثا.

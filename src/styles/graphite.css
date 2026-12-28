@@ -1,158 +1,121 @@
-/* Graphite Glass: Material 3 color roles and the glass material.
-
-   The canvas stays neutral and one CLIFF green carries every accent. This file
-   sets color and surface only — structure lives in base.css and type in
-   typography.css. Roles are the same names across both themes.
-
-   The glass is the vendored LiquidGlass component: each pane bends the real
-   backdrop at its edge and paints a neutral tint over it. The tokens below
-   describe the scene and that tint; the layer structure lives in
-   src/lib/liquid-glass/. */
-
-html[data-theme="dark"] {
+/* Shared Material 3 color roles.
+   The Suite artwork supplies display colors. Small text uses the contrast
+   pairs defined here, including when the theme changes inside a dialog. */
+:root {
   --m3-primary: #00c853;
-  --m3-on-primary: #03140a;
-  --m3-primary-hover: #2ce87c;
-  --m3-primary-container: rgba(0, 200, 83, 0.1);
-  --m3-on-primary-container: #73f0a4;
-  --m3-surface: #0e0f10;
-  --m3-surface-dim: #0a0b0c;
-  --m3-surface-container-lowest: #090a0b;
-  --m3-surface-container-low: #141617;
-  --m3-surface-container: #1a1c1d;
-  --m3-surface-container-high: #1f2122;
-  --m3-surface-container-highest: #242627;
-  --m3-on-surface: #f2f4f2;
-  --m3-on-surface-variant: #bcc1be;
-  --m3-on-surface-muted: #8f9692;
-  --m3-outline: #282b2c;
-  --m3-outline-variant: #383c3d;
-  --m3-scrim: rgba(0, 0, 0, 0.62);
-
-  --canvas-top: #131516;
-  --canvas-mid: #0e0f10;
-  --canvas-bottom: #0a0b0c;
-  --grain: 0.03;
-
-  /* The scene behind the glass: the field text is what the lens bends. */
-  --field-text: rgba(255, 255, 255, 0.06);
-
-  /* Glass tint. The library paints it as an overlay over the refracted
-     backdrop, so one value per pane is all the theme has to supply. */
-  --glass-tint: rgba(0, 0, 0, 0.26);
-  --glass-head-tint: rgba(0, 0, 0, 0.26);
-  --glass-code-tint: rgba(0, 0, 0, 0.26);
-  --glass-cta-tint: rgba(0, 0, 0, 0.26);
-  --glass-menu-tint: rgba(10, 12, 13, 0.84);
-  /* The brand CTA is tinted glass, the way iOS tints a glass button: the fill
-     stays close to opaque so the label holds, the rim still refracts. */
-  --glass-brand-tint: rgba(0, 200, 83, 0.78);
-
-  /* Flat surfaces: controls that sit on top of the glass, not in it. */
-  --glass-low: rgba(255, 255, 255, 0.05);
-  --glass-high: rgba(255, 255, 255, 0.1);
-  --glass-line: rgba(255, 255, 255, 0.11);
-  --glass-rule: rgba(255, 255, 255, 0.09);
-
-  /* The white frost that sits above the refraction: a very light veil, enough
-     to read as glass, not enough to hide the bent backdrop. */
-  --glass-frost: rgba(255, 255, 255, 0.045);
-
-  --glass-shadow: 0 28px 64px -34px rgba(0, 0, 0, 0.92), 0 2px 6px rgba(0, 0, 0, 0.32);
-  --head-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.9), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --m3-on-primary: #101112;
+  --m3-on-primary-container: light-dark(#005d33, #65f6a4);
+  --m3-secondary: #2ee8c4;
+  --m3-secondary-container: light-dark(#b7f3e6, #11493e);
+  --m3-on-secondary-container: light-dark(#005c56, #69edde);
+  --m3-tertiary: #4fa8ff;
+  --m3-tertiary-container: light-dark(#e8f5ff, #102839);
+  --m3-on-tertiary-container: light-dark(#00588b, #82cfff);
+  --error: light-dark(#9a1833, #ff9fa8);
+  --m3-surface: light-dark(#f7f7f7, #0e0f10);
+  --m3-on-surface: light-dark(#151617, #f5f5f5);
+  --m3-on-surface-variant: light-dark(#414548, #ced1d4);
+  --m3-on-surface-muted: light-dark(#50555a, #b2b8bc);
+  --canvas-top: light-dark(#fdfdfd, #131415);
+  --canvas-mid: var(--m3-surface);
+  --canvas-bottom: light-dark(#f1f1f1, #0a0b0c);
+  --field-text: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 4.5%));
+  --glass-tint: rgb(144 144 144 / 11%);
+  --edge-light: #ffffff6b;
+  --panel-head: light-dark(rgb(255 255 255 / 38%), rgb(255 255 255 / 6%));
+  /* Center both contact shadows. Only the diffuse shadow falls below the glass. */
+  --glass-pane-lift:
+    0 0 3px #20282440,
+    0 0 8px #2028241a,
+    0 3px 12px -4px #20282429;
+  --lift: var(--glass-pane-lift);
 
   --bg: var(--m3-surface);
   --text: var(--m3-on-surface);
   --text-2: var(--m3-on-surface-variant);
   --muted: var(--m3-on-surface-muted);
-  --line: var(--m3-outline);
-  --line-strong: var(--m3-outline-variant);
   --brand: var(--m3-primary);
-  --brand-bright: var(--m3-primary-hover);
   --on-brand: var(--m3-on-primary);
   --accent-text: var(--m3-on-primary-container);
-  --focus: var(--m3-on-primary-container);
+  --secondary-text: var(--m3-on-secondary-container);
+  --tertiary-text: var(--m3-on-tertiary-container);
+  --focus: var(--tertiary-text);
+  --brand-ramp: linear-gradient(110deg, var(--brand), var(--m3-secondary) 52%, #22c8e8 74%, var(--m3-tertiary));
+  --heading-green: linear-gradient(110deg, light-dark(#00753b, #10eb79), light-dark(#006955, #5cffc4));
+  --heading-blue: linear-gradient(110deg, light-dark(#007066, #2ee8c4), light-dark(#006891, #22c8e8) 56%, light-dark(#0059ad, #4fa8ff));
 
-  --code-line: #2a2e2f;
-  --code-text: #d9e5dc;
-  --code-key: #7fe6a8;
-  --code-punct: #718078;
-  --code-lit: #eef6f0;
-  --code-str: #c7d7cc;
-  --code-dir: #73f0a4;
-  --code-section: #85e6aa;
-  --code-id: #ffffff;
-  --code-final: #5be88c;
-  --code-focus: rgba(0, 200, 83, 0.08);
+  /* Syntax distinguishes adjacent tokens independently of the brand ramp. */
+  --code-text: var(--text);
+  --code-key: light-dark(#1247a0, #89bfff);
+  --code-punct: var(--muted);
+  --code-lit: var(--text);
+  --code-str: light-dark(#963900, #ffb173);
+  --code-dir: light-dark(#752796, #d7a6ff);
+  --code-section: var(--code-dir);
+  --code-id: var(--code-dir);
+  --code-final: var(--accent-text);
+  --code-add: var(--accent-text);
+  --code-del: var(--error);
+
+  --m3-primary-hover: light-dark(#12c868, #2ce87c);
+  --m3-surface-dim: light-dark(#ececec, #0a0b0c);
+  --m3-surface-container-lowest: light-dark(#fff, #090a0b);
+  --m3-surface-container-low: light-dark(#fbfbfb, #141517);
+  --m3-surface-container: light-dark(#f7f7f7, #1a1b1c);
+  --m3-surface-container-high: light-dark(#efefef, #202123);
+  --m3-surface-container-highest: light-dark(#e9eaea, #242627);
+  --m3-outline: light-dark(#e0e1e2, #282a2c);
+  --m3-outline-variant: light-dark(#cccfd1, #383b3d);
+  --m3-scrim: light-dark(rgb(14 15 16 / 42%), rgb(0 0 0 / 62%));
+  --line: var(--m3-outline);
+  --line-strong: var(--m3-outline-variant);
+  --grain: 0.03;
+  --glass-low: light-dark(#1516170e, #ffffff0d);
+  --glass-high: light-dark(#15161718, #ffffff1a);
+  --glass-line: light-dark(#1516171a, #ffffff20);
+  --glass-rule: light-dark(#1516171a, #ffffff17);
+  --glass-frost: rgb(255 255 255 / 0.9%);
+  --selection: light-dark(#15161710, #ffffff12);
+  --code-line: var(--line);
+  --code-focus: light-dark(rgb(0 168 84 / 8%), rgb(0 200 83 / 8%));
+  --heading-ramp: linear-gradient(108deg, light-dark(#007536, #10eb79) 12%, light-dark(#006956, #4ef3c2) 54%, light-dark(#005da0, #46baff));
 }
 
-html[data-theme="light"] {
-  --m3-primary: #00a854;
-  --m3-on-primary: #03210f;
-  --m3-primary-hover: #12c868;
-  --m3-primary-container: rgba(0, 168, 84, 0.1);
-  --m3-on-primary-container: #006b37;
-  --m3-surface: #f3f4f1;
-  --m3-surface-dim: #eceeea;
-  --m3-surface-container-lowest: #ffffff;
-  --m3-surface-container-low: #fbfcfa;
-  --m3-surface-container: #f7f8f6;
-  --m3-surface-container-high: #eff1ee;
-  --m3-surface-container-highest: #e9ece8;
-  --m3-on-surface: #151816;
-  --m3-on-surface-variant: #4d5550;
-  --m3-on-surface-muted: #667069;
-  --m3-outline: #dfe3df;
-  --m3-outline-variant: #cbd0cb;
-  --m3-scrim: rgba(20, 26, 23, 0.3);
+html[data-theme="light"] { --grain: 0.02; }
 
-  --canvas-top: #fafaf8;
-  --canvas-mid: #f3f4f1;
-  --canvas-bottom: #eef0ec;
-  --grain: 0.02;
+:root { --glass-brand-filter: url(#cliff-green-light); }
+html[data-theme="dark"] {
+  --glass-brand-filter: url(#cliff-green-dark);
+  --glass-pane-lift: 0 1px 2px #000a, 0 4px 8px -3px #000b, 0 12px 18px -9px #0009;
+}
 
-  --field-text: rgba(20, 28, 23, 0.05);
+/* Use the solid pair until the lens can filter the backdrop. */
+:is(.lg-btn-brand, .cta-panel) {
+  --brand: light-dark(#007536, var(--m3-primary));
+  --on-brand: light-dark(#fff, var(--m3-on-primary));
+  --glass-brand-tint: var(--brand);
+}
 
-  --glass-tint: rgba(255, 255, 255, 0.36);
-  --glass-head-tint: rgba(255, 255, 255, 0.46);
-  --glass-code-tint: rgba(255, 255, 255, 0.4);
-  --glass-cta-tint: rgba(255, 255, 255, 0.36);
-  --glass-menu-tint: rgba(252, 253, 252, 0.92);
-  --glass-brand-tint: rgba(0, 140, 70, 0.86);
-
-  --glass-low: rgba(255, 255, 255, 0.5);
-  --glass-high: rgba(255, 255, 255, 0.8);
-  --glass-line: rgba(24, 32, 27, 0.1);
-  --glass-rule: rgba(24, 32, 27, 0.1);
-
-  --glass-frost: rgba(255, 255, 255, 0.12);
-
-  --glass-shadow: 0 30px 60px -36px rgba(24, 34, 29, 0.45), 0 2px 6px rgba(24, 34, 29, 0.06);
-  --head-shadow: 0 20px 46px -26px rgba(24, 34, 29, 0.32), 0 2px 6px rgba(24, 34, 29, 0.06);
-
-  --bg: var(--m3-surface);
-  --text: var(--m3-on-surface);
-  --text-2: var(--m3-on-surface-variant);
-  --muted: var(--m3-on-surface-muted);
-  --line: var(--m3-outline);
-  --line-strong: var(--m3-outline-variant);
-  --brand: var(--m3-primary);
-  --brand-bright: var(--m3-primary-hover);
-  --on-brand: var(--m3-on-primary);
-  --accent-text: var(--m3-on-primary-container);
-  --focus: var(--m3-on-primary-container);
-
-  --code-line: #e3e7e2;
-  --code-text: #252a27;
-  --code-key: #006b37;
-  --code-punct: #99a19c;
-  --code-lit: #101312;
-  --code-str: #4c554f;
-  --code-dir: #006b37;
-  --code-section: #006b37;
-  --code-id: #101312;
-  --code-final: #006b37;
-  --code-focus: rgba(0, 168, 84, 0.08);
+@media (prefers-contrast: more), (forced-colors: active) {
+  .backdrop { display: none; }
+  :root {
+    --bg: light-dark(white, black);
+    --text: light-dark(black, white);
+    --text-2: var(--text);
+    --muted: var(--text);
+    --line: var(--text);
+    --line-strong: var(--text);
+    --glass-line: var(--text);
+    --glass-rule: var(--text);
+    --focus: var(--text);
+  }
+  :root :is(.lens-glass, .lg-inset):not(.track-lens) {
+    outline: 1px solid currentColor;
+  }
+  :root :is(.lens-glass, .lg-inset):has(> .lg-content > :focus-visible),
+  :root :focus-visible {
+    outline: 3px solid var(--focus);
+  }
 }
 
 /* Scene: a neutral graphite canvas. The field text is what the glass bends. */
@@ -171,53 +134,58 @@ html[data-theme="light"] {
   display: none;
   pointer-events: none;
 }
+.bd-field {
+  position: absolute;
+  inset: 0;
+}
+
+/* Sample a smoothstep curve so the slope flattens at both ends. */
+.docs-mode .backdrop::after,
+.docs-drawer::backdrop {
+  --fade-step: calc((100% - var(--fade-start)) / 10);
+  --surface-fade:
+    var(--bg) var(--fade-start),
+    color-mix(in srgb, var(--bg) 97.2%, transparent) calc(100% - 9 * var(--fade-step)),
+    color-mix(in srgb, var(--bg) 89.6%, transparent) calc(100% - 8 * var(--fade-step)),
+    color-mix(in srgb, var(--bg) 78.4%, transparent) calc(100% - 7 * var(--fade-step)),
+    color-mix(in srgb, var(--bg) 64.8%, transparent) calc(100% - 6 * var(--fade-step)),
+    color-mix(in srgb, var(--bg) 50%, transparent) calc(100% - 5 * var(--fade-step)),
+    color-mix(in srgb, var(--bg) 35.2%, transparent) calc(100% - 4 * var(--fade-step)),
+    color-mix(in srgb, var(--bg) 21.6%, transparent) calc(100% - 3 * var(--fade-step)),
+    color-mix(in srgb, var(--bg) 10.4%, transparent) calc(100% - 2 * var(--fade-step)),
+    color-mix(in srgb, var(--bg) 2.8%, transparent) calc(100% - var(--fade-step)),
+    transparent;
+  --fade-dither: url("/textures/fade-dither.svg");
+}
+
 .bd-text {
   position: absolute;
-  inset: -70% -15%;
-  bottom: auto;
-  height: auto;
+  /* Project the viewport onto the two axes of the rotated field. */
+  left: 50%;
+  top: 50%;
+  width: calc(94vw + 34.3vh + 3rem);
+  height: calc(94vh + 34.3vw + 3rem);
+  /* Clip the whole field once, including every moving repeat. */
+  overflow: clip;
+  container: weave / size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   font-size: 1.375rem;
   grid-auto-rows: 1.673em;
   align-content: start;
   row-gap: 0.5rem;
-  padding-block: clamp(2rem, 6vh, 4rem);
-  /* The rows must be able to extend past the field's rotated box. Clipping
-     here would cut the text at a diagonal edge that crosses the viewport on
-     tablets and phones, leaving the right side blank. */
-  overflow: visible;
   color: var(--field-text);
   direction: ltr;
-  /* The SVG's text weave is rotated -20°; the rows inherit that slant. */
-  transform: rotate(-20deg);
+  transform: translate(-50%, -50%) rotate(-20deg);
   transform-origin: 50% 50%;
 }
-.text-row {
-  position: relative;
-  flex: none;
-  /* Size the row to its track; the fixed backdrop, not the narrow rotated
-     field, decides where the weave is clipped. */
-  width: max-content;
-  overflow: hidden;
-}
 .text-track {
-  display: flex;
-  width: max-content;
-  /* Twenty steps a second: the fastest visible row moves under 1.5 px per
-     step, which reads as continuous. A linear 60 fps drift would invalidate
-     the backdrop of every glass pane on every frame. */
-  animation-name: field-left;
-  animation-duration: var(--dur, 80s);
-  animation-timing-function: steps(var(--drift-steps, 1600), end);
-  animation-iteration-count: infinite;
-}
-.text-row:nth-child(even) .text-track {
-  animation-name: field-right;
-}
-.text-copy {
-  display: block;
-  flex: none;
-  font-family: "Field Sans", sans-serif;
+  position: relative;
+  align-self: start;
+  /* Anchor the repeats even while the decorative face is loading. */
+  width: calc(var(--cells) * 1.636em);
+  animation: field-left var(--dur, 80s) linear infinite;
+  font-family: var(--field-font, "Field Sans"), sans-serif;
   /* One merged Noto Sans family covers every field glyph; its 400 cut is
      synthesized to 600. The fixed 1em advances keep the 1.636em grid. */
   font-weight: 600;
@@ -230,17 +198,60 @@ html[data-theme="light"] {
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0, "calt" 0;
 }
+.text-track:nth-child(even) {
+  animation-name: field-right;
+}
+/* Move exactly one run. Repeat it only far enough to cover the field after
+   the translation. A 44-glyph run spans just under 99rem. */
+.text-track::before { content: attr(data-run); }
+.text-track::after {
+  position: absolute;
+  left: 100%;
+  /* At the end of a cycle only one field width of repeats can be visible. */
+  width: 100cqw;
+  overflow: clip;
+  content: attr(data-run) attr(data-run) attr(data-run) attr(data-run) attr(data-run);
+}
+/* A run spans at least 98.98rem. Clip unused rows before creating
+   compositor layers, including in short landscape windows. */
+@container weave (width <= 296rem) {
+  .text-track::after { content: attr(data-run) attr(data-run) attr(data-run); }
+}
+@container weave (width <= 197rem) {
+  .text-track::after { content: attr(data-run) attr(data-run); }
+}
+@container weave (width <= 98rem) {
+  .text-track::after { content: attr(data-run); }
+}
+@container weave (height <= 168rem) {
+  .text-track:nth-child(n+61) { display: none; }
+}
+@container weave (height <= 112rem) {
+  .text-track:nth-child(n+41) { display: none; }
+}
+@container weave (height <= 89.6rem) {
+  .text-track:nth-child(n+33) { display: none; }
+}
+@container weave (height <= 67.2rem) {
+  .text-track:nth-child(n+25) { display: none; }
+}
+@container weave (height <= 44.8rem) {
+  .text-track:nth-child(n+17) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .text-track { animation: none; }
+}
 @keyframes field-left {
   from {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
   }
 }
 @keyframes field-right {
   from {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
   }
   to {
     transform: translate3d(0, 0, 0);

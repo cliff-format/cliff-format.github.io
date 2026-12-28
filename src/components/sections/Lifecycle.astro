@@ -1,31 +1,46 @@
 ---
-import { t, type Locale } from "../../i18n";
-
-interface Props {
-  locale: Locale;
-}
-
+import { t, localize, type Locale } from "../../i18n";
+import Action from "../ui/Action.astro";
+import Card from "../ui/Card.astro";
+import ScrollStage from "./ScrollStage.astro";
+import { inbox } from "../../lib/film-inbox";
+import Icon from "../Icon.astro";
+interface Props { locale: Locale }
 const { locale } = Astro.props;
-
-const steps = ["extract", "translate", "review", "deliver"] as const;
+const steps = ["extract", "translate", "review", "deliver"];
+const sdks = [["javascript","JavaScript"],["python","Python"],["dotnet",".NET"]];
 ---
-
-<section class="section lifecycle" id="lifecycle">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>{t(locale, "lifecycle-heading-1")}<br /><em>{t(locale, "lifecycle-heading-2")}</em></h2>
-      <p class="section-lede">{t(locale, "lifecycle-lede")}</p>
-    </div>
-    <ol class="steps">
-      {
-        steps.map((step, index) => (
-          <li class="step">
-            <span class="step-num">{String(index + 1).padStart(2, "0")}</span>
-            <h3>{t(locale, `lifecycle-${step}-title`)}</h3>
-            <p>{t(locale, `lifecycle-${step}-body`)}</p>
-          </li>
-        ))
-      }
+<ScrollStage class="flow-story" id="lifecycle" steps={steps.length}>
+  <div class="tour-title" data-reveal>
+    <h2>{t(locale,"lifecycle-heading-1")}<em>{t(locale,"lifecycle-heading-2")}</em></h2>
+    <p>{t(locale,"flow-intro")}</p>
+    <code dir="ltr" class="full-id">{inbox.id}</code>
+  </div>
+  <Card class="lifecycle-panel">
+    <ol class="flow-track">
+      {steps.map((step,i) => (
+        <li class="step" style={{ "--i": i }}>
+          <span class="step-num" dir="ltr">0{i+1} / {inbox.states[i]}</span>
+          <h3>{t(locale,`lifecycle-${step}-title`)}</h3>
+          <p>{t(locale,`flow-${step}`)}</p>
+        </li>
+      ))}
     </ol>
+  </Card>
+  <a class="flow-guide" href={localize(locale,"/docs/translation-workflow/")}>{t(locale,"play-workflow")} <Icon name="arrowRight" /></a>
+</ScrollStage>
+<section class="flow-story sdk-story" id="ecosystem">
+  <div class="tour-title" data-reveal>
+    <h2>{t(locale,"sdk-title")}</h2>
+    <p>{t(locale,"sdk-body")}</p>
+  </div>
+  <div class="sdk-strip">
+    {sdks.map(([slug,name]) => (
+      <Action arrow href={localize(locale, "/docs/"+slug+"/")}><img decoding="async" fetchpriority="low" width="32" height="32" src={"/logos/"+slug+".svg"} alt="" />{name}</Action>
+    ))}
+  </div>
+  <div class="launch-actions">
+    <Action brand href={localize(locale,"/docs/getting-started/")}>{t(locale,"site-footer-quickstart")}</Action>
+    <Action href="/examples/inbox.cliff" download><Icon name="download" />inbox.cliff</Action>
   </div>
 </section>

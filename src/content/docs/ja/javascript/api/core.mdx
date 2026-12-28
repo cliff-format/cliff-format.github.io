@@ -1,0 +1,55 @@
+---
+title: "@cliff-format/core"
+description: "CLIFF ファイルを解析、検証、シリアライズします。エントリのチェック、継承された値と診断をします。"
+section: javascript
+order: 30
+updatedAt: 2026-12-28
+---
+
+## 読書と検証
+
+`CliffInput` は文字列と`Uint8Array` バイトの厳密な UTF-8 バイトを受け付けます。モデルフィールドは キャメルケースを使用します。`path` はレイアウトチェックを有効にします。ラインは 1 で始まり、ビルドされたノードでは 0 です。
+
+| コールセンター | 結果と失敗の行動 |
+| --- | --- |
+| `parse(input, options?)` | `line`、`text`、`category` で `CliffParseError` を投げる `CliffDocument` を返します。 |
+| `parseTolerant(input, options?)` | `{ document, corrections }`に戻ります。 未解決のエラーは`issues`と`corrections`で`CliffValidationError`を上げます。 |
+| `validate(input, options?)` | 構文とセマティックスを覆う`ValidationIssue[]`を返します。`hasErrors`に電話をかけると、停止するかどうかを決定します。 |
+| `validateDocument(doc, options?)` | 編集したモデルをチェックします。 `validate` を使用して、元のスペルを確認します。 |
+| `serialize(doc, { version })` | 正規のテキストを返します。バージョンを維持するためのオプションを省略します。 表現できない値が`CliffModelError`をスローします。 |
+
+`createDocument()` のデフォルトは CLIFF 1.2 です。 `version` 単独で変更しても 1.2 境界線を渡ることはできません。 フォーマットを移行し、継承と空のターゲットを最初に移行します。
+
+### オプションとリソースの制限
+
+`ParseOptions` は、テーブルから `path` と正の安全な整数をとります。 `TolerantParseOptions` は `onIdCollision` を追加します。レガシーファイルの場合、デフォルト `"disambiguate"` はサフィックスを追加します。バージョン 1.2 は、競合マーカーを名前変更することを禁止します。衝突を拒否するために `"error"` を選択します。 `ValidateOptions` も `tolerant`、`checkWidth`、`checkLayout` と `style`、デフォルトですべてオフします。モデル検証は、最後の 3 つのフラグのみかかります。
+
+| `ResourceLimits` | デフォルト |
+| --- | --- |
+| `maxBytes` | 16 ミブ |
+| `maxLines` / `maxEntries` | 1,000,000 |
+| `maxLineLength` / `maxStringLength` | 1,048,576 UTF-16コードユニット |
+| `maxGroupSegments` | 64 |
+| `maxListItems` | 10,000 |
+
+`checkLayout`は、エラーに対するパス警告を促進します。幅とスタイルの検索は、アドバイザリーのままです。 `CliffLimitError`は`limit`と`observed`を露出します。 `UnsupportedSpecVersion`は、`declared`と`supported`を露出します。 `warning`、`extension`、`style`、`correction`のみ`isAdvisory`を渡す。
+
+### エントリーと継承
+
+```ts
+import { readFileSync } from "node:fs";
+import { parse, canonicalId, resolveEntry, checkRenderedWidth } from "@cliff-format/core";
+
+const document = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+const group = document.groups[0];
+const entry = group.entries[0];
+const { namespace, clan } = document.header;
+console.log(canonicalId(namespace, clan, group.path, entry.id));
+const fields = resolveEntry(document, group, entry);
+console.log(fields.context, fields.format);
+console.log(checkRenderedWidth(12, ["分辨率"], { covered: true }));
+```
+
+`resolveEntry`は、すべての祖先にわたって`format`、`context`、`type`、`emotion`、`maxWidth`を支持しています。 `inspectIdentity(doc, complete)`グループは、IDとグループの位置をバッチに重複しています。 `checkRenderedWidth`は、`status`と`cells`を返します。 ターゲットや限界が不適切です。 サンプルや不足しているカバレッジは`incomplete`を産むことができます。
+
+`isName` と `isTag` のスペルチェック。 `TYPE_TAGS` などのセットでテスト メンバーシップ。 外部キーは `normalizeIdentifier` と `uniqueIdentifier` を使用しており、元の ID にマップを保持します。

@@ -1,0 +1,92 @@
+---
+title: "Python SDK"
+description: "Read and validate UTF-8 files with cliff-python 0.2.1 in a build script."
+section: python
+order: 21
+updatedAt: 2026-12-28
+---
+
+[Browse the Python 0.2.1 API](/en/docs/1.1/python/api/) · [Converters and CLI](/en/docs/1.1/python/conversion/)
+
+## Install
+
+Use Python 3.11 or later. Install `cliff-python` and import `cliff_format`.
+
+```bash
+python -m pip install cliff-python==0.2.1
+```
+
+## Validate and read
+
+Save the [quick start file](/en/docs/1.1/getting-started/) as `zh-CN/settings.cliff`. Run this script from the project root. Validate the original text first so each diagnostic points to the right line.
+
+```python
+from pathlib import Path
+import cliff_format
+
+path = Path("zh-CN/settings.cliff")
+text = path.read_text(encoding="utf-8")
+issues = list(cliff_format.validate(text))
+for issue in issues:
+    print(path, issue.line, issue.category, issue.message)
+if any(i.category not in cliff_format.ADVISORY_CATEGORIES for i in issues):
+    raise SystemExit(1)
+
+doc = cliff_format.parse(text)
+print(doc.spec_version, doc.header.clan)
+print(doc.groups[0].entries[0].target)
+print(cliff_format.serialize(doc))
+```
+
+The first two lines print `1.1 settings` and `分辨率`. Serialization preserves the declared version. For a batch, iterate over `Path("zh-CN").glob("*.cliff")`.
+
+## Import and convert
+
+Strict parsing is the default. For generated text, try `cliff_format.parse(text, tolerant=True)`, review repairs and strictly validate the serialized result.
+
+YAML requires an optional dependency.
+
+```bash
+python -m pip install "cliff-python[converters]==0.2.1"
+```
+
+## Audit a locale directory
+
+Put the [sample file](/en/docs/1.1/getting-started/) in `zh-CN` and run `python audit.py`. The script processes files in filename order and collects issues across readable files. This project requires every entry to have a translation and to have moved beyond `initial` before release.
+
+```python title="audit.py"
+from pathlib import Path
+import cliff_format as cf
+
+files = sorted(Path("zh-CN").glob("*.cliff"))
+if not files:
+    raise SystemExit("No CLIFF files in zh-CN")
+
+failed = False
+for file in files:
+    text = file.read_bytes().decode("utf-8")
+    issues = cf.validate(text, path=str(file), check_layout=True)
+    for issue in issues:
+        print(file, issue.line, issue.category, issue.message)
+    if any(i.category not in cf.ADVISORY_CATEGORIES for i in issues):
+        failed = True
+        continue
+
+    doc = cf.parse(text, path=str(file))
+    if doc.spec_version != "1.1":
+        print(file, "Unexpected version", doc.spec_version)
+        failed = True
+        continue
+    for group, item in doc.entries():
+        key = doc.canonical_id(group, item)
+        print(key, item.status, item.target)
+        if item.target is None or item.status == "initial":
+            failed = True
+
+if failed:
+    raise SystemExit(1)
+```
+
+Look for `demo.settings.video.resolution final 分辨率`. Remove that target and set its state to `initial`. The working file remains editable but this script exits with code 1. Testing `is None` distinguishes an absent value from an explicitly supplied empty string.
+
+For read errors, inspect the path and UTF-8 encoding. Use `rglob` for recursive traversal and keep input and generated directories separate by language. In large projects, collect diagnostics before investigating failed files using the [exceptions and limits](/en/docs/1.1/python/api/).

@@ -1,0 +1,80 @@
+---
+title: "Tipos, emoções e estados"
+description: "Use os vocabulários fechados para papéis gramaticais, entrega e revisão."
+section: format
+order: 12
+updatedAt: 2026-12-28
+---
+
+As etiquetas são não- cotadas, minúsculas e sensíveis a maiúsculas. O validador rejeita as etiquetas desconhecidas.
+
+## Tipo
+
+Cada entrada fornece ou herda um tipo.
+
+| Nível | Etiquetas |
+| --- | --- |
+| Palavra | `noun` `verb` `adjective` `adverb` `pronoun` `numeral` `preposition` `conjunction` `particle` `interjection` `proper-noun` |
+| Frase | `noun-phrase` `verb-phrase` `adjective-phrase` `adverb-phrase` `fixed-phrase` `idiom` |
+| Texto ou função | `sentence` `description` `narration` `dialogue` `monologue` `prompt` `label` `subtitle` `accessibility-cue` |
+
+Use `label` para controles curtos e `prompt` para instruções. Escolha o papel por significado em vez de comprimento.
+
+## Emoção
+
+Escreva sempre a lista opcional de emoções com parênteses.
+
+```cliff
+emotion: [surprised, playful]
+```
+
+O vocabulário contém `neutral`, `objective`, `mechanical`, `joyful`, `sad`, `angry`, `fearful`, `surprised`, `curious`, `disgusted`, `anxious`, `calm`, `playful`, `serious`, `urgent`, `romantic`, `hopeful`, `grateful`, `formal`, `informal`, `polite`, `rude` e `nostalgic`.
+
+Diálogo, monólogo e idioma padrão para `[neutral]`. Outros tipos padrão para `[objective]`.
+
+## Estado
+
+| Marca | Etapa | Alvo necessário |
+| --- | --- | --- |
+| `initial` | Extraídos | Não |
+| `translated` | Tradução fornecida | Sim. |
+| `reviewed` | Avaliado | Sim. |
+| `final` | Aprovado para entrega | Sim. |
+
+Cada entrada precisa de seu próprio status. Uma verificação de formato bem sucedida não constitui revisão humana.
+
+Escreva `type: noun` e `status: final` sem citações, e mantenha os parênteses em `emotion: [neutral]`. Um editor de tempo de execução pode definir uma nova tradução para `translated` ou retornar uma tradução editada, revisada para essa fase. Requer uma decisão de revisão explícita para promovê-la para `reviewed` ou `final`.
+
+## Coincidir o tipo com o seu uso
+
+| O que o leitor encontra | Tipo sugerido |
+| --- | --- |
+| Uma legenda de controle nas configurações | `label` |
+| Uma instrução ou dica | `prompt` |
+| Cópia explicativa sobre uma funcionalidade | `description` |
+| Palavras ditas ou pensamentos internos | `dialogue` ou `monologue` |
+| Um narrador descrevendo uma cena | `narration` |
+| Texto da legenda ou indicação de um som | `subtitle` ou `accessibility-cue` |
+
+## Escolha o tipo e o tom das mesmas palavras
+
+`Ready?` pode ser um prompt do dispositivo ou um host que se dirige a um convidado. Estabeleça o uso antes de escolher uma tag.
+
+```cliff
+<ready>
+source: "Ready?"
+target: "准备好了吗？"
+type: dialogue
+emotion: [curious, polite]
+status: translated
+context: "The host asks the guest before starting the recording."
+```
+
+Para um prompt do dispositivo, altere o tipo para `prompt` e remova as emoções explícitas para obter o `[objective]` padrão quando o grupo não fornece nenhum. Uma lista de grupos explícita ainda se aplica quando o item omite o campo. Para sobrepor- se a ele, forneça uma nova lista completa. Use o `[mechanical]` explicitamente para uma entrega robótica deliberadamente.
+
+## Rever as alterações a um registo
+
+1. Se “Pronto?” se torna “Comece agora?”, verifique se a ação mudou. Mantenha o ID e reconsidere a tradução.
+2. Propor alterações ao texto aprovado em uma cópia de trabalho e solicitar uma nova revisão. O opcional `reviewer` identifica o revisor mais recente. Mantenha o histórico completo no controle de versão.
+3. Verifique o par `status` e `target`. Apenas `initial` permite um alvo ausente. Uma nota ou tom não pode fornecer um estado em falta.
+4. Defina um mapeamento para etiquetas externas como `approved`. O Spelling sozinho não pode dizer se significa `reviewed` ou `final`.

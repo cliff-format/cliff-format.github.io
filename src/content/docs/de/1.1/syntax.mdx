@@ -1,0 +1,107 @@
+---
+title: "Dokumentstruktur und Syntax"
+description: "Lesen Sie die vier Teile einer CLIFF-Datei und erkennen Sie Feldgrenzen."
+section: format
+order: 10
+updatedAt: 2026-12-28
+---
+
+## Aufbau des Dokuments
+
+```text
+CLIFF 1.1
+header fields…
+
+[group.path]
+group metadata…
+
+<entryId>
+entry fields…
+```
+
+Die Versionszeile ist die erste nicht leere Zeile, die kein Kommentar ist. 1.1 Der Leser akzeptiert beides `CLIFF 1.0` und `CLIFF 1.1`.
+
+## Kopfzeile
+
+| Feld | erforderlich | Zweck |
+| --- | --- | --- |
+| `namespace` | Ja | Projektidentität |
+| `clan` | Ja | String-Familie in dieser Datei |
+| `source-language` | Ja | Quelle: BCP 47 tag |
+| `target-language` | Ja | Ziel-BCP-47-Tag |
+| `version` | Nein | Produktversion |
+| `variant` | Nein | `standard` oder `glossary` |
+| `title`, `info`, `standard` | Nein | Titel, Kontext und Übersetzungsrichtlinien |
+| `dependency` | Nein | Liste der relativen Ressourcenpfade |
+
+## Gruppen und Einträge
+
+```cliff
+[video.advanced]
+context: "Advanced video settings overlay."
+type: label
+
+<contrast>
+source: "Contrast"
+target: "对比度"
+status: translated
+```
+
+Ein Abschnitt beginnt mit einem eingeklappten Pfad. Legen Sie gemeinsame Felder über den ersten Eintrag. Jeder Eintrag wird bis zum nächsten Eintrag, Abschnitt oder Ende der Datei fortgesetzt.
+
+Ein Punkt trennt Pfadsegmente. Er erzeugt keine Vererbung zwischen Gruppen in 1.1. Jede Gruppe kann `context`, `type`, `emotion` und `max-width` ihren eigenen Einträgen zuführen. ASCII-Buchstaben, -ziffern, -unterstriche und -Bindestriche in jedem Pfadsegment oder Eintragsnamen verwenden. Fall zählt. Getrennte Gruppen und Einträge mit einer leeren Linie zur Lesbarkeit.
+
+## Werte
+
+Zitattext mit einfachen oder doppelten Anführungszeichen, Tags und Bezeichner nackt, Surround-Listen mit Klammern, benachbarte Zeichenketten oder Listenfragmente setzen ein Feld fort, ohne einen Trennzeichen hinzuzufügen.
+
+```cliff
+info: "A long family description "
+      "continued on the next line."
+```
+
+| Art der | Beispiel | Einschränkung |
+| --- | --- | --- |
+| Text | `target: "分辨率"` | Schließen Sie den zitierten String auf derselben physischen Linie |
+| Tag | `status: final` | Verwenden Sie ein nicht zitiertes Mitglied des Feldvokabulars |
+| Liste | `emotion: [calm, polite]` | Der letzte Punkt kann ein Nachkomma haben |
+| Ganzzahlig | `max-width: 12` | Schreibe die Zahl ohne Anführungszeichen |
+| Name oder Sprache | `clan: settings`, `source-language: en-US` | Behalten Sie den Fall und lassen Sie Zitate weg |
+
+## Erforderliche Felder und Einschränkungen
+
+Geben Sie `source`, einen effektiven `type` und einen expliziten `status` für jeden Eintrag an. Nur `initial` erlaubt einen fehlenden `target`. Überprüfen Sie geerbte Werte, bevor Sie einen fehlenden Typ melden.
+
+Jedes Feld einmal pro Kopfzeile, Gruppe oder Eintrag verwenden, mehrere Referenzen, Abhängigkeiten oder Emotionen in einer Liste kombinieren, Erweiterungsschlüssel mit `x-` präfixieren, wie in `x-engine-key: "video.contrast"`. Erweiterungen bleiben deklariert.
+
+Verwenden Sie `:` oder `=` zwischen dem Schlüssel und seinem Wert. Der kanonische Schreiber gibt `key: value` aus, behält die Gruppen- und Eingabereihenfolge bei und entfernt optionale Zeilenterminatoren.
+
+## Kanonische Ausgabe
+
+Serialisierung verwendet doppelte Anführungszeichen und kombiniert Fortsetzungen.Behalten Sie die Übersetzeranweisungen in `context`, `info` oder `standard`, da Kommentare aus dem Datenmodell verschwinden.
+
+## Trace Fortsetzungen und Flucht
+
+Anfügen dieses Fragments an `[video]` in der [Schnellstart](/de/docs/1.1/getting-started/)Aufeinanderfolgende Strings bilden einen Wert und aufeinanderfolgende Listen bilden eine geordnete Liste.
+
+```cliff
+<warning>
+source: "Click \"Apply\". "
+        "Changes take effect immediately."
+target: "点击“应用”。\n更改立即生效。"
+type: prompt
+status: translated
+reference: ["src/video.ts:41"]
+           ["design/video.md"]
+```
+
+- Die Quelle dekodiert zu einer Zeile, `Click "Apply". Changes take effect immediately.`. Ihr Raum kommt vom Ende des ersten Fragments.
+- Das Ziel hat einen echten Linienumbruch nach dem ersten Satz. Schreibe `\\n`, um einen wörtlichen Backslash und n anzuzeigen.
+- Die beiden Referenzstellen behalten ihre Reihenfolge bei. Die zweite Zeile liefert eine weitere Liste. Die Wiederholung des Feldnamens würde ein Duplikat erzeugen.
+- Eine leere oder eine `#`-Zeile unterbricht die Fortsetzung, indem Kommentare vor oder nach dem gesamten Wert gesetzt werden.
+
+## Suchen Sie einen Syntaxfehler
+
+Suchen Sie die nächstgelegene Gruppe und Eintragsmarken. Vor dem ersten Eintrag beschreibt ein `context`-Feld die Gruppe. Nach einer Eintragsmarkierung gehört es zu diesem Datensatz. Ändern der Einrückung kann nicht zum Gruppenumfang zurückkehren.
+
+Äußere Anführungszeichen, Klammern, Fluchten und Feldplatzierung zuerst prüfen; wenn das Modell lesbar ist, prüfen [Vokabulare](/de/docs/1.1/vocabularies/) und [Nachrichten](/de/docs/1.1/icu/)Sammeln Sie Zeilennummern auf der ursprünglichen Eingabe, bevor Canonicalization Felder bewegt.

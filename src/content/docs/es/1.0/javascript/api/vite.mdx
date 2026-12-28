@@ -1,0 +1,11 @@
+---
+title: "@cliff-format/vite"
+description: "Configura el descubrimiento de recursos, módulos virtuales, declaraciones de tipos y recargas de desarrollo."
+section: javascript
+order: 36
+updatedAt: 2026-12-28
+---
+
+## Opciones del complemento
+
+`cliff(options?)` devuelve un complemento de Vite. Las rutas relativas se resuelven desde `root`. `dirs` tiene prioridad sobre `dir` y usa `src/locales` por defecto. `include` coincide con el sufijo `.cliff` y `exclude` omite `node_modules`. `virtualModule` vale `virtual:cliff` y `dts` vale `src/cliff-entry-ids.d.ts` por defecto. `typegen` y `reloadOnChange` están activados por defecto. Usa `dts: false` para omitir declaraciones. Revisa `CliffPluginError` si falla el análisis o la transformación.

@@ -1,0 +1,84 @@
+---
+title: "O analisador tolerante"
+description: "Coloque aspas extras e um estado desconhecido no mesmo arquivo. Veja qual correção o leitor pode justificar e qual cabe ao autor."
+publishedAt: "2026-12-08"
+updatedAt: "2026-12-28"
+author: "Equipe CLIFF"
+tags: ["ai","tooling","practice"]
+---
+
+Um modelo retorna traduções fluentes em um arquivo que não abre. O primeiro problema é `status: "translated"`, o segundo é `status: approved`. Se você mantém a ferramenta, qual edição faria?
+
+## O que justifica um reparo?
+
+Na CLIFF 1.1, tirar as aspas da primeira linha produz um estado conhecido. A segunda pode significar “revisado” ou “pronto para lançamento”. Escolher `reviewed` ou `final` muda a percepção dos outros.
+
+Um reparo exige regra específica, registro do original e substituição e resultado aceito na leitura estrita. Experimente esta entrada.
+
+```text title="draft.cliff"
+CLIFF 1.1
+namespace: demo
+clan: editor
+source-language: en-US
+target-language: zh-CN
+[file]
+<save>
+source: "Save"
+target: "保存"
+type: verb
+status: "translated"
+```
+
+```js title="review.mjs"
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const input = readFileSync("draft.cliff", "utf8");
+const { document, corrections } = parseTolerant(input);
+for (const { line, category, before, after } of corrections) {
+  console.log(line, category, before, after);
+}
+const output = serialize(document);
+if (hasErrors(validate(output)) || serialize(parse(output)) !== output) {
+  throw new Error("Review the generated file");
+}
+```
+
+Instale `@cliff-format/core@0.3.0` e execute `node review.mjs`. Espere um registro `tag-quote` na linha 11. Altere a última linha para `status: approved` e execute de novo. Agora ocorre uma exceção.
+
+## Por que a declaração vem primeiro
+
+A [Lista de reparos da 1.1](/pt/docs/1.1/validation/) cobre itens sem aspas, campos repetidos, tags e IDs entre aspas, caracteres inválidos, versões e chaves citadas. Mesmo nessa edição `</terms>` não vira nova entrada. O autor não a criou.
+
+[Version 1.2](/pt/blog/release-1-2/) introduz herança de ancestrais. Mudar um caminho pode alterar formato e contexto do grupo. A 1.2 protege campos e operadores herdáveis, proíbe juntar origens ou destinos repetidos e renomear conflitos. JavaScript 0.3.0 aceita `cliff 1.2` e `CLIFF 1.2.0`. Troque a primeira linha por `CLIFF 1.2` e a tag citada será rejeitada.
+
+## Como a linha 7 muda a mesclagem
+
+Defina a linha 11 como `status: translated` para mudar uma coisa por teste. Mantenha 1.1, substitua só a linha 7 e execute para cada linha.
+
+| Linha 7 | Resultado | Motivo |
+| --- | --- | --- |
+| `<save>` | Sem correções | Nome válido |
+| `<"save">` | Um `name-quote` de `"save"` para `save` | As aspas envolvem o nome inteiro |
+| `<bad_id>` | Sem correções | O sublinhado é válido. Trocá-lo por hífen mudaria a chave |
+| `</terms>` | Erro de análise | Uma barra não inicia nome e CLIFF não tem tags XML de fechamento |
+| `<.hidden>` | Erro de análise | Ponto inicial não pode iniciar nome |
+
+Os dois últimos casos são armadilhas para correção automática. Se um modelo tratar o glossário como XML e adicionar `</terms>`, remover pontuação pode gerar `<terms>` plausível. Os campos seguintes pertenceriam a uma entrada nunca criada. O apêndice C.2, item 5 da 1.1 exige erro com localização.
+
+Há uma falha mais discreta. Troque `<save>` por `<bad_id>` e o arquivo pode passar por análise, validação e serialização com a mesma contagem. O aplicativo ainda busca `demo.editor.file.save`. Informe o ID ausente e o inesperado `demo.editor.file.bad_id` antes de aceitar. É preciso o original enviado à tradução.
+
+## Um relatório reproduzível
+
+Mude a linha 7 para `<"save">` e restaure `status: "translated"` na 11. Uma leitura gera dois registros. As linhas se referem ao texto recebido. A saída canônica pode colocar campos em outras linhas.
+
+| Linha | Categoria | Antes | Depois |
+| --- | --- | --- | --- |
+| 7 | `name-quote` | `"save"` | `save` |
+| 11 | `tag-quote` | `"translated"` | `translated` |
+
+Substitua agora por `"approved"`. Sem aspas o status continua inválido. Retenha a resposta inteira para revisão. Mostre nome do arquivo, linha original e valores permitidos e mantenha o último arquivo revisado. Verifique a correção desde o início para impedir resultados parciais.
+
+## Fornecer evidências aos revisores
+
+Guarde entrada, saída canônica e log. Compare IDs para encontrar entradas perdidas e verifique origens e traduções aprovadas. Os dois últimos testes estabelecem estabilidade. Saber se “Save” é documento ou jogo exige contexto. Veja [Validação e análise tolerante](/pt/docs/validation/).

@@ -1,0 +1,27 @@
+---
+title: "Referência da API de Python"
+description: "Encontre funções públicas, dataclasses, exceções, limites e opções de conversores no formato de precipício 0.2.1."
+section: python
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Use `cliff_format` para ler e validar documentos e `cliff_format.converter` para trocar recursos. Parâmetros após `*` são apenas palavras-chave.
+
+## índice API
+
+<ApiOverview />
+
+## Distinguir as falhas de entrada, edição e exportação
+
+| Situação | Interface e resposta |
+| --- | --- |
+| Ficheiro em falta ou ilegível | Lidar com `OSError` no limite `load` e gravar o nome de arquivo real |
+| O editor precisa de localizações de erro | Passar a fonte para [`validate`](/pt/docs/1.1/python/api/core/validate/). Manter `line`, `text` e `category`|
+| Versão não suportada no texto | Lidar com `UnsupportedSpecVersion` primeiro. Mantenha a declaração e escolha um leitor compatível |
+| Alvo ou estado editados | Verificar o modelo na memória com [`validate_document`](/pt/docs/1.1/python/api/core/validate_document/), em seguida, revalidate texto serializado |
+| Chaves alteradas após uma importação estrangeira | Compare `canonical_id` e a linguagem de origem. Inspecione como o conversor dividiu ou mapeou nomes |
+
+Para envios, limite bytes antes de processar e configurar os limites de linha, texto e entrada. O argumento `path` fornece informações de diagnóstico e layout. As APIs de texto ainda esperam que o chamador leia o conteúdo. Iterando o `doc.entries()` preserva o próprio grupo. Manter o `entry.id` sozinho perde o caminho necessário para uma correspondência completa.

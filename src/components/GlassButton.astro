@@ -1,32 +1,21 @@
 ---
-/**
- * Glass button: the library's LiquidGlass with this site's button optics.
- *
- * Every button shares the pane material — same tint, brightness, saturate, and
- * a thinner edge — so the ghost and the brand CTA read as one system. `brand`
- * swaps the neutral tint for the green one.
- */
-import LiquidGlass from "../lib/liquid-glass/LiquidGlass.astro";
+import LensGlass, { type GlassRadius } from "../lib/lens-glass/LensGlass.astro";
 
 interface Props {
   /** Brand-tinted call to action instead of the neutral glass. */
   brand?: boolean;
+  radius?: GlassRadius;
   class?: string;
+  inline?: true;
+  inset?: boolean;
+  /** Controls inside an existing recess keep the regular glass finish. */
+  recessed?: boolean;
 }
 
-const { brand, class: className } = Astro.props;
-const cls = ["lg-btn", brand ? "lg-btn-brand" : "", className ?? ""].filter(Boolean).join(" ");
+const { radius = "action", brand, class: className, inline, inset, recessed = true } = Astro.props;
+const cls = [recessed ? "lg-btn" : "lg-well-action", brand && "lg-btn-brand", className].filter(Boolean).join(" ");
 ---
 
-<LiquidGlass
-  class={cls}
-  radius={999}
-  button
-  depth={8}
-  strength={80}
-  blur={3}
-  brightness={brand ? 1.2 : 1.1}
-  saturate={1.5}
->
+<LensGlass class={cls} {radius} {inline} {inset} button={recessed ? true : undefined} control>
   <slot />
-</LiquidGlass>
+</LensGlass>

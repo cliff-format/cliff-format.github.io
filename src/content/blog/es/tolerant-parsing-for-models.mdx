@@ -1,0 +1,84 @@
+---
+title: "El analizador tolerante"
+description: "Pon comillas adicionales y un estado desconocido en un archivo. Descubre qué cambio puede justificar el lector y cuál corresponde al autor."
+publishedAt: "2026-12-08"
+updatedAt: "2026-12-28"
+author: "Equipo de CLIFF"
+tags: ["ai","tooling","practice"]
+---
+
+Un modelo devuelve traducciones fluidas en un archivo que no abre. El primer problema es `status: "translated"` y el segundo `status: approved`. Si mantienes la herramienta, ¿qué cambiarías?
+
+## ¿Qué justifica una reparación?
+
+En CLIFF 1.1 quitar las comillas de la primera línea da un estado conocido. La segunda puede significar «revisado» o «listo para publicar». Elegir `reviewed` o `final` cambia lo que otros creen sobre la traducción.
+
+Una reparación necesita una regla concreta, un registro del original y reemplazo y un resultado válido en lectura estricta. Prueba esta entrada.
+
+```text title="draft.cliff"
+CLIFF 1.1
+namespace: demo
+clan: editor
+source-language: en-US
+target-language: zh-CN
+[file]
+<save>
+source: "Save"
+target: "保存"
+type: verb
+status: "translated"
+```
+
+```js title="review.mjs"
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const input = readFileSync("draft.cliff", "utf8");
+const { document, corrections } = parseTolerant(input);
+for (const { line, category, before, after } of corrections) {
+  console.log(line, category, before, after);
+}
+const output = serialize(document);
+if (hasErrors(validate(output)) || serialize(parse(output)) !== output) {
+  throw new Error("Review the generated file");
+}
+```
+
+Instala `@cliff-format/core@0.3.0` y ejecuta `node review.mjs`. Espera un registro `tag-quote` en la línea 11. Cambia la última línea a `status: approved` y repite. Esta vez habrá una excepción.
+
+## Por qué va primero la declaración
+
+La [Lista de reparaciones de 1.1](/es/docs/1.1/validation/) cubre elementos sin comillas, campos repetidos, etiquetas e ID citados, caracteres inválidos, versiones y claves entre comillas. Incluso allí `</terms>` no puede ser una entrada nueva. El autor no la creó.
+
+[Version 1.2](/es/blog/release-1-2/) introduce herencia de ancestros. Cambiar una ruta puede alterar formato y contexto de todo un grupo. 1.2 protege campos y operadores heredables, impide combinar fuentes o destinos repetidos y renombrar conflictos. JavaScript 0.3.0 acepta `cliff 1.2` y `CLIFF 1.2.0`. Cambia la primera línea a `CLIFF 1.2` y se rechazará la etiqueta citada.
+
+## Cómo la línea 7 cambia la combinación
+
+Pon la línea 11 en `status: translated` para cambiar una sola cosa por prueba. Mantén 1.1, sustituye solo la línea 7 y ejecuta el script para cada fila.
+
+| Línea 7 | Resultado | Motivo |
+| --- | --- | --- |
+| `<save>` | Sin correcciones | El nombre es válido |
+| `<"save">` | Un `name-quote` de `"save"` a `save` | Las comillas rodean el nombre completo |
+| `<bad_id>` | Sin correcciones | El guion bajo es válido. Sustituirlo cambiaría la clave |
+| `</terms>` | Error de análisis | Una barra no inicia nombres y CLIFF no tiene etiquetas de cierre XML |
+| `<.hidden>` | Error de análisis | Un nombre no puede empezar por punto |
+
+Los dos últimos casos son trampas para reparadores automáticos. Si un modelo añade `</terms>` a un glosario como en XML, quitar puntuación podría producir `<terms>`. Los campos siguientes pertenecerían a una entrada inexistente. El apéndice C.2, punto 5 de 1.1 exige un error con ubicación.
+
+Hay otro fallo silencioso. Sustituye `<save>` por `<bad_id>` y el archivo puede analizarse, validarse y serializarse con igual número de entradas. La aplicación sigue buscando `demo.editor.file.save`. Informa del ID ausente y del inesperado `demo.editor.file.bad_id` antes de aceptar. Necesitas el original enviado a traducir.
+
+## Un informe reproducible
+
+Cambia la línea 7 a `<"save">` y restaura `status: "translated"` en la 11. Una lectura produce dos registros cuyas líneas se refieren al texto recibido. La salida canónica puede ubicar campos en otras líneas.
+
+| Línea | Categoría | Antes | Después |
+| --- | --- | --- | --- |
+| 7 | `name-quote` | `"save"` | `save` |
+| 11 | `tag-quote` | `"translated"` | `translated` |
+
+Sustituye por `"approved"`. Quitar las comillas aún deja un estado inválido. Retén toda la respuesta para revisión. Muestra nombre de archivo, línea original y valores permitidos, y conserva el último archivo revisado. Revalida desde el inicio para evitar resultados parciales.
+
+## Dar pruebas a revisores
+
+Conserva entrada, salida canónica y registro. Compara ID para detectar entradas perdidas y revisa cambios en originales o traducciones aprobadas. Las dos últimas pruebas establecen estabilidad. Saber si «Save» se refiere a un documento o juego requiere contexto. Consulta [Validación y análisis tolerante](/es/docs/validation/).

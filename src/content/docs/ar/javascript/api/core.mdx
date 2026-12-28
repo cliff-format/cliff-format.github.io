@@ -1,0 +1,55 @@
+---
+title: "@cliff-format/core"
+description: "فرز CLIFF ملفاً والتحقق من صحتها وتسلسلها، وتفتيش الدخول والقيم الموروثة وعمليات التشخيص."
+section: javascript
+order: 30
+updatedAt: 2026-12-28
+---
+
+## القراءة والتحقق
+
+`CliffInput` يقبل الخيوط و UTF-8 بوتس في `Uint8Array` من الحالات النموذجية، ويستخدم حقول الجمل. `path` من الممكن إجراء فحوصات تخطيطية، وتبدأ الخطان في 1، مع صفر للقطع التي تم بناؤها.
+
+| اتصل | السلوك النابع والفشل |
+| --- | --- |
+| `parse(input, options?)` | العودة إلى الوطن `CliffDocument`- رميات هيكلية غير سليمة `CliffParseError` مع `line`, `text` و `category`. |
+| `parseTolerant(input, options?)` | `{ document, corrections }` - وتزيد الأخطاء غير المبررة `CliffValidationError` مع `issues` و `corrections`. |
+| `validate(input, options?)` | العودة `ValidationIssue[]` التي تغطي السينتاكس والسيمانيات اتصلوا `hasErrors` ليقرروا ما إذا كان سيتوقفوا |
+| `validateDocument(doc, options?)` | تحقق من نموذج محرر استخدم `validate` للتحقق من التهجئة الأصلية |
+| `serialize(doc, { version })` | العودة إلى النص الافتراضي، الخيارات المتاحة لإبقاء النسخة، القيم غير المُمثّلة تُرمي إلى `CliffModelError`. |
+
+`createDocument()` قسائم إلى CLIFF 1.2 - إن تغيير `version` وحده لا يمكن أن يعبر الحدود 1.2، والأشكال المتميزة، والميراث، والأهداف الفارغة أولا.
+
+### الخيارات والحدود من الموارد
+
+`ParseOptions`) يأخذ `path` من المبردات الآمنة الإيجابية من الجدول `TolerantParseOptions`، ويضيف `onIdCollision` في الملفات القديمة، ويضيف التخلف `"disambiguate"` إلى الاختبارات، ويحظر الإصدار 1.2 إعادة تسمية العلامات المتضاربة، ويختار `"error"` لرفض الاصطدامات.() ويستغرق أيضا `ValidateOptions` `tolerant` و `checkWidth` و `checkLayout` و `style`، كل ذلك بالتقصير.() ويقتصر التصديق النموذجي على الأعلام الثلاثة الأخيرة.
+
+| `ResourceLimits` | التقصير |
+| --- | --- |
+| `maxBytes` | 16 MiB |
+| `maxLines` / `maxEntries` | 1,000,000 |
+| `maxLineLength` / `maxStringLength` | 048 0576 وحدة من وحدات الشفرة التابعة لفرقة مكافحة الإرهاب |
+| `maxGroupSegments` | 64 |
+| `maxListItems` | 10,000 |
+
+`checkLayout` ويعزز الإنذارات بالأخطاء، ولا تزال النتائج المتعلقة بالزواج والأسلوب ذات طابع استشاري. `CliffLimitError` فضح `limit` و `observed`. `UnsupportedSpecVersion` فضح `declared` و `supported`فقط `warning`, `extension`, `style` و `correction` المرور `isAdvisory`.
+
+### الدخول والميراث
+
+```ts
+import { readFileSync } from "node:fs";
+import { parse, canonicalId, resolveEntry, checkRenderedWidth } from "@cliff-format/core";
+
+const document = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+const group = document.groups[0];
+const entry = group.entries[0];
+const { namespace, clan } = document.header;
+console.log(canonicalId(namespace, clan, group.path, entry.id));
+const fields = resolveEntry(document, group, entry);
+console.log(fields.context, fields.format);
+console.log(checkRenderedWidth(12, ["分辨率"], { covered: true }));
+```
+
+`resolveEntry` عمليات إعادة التكمال `format`, `context`, `type`, `emotion` و `maxWidth` عبر جميع الأسلاف `inspectIdentity(doc, complete)` تضاعف المجموعات الهوية ومواقع المجموعات إلى الخفافيش. `checkRenderedWidth` العائدات `status` و `cells`لا يمكن تطبيق الأهداف أو الحدود المفقودة، ويمكن أن تنجم عن ذلك عيّنات مفقودة أو تغطية غير كافية `incomplete`.
+
+`isName` و `isTag` تهجئة الشيكات - اختبار العضوية بمجموعات مثل `TYPE_TAGS` - بالنسبة للمفاتيح الأجنبية يستخدم `normalizeIdentifier` و `uniqueIdentifier`، مع وضع خريطة للهويات الأصلية.

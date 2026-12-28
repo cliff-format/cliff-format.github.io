@@ -1,0 +1,19 @@
+---
+import Icon from "../Icon.astro";
+import type { icons } from "@/lib/icons";
+
+interface Props {
+  value: string;
+  label: string;
+  icon?: keyof typeof icons;
+  raised?: boolean;
+}
+const { value, label, icon = "copy", raised } = Astro.props;
+const Face = raised ? "span" : Fragment;
+---
+<button type="button" class={Astro.slots.has("default") ? "copy-tile" : "copy-btn"} data-copy={value} aria-label={label}>
+  <Face class="btn__label">
+    <Icon name={icon} class="copy-idle ico" />
+  </Face>
+  <slot />
+</button>

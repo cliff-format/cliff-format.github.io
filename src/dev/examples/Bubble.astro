@@ -1,0 +1,14 @@
+---
+import Popover from "@/components/ui/Popover.astro";
+import Button from "@/components/ui/Button.astro";
+import Icon from "@/components/Icon.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<Popover id="file-info" label={tr("metadata")}>
+  <Button slot="trigger" popovertarget="file-info"><Icon name="info" />{tr("metadata")}</Button>
+  <strong>player.cliff</strong>
+  <p>CLIFF 1.2 · UTF-8</p>
+  <Button data-dismiss>{tr("close")}</Button>
+</Popover>

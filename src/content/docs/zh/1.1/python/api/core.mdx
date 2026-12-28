@@ -1,0 +1,80 @@
+---
+title: "cliff_format"
+description: "读取和写回文件，检查语法与语义，使用数据类修改条目。"
+section: python
+order: 30
+updatedAt: 2026-12-28
+---
+
+## 读取与写入
+
+| 调用 | 行为 |
+| --- | --- |
+| `load(path, **limits)` | 以 UTF-8 读取文件，在 `CliffDocument.path` 保留路径。 |
+| `parse(text, *, path=None, ...)` | 从字符串创建模型。默认严格解析，语义检查用 `validate_document`。 |
+| `parse_tolerant(text, *, path=None, **limits)` | 返回 `(document, corrections)`。默认在修复后检查语义。 |
+| `serialize(document, *, style=False)` | 返回规范化字符串。默认保留版本与名称。开启 `style` 会重写名称。 |
+
+`CANONICAL_VERSION` 为 `"1.1"`。读取 1.0 后保留其声明。每一侧独立识别消息类型，组路径中的点不会带来递归继承。
+
+### 资源上限
+
+下列关键字适用于严格和宽容读取。`max_bytes` 计算 UTF-8 字节，行和字符串的长度按字符计算。
+
+| 参数 | 默认值 |
+| --- | --- |
+| `max_bytes` | 16 MiB |
+| `max_lines`, `max_entries` | 1,000,000 |
+| `max_line_length`, `max_string_length` | 1,048,576 |
+| `max_group_segments` | 64 |
+| `max_list_items` | 10,000 |
+
+## 校验与异常
+
+`validate(text, path=...)` 和 `validate_document(doc)` 返回 `list[ValidationIssue]`。两者都支持 `check_width`、`check_layout` 和 `style`，默认关闭。布局检查可把路径不一致提升为错误。文本接口额外支持 `tolerant=True`。
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+text = Path("zh-CN/settings.cliff").read_text(encoding="utf-8")
+try:
+    doc, repairs = cf.parse_tolerant(text, on_id_collision="error")
+except cf.CliffValidationError as exc:
+    for issue in exc.issues:
+        print(issue.line, issue.category, issue.message)
+    raise
+except cf.CliffParseError as exc:
+    print(exc.line, exc.text)
+    raise
+
+for repair in repairs:
+    print(repair.line, repair.category, repair.before, repair.after)
+output = cf.serialize(doc)
+issues = cf.validate(output)
+assert all(i.category in cf.ADVISORY_CATEGORIES for i in issues)
+assert cf.serialize(cf.parse(output)) == output
+```
+
+`CliffError` 是异常基类。`UnsupportedSpecVersion` 和 `CliffValidationError` 都是 `CliffParseError` 的子类。语义失败可以从异常中取得 `issues` 与 `corrections`。`parse(..., tolerant=True, corrections=log)` 向调用方的列表追加修复。`on_id_collision` 默认 `"disambiguate"`，冲突时追加数字后缀。`check_semantics=False` 会跳过宽容读取后的语义检查，需要另外校验。
+
+`ValidationIssue` 提供 `line`、`text`、`category` 和 `message`。`ADVISORY_CATEGORIES` 只包含 `warning`、`extension`、`correction` 和 `style`。其余类别按错误处理。
+
+## 模型与继承
+
+`Header` 保存语言对、命名空间和家族。`Group.path` 保存组路径。`Entry` 中 `target is None` 表示没有译文。`doc.entries()` 按原顺序返回 `(Group, Entry)` 列表。
+
+```python
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+for group, entry in doc.entries():
+    key = doc.canonical_id(group, entry)
+    print(key, cf.effective_type(entry, group), cf.effective_context(entry, group))
+```
+
+`effective_type`、`effective_emotion`、`effective_context`、`effective_max_width` 读取当前组与条目的合并值。对同一个本地 ID，请核对完整键后再合并译文。
+
+## 标识符与转换
+
+`is_name`、`is_tag` 检查词法形状。`is_style_identifier` 检查推荐命名。用 `TYPE_TAGS`、`STATUS_TAGS`、`EMOTION_TAGS` 和 `GLOSSARY_TYPES` 核对成员。`normalize_identifier` 与 `unique_identifier` 用于导入新键，`strip_line_terminator` 拆分行尾标点。文件交换请按[格式转换与命令行](/docs/1.1/python/conversion/)选择 `to_*` 和 `from_*` 函数。

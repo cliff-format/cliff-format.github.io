@@ -1,0 +1,27 @@
+---
+title: ".NET API 참조"
+description: "CliffFormat 1.2.0 유형, 하중 초과, 진단, MSBuild 작업 및 명령 줄 옵션."
+section: dotnet
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+namespace에 의해 유형, 방법 및 과부하를 검색합니다. 참조 [.NET 및 NuGet](/ko/docs/1.1/dotnet/) 패키지를 설치합니다.
+
+## API 인덱스
+
+<ApiOverview />
+
+## 경로 예외 및 진단
+
+| 의 의 | 검사기 | 의논하기 |
+| --- | --- | --- |
+| 파일 로딩 | I/O 오류 및 [`CliffFormatException`](/ko/docs/1.1/dotnet/api/cliffformat/CliffFormatException/)| 경로와 위치를 유지. 실패 부하 빈 카탈로그에 서 있을 수 없습니다 |
+| Tolerant 수입 | `Repairs` 및 예외에 첨부된 수리 | 이전과 새로운 가치를 비교하고 엄격하게 검증 |
+| 문서 또는 프로젝트 체크 |[`CliffDiagnostic`](/ko/docs/1.1/dotnet/api/cliffformat/CliffDiagnostic/) severity, 코드 및 위치 | `HasErrors()`을 사용하여 배송을 차단합니다. 경고를 유지 |
+| Runtime 렌더링 | `CliffI18nDiagnostic`, 누락 및 주변 항목 예외 | 로컬 및 키 기록. 범위, 리소스 및 인수를 검사 |
+| 생성 및 변환 | 수입 결과, 리소스 이름 및 출력 목록 | 충돌을 확인하고 납품 전에 진단을 해결하십시오. |
+
+Route는 `Code`에 의해 발견하고 사용자에게 `Message`를 보여줍니다. 건설 된 모델은 소스 위치가 부족할 수 있으므로 파일 이름, 종족 및 전체 ID를 기록 할 수 있습니다. 전체 빌드 보고서에 대한 반품 유효성 조사에서 별도로 구조적 예외를 처리하십시오.

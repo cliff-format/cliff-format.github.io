@@ -1,0 +1,86 @@
+---
+title: "RESX and converters"
+description: "Export neutral and localized RESX from CLIFF 1.1, import third-party files and check what survives conversion."
+section: dotnet
+order: 24
+updatedAt: 2026-12-28
+---
+
+Use `zh-CN/settings.cliff` from the [quick start](/en/docs/1.1/getting-started/). Install the [.NET tool](/en/docs/1.1/dotnet/) for shell examples and the converters package for C#.
+
+```bash
+dotnet add package CliffFormat.Converters --version 1.2.0
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## Export and reimport RESX
+
+Expect `Resources/settings.resx` and `Resources/settings.zh-CN.resx`. The neutral file holds sources. The culture-specific file includes translated entries. Matching source and target languages produce only the neutral file. Keys default to canonical IDs.
+
+```csharp
+using System;
+using CliffFormat;
+using CliffFormat.Converters;
+
+var doc = Cliff.Load("zh-CN/settings.cliff");
+ResxExporter.ExportToDirectory(doc, "Resources", new ResxExportOptions
+{
+    BaseName = "Settings",
+    IncludeComments = true,
+    Role = ResxExportRole.Both,
+});
+var result = ResxImporter.ImportFiles(
+    "Resources/Settings.resx", "Resources/Settings.zh-CN.resx",
+    new ResxImportOptions {
+        Namespace = "demo", Clan = "settings",
+        SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+    });
+foreach (var issue in result.Diagnostics)
+    Console.WriteLine(issue);
+```
+
+Use `ResxImporter.Import` for XML strings. In a batch, use `Role = ResxExportRole.Neutral` once and `Target` for each culture. Match `BaseName` to the application resource base. `ResourceManager` falls back to neutral text. ICU patterns still need [runtime formatting](/en/docs/1.1/dotnet/runtime/).
+
+## Convert PO, JSON and other formats
+
+```bash
+cliff-format export zh-CN/settings.cliff --format po --output settings.po
+cliff-format import settings.po --format po --namespace demo --clan settings --target-language zh-CN --output imported.cliff
+cliff-format validate imported.cliff
+```
+
+```csharp
+using System.IO;
+using CliffFormat;
+using CliffFormat.Converters;
+
+IResourceConverter po = new PoResourceConverter();
+var imported = po.Read(File.ReadAllText("settings.po"), new ResourceReadOptions
+{
+    Namespace = "demo", Clan = "settings",
+    SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+});
+if (!imported.Diagnostics.HasErrors() && !Cliff.Validate(imported.Document).HasErrors())
+    File.WriteAllText("settings.json", new JsonResourceConverter().Write(imported.Document));
+```
+
+`Read` removes matching namespace and clan prefixes and splits the remainder into group path and entry ID. Inspect `Diagnostics` for renamed keys and collisions. Single values default to targets. Set `ValueIsTarget = false` to import source resources.
+
+| `--format` | Conversion behavior |
+| --- | --- |
+| `json`, `yaml` | Flat pairs or entry objects with metadata. |
+| `csv` | Columns for key, source, target, state, type and context. |
+| `po` | `msgctxt` carries the key. Fuzzy flags preserve only some statuses. Plural records are reported as unsupported. |
+| `xliff` | Reads 1.2 and 2.x and writes 2.0. Unit IDs carry paths. Arbitrary group hierarchies are lost. |
+| `fluent`, `android`, `ios` | Single-value exports use source text if the target is missing. Fluent and Android rely on comments to retain original keys. |
+
+`--no-comments` drops metadata where supported. Group context may be folded into entries. Keep the original CLIFF file and compare fields by canonical ID after import.
+
+## Verify the exported resources in the application
+
+1. Check `demo.settings.video.resolution` in the neutral file for `Resolution` and the same key in the Chinese file for “分辨率”. For short keys, apply the same mapping to both.
+2. Build the application. Verify the resource base name and target culture. If only neutral text appears, check the satellite assembly and culture name, then see whether the exporter skipped missing targets.
+3. Reimport a resource and inspect `Diagnostics` for lost fields, renames and collisions. Match against the working file by full key and retain states and metadata the transport could not carry.
+4. For dynamic messages, inspect the pattern retrieved by `ResourceManager` before invoking the formatter. Verify arguments, escaping and locale rules.
+
+Keep converter settings, input version, paths and diagnostics with the release. Changing the key strategy also changes the identifiers the application must request. See [resource write options](/en/docs/1.1/dotnet/api/cliffformat-converters/ResourceWriteOptions/).

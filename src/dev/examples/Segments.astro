@@ -1,0 +1,7 @@
+---
+import Segmented from "@/components/ui/Segmented.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<Segmented label={tr("preview")} options={[tr("source-text"),tr("target-text"),tr("compare-text")]} index={1} />

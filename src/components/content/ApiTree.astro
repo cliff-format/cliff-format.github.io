@@ -1,0 +1,47 @@
+---
+import { treeNodes, type ApiDirectory } from "../../lib/api/directory";
+import Icon from "../Icon.astro";
+import TreeMenu from "../ui/TreeMenu.astro";
+import { t } from "../../i18n";
+
+interface Props {
+  directory: ApiDirectory;
+  currentSlug?: string;
+}
+const { directory, currentSlug } = Astro.props;
+const { sdk, version, locale, pages } = directory;
+const title = sdk === "dotnet" ? t(locale, "api-section-namespaces")
+  : sdk === "javascript" ? t(locale, "api-section-packages", { scope: "@cliff-format" })
+  : t(locale, "api-section-modules");
+const parent = pages.find(page => Astro.url.pathname.startsWith(page.href));
+const shared = parent && Astro.url.pathname !== parent.href
+  ? "/api-navigation/" + [locale, version, sdk].join("/") + "/" : undefined;
+---
+
+<section class="api-tree" data-api-tree={shared ?? ""} aria-label={title}>
+  <h3 class="docs-nav-title"><Icon name="layers" />{title}</h3>
+  <div id="api-navigation-list">
+    <TreeMenu label={title} items={shared ? undefined : treeNodes(directory, currentSlug)}>
+      {parent && <a class="docs-directory-back" href={parent.href}><Icon name="arrowLeft" />{parent.title}</a>}
+    </TreeMenu>
+  </div>
+</section>
+
+<script>
+  import "../../scripts/api-tree";
+</script>
+
+<style is:global>
+  @media (min-width: 1121px) {
+    .docs-shell.sdk-shell { grid-template-columns: clamp(16rem, 21vw, 19rem) minmax(0, 48rem) 12rem; }
+  }
+  @media (min-width: 901px) and (max-width: 1120px) {
+    .docs-shell.sdk-shell { grid-template-columns: 16rem minmax(0, 1fr); }
+  }
+  .sdk-shell :is(.docs-article-head h1, .article-meta, .docs-article-foot) { overflow-wrap: anywhere; }
+  /* The SDK switcher follows the tree. Paint it in its final position. */
+  .js [data-tree-search][inert]:not([hidden]) + .docs-nav-pane [data-directory="libraries"] { visibility: hidden; }
+  .api-tree { margin-block-start: 1.25rem; min-width: 0; }
+  .api-tree [hidden] { display: none !important; }
+  .api-tree .kit-tree :is(a,summary) { scroll-margin-block: 2.25rem; }
+</style>

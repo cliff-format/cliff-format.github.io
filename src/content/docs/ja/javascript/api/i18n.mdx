@@ -1,0 +1,50 @@
+---
+title: "@cliff-format/i18n"
+description: "リソースをロードし、ローカルを変更し、スコープキーを探し、メッセージを作成してICUパターンをレンダリングします。"
+section: javascript
+order: 31
+updatedAt: 2026-12-28
+---
+
+## Runtime 設定
+
+`createI18n(options)` 返品について `I18n`. のみ `locale` 必須です。これらのオプションをお試しください。 [ブラウザガイド](/ja/docs/javascript/web/).
+
+| `I18nOptions` | 行動とデフォルト |
+| --- | --- |
+| `resources`, `parse` | テキスト、バイト、またはモデル。 デフォルトは空のリストです。 パースオプションはテキストとバイトに適用されます。 |
+| `fallbackLocale`, `sourceLanguage` | フォールバックロケールまたはオーダーリスト。 ロードされたヘッダは、ソース言語を供給することができます。 |
+| `defaultGroup`, `aliases` | デフォルトグループ `general` と空のエイリアスマップ。 |
+| `missing`, `strictEntryIds` | キーのデフォルトを `entryId` に見逃します。他の選択肢は `empty`, `throw`, `source` です。デフォルトでは Ambiguity は拒否されます。 |
+| `requireEmotion`, `enforceMaxWidth` | Emotionは、選択したタイプでオプションまたは必要です。幅のデフォルトは`warn`で、`off`と`error`の選択肢があります。 |
+| `params`, `icu` | 共有パラメータとカスタム `IcuRuntime`. 主なエントリは、フルフォーマッタを供給します。. |
+| `onDiagnostic`, `maxDiagnostics` | 結果を受け取る。 `diagnostics()`でデフォルトで最大1,000個の保持アイテムを読んでください。 `clearDiagnostics()`でリセットします。 |
+
+### ロード、クエリ、書き込み
+
+`add(resource, { sourcePath, tolerant, validate })` と `addDocument` は `documents`, `issues` と `corrections` を返します。 読み込みと検証のデフォルトは厳格です。 `resolve(id, scope)` は、正式 ID と `exists` を返します。 `has` はプレゼンスを確認します。 あいまいな ID は `CliffAmbiguousEntryError` を投げます。 アウトオブスコープ ID は `CliffScopeMismatchError` を投げます。
+
+```ts
+import { readFileSync } from "node:fs";
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({
+  locale: "zh-CN",
+  resources: [readFileSync("zh-CN/settings.cliff", "utf8")],
+});
+const scope = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(scope);
+t("contrast").source("Contrast").typeFromGroup().context("Slider").commit();
+const pending = i18n.query({ ...scope, locale: "zh-CN", target: "missing" });
+console.log(pending.map(record => record.canonical), i18n.statusCounts(scope));
+```
+
+`t(id).render()` 既存のメッセージを読み込みます。 `source`, を指定 `type` または継承する `typeFromGroup`. `commit()` ドラフトを追加します。 ターゲットとソースの編集は、ステータスをリセットすることができます `translated`. セット `reviewed` とりあえず `final` 明示的に。 使用 `meta()` メタデータと `width()` とりあえず `fits()` レンダリングされた幅のため。
+
+スコープ、ロケール、複数のステータスとターゲットプレゼンスで `query` をフィルタリングします。すべてのロケールはデフォルトで参加します。 `byStatus` は 1 つのステータスを選択します。 `untranslated` には、欠落したターゲットと初期レコードが含まれます。 1 つのドキュメントで `toCliff()` を使用します。複数のファイルの場合は、`files({ layout: "folder" })` を呼び出し、 `"flat"` をそれぞれ保存します。
+
+### ICU・React
+
+`format` はテキストを返し、`formatToParts` はリテラル、式、マークアップの配列を返します。 `createFullIcu` は MF1 と MF2 を処理します。 `/lite` エントリは、完全なアダプターを省略し、複雑なパターンの `icu-unsupported` を報告します。 `/react` エントリは `I18nProvider`、`useI18n` と `useTranslation(scope)` を公開します。
+
+簡単な補間については、参照してください [エリートエントリー](/ja/docs/javascript/api/i18n-lite/). 使用して下さい [React の結合](/ja/docs/javascript/api/i18n-react/) コンポーネントツリー内。

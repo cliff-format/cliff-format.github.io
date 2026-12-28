@@ -1,0 +1,15 @@
+---
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import Icon from "../Icon.astro";
+import FileTreeItems from "./FileTreeItems.astro";
+import { parseTree } from "./file-tree";
+
+interface Props { source: string; title?: string }
+const { source, title } = Astro.props;
+---
+<LensGlass class="prose-pane file-tree">
+  {title && <div class="tree-title"><Icon name="workflow" />{title}</div>}
+  <div data-glass-code>
+    <FileTreeItems items={parseTree(source)} />
+  </div>
+</LensGlass>

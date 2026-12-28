@@ -1,0 +1,14 @@
+---
+import { insideGlass } from "@/lib/lens-glass/context";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import GlassButton from "../GlassButton.astro";
+
+interface Props { kind: "switch" | "range"; position?: number }
+const inset = insideGlass.getStore();
+---
+<span class="ui-slide" style={{ "--position": Astro.props.position }} data-slide-kind={Astro.props.kind} data-recessed={inset || undefined}>
+  <slot />
+  {inset && <GlassButton inline radius="tool" class="slide-well" />}
+  <span class="slide-rail" aria-hidden="true"></span>
+  <LensGlass control inline radius="tool" class="slide-thumb" />
+</span>

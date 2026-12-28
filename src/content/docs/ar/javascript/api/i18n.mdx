@@ -1,0 +1,50 @@
+---
+title: "@cliff-format/i18n"
+description: "موارد قليلة، تغيير المواقع، البحث عن مفاتيح واسعة النطاق، بناء الرسائل، وجعل ICU نمطا."
+section: javascript
+order: 31
+updatedAt: 2026-12-28
+---
+
+## تشكيلة ساعات العمل
+
+`createI18n(options)` العائدات `I18n`فقط `locale` لا بد من ذلك جرب هذه الخيارات في [مرشد بروزر](/ar/docs/javascript/web/).
+
+| `I18nOptions` | السلوك والعجز |
+| --- | --- |
+| `resources`, `parse` | النص أو الأقوال أو النماذج - التقصير في القائمة الفارغة - تنطبق خيارات الفرز على النص والبواخر. |
+| `fallbackLocale`, `sourceLanguage` | "القائمة المحلية أو المُأمرة" "الرؤساء المُقرّبون يمكنهم إمداد لغة المصدر" |
+| `defaultGroup`, `aliases` | المجموعة الافتراضية `general` وخريطة أسماء مستعارة فارغة. |
+| `missing`, `strictEntryIds` | `entryId` - وهناك خيارات أخرى هي `empty` و `throw` و `source`، ويرفض الغموض بسبب التقصير. |
+| `requireEmotion`, `enforceMaxWidth` | والعاطفة اختيارية أو مطلوبة لأنواع مختارة، إذ أن التخلف عن الأرملة يبلغ `warn`، مع `off` و `error` بدائل. |
+| `params`, `icu` | `IcuRuntime` - يزود المدخل الرئيسي المكوّن الكامل. |
+| `onDiagnostic`, `maxDiagnostics` | استقبل النتائج. اقرأ حتى 1,000 عنصر محفوظ افتراضيًا باستخدام `diagnostics()`. أعد الضبط باستخدام `clearDiagnostics()`. |
+
+### التعبئة والاستفسار والكتابة
+
+`add(resource, { sourcePath, tolerant, validate })` و `addDocument` العودة `documents`, `issues` و `corrections`- عدم التمكن من القراءة والتحقق من صحته. `resolve(id, scope)` يعود الهويّة الكانونية `exists`. `has` وجود الشيكات، هويات ثقيلة `CliffAmbiguousEntryError`بطاقات الهوية خارج النطاق `CliffScopeMismatchError`.
+
+```ts
+import { readFileSync } from "node:fs";
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({
+  locale: "zh-CN",
+  resources: [readFileSync("zh-CN/settings.cliff", "utf8")],
+});
+const scope = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(scope);
+t("contrast").source("Contrast").typeFromGroup().context("Slider").commit();
+const pending = i18n.query({ ...scope, locale: "zh-CN", target: "missing" });
+console.log(pending.map(record => record.canonical), i18n.statusCounts(scope));
+```
+
+`t(id).render()` يقرأ رسالة قائمة بعد ذلك `source`محددة `type` أو الموروثة `typeFromGroup`. `commit()` يضاف مشروع، يمكن أن يعاد تحديد الهدف ومعالجات المصادر `translated`المجموعة `reviewed` و `final` استخدامه صراحة. `meta()` من أجل البيانات الفوقية `width()` و `fits()` لـ (وادث)
+
+المصور `query` (ب) مشاركة جميع السكان المحليين في التخلف عن السداد. `byStatus` يختار حالة واحدة. `untranslated` تشمل الأهداف المفقودة والسجلات الأولية. `toCliff()` من أجل وثيقة واحدة، من أجل ملفات متعددة، اتصل `files({ layout: "folder" })` أو الاستخدام `"flat"` وإنقاذ كل ملف على حدة.
+
+### ICU و React
+
+`format` يعود النص ويعود `formatToParts` يُعيدُ مجموعة من الأدبياتِ، تعبيرات وعلامات. `createFullIcu` المقبض MF1 و MF2. `/lite` يغفل المكيّف الكامل والتقارير `icu-unsupported` للأنماط المعقدة `/react` الدخول `I18nProvider`, `useI18n` و `useTranslation(scope)`.
+
+للإستجواب البسيط، انظر [مدخل مضبوط](/ar/docs/javascript/api/i18n-lite/)- استخدام [React ملزما](/ar/docs/javascript/api/i18n-react/) داخل شجرة مكونة

@@ -1,0 +1,25 @@
+<!-- Tint the backdrop before refraction and surface lettering. The
+     last column adds ambient light on the near-black canvas. -->
+<svg width="0" height="0" aria-hidden="true" style="position: absolute">
+  <defs>
+    <filter id="cliff-green-light" color-interpolation-filters="sRGB">
+      <!-- Expand near-white detail while keeping the peak green at #007536. -->
+      <feComponentTransfer>
+        <feFuncG type="gamma" exponent="2.5" />
+        <feFuncB type="gamma" exponent="2.5" />
+      </feComponentTransfer>
+      <feColorMatrix values="
+         0    0    0     0  0
+         0   .46   0     0  0
+         0    0   .212   0  0
+         0    0    0     1  0" />
+    </filter>
+    <filter id="cliff-green-dark" color-interpolation-filters="sRGB">
+      <feColorMatrix values="
+        .04  0    0    0  0
+         0  .78   0    0 .73
+         0   0   .33   0 .302
+         0   0    0    1  0" />
+    </filter>
+  </defs>
+</svg>

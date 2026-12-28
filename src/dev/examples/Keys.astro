@@ -1,0 +1,7 @@
+---
+import Keycap from "@/components/ui/Keycap.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="actions"><Keycap>Ctrl</Keycap> + <Keycap>K</Keycap> {tr("search-field")}</div>

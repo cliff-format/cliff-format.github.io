@@ -1,0 +1,63 @@
+---
+title: 校验与宽容解析
+description: 选择严格校验或宽容读取，检查 CLIFF 1.2 的版本行、标识符冲突、消息格式和修复记录。
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+交付时先校验原始输入，保留错误行号。导入手写稿或模型输出时可以显式选择宽容读取。下表使用 JavaScript 函数名。
+
+## 选择入口
+
+| API | 结果 |
+| --- | --- |
+| `parse(text)` | 检查语法与结构，失败时抛出 `CliffParseError`。 |
+| `validate(text)` | 返回包括语义错误在内的诊断列表。 |
+| `validateDocument(doc)` | 在内存中修改条目后重新校验模型。 |
+| `parseTolerant(text)` | 返回修复后的文档和逐条修复记录。未解决的错误仍会抛出异常。 |
+
+## 1.2 的修复边界
+
+[1.1 附录 C 的七类修复](/docs/1.1/validation/)不能直接套用到 1.2。JavaScript 0.3.0 对 1.2 文件只修正版号写法，后续内容仍按严格规则处理。
+
+| 输入 | 处理 |
+| --- | --- |
+| `cliff 1.2`, `CLIFF 1.2.0` | 宽容模式改为 `CLIFF 1.2`，记录 `version`。 |
+| `cliff 1.2.0` | 拒绝。不能组合两种放宽。 |
+| `emotion: neutral`, `format: "mf1"` | 拒绝。不得改写可继承声明、运算符或格式。 |
+| 重复 `target` 或 `source` | 拒绝。合法续行使用相邻字符串。 |
+| 重复组或完整 ID | 报告冲突及位置，不能自动重命名。 |
+
+`plain` 文本可以包含未配对的花括号。声明 `mf1` 或 `mf2` 后，原文与译文必须分别通过相应的消息检查。不得替作者猜测缺失字段或修改消息字符。
+
+## 检查修复并严格回读
+
+```js
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const input = text.replace("CLIFF 1.2", "cliff 1.2");
+const { document, corrections } = parseTolerant(input);
+for (const fix of corrections) console.log(fix.line, fix.before, fix.after);
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+使用[快速开始](/docs/getting-started/)的文件。应看到第 1 行的修复。把输入换成带有两行 `target` 的条目，再运行会得到异常。保留原稿和修复日志，审校通过后再写入文件。
+
+## 校验选项与上限
+
+`checkWidth` 和 `style` 用于报告建议。提供 `path` 后，`checkLayout` 可以把文件布局问题提升为错误。严格和宽容模式都受资源上限约束。[JavaScript](/docs/javascript/api/)、[Python](/docs/python/api/) 和 [.NET](/docs/dotnet/api/) 各自的 API 页列出了默认限制和异常类型。
+
+## 把诊断转成可处理的任务
+
+1. 保留原文件、路径和读取版本。先看行号及原始文本，区分字段拼写、条目标记和消息内部的错误。不要一开始就覆盖原稿。
+2. 结构读取成功后检查语义。比如 `status: final` 和省略的 `target` 组合在一起才构成问题。让译者补文本，或由负责人确认是否应退回待译状态。
+3. 汇总冲突涉及的键及位置。查明哪个导入步骤产生了第二个键。自动取最后一个会让原记录消失。
+4. 重新严格验证并核对与基线相比的变化。只允许译文修改时，检查原文、完整 ID、组路径以及审校状态是否越权变化。
+5. 分别报告“文件有效”“译文完整”和“显示检查完成”。包含 `initial` 条目的文件可以完全有效，未检查的渲染分支仍需在交付报告里显示。
+
+JavaScript 用 `hasErrors` 分类，Python 可对照 `ADVISORY_CATEGORIES`，.NET 用 `HasErrors()`。记录建议项并由持续集成配置决定是否提高检查级别。

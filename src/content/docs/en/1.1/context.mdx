@@ -1,0 +1,104 @@
+---
+title: "Context and inheritance"
+description: "Give translators the information they need at file, group and entry level."
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+“Open” can describe a state or a command. Use context to tell the translator which one appears on screen.
+
+## Three layers
+
+```cliff
+CLIFF 1.1
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+The header sets the audience and terminology. The group describes a screen. The entry describes a specific control.
+
+## Inheritance
+
+- `context` joins group and entry text with one space.
+- `type` is required at one of the two levels. The entry wins.
+- `emotion` replaces the group list in full.
+- `max-width` replaces the group limit.
+
+Other fields stay local to the entry.
+
+<Callout title="Field order">
+Put shared fields before the first entry. After an entry marker, fields belong to that entry.
+</Callout>
+
+## Describe the decision
+
+Say what the user can do, not just what the control looks like.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## References and dependencies
+
+Use `reference` on an entry for a screenshot or code location. Use `dependency` in the header for a shared [glossary](/en/docs/1.1/glossary/). Resolve relative paths under project control.
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## What dots mean for a payment button
+
+Put these groups after the header. Notice the repeated type declaration.
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+type: label
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+In 1.1, `checkout.payment` supplies independent metadata. The button gets `Card payment. Charge the selected card.` and an eight-cell limit. Remove the child type and `confirm` lacks an effective type. Remove the child width and the limit disappears. The value 12 from `checkout` never flows through the path.
+
+Keep the current group and declarations with each translation batch. Repeat shared guidance where needed or provide project background in header `info`. Readers keep `info` separate from the entry context. Recompute every entry during a 1.2 migration, watching for newly inherited fragments.

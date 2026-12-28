@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n"
+description: "Создавайте каталоги, разрешайте ID в области видимости, настраивайте резервные варианты и форматируйте сообщения ICU."
+section: dotnet
+order: 31
+updatedAt: 2026-12-28
+---
+
+## Конфигурация среды выполнения
+
+[руководство по среде выполнения](/ru/docs/1.0/dotnet/runtime/) настраивает `CliffI18nOptions`. По умолчанию заданы `Locale = "en-US"`, `StrictEntryIds = true` и `Missing = CliffMissingBehavior.Key`. `FallbackLocale` не задан. `EnforceMaxWidth`, `Tolerant` и `BidiIsolation` отключены. Используйте `Aliases`, `Resources` и `DefaultParameters` для сокращений, предзагруженных документов и общих значений.
+
+`Scope` возвращает `CliffScope`, чей индексатор предоставляет `CliffMessageBuilder`. `Meta()` возвращает разрешённые метаданные, а `Entry()` открывает изменяемую запись. `Missing` принимает `Key`, `Source`, `Empty` и `Throw`. Последний вариант вызывает `CliffMissingEntryException`. При неоднозначности проверьте `CliffAmbiguousEntryException.Candidates`.

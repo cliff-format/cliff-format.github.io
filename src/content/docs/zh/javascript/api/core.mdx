@@ -1,0 +1,55 @@
+---
+title: "@cliff-format/core"
+description: "解析、校验和写回 CLIFF 文件，读取条目、继承字段和诊断。"
+section: javascript
+order: 30
+updatedAt: 2026-12-28
+---
+
+## 读取与校验
+
+`CliffInput` 可以是字符串，也可以是严格 UTF-8 编码的 `Uint8Array`。解析后使用驼峰字段名。`path` 用于布局检查，`line` 从 1 开始，手工创建的节点通常使用 0。
+
+| 入口 | 返回值与失败行为 |
+| --- | --- |
+| `parse(input, options?)` | 返回 `CliffDocument`。结构错误抛出 `CliffParseError`，含 `line`、`text` 和 `category`。 |
+| `parseTolerant(input, options?)` | 返回 `{ document, corrections }`。剩余错误抛出带 `issues` 与 `corrections` 的 `CliffValidationError`。 |
+| `validate(input, options?)` | 返回 `ValidationIssue[]`，含字面语法和语义诊断。用 `hasErrors` 判断是否阻断。 |
+| `validateDocument(doc, options?)` | 校验内存模型，适用于编辑后复查。原始拼写需用 `validate` 检查。 |
+| `serialize(doc, { version })` | 返回规范文本，省略选项时保留版本。无法表示的内容抛出 `CliffModelError`。 |
+
+`createDocument()` 默认创建 CLIFF 1.2。不能仅靠 `version` 跨越 1.2 边界。迁移时先检查消息格式、继承和空译文。
+
+### 选项和资源上限
+
+`ParseOptions` 接受 `path` 和下表中的正安全整数。`TolerantParseOptions` 增加 `onIdCollision`，旧版输入默认 `"disambiguate"` 添加后缀，`"error"` 拒绝冲突。1.2 禁止重命名冲突标记。`ValidateOptions` 另有 `tolerant`、`checkWidth`、`checkLayout`、`style`，均默认关闭。模型校验只接受后三个检查开关。
+
+| `ResourceLimits` | 默认值 |
+| --- | --- |
+| `maxBytes` | 16 MiB |
+| `maxLines` / `maxEntries` | 1,000,000 |
+| `maxLineLength` / `maxStringLength` | 1,048,576 个 UTF-16 码元 |
+| `maxGroupSegments` | 64 |
+| `maxListItems` | 10,000 |
+
+`checkLayout` 把路径警告提升为错误。宽度和风格提示仍属于建议。`CliffLimitError` 包含 `limit` 和 `observed`。`UnsupportedSpecVersion` 提供 `declared` 与 `supported`。`isAdvisory` 只把 `warning`、`extension`、`style`、`correction` 当作提示。
+
+### 条目与继承
+
+```ts
+import { readFileSync } from "node:fs";
+import { parse, canonicalId, resolveEntry, checkRenderedWidth } from "@cliff-format/core";
+
+const document = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+const group = document.groups[0];
+const entry = group.entries[0];
+const { namespace, clan } = document.header;
+console.log(canonicalId(namespace, clan, group.path, entry.id));
+const fields = resolveEntry(document, group, entry);
+console.log(fields.context, fields.format);
+console.log(checkRenderedWidth(12, ["分辨率"], { covered: true }));
+```
+
+`resolveEntry` 重新计算所有祖先声明，返回 `format`、`context`、`type`、`emotion` 和 `maxWidth`。`inspectIdentity(doc, complete)` 按批返回重复组和 ID 的全部位置。`checkRenderedWidth` 接收实际渲染样本，结果含 `status` 和 `cells`。没有目标或上限时不适用，缺样本或路径覆盖不足时可能为 `incomplete`。
+
+`isName` 和 `isTag` 检查形状。用 `TYPE_TAGS` 等集合核对词表成员。`normalizeIdentifier` 和 `uniqueIdentifier` 适合导入外部键，保留原名映射以便核对。

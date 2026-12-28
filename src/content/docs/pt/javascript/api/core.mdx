@@ -1,0 +1,55 @@
+---
+title: "@cliff-format/core"
+description: "Analisar, validar e serializar CLIFF arquivos. Inspecionar entradas, valores herdados e diagnósticos."
+section: javascript
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Leitura e validação
+
+`CliffInput` aceita cordas e UTF-8 bytes estritos em um `Uint8Array`. Campos de modelo usam caixa de camelo. `path` permite verificações de layout. Linhas começam em 1, com 0 para nós construídos.
+
+| Chamada | Resultado e comportamento de falha |
+| --- | --- |
+| `parse(input, options?)` | Retorna um `CliffDocument`. Estrutura inválida lança `CliffParseError` com `line`, `text` e `category`. |
+| `parseTolerant(input, options?)` | Retorna `{ document, corrections }`. Erros não resolvidos aumentam `CliffValidationError` com `issues` e `corrections`. |
+| `validate(input, options?)` | Retorna `ValidationIssue[]` cobrindo sintaxe e semântica. Ligue para `hasErrors` para decidir se deve parar. |
+| `validateDocument(doc, options?)` | Verifica um modelo editado. Use `validate` para verificar a ortografia original. |
+| `serialize(doc, { version })` | Devolve o texto canónico. Omite as opções para manter a versão. Valores não representativos lançam `CliffModelError`. |
+
+`createDocument()` por omissão para CLIFF 1.2. A alteração de `version` sozinho não pode atravessar o limite 1.2. Migrar os formatos, herança e alvos vazios primeiro.
+
+### Opções e limites de recursos
+
+`ParseOptions` pega um `path` e números inteiros seguros positivos da tabela. `TolerantParseOptions` adiciona `onIdCollision`. Para arquivos legados o `"disambiguate"` adiciona sufixos. Versão 1.2 proíbe renomear marcadores conflitantes. Escolha `"error"` para rejeitar colisões. `ValidateOptions` também leva `tolerant`, `checkWidth`, `checkLayout` e `style`, tudo fora por padrão. A validação do modelo leva apenas as últimas três bandeiras.
+
+| `ResourceLimits` | Predefinição |
+| --- | --- |
+| `maxBytes` | 16 MiB |
+| `maxLines` / `maxEntries` | 1,000,000 |
+| `maxLineLength` / `maxStringLength` | 1.048.576 UTF-16 unidades de código |
+| `maxGroupSegments` | 64 |
+| `maxListItems` | 10,000 |
+
+`checkLayout` promove avisos de caminho para erros. Largura e achados de estilo permanecem consultivos. `CliffLimitError` expõe `limit` e `observed`. `UnsupportedSpecVersion` expõe `declared` e `supported`. Apenas `warning`, `extension`, `style` e `correction` passa `isAdvisory`.
+
+### Inscrições e heranças
+
+```ts
+import { readFileSync } from "node:fs";
+import { parse, canonicalId, resolveEntry, checkRenderedWidth } from "@cliff-format/core";
+
+const document = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+const group = document.groups[0];
+const entry = group.entries[0];
+const { namespace, clan } = document.header;
+console.log(canonicalId(namespace, clan, group.path, entry.id));
+const fields = resolveEntry(document, group, entry);
+console.log(fields.context, fields.format);
+console.log(checkRenderedWidth(12, ["分辨率"], { covered: true }));
+```
+
+`resolveEntry` recompõe `format`, `context`, `type`, `emotion` e `maxWidth` em todos os antepassados. `inspectIdentity(doc, complete)` grupos duplicam ID e grupos locais em lotes. `checkRenderedWidth` retorna `status` e `cells`. Alvos ou limites ausentes são inaplicáveis. Amostras ausentes ou cobertura insuficiente pode produzir `incomplete`.
+
+`isName` e `isTag` verificar ortografia. Teste a associação com conjuntos como `TYPE_TAGS`. Para chaves estrangeiras usar `normalizeIdentifier` e `uniqueIdentifier`, mantendo um mapa para as identidades originais.

@@ -1,0 +1,117 @@
+---
+title: "Quick start"
+description: "Create and validate a CLIFF 1.2 file. See how context travels with a translation."
+section: start
+order: 1
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+CLIFF stands for Contextual Localization Integrated File Format. Each translation can say where the string appears, who reads it and what tone to use.
+
+## Your first file
+
+Create `zh-CN/settings.cliff` with this content.
+
+```cliff title="zh-CN/settings.cliff"
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+title: "Demo settings"
+
+[video]
+context: "Video settings screen."
+type: label
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<Fullscreen>
+source: "Fullscreen"
+target: "全屏"
+status: reviewed
+context: "Toggle label on the video settings screen."
+```
+
+- The first line declares the CLIFF version.
+- The four required header fields identify the project, the family of strings and the language pair.
+- The `[video]` group sets a shared type and context.
+- Each marker such as `<resolution>` starts a new translation unit.
+
+> `Fullscreen` inherits its type from `[video]`. CLIFF joins the group and entry descriptions with a space to form the full context.
+
+## Three rules
+
+1. Quote text such as `source` and `target`. Write tags such as `type: label` without quotes.
+2. Keep the brackets even for a single value, as in `emotion: [objective]`.
+3. Give every entry a source, an effective type and an explicit status. Only `initial` allows a missing target.
+
+<Callout title="Line boundaries" tone="note">
+Each field starts on its own line. A trailing comma or semicolon is optional and disappears during canonical serialization.
+</Callout>
+
+## Validate with JavaScript
+
+1. **Install the parser.** Run the command for your package manager in the project directory.
+
+   ```bash group="Package manager" tab="pnpm"
+   pnpm add @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="npm"
+   npm install @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="Yarn"
+   yarn add @cliff-format/core@0.3.0
+   ```
+
+2. **Read and validate the file.** Save this script as `check.mjs` next to the `zh-CN` folder.
+
+   ```js title="check.mjs"
+   import { readFileSync } from "node:fs";
+   import { parse, validate } from "@cliff-format/core";
+
+   const text = readFileSync("zh-CN/settings.cliff", "utf8");
+   const issues = validate(text);
+   const optional = ["warning", "style", "extension", "correction"];
+   const errors = issues.filter(issue => !optional.includes(issue.category));
+
+   if (errors.length === 0) {
+     const document = parse(text);
+     console.log(document.groups[0]?.entries[0]?.target);
+   } else {
+     console.error(errors);
+   }
+   ```
+
+3. **Check the result.** Run `node check.mjs`. You should see `分辨率`, the translation of the first entry.
+
+`parse` reads the structure. `validate` also checks required fields, vocabulary, IDs and ICU syntax.
+
+## Next steps
+
+Explore [syntax](/en/docs/syntax/), [context](/en/docs/context/) or the [JavaScript SDK](/en/docs/javascript/).
+
+## Make a real edit
+
+Append this entry inside `[video]`. Run the check before and after supplying its translation.
+
+```cliff
+<brightness>
+source: "Brightness"
+status: initial
+context: "Label next to a slider that adjusts screen brightness."
+```
+
+1. Run `node check.mjs` again. The first result remains “分辨率”. The new record inherits `type: label` and its full key is `demo.settings.video.brightness`.
+2. Change only its status to `translated` and rerun. Expect a missing-target diagnostic. Add `target: "亮度"` and run the check again.
+3. Change `entries[0]` to `entries[2]` in the sample to see “亮度”. Positional access works for this fixed exercise. Match production records by canonical ID.
+4. If the first check fails, run the script from the parent of `zh-CN`, confirm UTF-8 and check the `CLIFF 1.2` declaration. Inspect the first reported line and the preceding group or entry marker.
+
+Set `process.exitCode = 1` in the error branch to stop an automated build on failure. Continue with [installation and tooling](/en/docs/installation/).

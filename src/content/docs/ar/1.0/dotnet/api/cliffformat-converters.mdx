@@ -1,0 +1,11 @@
+---
+title: "CliffFormat.Converters"
+description: "اختر محولًا واضبط اللغة وتعيين المفاتيح واستورد أو صدّر RESX وموارد أخرى."
+section: dotnet
+order: 32
+updatedAt: 2026-12-28
+---
+
+## تبادل الموارد
+
+اتبع [شرح تبادل الموارد](/ar/docs/1.0/dotnet/conversion/) لملفات RESX وPO. تستخدم `ResourceReadOptions` القيمة `imported` لمساحة الأسماء والعشيرة، و`en-US` للغتين، والمجموعة `main` والنوع `sentence` و`ValueIsTarget = true`. تستخدم `ResourceWriteOptions` المعرّفات القياسية والأهداف والبيانات الوصفية افتراضيًا. تتحقق `ResxExportOptions` من البيانات وتضم التعليقات وتصدر دوري `Both` افتراضيًا.

@@ -1,0 +1,9 @@
+---
+import SelectField from "@/components/ui/SelectField.astro";
+import { pageLocale, t } from "@/i18n";
+
+const statuses = ["initial", "translated", "final"];
+---
+<div class="ui-fields">
+  <SelectField label={t(pageLocale(Astro.url), "ui-status")} options={statuses} />
+</div>

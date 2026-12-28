@@ -1,0 +1,63 @@
+---
+title: "検証とエラー許容解析"
+description: "CLIFF 1.2バージョンのスペル、IDの競合、メッセージの形式、修復レポートを確認します。"
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+納品前に元の入力を検証して、診断はソースラインにマッチします。手書きのドラフトとモデル出力では、許容読み取りに最適化できます。このテーブルはJavaScript名を使用します。
+
+## エントリーポイントを選択してください
+
+| API | 結果発表 |
+| --- | --- |
+| `parse(text)` | 構文と構造を確認します。 失敗時に`CliffParseError`を投げます。 |
+| `validate(text)` | 診断を返し、性的な間違いを含む。 |
+| `validateDocument(doc)` | 編集後にモデルをチェックします。 |
+| `parseTolerant(text)` | ドキュメントと修理ログを返します。 未解決のエラーはまだ投げます。 |
+
+## 1.2の修理境界
+
+[1.1 の 7 種類の修復](/ja/docs/1.1/validation/)は、1.2 では適用範囲が狭くなりました。JavaScript 0.3.0 は 1.2 文書のバージョン表記だけを修正し、本文を厳密に解析します。
+
+| 導入事例 | アウトコンペ |
+| --- | --- |
+| `cliff 1.2`, `CLIFF 1.2.0` | 公正な読書記録 `version` 補正から `CLIFF 1.2`. |
+| `cliff 1.2.0` | 拒否します。2つのスペルの変更は結合できません。 |
+| `emotion: neutral`, `format: "mf1"` | 拒否。 不可解な宣言、オペレータおよびフォーマットは保護されます。 |
+| 繰り返される `target` か `source` | 注入。 連続のために隣接する文字列リテラルを使用してください。 |
+| 重複グループまたは正式なID | レポートの場所。 マーカーの名前をサイレントに名前を変更しないでください。 |
+
+文字 `plain` のテキストには、マッチされていない括弧が含まれる場合があります。 `mf1` または `mf2` では、ソースとターゲットの両方が独自の構文チェックを渡さなければなりません。 修理は、必要なフィールドを推測したり、メッセージを編集したりすることはできません。
+
+## 修理を見直し、厳密に読み戻す
+
+```js
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const input = text.replace("CLIFF 1.2", "cliff 1.2");
+const { document, corrections } = parseTolerant(input);
+for (const fix of corrections) console.log(fix.line, fix.before, fix.after);
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+利用する [クイックスタート](/ja/docs/getting-started/) file. 行1で1つの修正を期待します。 2でエントリを試す `target` フィールドは拒絶反応を見る。元の入力とログを保持して、レビューが完了するまで保存します。
+
+## 検証オプションと制限
+
+利用条件 `checkWidth` とりあえず `style` 助言のため。を使って `path` セット, `checkLayout` レイアウトの検索をエラーに促進します。 両方のモードで適用を制限します。 デフォルトと例外の種類を参照してください。 [JavaScript](/ja/docs/javascript/api/), [Python](/ja/docs/python/api/) とりあえず [.NET](/ja/docs/dotnet/api/).
+
+## 診断を仕事項目に回して下さい
+
+1. 元のファイル、パス、および宣言されたバージョンを保持します。 報告されたテキストと行を調べます。 誤字フィールドやマーカーを文字列内の壊れたパターンから区別します。
+2. 構造を読んだ後、セマンティックスを確認してください。 欠落したターゲットは、`status: final`と組み合わせて問題になります。 テキストを尋ねるか、レコードが抽出に再び属しているかどうかを確認します。
+3. 影響を受けるキーと場所をすべて収集します。別の出来事を生成したインポートのステップを見つけます。最後のマッチだけがレコードを失います。
+4. 厳密に無効化し、ベースラインと比較します。 翻訳のみ編集、ソース、正式なID、パス、不正なプロモーション。
+5. ファイルの有効性、翻訳の完全性およびレンダリングのカバレッジを別々に報告して下さい。有効なファイルは`initial`の記入項目を含むことができます。チェックされていないメッセージ枝は配達レポートにまだ属します。
+
+JavaScriptは`hasErrors`、Pythonを公開し、`ADVISORY_CATEGORIES`、.NETは`HasErrors()`を提供します。 レコードのアドバイザリーとCIで強制的にチェックする決定。

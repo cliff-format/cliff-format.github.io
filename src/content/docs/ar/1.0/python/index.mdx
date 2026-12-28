@@ -1,0 +1,81 @@
+---
+title: "Python SDK"
+description: "اقرأ الملفات القديمة وحافظ على CLIFF 1.0 خط النسخ."
+section: python
+order: 11
+updatedAt: 2026-12-28
+---
+
+[تصفّح Python 0.2.1 API](/ar/docs/1.0/python/api/) · [المحولات وواجهة سطر الأوامر](/ar/docs/1.0/python/conversion/)
+
+## التثبيت
+
+```bash
+python -m pip install cliff-python==0.2.1
+```
+
+## القراءة والتسلسل
+
+أنقذوا [1.0 مثال](/ar/docs/1.0/specification/) أولاً، أديري هذا من جذور المشروع
+
+```python
+import cliff_format
+doc = cliff_format.load("zh-CN/settings.cliff")
+print(cliff_format.serialize(doc))
+```
+
+يبقى الخط الأول `CLIFF 1.0` · [دليل الهجرة](/ar/docs/1.0/migration/)
+
+## حماية 1.0 ملفاً أثناء البناء
+
+مواصلة المثال الوارد أعلاه للتحقق من المسارات والإعلانات. SDK كما يلي: 1.1استعراض النتائج المتعلقة بالأسلوب والإبقاء 1.0 اسماء لرسالة أولية أسفل الحقيبة تليها حروف أو أرقام أو هيفينات.
+
+```python
+text = cliff_format.serialize(doc)
+issues = cliff_format.validate(text, path=doc.path, check_layout=True, style=True)
+for issue in issues:
+    print(issue.line, issue.message)
+assert all(i.category in cliff_format.ADVISORY_CATEGORIES for i in issues)
+assert cliff_format.parse(text).spec_version == "1.0"
+```
+
+## مراجعة حسابات دليل محلي
+
+ضع [ملف العينة](/ar/docs/1.0/specification/) في `zh-CN` وهرب `python audit.py`- يجهز السيناريو الملفات في ترتيب الأسماء الملفية ويجمع القضايا عبر الملفات القابلة للقراءة، ويشترط هذا المشروع أن يكون لدى كل مدخل ترجمة وأن ينتقل إلى ما بعد ذلك. `initial` قبل الإفراج.
+
+```python title="audit.py"
+from pathlib import Path
+import cliff_format as cf
+
+files = sorted(Path("zh-CN").glob("*.cliff"))
+if not files:
+    raise SystemExit("No CLIFF files in zh-CN")
+
+failed = False
+for file in files:
+    text = file.read_bytes().decode("utf-8")
+    issues = cf.validate(text, path=str(file), check_layout=True)
+    for issue in issues:
+        print(file, issue.line, issue.category, issue.message)
+    if any(i.category not in cf.ADVISORY_CATEGORIES for i in issues):
+        failed = True
+        continue
+
+    doc = cf.parse(text, path=str(file))
+    if doc.spec_version != "1.0":
+        print(file, "Unexpected version", doc.spec_version)
+        failed = True
+        continue
+    for group, item in doc.entries():
+        key = doc.canonical_id(group, item)
+        print(key, item.status, item.target)
+        if item.target is None or item.status == "initial":
+            failed = True
+
+if failed:
+    raise SystemExit(1)
+```
+
+`demo.settings.video.resolution final 分辨率` - إزالة هذا الهدف ووضع الولاية عليه إلى `initial` - لا يزال ملف العمل قابلا للتجزئة، ولكن هذا النص يخرج بالرمز 1 - يميز الاختبار `is None` قيمة غيابية عن سلسلة فارغة مزودة صراحة.
+
+للقراءة، وفحص المسار و UTF-8 الترميز `rglob` (أ) جمع التشخيصات قبل التحقيق في الملفات الفاشلة باستخدام اللغة. [الاستثناءات والحدود](/ar/docs/1.0/python/api/).

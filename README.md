@@ -1,124 +1,333 @@
-# cliff-format.github.io
+<h1 align="center">CLIFF website</h1>
 
-CLIFF 官网：<https://cliff-format.github.io>。站点用 Astro 构建，产物是纯静态文件，由 GitHub Pages 托管。
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/logos/cliff-wordmark-dark.svg">
+    <img alt="CLIFF, the Contextual Localization Integrated File Format"
+         src="public/logos/cliff-wordmark-light.svg" width="420">
+  </picture>
+</p>
 
-## 结构
+<p align="center">
+  <a href="https://cliff-format.github.io/en/">Website</a> ·
+  <a href="https://cliff-format.github.io/en/docs/">Documentation</a> ·
+  <a href="https://cliff-format.github.io/en/blog/">Blog</a>
+</p>
+
+This repository hosts the official website for CLIFF, the Contextual
+Localization Integrated File Format. It provides an interactive introduction
+with versioned guides, API references and articles in ten languages. Astro builds static pages for GitHub Pages from CLIFF catalogs and MDX.
+
+## Quick start
+
+Use Node.js 24, which matches the deployment workflow, and the pnpm version
+pinned in [package.json](package.json).
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [the development site](http://localhost:4321/). On the first visit,
+the homepage uses the browser's first supported language. Choose a language
+to save a preference. Chinese uses `/`. The other languages use `/en/`,
+`/ja/`, `/ko/`, `/ar/`, `/es/`, `/fr/`, `/pt/`, `/ru/` and `/de/`.
+Explicit language prefixes take priority on direct visits.
+
+The 56-second product film plays on the first homepage visit. Select
+**Watch film** or append `#intro` to replay it. Use the pause button or
+press Space to pause and resume. If the browser blocks autoplay with audio,
+select the speaker icon to join the soundtrack at the current frame.
+Select the skip icon or press Escape to open the overview immediately. Chapter links, reduced motion, forced colors and
+`?static=1` bypass autoplay.
+
+During development, open the [Chinese UI reference](http://localhost:4321/ui/)
+or the [English UI reference](http://localhost:4321/en/ui/). Compare individual
+controls and their variants, then see how they work together in
+[composite examples](http://localhost:4321/en/ui/#patterns). Expand **View code**
+to copy the Astro file that renders an example. The development server injects
+both routes. Neither route ships in the static build.
+
+Use the [glass comparison](http://localhost:4321/en/ui/#optics) to inspect
+refraction and antialiasing. Select **Grid**, enable **Compare AA only**, and
+move the background. Both panes bend the same lines. Pane B smooths the
+edges while keeping the center sharp. Use **2×** to inspect the corners.
+**View glass normals** shows the surface orientation on A. **View SDF
+weights** shows where the Gaussian filter contributes to B.
+
+Try both [dropdown layouts](http://localhost:4321/en/ui/#navigation) with
+the pointer and keyboard. Check the first opening separately from later
+openings. Leave motion enabled to check that the background keeps moving
+while you drag a slider.
+
+## Pages
+
+| Area | English route | Chinese route |
+| --- | --- | --- |
+| Home and product film | `/en/` | `/` |
+| CLIFF 1.2 documentation | `/en/docs/` | `/docs/` |
+| CLIFF 1.1 archive | `/en/docs/1.1/` | `/docs/1.1/` |
+| CLIFF 1.0 archive | `/en/docs/1.0/` | `/docs/1.0/` |
+| Blog | `/en/blog/` | `/blog/` |
+| Blog tags | `/en/blog/tag/<slug>/` | `/blog/tag/<slug>/` |
+| Blog RSS | `/en/rss.xml` | `/rss.xml` |
+
+The production build also serves `/sitemap-index.xml`, `/robots.txt`, public
+share images under `/og/`, the Pagefind index under `/pagefind/`, and the
+GitHub Pages fallback at `/404.html`.
+
+## Repository layout
 
 ```text
 src/
-├─ components/          页面组件；sections/ 放营销页的五个区块
-├─ i18n.ts              本地化入口：读取 src/locales/*.cliff，按语言渲染
-├─ layouts/             BaseLayout：主题解析、字体预载、hreflang、全局样式入口
-├─ locales/             站点文案；一个目标语言一个文件
-├─ lib/liquid-glass/    LiquidGlass 组件：库的副本、位移图、挂载
-├─ pages/               路由：index.astro 是中文页，[lang]/index.astro 承载其余语言
-├─ scripts/             客户端行为：主题切换、语言菜单、复制
-└─ styles/
-   ├─ app.css           Tailwind + 设计系统的唯一入口
-   ├─ tokens.css        字体、字号角色、间距、形状、动效 token
-   ├─ field-font.css    背景 Field Sans 字体的 @font-face
-   ├─ graphite.css      Material 3 色彩角色与玻璃材质
-   ├─ base.css          结构与组件；不声明任何字体属性
-   ├─ typography.css    字号、字重、行高的唯一来源
-   └─ site.css          站点级一次性修正
+├── components/        # shared UI, article elements, and homepage sections
+├── content/           # guides and articles in ten languages
+├── content.config.ts  # collection schemas and loaders
+├── dev/               # development-only UI reference and live examples
+├── layouts/           # document shell, site layout, and documentation layout
+├── lib/               # content queries, routes, SEO, and Lens Glass
+├── locales/           # CLIFF resources for interface strings
+├── pages/             # routes, RSS feeds, and 404 pages
+├── scripts/           # browser behavior
+├── styles/            # design tokens, material, typography, and layout
+└── views/             # page templates shared by all languages
+docs/                  # contributor references
+assets/fonts/          # original Smiley Sans and Japanese and Korean supplements
+public/                # fonts, logos, share images, and downloadable examples
+scripts/               # static checks, browser tests, and asset generation
+.github/workflows/     # GitHub Pages build and deployment
 ```
 
-正文只用两族：Smiley Sans（得意黑）承担全部文案与界面，JetBrains Mono 只用于文件内容与安装命令。背景装饰字符例外：使用一份合并的 OFL **Field Sans**——Noto Sans 提供全部拉丁与西里尔（含 4 个拉丁扩展字符），Noto Sans KR 提供 CJK、日文假名与韩文；共 126 字，合并为一个字体文件，背景不再使用 Smiley。Field Sans 的每个字形固定 1em advance，背景字重由 400 合成到 600。正文的字重只有 400。
+`BaseLayout` owns page metadata, theme setup, font preloads, and the background.
+`SiteLayout` supplies the shared header and footer for the homepage and blog.
+`DocsLayout` adds the documentation header and navigation. Query the content
+collections through [src/lib/content.ts](src/lib/content.ts), and use
+[src/lib/routes.ts](src/lib/routes.ts) for versioned and localized URLs.
 
-玻璃用 [nikdelvin/liquid-glass](https://github.com/nikdelvin/liquid-glass) 的 `LiquidGlass`：`src/lib/liquid-glass/` 是它的副本，位移图、rim 和层序都由库生成；三通道色散保留在 `filter.ts` 里但已注释停用（6% 字场上的分离实测 2–3/255，肉眼不可见），`mount.ts` 只负责挂载和尺寸。面板沿用 40px 的 G2 圆角（`corner-shape: squircle`）、胶囊按钮 999px，二者通过 `radius` 同步给位移图，位移图再按计算出的 `corner-shape` 画同一条超椭圆；底板色由主题的 `--lg-tint` 提供，材质是 `blur 3` 的轻磨砂加一层 `--glass-frost` 的浅白染色。结构约定见 [docs/style.md](docs/style.md)，许可声明见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+## Author content
 
-## 命令
+- Store guides in `src/content/docs/<language>/` and articles in
+  `src/content/blog/<language>/`. Use the same slug in every language. Store CLIFF
+  1.0 and 1.1 guides in the respective `1.0/` and `1.1/` subdirectories.
+- For a guide, set `title`, `description`, `section`, `order`, and `updatedAt`.
+  Choose `start`, `format`, `javascript`, `python`, `dotnet`, or `reference` for
+  `section`. Keep each SDK in its own directory. For example,
+  `javascript/index.mdx` opens at `/docs/javascript/` and `javascript/api.mdx`
+  opens the SDK index at `/docs/javascript/api/`. Put the guide for each API module
+  in its own file, such as `javascript/api/core.mdx`. Repeat this layout in each language and
+  version. The directory controls the sidebar, adjacent pages and search scope.
+  Keep links within the same language and specification version.
+- For an article, set `title`, `description`, `publishedAt`, and `author`. Add
+  `updatedAt`, `tags`, `featured`, or `draft` as needed. Use ASCII slugs for
+  tags and define their display labels with `tag-<slug>` entries.
+- Start article and guide body headings at level 2. The page template supplies
+  the level-1 heading. Use trailing slashes for internal page links and the
+  matching language prefix outside Chinese. The collection schema defines the accepted
+  frontmatter in [src/content.config.ts](src/content.config.ts).
+- Follow [Localize the interface](#localize-the-interface) to update labels,
+  search prompts, and captions. Keep the original languages in code examples.
+- Run `pnpm build:og` after changing a title, description, or tag that appears
+  in a share image. Commit the resulting assets under `public/og/`.
+- The site uses the complete Smiley Sans webfont and two supplemental faces.
+  Run the browser tests after changing Japanese or Korean copy to check
+  glyph coverage. See the [font guide](docs/style.md#fonts) for build instructions.
 
-```bash
-pnpm install
-pnpm dev        # http://localhost:4321
-pnpm check      # astro check
-pnpm build      # 输出到 dist/
+The film and overview share the entries in [play.cliff](public/examples/play.cliff)
+and the benchmark counts in [scenes.ts](src/lib/scenes.ts). The build validates
+the sample, checks the MF1 syntax error and verifies the corrected message.
+The [inbox example](src/lib/film-inbox.ts) supplies the MF2 branches, toolbar
+rules, width checks and review stages. The site serves the validated final
+file at `/examples/inbox.cliff`. Open `/#compare` to compare excerpts for
+the same Reply command in CLIFF, JSON, PO and XLIFF. Open `/#tokens` for
+the separate ten-export benchmark and the UI translation study.
+Scroll down to advance each demonstration or up to revisit earlier steps.
+Selecting a tab moves the page to that step. Reduced motion and `?static=1`
+keep manual controls available without pinning the demonstrations.
+The browser animates the page elements and plays the original instrumental
+[In Context](public/audio/in-context.mp3), generated with Sound.
+
+## Localize the interface
+
+Each of the ten locales has the same set of CLIFF 1.2 documents under
+`src/locales/<locale>/<clan>.cliff`. Choose the clan that owns the text.
+
+| Clan | Content |
+| --- | --- |
+| `site` | Navigation, metadata, language switcher, footer, and errors |
+| `home` | Overview, interactive examples, and benchmark captions |
+| `film` | Player controls, captions, and accessible summary |
+| `search` | Site and SDK search |
+| `docs` | Guide navigation, versions, and reading time |
+| `api` | SDK categories, filters, reference headings, and example tabs |
+| `blog` | Article lists, tags, sharing, and navigation |
+| `ui` | Shared controls and component reference |
+
+Use the JavaScript SDK to export catalogs. Do not edit the generated
+`.cliff` files by hand. To update translations, put the changed messages
+in a JSON object keyed by canonical ID or unique short ID. For example,
+the following map changes a French search prompt.
+
+```json
+{ "cliff.search.docs.docs-search-sdk": "Rechercher dans la documentation {$sdk}" }
+```
+
+```sh
+node scripts/add-locale.mjs fr-FR translations.json
+node scripts/check-locales.mjs
+```
+
+For structural changes, use `readCatalogs()` and `exportCatalogs(documents)`
+from [scripts/catalogs.mjs](scripts/catalogs.mjs). Update the document models
+in memory. The exporter calls `i18n.files({ layout: "folder" })` to generate
+the paths and contents. Register a new clan in [catalog.ts](src/lib/catalog.ts).
+
+Keep the Chinese source and canonical ID in sync across languages. The Chinese
+catalog uses source text and initial status. Omit its target. Supply and
+review a target for every other locale before release. During development,
+entries without a target fall back to English. An empty target is deliberate.
+
+All documents declare `format: mf2`. Pass variables to complete messages, such
+as `t(locale, "blog-posts", { count: posts.length })`. Use `.match` for plural
+branches and `renderToParts()` for values that need HTML elements. Add sample
+arguments for new dynamic messages to [check-locales.mjs](scripts/check-locales.mjs).
+
+Use **透镜玻璃** in Chinese and **Lens Glass** in English for the site material.
+Keep CLIFF, SDK package names and field identifiers such as `namespace`,
+`clan` and `context` unchanged in code. Translate their meaning in prose.
+
+## Update SDK references
+
+The API pages pair hand-written examples and option descriptions with
+searchable declarations from tagged SDK releases. All locales use the
+same snapshots under `src/data/api/`. CLIFF 1.0 and 1.1 use JavaScript and
+Python 0.2.1 and .NET 1.2.0. CLIFF 1.2 uses 0.3.0 and 1.3.0 respectively.
+
+The Chinese and English API descriptions live in `src/lib/api/`. For the other
+languages, translate each distinct English description in
+`src/data/api-locales/<locale>.json`. Keep SDK names, parameter names,
+operators and literal example output unchanged. The API renderer checks
+that every description has a translation. Run `node scripts/check-content.mjs`
+to check coverage before a full build.
+
+The site uses TypeScript 7 with the Astro content mapper for type checks.
+The snapshot reader and generator use the TypeScript 6 compiler API through
+the `typescript-compiler` alias.
+
+To refresh the snapshots, place `cliff-js`, `cliff-python` and `cliff-dotnet`
+next to this checkout. Install the JavaScript SDK development dependencies
+and make Python 3.11 or later available as `python`. Run
+`node scripts/sync-api.mjs`. Pass an SDK name such as `dotnet` to refresh a single
+SDK. The script reads Git tags without switching branches.
+Review the declarations against the examples and defaults before changing
+`sdkRelease` in `src/lib/api/index.mjs`. Everyday development and production builds
+use the checked-in data and require no SDK checkouts.
+
+Use the public package or namespace as the MDX title. For the filename, lowercase
+the group key and replace dots and slashes with hyphens. Keep the SDK overview
+in `api.mdx` and the module guides in `api/<module>.mdx`. Each guide starts
+with a table of names and descriptions. The build generates an article for
+each public symbol, method and overload. For example, the path for
+`Cliff.ValidateTranslationSet` ends in `cliffformat/Cliff/ValidateTranslationSet/`.
+Fields stay on their owning type. Preserve symbol IDs so bookmarks from the
+earlier SDK and module indexes still work.
+
+The sidebar uses the same `TreeMenu` control as the UI reference. Each SDK,
+locale and edition shares a single navigation fragment across its detail pages.
+Run `pnpm build` and `pnpm test` to check routes, search and examples in all
+languages and editions.
+
+## Build for GitHub Pages
+
+Run `pnpm build` before previewing or publishing. Astro first renders complete
+pages so Pagefind can index each translation and SDK version. Then
+[pack-pages.mjs](scripts/pack-pages.mjs) groups documentation by language,
+version and SDK. It moves repeated markup into shared, content-hashed assets.
+The build compares each reconstructed layout with the original and checks
+the full `dist/` directory against a 1 GB budget.
+
+Each document keeps its URL, metadata and readable article in HTML. With
+JavaScript enabled, the browser restores the navigation and full layout
+before the original Astro scripts run. Without JavaScript, API pages show
+a simplified reference with signatures, examples and links. Use
+`pnpm build:astro` to inspect the original markup without indexing or packing.
+
+Packing moves body scripts after the restored layout. Use an element ID
+to find a script's target. The script's siblings can change during packing.
+The first-paint check lets the layout and lens scripts run while delaying
+the application modules and fonts.
+
+## Development
+
+| Command | Result |
+| --- | --- |
+| `pnpm check` | Run Astro and TypeScript diagnostics. |
+| `pnpm build` | Render, index and pack the site into `dist/`. |
+| `pnpm preview` | Serve the built site locally. |
+| `pnpm test` | Check locale coverage and built pages, including links, RSS, sitemap, hreflang, and SEO metadata. Run it after the build. |
+| `pnpm test:locales` | Test API language switching, search and mobile layout in all ten languages. Start `pnpm preview` first. |
+| `pnpm test:browser` | Test language selection, first visits, playback, search, reading progress, theme controls, mobile navigation and glass components. |
+| `pnpm test:ui` | Check both development catalogs in Edge. Start `pnpm dev` first. Set `PORT` if the server uses a port other than 4321. |
+| `pnpm measure:ui` | Measure loading, idle CPU and scrolling on the development catalog. |
+| `node scripts/measure-glass.mjs` | Compare edge smoothing and pixel error against a 6× reference render. |
+| `node scripts/measure-drag.mjs` | Measure menu and slider frame intervals and check that background text keeps moving. |
+| `pnpm measure:scroll` | Measure scrolling in a production preview. See [the rendering checks](docs/style.md#measure-scrolling). |
+| `pnpm build:og` | Generate the static social share images from content metadata. |
+
+Use `pnpm dev` for the UI catalog and the two
+[glass benchmarks](docs/style.md#measure-glass-and-menu-motion). These checks
+use port `4321` by default. For `pnpm test:locales`, `pnpm test:browser`, and `pnpm measure:scroll`,
+run `pnpm build` and keep `pnpm preview` running in a separate terminal on
+port `4173`. Set `PORT` to match the server if you use another port.
+
+Install Microsoft Edge before running browser checks. The frozen install includes
+Playwright. To override it, set `PLAYWRIGHT_PATH` to the absolute path of a
+Playwright module.
+
+Pagefind indexes only the content marked with `data-pagefind-body`. During
+development, the site builds an in-memory index the first time search requests
+it and refreshes the index after content changes. The UI check requests
+the index before timing the search dialog. The production index ships
+with the static build. Documentation search stays within the selected
+specification version.
+
+The localized layouts emit canonical and alternate-language links, social
+metadata, and structured data. Deployment uses the checked-in share images.
+
+### Update dependencies
+
+Run `pnpm outdated` and `pnpm audit` from the site directory. The outdated
+report lists the TypeScript 6 compiler alias under the name `typescript`.
+Keep the alias on 6.x while the snapshot scripts use its compiler API.
+
+The workspace pins the CSS selector packages used by SVGO 4.1.0 to avoid
+vulnerable versions of `domutils` and `css-what`. When upgrading SVGO, check
+whether its own dependency ranges include the fixes. Remove redundant
+overrides, then refresh the lockfile.
+
+### Verify a release
+
+Run the following commands from a clean checkout. The build checks the
+size of the packed site, and the tests read the files in `dist/`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+pnpm build
+pnpm test
 pnpm preview
 ```
 
-字体子集在文案变化后重建，产物需要提交：
+While the preview runs, run `pnpm test:locales` and `pnpm test:browser` in
+a second terminal.
 
-```bash
-python -m pip install fonttools brotli
-python scripts/subset-font.py path/to/SmileySans-Oblique.ttf.woff2
-python scripts/subset-field-font.py      # 背景字符；用 ../.tools/noto 的 KR VF 与拉丁 Noto Sans
-python scripts/subset-code-font.py       # JetBrains Mono 400
-python scripts/noto-unicode-range.py     # 同步 Noto Sans SC 的 unicode-range
-```
+The [deployment workflow](.github/workflows/deploy.yml) checks, builds, and
+tests the site before publishing `dist/` to GitHub Pages.
 
-所有字体都从 `public/fonts/` 同源提供；页面不请求 Google Fonts 或任何第三方字体 CDN。背景与正文都不需要运行时字体下载。
+## References
 
-## 性能
-
-首屏约 890 个 DOM 节点：每块玻璃两个空 div（滤镜层、磨砂层），外加文档里一份共享的 `<svg><defs>`。滤镜按几何签名缓存并共享：14 个带滤镜的 `.glass-box` 只用 8 个 `<filter>`（六张特性卡共用一个），旧实现为每块玻璃克隆一份背景，挂载后约 5,000 个节点。本地基础字体是 3 个（Smiley、JetBrains 400、Field Sans，合计约 84 KB），韩语和阿拉伯语页面再加自己的正文字体。背景是纯文本行 + 固定方格 Field Sans，CSS 只用 transform 做循环；没有 Canvas、运行时字形测量或第三方字体请求。不要恢复逐字 `<span>`。
-
-背景漂移按 20 Hz 采样：`text-track` 仍是同一条 transform 循环，但 `steps()` 每 50ms 才前进一步。最快可见行每步小于 1.5px，读起来仍是连续漂移；线性 60fps 漂移会让每块玻璃的 backdrop 每帧重算。玻璃的光学参数与滤镜面积不变。
-
-玻璃滤镜是单通道位移：三通道色散已注释停用，滚动时不再切换滤镜，也没有色散渐入；`app.ts` 的滚动回调只负责跟随吸顶页头移动语言菜单。背景文字照常漂移，20 Hz 采样与滤镜共享保持不变。
-
-玻璃滤镜是增强项：`load` 后由 `requestIdleCallback` 逐块生成（每次最多一块，100ms 超时兜底），不要改回首屏同步初始化或一次生成全部。`backdrop-filter: url()` 在 backdrop 移动时由软件栅格化，代价与滤镜面积成正比；试过把面板拆成“中心模糊 + 四条边缘条做位移”来缩小面积，但位移最多要拉 `strength` 像素的背景，比它窄的条带会露出深色硬边，所以维持整块滤镜。
-
-```bash
-CPU=4 node scripts/perf-probe.mjs        # 节点数、DCL、LCP、字体与长任务
-CPU=4 ROUTE="/?t=dark" node scripts/perf-probe.mjs
-PORT=4174 node scripts/perf-idle.mjs     # 静置 CPU；需要已运行 preview
-```
-
-静置 CPU（1440×900，headless Edge）：约 1.2 → 0.5 核。主要来源是漂移采样；滤镜共享把 `<filter>` 从 14 个降到 8 个。
-
-## 本地化
-
-十种语言，文案全部在 `src/locales/<locale>/site.cliff` 里，由 `@cliff-format/i18n` 在构建时渲染：
-
-| 语言 | 路由 | 目录 |
-|---|---|---|
-| 中文 | `/` | `zh-CN/` |
-| English | `/en/` | `en-US/` |
-| 日本語 | `/ja/` | `ja-JP/` |
-| 한국어 | `/ko/` | `ko-KR/` |
-| العربية | `/ar/` | `ar/` |
-| Español | `/es/` | `es-ES/` |
-| Français | `/fr/` | `fr-FR/` |
-| Português | `/pt/` | `pt-BR/` |
-| Русский | `/ru/` | `ru-RU/` |
-| Deutsch | `/de/` | `de-DE/` |
-
-- 布局按规范推荐（§11.1）：每种目标语言一个目录，一个 clan 一个文件。
-- 一个文件 = 一个目标语言。`zh-CN/site.cliff` 是源文件，只有 `source`、不带 `target`（运行时回退到 source），其余九份是它的译文；每份都声明 `source-language: zh-CN` 与自己的 `target-language`。
-- 阿拉伯语是 RTL：`<html dir="rtl">`，布局靠逻辑属性镜像，代码块与命令保持 LTR。
-- 条目 ID 在文件内全局唯一，所以带上分组前缀：`<hero-title-1>`、`<footer-legal>`。分组仍是 `[hero]`、`[footer]`，负责类型继承与作用域。
-- `source` 可以带 ICU 占位符（`{year}`、`{type}`），调用处传参；值原样插入，含 HTML 时用 `set:html`。
-- 页头语言菜单列出全部语言；`BaseLayout` 为每种语言输出 `hreflang` 与 `og:locale:alternate`，sitemap 覆盖全部路由。
-- `missing: "throw"`：条目 ID 写错或漏译，构建直接失败。
-
-改完文案跑审计；新增语言用 `add-locale`（读 zh-CN 的 source，按 JSON 映射写入译文）：
-
-```bash
-node scripts/check-locales.mjs                       # 校验 + 逐语言统计 + 渲染样例
-node scripts/add-locale.mjs ja-JP path/to/ja.json    # {"entry-id": "译文"}
-```
-
-## 截图与检查
-
-截图与审计脚本用本机 Edge，复用同级 `cliff-js` 的 Playwright 安装；用 `PLAYWRIGHT_PATH` 指向别处，用 `PORT` 指向运行中的服务。
-
-```bash
-node scripts/capture.mjs "/?t=dark&static=1" shots/hero-dark.png 1440 950 0 1
-node scripts/audit.mjs                  # 字号、字重、字族统计与溢出检查
-node scripts/filmstrip.mjs shots/film   # 首屏入场逐帧
-```
-
-`?static=1` 关闭入场动画与过渡，`?t=light|dark` 强制主题。
-
-## 约定
-
-- 主题默认深色，选择保存在 `cliff-theme`；`?t=` 可以强制指定。
-- 文案与界面用 Smiley Sans 400，代码用 JetBrains Mono 400；韩语与阿拉伯语用 Noto Sans KR / Noto Sans Arabic 的子集（得意黑没有这两套字符），由 `unicode-range` 限定在各自脚本内。背景装饰字符用 Field Sans（Noto Sans + Noto Sans KR 合并），400 合成到 600；这是唯一例外。不要新增其它字号或字重，改用 [docs/style.md](docs/style.md) 里的角色。
-- 页面动效只有两类：首屏一次性入场、用户操作后的反馈。不要用滚动触发。
-- 新的面板写成 `<LiquidGlass class="pane …" radius={40}>` > `.pane-surface`；不要写 `backdrop-filter`、filter 或位移图，也不要给 `.pane` 加背景——它会把折射盖掉。圆角是 G2：`corner-shape: squircle`（`superellipse(2)`），面板统一 40px，折射层用 `corner-shape: inherit` 跟随，位移图按计算值生成同一条超椭圆；`radius` 必须与 CSS 一致。`.pane-surface` 只放内容。
-- 背景是 `BackgroundText.astro` 的随机多语言字符行：整体 -20°，奇偶行反向；不要改回点阵背景。每行是纯文本，1.636em 方格由固定 advance 字体加 `letter-spacing` 形成，禁止逐字包裹 `<span>`。
-- 页头吸顶：`body` 只能 `overflow-x: clip`（`hidden` 会造出滚动容器、让 sticky 失效）；下拉菜单走 Popover API 进顶层，避免被页头的圆角与层叠顺序裁掉。
-- 按钮用 `<GlassButton>` 包住 `.btn`：它是 `LiquidGlass` 的站点默认值（胶囊、`depth 8`、`strength 80`、与面板同亮度/饱和度）。`brand` 换成绿色叠层，`btn-primary` 自己不再画底色；`.btn` 只负责排版与图标。不要再加硬边框或另写一层玻璃。
-- 规范、风格指南与设计取舍的正文不在本仓库维护，页脚直接链接到 `cliff-format/cliff`；本站只负责导航与呈现。
-- 提交与分支规则见 [docs/version-control.md](docs/version-control.md)。
+- [Site design and component guide](docs/style.md)
+- [CLIFF specification](https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.2.0.md)
+- [JavaScript and TypeScript SDK](https://github.com/cliff-format/cliff-js)
+- [Python SDK](https://github.com/cliff-format/cliff-python)
+- [.NET SDK](https://github.com/cliff-format/cliff-dotnet)
+- [Font and wordmark notices](public/fonts/NOTICE.md)

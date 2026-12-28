@@ -1,0 +1,11 @@
+---
+import Progress from "@/components/ui/Progress.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="ui-fields">
+  <Progress label={tr("translating")} value={16} max={25} />
+  <Progress label={tr("review-title")} value={100} />
+  <Progress label={tr("preparing")} />
+</div>

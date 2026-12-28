@@ -1,0 +1,27 @@
+---
+title: "Python API 参考"
+description: "查阅 cliff_format 0.3.0 的公开函数、数据类、异常、解析上限和转换选项。"
+section: python
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+从 `cliff_format` 读取和校验文档，从 `cliff_format.converter` 转换资源。签名中 `*` 后的参数必须按名称传递。
+
+## API 索引
+
+<ApiOverview />
+
+## 区分读取、修改和导出错误
+
+| 情况 | 接口与处理 |
+| --- | --- |
+| 文件不存在或无读取权限 | 在调用 `load` 的边界处理 `OSError`，记录实际文件名 |
+| 需要在编辑器中显示错误行 | [`validate`](/docs/python/api/core/validate/) 接收原文，保留 `line`、`text` 和 `category` |
+| 从字符串解析时遇到不支持的版本 | 先处理 `UnsupportedSpecVersion`，保留版本行并选择兼容的读取器 |
+| 调整了译文或状态 | 用 [`validate_document`](/docs/python/api/core/validate_document/) 复查内存模型，写回后再校验文本 |
+| 第三方文件导回后发生键差异 | 比对 `canonical_id` 和源语言，检查转换时是否拆分或改写了键 |
+
+在服务里处理上传内容时，先按字节限制输入，再设置解析器的行数、字符串和条目上限。`path` 是诊断与布局检查的依据。传入内存中的文本时，调用方仍须自行读取文件。用 `doc.entries()` 迭代可以保留条目及所在组，单独保存 `entry.id` 会丢失完整匹配所需的路径。

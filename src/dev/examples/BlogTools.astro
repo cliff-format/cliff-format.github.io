@@ -1,0 +1,7 @@
+---
+import BlogTools from "@/components/content/BlogTools.astro";
+import { getPosts } from "@/lib/content";
+import { pageLocale } from "@/i18n";
+const posts = await getPosts(pageLocale(Astro.url));
+---
+<BlogTools {posts} />

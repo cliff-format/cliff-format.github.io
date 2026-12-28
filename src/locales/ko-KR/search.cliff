@@ -1,0 +1,88 @@
+CLIFF 1.2
+namespace: cliff
+clan: search
+source-language: zh-CN
+target-language: ko-KR
+format: mf2
+title: "검색"
+
+[global]
+type: label
+
+<site-search-open>
+source: "搜索文档和文章"
+target: "문서와 글 검색"
+status: translated
+
+<site-search-title>
+source: "搜索"
+target: "검색"
+status: translated
+
+<site-search-placeholder>
+source: "搜索文档和文章…"
+target: "문서와 글 검색…"
+status: translated
+
+<site-search-hint>
+source: "输入关键词，搜索 CLIFF 文档与博客。"
+target: "키워드를 입력해 CLIFF 문서와 블로그 글을 검색합니다."
+status: translated
+
+<site-search-empty>
+source: "没有找到匹配的内容。"
+target: "일치하는 내용을 찾지 못했습니다."
+status: translated
+
+<site-search-error>
+source: "搜索暂时不可用，请稍后重试。"
+target: "검색을 사용할 수 없습니다. 잠시 후 다시 시도하세요."
+status: translated
+
+<site-search-close>
+source: "关闭搜索"
+target: "검색 닫기"
+status: translated
+
+<site-search-clear>
+source: "清除搜索内容"
+target: "검색 내용 지우기"
+status: translated
+
+<site-search-loading>
+source: "正在搜索…"
+target: "검색 중…"
+status: translated
+
+<site-search-select>
+source: "选择"
+target: "선택"
+status: translated
+
+<site-search-visit>
+source: "打开"
+target: "열기"
+status: translated
+
+<site-search-results>
+source: "搜索结果"
+target: "검색 결과"
+status: translated
+
+[docs]
+type: label
+
+<docs-search>
+source: "搜索当前版本文档"
+target: "현재 버전 문서 검색"
+status: translated
+
+<docs-search-sdk>
+source: "搜索 {$sdk} 文档"
+target: "{$sdk} 문서 검색"
+status: translated
+
+<search-scope>
+source: "{$section} · CLIFF {$version}"
+target: "{$section} · CLIFF {$version}"
+status: translated

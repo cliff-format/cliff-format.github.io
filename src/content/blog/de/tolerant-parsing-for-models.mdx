@@ -1,0 +1,84 @@
+---
+title: "Der tolerante Parser"
+description: "Ein zusätzliches Anführungszeichenpaar und ein unbekannter Status stehen in derselben Datei. Welche Änderung kann der Leser begründen, welche muss der Autor entscheiden?"
+publishedAt: "2026-12-08"
+updatedAt: "2026-12-28"
+author: "CLIFF-Team"
+tags: ["ai","tooling","practice"]
+---
+
+Ein Modell liefert flüssige Übersetzungen in einer Datei, die sich nicht öffnen lässt. Das erste Problem ist `status: "translated"`, das zweite `status: approved`. Welche Änderung nehmen Sie als Entwickler des Werkzeugs vor?
+
+## Was rechtfertigt eine Reparatur?
+
+In CLIFF 1.1 ergibt das Entfernen der Anführungszeichen der ersten Zeile einen bekannten Status. Die zweite könnte „geprüft“ oder „freigabebereit“ bedeuten. Die Wahl von `reviewed` oder `final` ändert, was andere über die Übersetzung annehmen.
+
+Eine Reparatur braucht eine konkrete Regel, einen Eintrag für Original und Ersatz und ein Ergebnis, das streng gelesen werden kann. Probieren Sie diese Eingabe.
+
+```text title="draft.cliff"
+CLIFF 1.1
+namespace: demo
+clan: editor
+source-language: en-US
+target-language: zh-CN
+[file]
+<save>
+source: "Save"
+target: "保存"
+type: verb
+status: "translated"
+```
+
+```js title="review.mjs"
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const input = readFileSync("draft.cliff", "utf8");
+const { document, corrections } = parseTolerant(input);
+for (const { line, category, before, after } of corrections) {
+  console.log(line, category, before, after);
+}
+const output = serialize(document);
+if (hasErrors(validate(output)) || serialize(parse(output)) !== output) {
+  throw new Error("Review the generated file");
+}
+```
+
+Installieren Sie `@cliff-format/core@0.3.0` und starten Sie `node review.mjs`. Erwarten Sie einen `tag-quote`-Eintrag in Zeile 11. Ändern Sie die letzte Zeile zu `status: approved` und starten Sie erneut. Nun tritt eine Ausnahme auf.
+
+## Warum die Deklaration zuerst kommt
+
+Die [Reparaturliste für 1.1](/de/docs/1.1/validation/) umfasst nackte Listenelemente, wiederholte Text- oder Listenfelder, zitierte Tags und IDs, ungültige Namenszeichen, Versionsschreibweisen und zitierte Schlüssel. Auch dort kann `</terms>` kein neuer Eintrag werden. Der Autor hat keinen solchen angelegt.
+
+[Version 1.2](/de/blog/release-1-2/) führt Vererbung von Vorgängern ein. Eine Pfadänderung kann Format und Kontext einer ganzen Gruppe ändern. 1.2 schützt vererbbare Felder und Operatoren, verbietet das Zusammenführen wiederholter Quellen oder Ziele und das Wegbenennen von Konflikten. JavaScript 0.3.0 akzeptiert zusätzlich `cliff 1.2` und `CLIFF 1.2.0`. Ändern Sie die erste Zeile zu `CLIFF 1.2`: Das zitierte Tag wird abgelehnt.
+
+## Wie Zeile 7 die Zusammenführung verändert
+
+Setzen Sie Zeile 11 auf das gültige `status: translated`, damit jeder Versuch nur eine Sache ändert. Behalten Sie 1.1 bei, ersetzen Sie nur Zeile 7 und starten Sie je Tabellenzeile neu.
+
+| Zeile 7 | Ergebnis | Grund |
+| --- | --- | --- |
+| `<save>` | Keine Korrektur | Der Name ist gültig |
+| `<"save">` | Ein `name-quote` von `"save"` zu `save` | Die Anführungszeichen umschließen den ganzen Namen |
+| `<bad_id>` | Keine Korrektur | Unterstriche sind erlaubt. Ein Bindestrich würde den Schlüssel ändern |
+| `</terms>` | Parsefehler | Ein Schrägstrich darf keinen Namen beginnen, CLIFF hat keine XML-Endtags |
+| `<.hidden>` | Parsefehler | Ein Punkt darf keinen Eintragsnamen beginnen |
+
+Die letzten beiden Fälle sind Fallen für automatische Reparaturen. Fügt ein Modell wie bei XML `</terms>` an ein Glossar an, könnte das Entfernen der Interpunktion ein plausibles `<terms>` erzeugen. Die folgenden Felder gehörten dann zu einem nie angelegten Eintrag. Anhang C.2, Punkt 5 der 1.1-Spezifikation verlangt einen Fehler mit Position.
+
+Auch ein stillerer Fehler ist möglich. Ersetzen Sie `<save>` durch `<bad_id>`: Parsing, Validierung und Serialisierung können bei gleicher Eintragszahl gelingen. Die Anwendung sucht weiter `demo.editor.file.save`. Melden Sie vor Annahme die fehlende ID und das unerwartete `demo.editor.file.bad_id`. Dafür braucht es die ursprüngliche Übersetzungsdatei.
+
+## Ein reproduzierbarer Bericht
+
+Ändern Sie Zeile 7 zu `<"save">` und stellen Sie `status: "translated"` in Zeile 11 wieder her. Ein Lesen ergibt zwei Einträge. Ihre Zeilennummern beziehen sich auf den empfangenen Text. Kanonische Ausgabe kann Felder anders anordnen.
+
+| Zeile | Kategorie | Vorher | Nachher |
+| --- | --- | --- | --- |
+| 7 | `name-quote` | `"save"` | `save` |
+| 11 | `tag-quote` | `"translated"` | `translated` |
+
+Setzen Sie nun `"approved"` ein. Auch ohne Anführungszeichen bleibt der Status ungültig. Halten Sie die ganze Antwort zur Prüfung zurück. Zeigen Sie Dateiname, Originalzeile und erlaubte Werte und behalten Sie die letzte geprüfte Datei. Prüfen Sie die korrigierte Einreichung von Anfang an, damit kein Teilergebnis einfließt.
+
+## Prüfern die Nachweise geben
+
+Bewahren Sie Eingabe, kanonische Ausgabe und Reparaturlog auf. Vergleichen Sie IDs auf fehlende Einträge und prüfen Sie geänderte Quellen oder freigegebene Ziele. Die letzten beiden Prüfungen sichern eine stabile Datei. Ob „Save“ ein Dokument oder Spiel meint, hängt vom Kontext ab. Siehe [Validierung und tolerantes Parsen](/de/docs/validation/).

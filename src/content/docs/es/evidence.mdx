@@ -1,0 +1,57 @@
+---
+title: "Comparación de formatos y pruebas"
+description: "Interpretar la calidad, los recuentos de fichas, la preservación del campo y los resultados de edición. Repita las comparaciones CLIFF 1.2 con sus propios recursos."
+section: reference
+order: 32
+updatedAt: 2026-12-28
+---
+
+Lista los hechos que deben sobrevivir a la próxima edición. Un paquete de liberación puede necesitar sólo valores traducidos. Un archivo que regrese a un traductor también necesita claves, contexto, terminología, estados de revisión y declaraciones de mensajes.
+
+## ¿Dónde funciona mejor la misma escena?
+
+El estudio utilizó seis etiquetas en inglés de Blender y Godot. Cada una de `Add`, `Start`, `Screen`, `Home`, `Delete` y `Left` tenía dos usos documentados. Cada uso se tradujo en chino simplificado, japonés y alemán tres veces bajo instrucciones idénticas. Cada diseño recibió 6 × 2 × 3 × 3 = 108 ensayos.
+
+Los CLIFF diseños difieren sólo en la ubicación de `context`. PO incluyeron la escena en `#.` y referencias en `#:`. Cada entrada llevó contexto. Cada solicitud contenía una sola etiqueta.
+
+| - ¿Qué? | Paso / fracaso / no resuelto | Tasa de paso | Créditos estimados por 1.000 |
+| --- | --- | --- | --- |
+| Contexto de entrada | 98 / 10 / 0 | 90.74% | 15.92 |
+| Contexto del grupo | 94 / 14 / 0 | 87.04% | 16.74 |
+| PO comentarios | 92 / 14 / 2 | 85.19% a 87.04% | 17.21 |
+
+Contando casos no resueltos como fallas da el límite inferior. Contando como pases da el límite superior. Sólo estos 324 ensayos determinan la comparación principal. Se analizaron por separado sondas adicionales. Las revisiones iniciales del modelo ocultaron escena y formato. Sólo casos no resueltos recibieron una segunda etapa con la escena visible. No hubo una evaluación humana independiente.
+
+- **Calidad.** Tres de los cuatro avances netos sobre el contexto de grupo vinieron de `Add`. El muestreo de las seis etiquetas 2.000 veces dio un rango central del 95% de 0 a 9.26 puntos porcentuales para la diferencia.
+- **Cost.** Las tarifas fijas cubren la entrada de caché, la entrada y la salida sin fecha. Excluyen el examen. A las tasas de entrada sin fecha los tres cuestan alrededor de 43.6 créditos. La política de nombres clave ingleses retenidos también puede cambiar la clasificación de valor.
+
+Filtro `comparison.csv` en el [registros de estudios](https://github.com/cliff-format/cliff-test/tree/4170079/benchmark/focused-v1.2) a `scope=official`. Los resultados agregados se pueden comprobar allí. Rejugar juicios individuales requiere los recibos locales originales.
+
+## ¿Qué sobrevive a un viaje de ida y vuelta?
+
+El corpus contiene 16 documentos y 392 entradas. Las dos primeras columnas cuentan fichas de archivo no traducidas menores de `o200k_base`, excluyendo instrucciones. Las dos últimas columnas reportan lo que devolvió de archivos bilingües, de 2.464 hechos compartidos y 20 declaraciones efectivas de MF1.
+
+| Exportación | Destripado | Contexto nativo | Hechos | MF1 declaraciones |
+| --- | ---: | ---: | ---: | ---: |
+| CLIFF | 24,198 | 47,375 | 2,464 | 20 |
+| PO | 26,738 | 61,484 | 2,414 | 0 |
+| JSON (plain) | 20,423 | 61,923 | 2,023 | 0 |
+| YAML (CLIFF) | 23,676 | 63,276 | 2,464 | 20 |
+| JSON (CLIFF) | 26,764 | 73,785 | 2,464 | 20 |
+| Fluido | 39,659 | 74,556 | 2,414 | 0 |
+| iOS | 41,028 | 75,925 | 2,414 | 0 |
+| Android | 43,479 | 77,980 | 2,414 | 0 |
+| XLIFF 2.1 | 29,624 | 105,932 | 2,464 | 0 |
+| CSV | 28,684 | 140,469 | 2,464 | 0 |
+
+Conservación de texto de patrón y recuperación `format: mf1` son cheques separados. La pérdida en un adaptador específico no establece una limitación de cada aplicación posible. Plain JSON y la representación SDK completa JSON utilizan diferentes esquemas. [Informe sin conexión](https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md) Identifica los convertidores y las entradas.
+
+## Repita los cheques de su proyecto
+
+1. Muestra recursos reales con nombres locales repetidos, frenos literales, plurales dinámicos, objetivos vacíos, trabajo revisado y grupos anidados. Mantenga una base de referencia intacta.
+2. Arregla el tokenizador y la entrada cuando mida el tamaño del archivo. Para coste de solicitud, también corrija instrucciones, tamaño del lote, caché, política de salida y retries.
+3. Exportar con el convertidor de producción y reabrir el resultado. Coincide por ID canónico. Compare fuentes, objetivos, orden, estado, declaraciones originales y campos efectivos. Recordar nombres, pérdidas y resultados inciertos por separado.
+4. Editar una traducción y una nota padre. Predecir qué entradas deben cambiar, luego comprobar el conjunto afectado. Render mensajes con argumentos reales en la interfaz prevista.
+5. Organizar un examen de idiomas independiente. Contar de errores, disputas terminológicas, fallos estructurales y ramas no comprobadas por separado.
+
+La [auditoría externa](https://github.com/cliff-format/cliff-test/blob/main/benchmark/external-v1.2/report.md) comprobó la recuperación exacta del texto en 28 437 registros de diez fuentes. La edición sin conexión usó operaciones deterministas. Ninguno de los resultados permite predecir con qué frecuencia un modelo devolverá un documento completo y válido. Comprueba cada lote con el [flujo de revisión](/es/docs/translation-workflow/).

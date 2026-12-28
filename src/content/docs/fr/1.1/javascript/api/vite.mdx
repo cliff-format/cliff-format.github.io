@@ -1,0 +1,11 @@
+---
+title: "@cliff-format/vite"
+description: "Configurez la découverte des ressources, les modules virtuels, les déclarations de types et les rechargements en développement."
+section: javascript
+order: 36
+updatedAt: 2026-12-28
+---
+
+## Options du plugin
+
+`cliff(options?)` renvoie un plugin Vite. Les chemins relatifs partent de `root`. `dirs` prime sur `dir` et vaut par défaut `src/locales`. `include` reconnaît le suffixe `.cliff` et `exclude` ignore `node_modules`. `virtualModule` vaut `virtual:cliff` et `dts` vaut `src/cliff-entry-ids.d.ts` par défaut. `typegen` et `reloadOnChange` sont activés par défaut. Utilisez `dts: false` pour omettre les déclarations. Examinez `CliffPluginError` si l’analyse ou la transformation échoue.

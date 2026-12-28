@@ -1,0 +1,10 @@
+---
+import SplitPane from "@/components/ui/SplitPane.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<SplitPane label={tr("resize-layout")}>
+  <div slot="first"><strong>{tr("source-text")}</strong><p>Music player</p></div>
+  <div slot="second"><strong>{tr("target-text")}</strong><p lang="zh-CN">音乐播放器</p></div>
+</SplitPane>

@@ -1,0 +1,20 @@
+---
+title: "@cliff-format/i18n/lite"
+description: "プレーンテキストと単純な変数置換向けの軽量ランタイムを作成します。"
+section: javascript
+order: 32
+updatedAt: 2026-12-28
+---
+
+## 書式設定のサポート
+
+軽量版は既定で `createLiteIcu()` を使います。プレーンテキストや `{name}` のような変数に利用できます。複数形、選択、数値、日付では `icu-unsupported` を確認し、必要に応じて [完全版エンジン](/ja/docs/1.0/javascript/api/i18n/createFullIcu/) に切り替えます。
+
+これらの API はメインのエントリと実装を共有します。
+
+- [`createLiteIcu`](/ja/docs/1.0/javascript/api/i18n/createLiteIcu/)
+- [`analyzePlain`](/ja/docs/1.0/javascript/api/i18n/analyzePlain/)
+- [`argumentNames`](/ja/docs/1.0/javascript/api/i18n/argumentNames/)
+- [`detectDialect`](/ja/docs/1.0/javascript/api/i18n/detectDialect/)
+- [`I18nOptions`](/ja/docs/1.0/javascript/api/i18n/I18nOptions/)
+- [`I18n`](/ja/docs/1.0/javascript/api/i18n/I18n/)

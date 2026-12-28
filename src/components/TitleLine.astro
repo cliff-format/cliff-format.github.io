@@ -1,0 +1,7 @@
+---
+interface Props { text: string }
+
+// Translators can move the emphasis without changing the word order.
+const parts = Astro.props.text.split(/\*([^*]+)\*/);
+---
+<span>{parts.map((part, i) => i % 2 ? <em>{part}</em> : part)}</span>

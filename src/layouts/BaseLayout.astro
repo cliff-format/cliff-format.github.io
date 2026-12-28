@@ -1,80 +1,222 @@
 ---
-import "../styles/app.css";
+import Icon from "../components/Icon.astro";
+import GlassHighlight from "../lib/lens-glass/GlassHighlight.astro";
+import Optics from "../lib/lens-glass/Optics.astro";
+import BrandFilters from "../lib/lens-glass/BrandFilters.astro";
+import smileySansUrl from "../../assets/fonts/SmileySans-Oblique.ttf.woff2?url";
+import japaneseUrl from "../../assets/fonts/CliffJapanese.woff2?url";
+import hangulUrl from "../../assets/fonts/CliffHangul.woff2?url";
+import chaptersUrl from "../styles/chapters.css?url";
 import BackgroundText from "../components/BackgroundText.astro";
-import { DEFAULT_LOCALE, LOCALES, localeDir, localePath, t, type Locale } from "../i18n";
+import { CONTENT_LOCALES, DEFAULT_LOCALE, LOCALE_PREFIX, localize, t, type Locale } from "../i18n";
+import { absoluteUrl, SITE_URL } from "../lib/routes";
+import { organizationLd, serializeJsonLd, type JsonLd } from "../lib/seo";
 
-interface Props {
-  locale: Locale;
+export interface Props {
+  locale?: Locale;
+  title?: string;
+  description?: string;
+  type?: "website" | "article";
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  alternates?: { hrefLang: string; href: string }[];
+  canonicalPath?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
+  tags?: string[];
+  jsonLd?: JsonLd | JsonLd[];
+  bodyClass?: string;
 }
 
-const { locale } = Astro.props;
-const title = t(locale, "meta-title");
-const description = t(locale, "meta-description");
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const dir = localeDir(locale);
-// Korean and Arabic load their own script subset; other locales never fetch it.
-const scriptFont = locale === "ko-KR" ? "/fonts/NotoSansKR-subset.woff2" : locale === "ar" ? "/fonts/NotoSansArabic-subset.woff2" : null;
+const {
+  locale = DEFAULT_LOCALE,
+  title: pageTitle,
+  description: pageDescription,
+  type = "website",
+  image = locale === DEFAULT_LOCALE ? "/og/default.png" : "/og/en-default.png",
+  imageAlt,
+  noindex = false,
+  alternates = [...CONTENT_LOCALES.map(code => ({ hrefLang: code, href: absoluteUrl(localize(code, Astro.url.pathname)) })),
+    { hrefLang: "x-default", href: absoluteUrl(localize(DEFAULT_LOCALE, Astro.url.pathname)) }],
+  canonicalPath = Astro.url.pathname,
+  publishedTime,
+  modifiedTime,
+  section,
+  tags = [],
+  jsonLd,
+  bodyClass,
+} = Astro.props;
+
+export type BaseLayoutProps = Props;
+
+// Read the current compilation directly in dev. This avoids both Astro's
+// stale CSS snapshot and a second blocking request to the dev server.
+const appStyles = import.meta.env.DEV
+  ? (await import("../styles/app.css?inline")).default
+  : (await import("../styles/app.css?url")).default;
+
+const title = pageTitle ?? t(locale, "meta-title");
+const description = pageDescription ?? t(locale, "meta-description");
+const canonical = new URL(canonicalPath, Astro.site ?? SITE_URL).href;
+const imageUrl = new URL(image, Astro.site ?? SITE_URL).href;
+const alt = imageAlt ?? title;
+const home = bodyClass === "home-mode";
+const supplement = locale === "ja-JP" ? japaneseUrl : locale === "ko-KR" ? hangulUrl : undefined;
+const dir = locale === "ar" ? "rtl" : "ltr";
+const ogLocale = locale.replace("-", "_");
+const alternateLocales = alternates
+  .filter((alternate) => alternate.hrefLang !== "x-default" && alternate.hrefLang !== locale)
+  .map((alternate) => alternate.hrefLang.replace("-", "_"));
+const schemas = [
+  organizationLd(),
+  ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []),
+];
 ---
 
 <!doctype html>
 <html lang={locale} dir={dir} data-theme="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical.href} />
-    {
-      LOCALES.map((code) => (
-        <link rel="alternate" hreflang={code} href={new URL(localePath(code), Astro.site).href} />
-      ))
-    }
-    <link rel="alternate" hreflang="x-default" href={new URL(localePath(DEFAULT_LOCALE), Astro.site).href} />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preload" href={smileySansUrl} as="font" type="font/woff2" crossorigin fetchpriority="high" />
+    {supplement && <link rel="preload" href={supplement} as="font" type="font/woff2" crossorigin />}
     <meta name="theme-color" content="#0e0f10" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical.href} />
-    <meta property="og:locale" content={locale.replace("-", "_")} />
-    {
-      LOCALES.filter((code) => code !== locale).map((code) => (
-        <meta property="og:locale:alternate" content={code.replace("-", "_")} />
-      ))
-    }
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/SmileySans-subset.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/JetBrainsMono-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/FieldSans.woff2" as="font" type="font/woff2" crossorigin />
-    {scriptFont && <link rel="preload" href={scriptFont} as="font" type="font/woff2" crossorigin />}
+    <style is:inline>
+      html[data-theme="dark"] { color-scheme: dark; background: #0e0f10; }
+      html[data-theme="light"] { color-scheme: light; background: #f7f7f7; }
+    </style>
+    {home && <script is:inline define:vars={{ prefixes: LOCALE_PREFIX }}>
+      // GitHub Pages serves static HTML. Negotiate only the unprefixed home URL.
+      if (location.pathname === "/") {
+        let saved;
+        try { saved = localStorage.getItem("cliff-locale"); }
+        catch { try { saved = sessionStorage.getItem("cliff-locale"); } catch {} }
+        const codes = Object.keys(prefixes);
+        const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+        const preferred = preferences.map(lang => lang.toLowerCase().split(/[-_]/)[0])
+          .map(base => codes.find(code => code.split("-")[0] === base)).find(Boolean);
+        const locale = codes.includes(saved) ? saved : preferred || "en-US";
+        if (prefixes[locale]) {
+          document.documentElement.style.visibility = "hidden";
+          location.replace("/" + prefixes[locale] + "/" + location.search + location.hash);
+        }
+      }
+    </script>}
     <script is:inline>
-      // Resolve the theme before the first paint so the page never flashes.
+      // Resolve the theme before first paint so the page never flashes.
       (() => {
         const root = document.documentElement;
-        const asked = new URLSearchParams(location.search).get("t");
+        const params = new URLSearchParams(location.search);
+        const asked = params.get("t");
         let saved = null;
         try {
           saved = JSON.parse(localStorage.getItem("cliff-theme") || "null");
         } catch {}
         const stored = saved && typeof saved === "object" ? saved.theme : saved;
-        root.dataset.theme =
-          asked === "light" || asked === "dark"
-            ? asked
-            : stored === "light" || stored === "dark"
-              ? stored
-              : "dark";
-        if (new URLSearchParams(location.search).get("static") === "1") {
+        const choice = [asked, stored].find(value => value === "light" || value === "dark");
+        root.toggleAttribute("data-theme-auto", !choice);
+        root.dataset.theme = choice ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        if (params.get("static") === "1") {
           root.dataset.static = "1";
         }
+        if (root.dataset.theme === "light") document.querySelector('meta[name="theme-color"]').content = "#f7f7f7";
         root.classList.add("js");
+        // Some engines parse SVG backdrop URLs but leave the tint unapplied.
+        if (CSS.supports("backdrop-filter", "url(#lens)") &&
+          (navigator.userAgentData?.brands.some(b => b.brand === "Chromium") ?? /Chrome\//.test(navigator.userAgent))) {
+          root.setAttribute("data-refraction", "");
+        }
       })();
     </script>
+    {home && <script is:inline>
+      const root = document.documentElement;
+      if (!root.style.visibility && !root.dataset.static && window.HTMLDialogElement?.prototype.showModal && Element.prototype.animate) {
+        let first = false;
+        try { first = !localStorage.getItem("cliff-film-v1"); }
+        catch {
+          try { first = !sessionStorage.getItem("cliff-film-v1"); } catch {}
+        }
+        const autoplay = first && !location.hash && !matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches;
+        if (location.hash === "#intro" || autoplay) root.classList.add("in-film");
+      }
+    </script>}
+    {import.meta.env.DEV
+      ? <style is:inline data-app-styles set:html={appStyles} />
+      : <link rel="stylesheet" href={appStyles} />}
+    <script is:inline>
+      // Start decoding the critical faces before layout. Leave the
+      // supplementary scripts and system fallbacks on demand.
+      for (const face of document.fonts ?? []) {
+        if (face.family === "Field Sans" && document.documentElement.classList.contains("in-film")) continue;
+        if (["Smiley Sans", "JetBrains Mono", "Field Sans"].includes(face.family)) {
+          face.load().catch(() => {});
+        }
+      }
+    </script>
+    {home && <>
+      <link rel="stylesheet" href={chaptersUrl} media="print" data-chapters />
+      <script is:inline>
+        // Only the film can cover a deferred chapter layout. Apply it
+        // immediately for direct links, returning visitors and early skips.
+        (() => {
+          const sheet = document.querySelector("link[data-chapters]");
+          const apply = () => { sheet.media = "all"; };
+          if (!document.documentElement.classList.contains("in-film") || sheet.sheet) apply();
+          else {
+            sheet.addEventListener("load", apply, { once: true });
+            document.addEventListener("close", apply, { capture: true, once: true });
+          }
+        })();
+      </script>
+      <noscript><link rel="stylesheet" href={chaptersUrl} /></noscript>
+    </>}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    {
+      alternates.map((alternate) => (
+        <link rel="alternate" hreflang={alternate.hrefLang} href={alternate.href} />
+      ))
+    }
+    <meta property="og:site_name" content="CLIFF" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+    {alternateLocales.map((alternate) => <meta property="og:locale:alternate" content={alternate} />)}
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={alt} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {section && <meta property="article:section" content={section} />}
+    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={alt} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={t(locale, "blog-name")} href={absoluteUrl(localize(locale, "/rss.xml"))} />
+    <link rel="sitemap" type="application/xml" href={absoluteUrl("/sitemap-index.xml")} />
+    {schemas.map((schema) => <script type="application/ld+json" set:html={serializeJsonLd(schema)} />)}
   </head>
-  <body>
+  <body class={bodyClass}>
+    <template id="copy-success"><Icon name="check" class="copy-done ico" /></template>
+    <template id="glass-highlight"><GlassHighlight inline /></template>
+    <BrandFilters />
+    <Optics shared={Astro.url.pathname.includes("/api/")} />
     <a class="skip-link" href="#main">{t(locale, "nav-skip")}</a>
     <div class="backdrop" aria-hidden="true">
-      <BackgroundText />
+      <!-- Blend grain with the static canvas before the moving rows. -->
       <div class="bd bd-grain"></div>
+      <div class="bd-field"><BackgroundText /></div>
     </div>
     <div class="site">
       <slot />

@@ -1,0 +1,113 @@
+---
+title: "빌드 및 코드 생성"
+description: "MSBuild, Roslyn 및 소스 선언을 구성하여 자원, 유형 키 및 C # 카탈로그를 CLIFF 1.0 생성합니다."
+section: dotnet
+order: 25
+updatedAt: 2026-12-28
+---
+
+관련 기사 [1.0 예](/ko/docs/1.0/specification/) 파일 형식 `Localization/zh-CN/settings.cliff`. 기존 CLIFF 문서의 경우 리소스 또는 유형 키로 시작하십시오. C #가 소스 텍스트를 소유하면 소스 선언으로 시작하십시오.
+
+## RESX 생성 MSBuild
+
+프로젝트 파일에 `Project` 내의 이 요소를 추가하고 `dotnet build`을 실행합니다.
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.MSBuild" Version="1.2.0" PrivateAssets="all" />
+  <CliffResource Include="Localization/**/*.cliff" />
+</ItemGroup>
+<PropertyGroup>
+  <CliffResxOutputPath>$(IntermediateOutputPath)Resources</CliffResxOutputPath>
+  <CliffResxLogicalNamePrefix>$(RootNamespace).Resources</CliffResxLogicalNamePrefix>
+</PropertyGroup>
+```
+
+파일 공유 `BaseName` 형식 하나의 번역 세트. 기본은 종족 이름입니다. 출력 디렉토리에서 `settings.resx` 및 `settings.zh-CN.resx`을 찾습니다. 각 세트는 하나의 중립 파일이 가져옵니다. Conflicts, 누락 키 및 소스 드립 빌드 실패.
+
+| 의 의 | 기본 및 동작 |
+| --- | --- |
+| `CliffResxOutputPath` | 기본값은 `Resources`입니다. 예를 들어 중간 디렉토리에 쓰입니다. |
+| `CliffResxLogicalNamePrefix` | 기본값으로 빈. `obj`로 작성할 때 표시된 이름을 안정화합니다. |
+| `CliffResxKeyStyle` | `canonical`에 기본. 글로벌 고유의 짧은 ID에만 `entry`를 사용합니다. |
+| `CliffResxIncludeComments` | `true`로 기본값은 메타데이터 주석을 유지합니다. |
+| `CliffResxRemoveStale` | 기본값은 `false`입니다. 이 빌드의 출력 밖에 RESX 파일을 제거합니다. 전용 폴더만 사용하십시오. |
+
+## Roslyn의 유형 키 생성
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.I18n" Version="1.2.0" />
+  <PackageReference Include="CliffFormat.I18n.Generators" Version="1.2.0" PrivateAssets="all" />
+</ItemGroup>
+```
+
+기본 입력은 `Localization/**/*.cliff`. 다른 나무 사용을 위해 `<CliffTranslation Include="Strings/**/*.cliff" />`. 건물 후에, `CliffKeys.g.cs` 평평한 상수와 배열된 클래스를 제공합니다. 이 줄을 [runtime 예제](/ko/docs/1.0/dotnet/runtime/).
+
+```csharp
+string label = video[CliffFormat.Generated.CliffKeys.Settings.Video.Resolution].Render();
+```
+
+해석기는 알 수없는 리터 키에 대한 `CLF1001`을보고. 진단이 나타나지 않는 경우 컴파일러가 추가 파일을받습니다. `CliffI18n` 아래에 각 속성을 수정하십시오.
+
+| 재산 suffix | 기본 및 사용 |
+| --- | --- |
+| `Namespace`, `ClassName` | `CliffFormat.Generated`, `CliffKeys` |
+| `NestedClass`, `Accessibility` | `true`, `public` 또는 `internal` |
+| `DefaultTranslationPath` | `Localization/**/*.cliff` |
+| `AccessorStyle` | `keys` 상수 또는 `resources` 대 RESX 입원자. |
+| `ResourceBaseName` | 기본적으로 빈. 예 `$(RootNamespace).Resources.{clan}` |
+| `CultureProperty`, `ResourceKeyConstants` | `true`, `false` |
+
+## C#의 Declare 소스 텍스트
+
+```bash
+dotnet add package CliffFormat.Authoring --version 1.2.0
+```
+
+```csharp title="Strings.cs"
+using CliffFormat.Authoring;
+
+[CliffCatalog("demo", "settings", SourceLanguage = "en-US")]
+internal static class Strings
+{
+    [CliffGroup(Type = "label", Context = "Video settings")]
+    internal static class Video
+    {
+        [CliffMessage(MaxWidth = 24)]
+        public const string Resolution = "Resolution";
+    }
+}
+```
+
+설치하기 [.NET 클립](/ko/docs/1.0/dotnet/), 동기화를 미리보기하고 액세스기를 생성합니다. SDK은 1.1로 새 파일을 만듭니다. 레거시 배달의 버전과 식별자를 검증합니다.
+
+```bash
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --dry-run
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --output obj/CliffStrings.g.cs --class-name CliffStrings
+```
+
+Message type overrides 그룹 및 카탈로그 기본값. XML summaries는 누락된 컨텍스트를 공급할 수 있습니다. 0의 폭은 설정되지 않습니다. `Title`, `Info`, `Standard` 및 `Dependencies` 지도는 헤더 필드에 있습니다. 각 locale에 대해 `--target-language`을 반복합니다. 작성자는 승인 상태를 소유합니다. `--prune`은 은퇴한 선언과 기본값을 제거합니다. `Compile`의 생성된 파일을 포함하고 `CoreCompile` 이전에 자동화된 동기화를 실행하십시오.
+
+## 독립 카탈로그 생성
+
+```bash
+cliff-format generate Localization/zh-CN/settings.cliff --generator csharp --namespace Demo.Localization --class-name AppStrings --output obj/AppStrings.g.cs
+cliff-format generate Localization/zh-CN/settings.cliff --generator json --output obj/catalog.json
+```
+
+여러 파일을 다언어로 설정할 수 있습니다. `generate` 번역을 소비합니다. `sync` 선언의 업데이트 소스. 사용자 정의 빌드는 문서와 결합 `CliffTranslationSet.Create` 그리고 사용 [C# 또는 JSON 발전기](/ko/docs/1.0/dotnet/api/).
+
+## 깨끗한 빌드 진단
+
+`Localization/zh-CN/settings.cliff`을 포함하는 별도의 작업 복사에서 시작. `dotnet build`을 실행하고 CI를 활성화하기 전에 입력 발견을 확인.
+
+| 학회소개 | 검사기 | (주) |
+| --- | --- | --- |
+| 미스팅 RESX | `CliffResource` 및 출력 디렉토리 | 프로젝트 파일에서 경로를 해결하고 빌드 로그에 입력을 찾습니다. |
+| 알 수없는 `CliffKeys` | 분석기 패키지 및 `CliffTranslation` | generator version and glob을 확인합니다. 컴파일러 생성된 파일 출력을 사용하여 소스를 검사합니다. |
+| 중복 상수 | C# 이름에 열쇠의 변환 | Inspect 충돌 후 케이스, underscore 및 hyphen 변환. deliberately 분해 |
+| 번역 설정 실패 | 파일 공유 | 소스 언어, 텍스트, 대문자 ID 및 위주자를 비교하십시오. 관련 가족을 확인 |
+| 관련 상품 | `sync --dry-run` 차이 | 텍스트 편집 및 승인 된 버전 보존에서 별도의 이름 검토 |
+
+각 artifact를 유지하는 데 도움이됩니다. 코드 우선 승인, 번역자는 로컬 파일에서 대상을 편집합니다. 소스로 CLIFF, 생성 된 C # 및 RESX 파일을 재건합니다. 생성 된 파일에 수동 변경은 다음 빌드에서 사라집니다.

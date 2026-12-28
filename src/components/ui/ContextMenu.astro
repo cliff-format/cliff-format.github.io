@@ -1,0 +1,28 @@
+---
+import Button from "./Button.astro";
+import Popover from "./Popover.astro";
+interface Props { label:string; items: { label:string; value:string }[] }
+const { label, items }=Astro.props;
+const id="context-"+crypto.randomUUID();
+---
+<div class="kit-context">
+  <Popover context {id} {label}>
+    <Button slot="trigger" popovertarget={id}>{label}</Button>
+    <div class="lang-list kit-options">
+      {items.map(item=><button type="button" data-dismiss value={item.value}>{item.label}</button>)}
+    </div>
+  </Popover>
+</div>
+<script>
+  for (const host of document.querySelectorAll<HTMLElement>(".kit-context")) {
+    const items = [...host.querySelectorAll<HTMLButtonElement>("[data-dismiss]")];
+    items.forEach((button,i)=>{
+      button.addEventListener("click",()=>host.dispatchEvent(new CustomEvent("menu-select",{bubbles:true,detail:button.value})));
+      button.addEventListener("keydown",e=>{
+        if (!["ArrowDown","ArrowUp"].includes(e.key)) return;
+        e.preventDefault();
+        items[(i+(e.key==="ArrowDown"?1:-1)+items.length)%items.length].focus();
+      });
+    });
+  }
+</script>

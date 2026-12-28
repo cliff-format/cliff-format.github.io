@@ -1,0 +1,14 @@
+---
+import Action from "@/components/ui/Action.astro";
+import DocsNavigation from "@/components/content/DocsNavigation.astro";
+import { directoryDocs, getDocs, groupDocs } from "@/lib/content";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const docs = await getDocs(locale);
+const groups = groupDocs(directoryDocs(docs), locale);
+const sdk = docs.filter(doc => doc.slug === doc.data.section);
+---
+<DocsNavigation {groups} {sdk} currentSlug="syntax" />
+<div class="ui-mobile-drawer-trigger">
+  <Action commandfor="docs-navigation" command="show-modal">{t(locale, "docs-nav")}</Action>
+</div>

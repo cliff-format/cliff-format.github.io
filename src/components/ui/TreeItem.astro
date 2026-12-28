@@ -1,0 +1,27 @@
+---
+import GlassButton from "../GlassButton.astro";
+import Icon from "../Icon.astro";
+
+export interface TreeNode {
+  label: string;
+  title?: string;
+  href?: string;
+  current?: boolean;
+  children?: TreeNode[];
+  open?: boolean;
+}
+interface Props { node: TreeNode; expanded?: boolean }
+const { node, expanded } = Astro.props;
+---
+<details open={node.open ?? expanded}>
+  <summary>
+    <GlassButton inline radius="tool" class="tree-branch">
+      <Icon name="chevronDown" />
+      {node.href
+        ? <a href={node.href} title={node.title} aria-current={node.current ? "page" : undefined}>{node.label}</a>
+        : <span>{node.label}</span>}
+      <span class="tree-count" aria-hidden="true">{node.children?.length}</span>
+    </GlassButton>
+  </summary>
+  <div class="tree-children"><slot /></div>
+</details>

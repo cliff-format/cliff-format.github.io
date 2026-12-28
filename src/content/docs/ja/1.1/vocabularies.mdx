@@ -1,0 +1,80 @@
+---
+title: "型、感情、ステータス"
+description: "文法の役割、配信、レビューのためにクローズド語彙を使用してください。"
+section: format
+order: 12
+updatedAt: 2026-12-28
+---
+
+タグは、未引用、小文字、小文字を区別します。 バリデータは、未知のタグを拒否します。
+
+## タイプ:
+
+エントリー用品の全てを継承したり、タイプを継承したりします。
+
+| レベルレベル | 投稿ナビゲーション |
+| --- | --- |
+| キーワード | `noun` `verb` `adjective` `adverb` `pronoun` `numeral` `preposition` `conjunction` `particle` `interjection` `proper-noun` |
+| プラアーゼ | `noun-phrase` `verb-phrase` `adjective-phrase` `adverb-phrase` `fixed-phrase` `idiom` |
+| テキストまたは機能 | `sentence` `description` `narration` `dialogue` `monologue` `prompt` `label` `subtitle` `accessibility-cue` |
+
+ショートコントロールと`prompt`を指すために`label`を使う。長さではなく、意味で役割を選ぶ。
+
+## エモーション
+
+ブラケットでオプションの感情リストを必ず書きます。
+
+```cliff
+emotion: [surprised, playful]
+```
+
+語彙には、 `neutral`, `objective`, `mechanical`, `joyful`, `sad`, `angry`, `fearful`, `surprised`, `curious`, `disgusted`, `anxious`, `calm`, `playful`, `serious`, `urgent`, `romantic`, `hopeful`, `grateful`, `formal`, `informal`, `polite`, `rude` とりあえず `nostalgic`.
+
+Dialogue、monologue、idiom デフォルトは `[neutral]` です。他のタイプはデフォルトで `[objective]` です。
+
+## ステータス
+
+| ツイート | ステージ | ターゲット必須 |
+| --- | --- | --- |
+| `initial` | 抽出物 | なし |
+| `translated` | 翻訳サービス | はい はい |
+| `reviewed` | レビュー | はい はい |
+| `final` | 配達のために承認される | はい はい |
+
+各エントリは、独自のステータスを必要とします。 成功したフォーマットチェックは、人間のレビューを構成していません。
+
+引用符なしで`type: noun`と`status: final`を書き、ブラケットを`emotion: [neutral]`に保ちます。 ランタイムエディタは、新しい翻訳を`translated`に設定するか、編集されたレビューされた翻訳をステージに返すことができます。 `reviewed`または`final`にそれを宣伝するための明示的なレビュー決定が必要です。
+
+## タイプをその使用に一致させます
+
+| 読者が遭遇するもの | 提案型タイプ |
+| --- | --- |
+| 設定の制御キャプション | `label` |
+| 指示またはツールチップ | `prompt` |
+| 機能に関する説明的なコピー | `description` |
+| 自発的な言葉や内部の思考 | `dialogue`または`monologue` |
+| シーンを記述するナレーター | `narration` |
+| 字幕テキストまたは音の表示 | `subtitle`または`accessibility-cue` |
+
+## 同じ言葉の型とトーンを選ぶ
+
+`Ready?` は、デバイスプロンプトまたはゲストのアドレスをアドレスするホストであることができます。タグを選択する前に、使用を確立します。
+
+```cliff
+<ready>
+source: "Ready?"
+target: "准备好了吗？"
+type: dialogue
+emotion: [curious, polite]
+status: translated
+context: "The host asks the guest before starting the recording."
+```
+
+デバイスプロンプトの場合、タイプを`prompt`に変更し、グループがどれも供給してもデフォルト`[objective]`を取得するために明示的な感情を削除してください。 エントリーがフィールドを省略したときに明示的なグループリストは依然に適用されます。 それを上書きするには、完全な新しいリストを供給します。 意図的にロボティックデリバリーのために`[mechanical]`を明示的に使用してください。
+
+## レコードの変更を確認する
+
+1. 「Ready?」が「Start Now?」となった場合は、アクションが変更されたかどうかを確認します。 ID を保持し、翻訳を再考します。
+2. 作業コピーで承認されたテキストへの変更を提起し、新鮮なレビューを要求します。 任意 `reviewer` は最新の査読者を識別します。 バージョン制御で完全な歴史を保ちます。
+3. `status`と`target`のペアを確認してください。 `initial`のみが、不在なターゲットを許容します。 ノートまたはトーンは、不足している状態を供給することはできません。
+4. `approved` のような外部ラベルのマッピングを定義します。 単独でスペルは `reviewed` または `final` を意味するかどうかを伝えません。

@@ -1,0 +1,50 @@
+---
+title: "@cliff-format/i18n"
+description: "Загружайте ресурсы, меняйте места, ищите расширенные ключи, создайте сообщения и визуализируйте ICU шаблон."
+section: javascript
+order: 31
+updatedAt: 2026-12-28
+---
+
+## Конфигурация Runtime
+
+`createI18n(options)` возврат `I18n`Только `locale` Попробуйте эти варианты в [Руководство по браузеру](/ru/docs/javascript/web/).
+
+| `I18nOptions` | Поведение и дефолты |
+| --- | --- |
+| `resources`, `parse` | Текст, байты или модели. По умолчанию пустой список. Параметры парсинга применяются к тексту и байтам. |
+| `fallbackLocale`, `sourceLanguage` | Загрузка заголовков может обеспечить исходный язык. |
+| `defaultGroup`, `aliases` | Дефолтная группа `general` и пустая карта псевдонимов. |
+| `missing`, `strictEntryIds` | Отсутствующие ключи по умолчанию `entryId`. Другие варианты `empty`, `throw` и `source`. Неоднозначность по умолчанию отвергается. |
+| `requireEmotion`, `enforceMaxWidth` | Эмоции необязательны или необходимы для выбранных типов. Ширина по умолчанию `warn`, с `off` и `error` альтернативами. |
+| `params`, `icu` | Общие параметры и пользовательский `IcuRuntime`. Основная запись обеспечивает полный формататор. |
+| `onDiagnostic`, `maxDiagnostics` | Получите результаты. Прочитайте до 1000 сохраненных пунктов по умолчанию с `diagnostics()`. Сброс с `clearDiagnostics()`. |
+
+### Загрузить, запросить и написать
+
+`add(resource, { sourcePath, tolerant, validate })` и `addDocument` возвращают `documents`, `issues` и `corrections`. Чтение и валидация по умолчанию строго. `resolve(id, scope)` возвращает канонический идентификатор и `exists`. `has` проверяет наличие. Двусмысленные идентификаторы выбрасывают `CliffAmbiguousEntryError`. Внешние идентификаторы бросают `CliffScopeMismatchError`.
+
+```ts
+import { readFileSync } from "node:fs";
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({
+  locale: "zh-CN",
+  resources: [readFileSync("zh-CN/settings.cliff", "utf8")],
+});
+const scope = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(scope);
+t("contrast").source("Contrast").typeFromGroup().context("Slider").commit();
+const pending = i18n.query({ ...scope, locale: "zh-CN", target: "missing" });
+console.log(pending.map(record => record.canonical), i18n.statusCounts(scope));
+```
+
+`t(id).render()` считывает существующее сообщение. После `source` указать `type` или наследовать с `typeFromGroup`. `commit()` добавляет черновик. Редактирование цели и источника может сбросить статус до `translated`. Установить `reviewed` и `final` явно. Используйте `meta()` для метаданных и `width()` и `fits()` для рендерируемой ширины.
+
+Фильтр `query` по объему, локализации, одному или нескольким состояниям и присутствию цели. Все локализации участвуют по умолчанию. `byStatus` выбирает один статус. `untranslated` включает недостающие цели и начальные записи. Используйте `toCliff()` для одного документа. Для нескольких файлов, вызовите `files({ layout: "folder" })` или используйте `"flat"` и сохраните каждый файл отдельно.
+
+### ICU и React
+
+`format` возвращает текст, а `formatToParts` возвращает массив букв, выражений и разметки. `createFullIcu` обрабатывает MF1 и MF2. `/lite` запись опускает полный адаптер и сообщает `icu-unsupported` для сложных шаблонов. `/react` запись раскрывает `I18nProvider`, `useI18n` и `useTranslation(scope)`.
+
+Для простой интерполяции см. [вход в свет](/ru/docs/javascript/api/i18n-lite/)Используй [React связывание](/ru/docs/javascript/api/i18n-react/) Внутри дерева компонентов.

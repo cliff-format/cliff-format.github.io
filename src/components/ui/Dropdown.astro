@@ -1,0 +1,35 @@
+---
+import { requireStandalone } from "@/lib/lens-glass/context";
+import Icon from "../Icon.astro";
+import LensGlass from "../../lib/lens-glass/LensGlass.astro";
+interface Props {
+  id: string;
+  label: string;
+  current: string;
+  options: { label: string; href: string; lang?: string; hreflang?: string; hint?: string }[];
+  globe?: boolean;
+}
+requireStandalone("Dropdown");
+const { id, label, current, options, globe } = Astro.props;
+---
+<div class="dropdown" style={{ "--option-count": options.length }}>
+  <button class:list={["tool", "ui-dropdown", globe && "lang-btn"]} type="button"
+    popovertarget={id} aria-controls={id} aria-expanded="false" aria-label={label + " — " + current}>
+    {globe ? <Icon name="globe" class="tool-ico" /> : <>{current}<Icon name="chevronDown" class="tool-ico" /></>}
+  </button>
+  <LensGlass control class="dropdown-pane" radius="inset">
+    <span class="dropdown-title" aria-hidden="true">{label}</span>
+  </LensGlass>
+  <nav id={id} class="lang-menu" aria-label={label} popover>
+    <LensGlass control class="lang-sheet" radius="inset">
+      <ul class="lang-list">
+        {options.map(option => (
+          <li><a href={option.href} lang={option.lang} hreflang={option.hreflang ?? option.lang} aria-current={option.label === current ? "true" : undefined}>
+            <bdi>{option.label}</bdi>{option.hint && <small lang={option.hreflang}>{option.hint}</small>}
+            {option.label === current && <Icon name="check" />}
+          </a></li>
+        ))}
+      </ul>
+    </LensGlass>
+  </nav>
+</div>

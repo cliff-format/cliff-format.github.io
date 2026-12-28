@@ -1,0 +1,239 @@
+.choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  align-items: center;
+  min-width: 0;
+}
+.ui-slider { display: grid; gap: 0.25rem; min-width: 0; }
+.ui-choice, .ui-slider, .kit-range {
+  --choice-green: light-dark(#007536, var(--m3-primary));
+  user-select: none;
+}
+:is(.ui-choice, .ui-slider):has(:disabled) { color: var(--disabled-ink); }
+.choice-key, .ui-slide {
+  /* Scale the 44 px tool button's continuous corners to each smaller surface. */
+  --tool-radius-unit: calc(var(--radius-tool) / 44);
+  display: inline-grid;
+  align-items: center;
+  position: relative;
+  flex: none;
+}
+.choice-key { width: 1.5rem; height: 1.5rem; }
+.ui-slide {
+  container-type: inline-size;
+  --thumb: 2rem;
+  --pad: 0px;
+  --position: 0;
+  width: 100%;
+  height: var(--control);
+}
+.ui-slide[data-slide-kind="switch"] { width: 4rem; }
+.ui-slide[data-slide-kind="range"] { --thumb: 2.25rem; }
+.ui-slide[data-recessed] { --pad: 4px; }
+.ui-slide:has(:checked) { --position: 1; }
+
+/* Keep the native input in charge of keyboard events, hit testing and form values. */
+.choice-key > input, .ui-slide > input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: inherit;
+}
+.ui-slide > input {
+  inset-inline: var(--pad);
+  width: calc(100% - 2 * var(--pad));
+  touch-action: pinch-zoom;
+  cursor: var(--cursor-grab, grab);
+}
+.ui-slide > input:enabled:active { cursor: var(--cursor-grabbing, grabbing); }
+.ui-slide > input[type="range"] { appearance: none; padding: 0; border: 0; }
+.ui-slide > input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: var(--control); }
+.ui-slide > input::-moz-range-thumb { width: var(--thumb); height: var(--control); border: 0; }
+:is(.ui-slide, .choice-key) > :not(input) { pointer-events: none; }
+:is(.ui-slide, .choice-key):has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: calc(var(--tool-radius-unit) * 24);
+  corner-shape: var(--corner);
+}
+.choice-tile {
+  --radius-tool: calc(var(--tool-radius-unit) * 24);
+  width: 100%;
+  height: 100%;
+}
+.choice-tile > .lg-content { height: 100%; }
+.choice-tile > .lg-overlay-bg, .choice-mark {
+  --glass-brand-tint: var(--brand-well-tint);
+}
+/* The frame is flat. The selected radio has just one lens inside it. */
+.choice-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--control-edge);
+  border-radius: calc(var(--tool-radius-unit) * 24);
+  corner-shape: var(--corner);
+  pointer-events: none;
+}
+.choice-frame:has(> input:disabled)::before {
+  background-color: #888;
+  border-color: transparent;
+}
+.choice-frame > .choice-tile {
+  --radius-tool: calc(var(--tool-radius-unit) * 18);
+  place-self: center;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.choice-frame > :not(:checked) + .choice-tile { opacity: 0; }
+/* Match the highlight to the glass tile. An empty radio keeps the recess highlight. */
+.choice-mark,
+:is([type="checkbox"], :checked) + .choice-tile.lg-inset > .lg-highlight {
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  border-radius: calc(var(--tool-radius-unit) * 18);
+  corner-shape: var(--corner);
+}
+.choice-tile.lg-inset > .lg-highlight {
+  margin: auto;
+  z-index: 4;
+}
+.choice-mark {
+  --lg-tint: var(--glass-tint);
+  background: var(--glass-reflection), var(--lg-tint);
+  box-shadow: var(--glass-rim);
+}
+[type="radio"]:not(:checked) + .choice-tile .choice-mark { opacity: 0; }
+
+.ui-slide > .slide-well {
+  --radius-tool: calc(var(--tool-radius-unit) * 36);
+  position: absolute;
+  inset: auto 0;
+  width: 100%;
+  height: 2.25rem;
+}
+.slide-rail {
+  height: 1.125rem;
+  border-radius: calc(var(--tool-radius-unit) * 18);
+  corner-shape: var(--corner);
+  position: relative;
+}
+.ui-slide:is([data-slide-kind="range"],.kit-rail) > .slide-rail {
+  margin-inline: calc(var(--pad) + var(--thumb) / 2);
+  height: 0.625rem;
+  border-radius: calc(var(--tool-radius-unit) * 10);
+}
+.ui-slide[data-recessed][data-slide-kind="switch"] .slide-rail { display: none; }
+.ui-slide[data-recessed]:is([data-slide-kind="range"],.kit-rail) > .slide-rail {
+  height: 0.3125rem;
+  border-radius: calc(var(--tool-radius-unit) * 5);
+  background: light-dark(#fff, #08090a);
+  box-shadow: none;
+}
+.slide-rail::before {
+  content: "";
+  display: block;
+  width: calc(100% * var(--position));
+  height: 100%;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: var(--choice-green);
+}
+.ui-slide:not([data-recessed]) .slide-rail::before {
+  background-image: linear-gradient(#ffffff30, transparent 60%);
+  box-shadow: inset 0 1px 1px #ffffff52, inset 0 -1px 2px #0002;
+}
+/* Center marks on thumb stops. On narrow rails, skip whole steps to keep marks distinct. */
+.slide-rail[data-ticks]::after {
+  content: "";
+  position: absolute;
+  inset: 20% 0;
+  /* Hide the end marks without shortening the scale or shifting any stops. */
+  clip-path: inset(0 2px);
+  --tick-ink: light-dark(#39413ec4, #ffffffad);
+  --interval: round(up, 5px, var(--tick-step));
+  background: linear-gradient(to right,
+    var(--tick-ink) var(--low, 0%), #fffc 0 var(--high, calc(var(--position) * 100%)), var(--tick-ink) 0);
+  mask-image: repeating-linear-gradient(to right,
+    black calc(var(--tick-start) - 1px) calc(var(--tick-start) + 1px),
+    transparent 0 calc(var(--tick-start) + var(--interval) - 1px));
+}
+[data-slide-kind="switch"] .slide-rail::before { width: 100%; opacity: 0; }
+.ui-slide[data-on] .slide-rail::before,
+.ui-slide:not([data-dragging]) > :checked ~ .slide-rail::before { opacity: 1; }
+/* Dark switches mask the green recess while on, including during a drag. */
+html[data-theme="dark"] .ui-slide[data-recessed][data-on] > .slide-thumb,
+html[data-theme="dark"] .ui-slide[data-recessed]:not([data-dragging]) > :enabled:checked ~ .slide-thumb {
+  --lg-tint: #424242;
+}
+.ui-slide > .slide-thumb {
+  --radius-tool: calc(var(--tool-radius-unit) * 26);
+  position: absolute;
+  left: var(--pad);
+  transform: translateX(calc((100cqi - var(--thumb) - 2 * var(--pad)) * var(--position)));
+  width: var(--thumb);
+  height: 1.625rem;
+}
+
+.choice-key > [type="checkbox"]:indeterminate + .choice-tile::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  margin: auto;
+  width: 11px;
+  height: 2px;
+  background: var(--text);
+}
+.choice-key > [type="checkbox"]:disabled:checked + .choice-tile.lens-glass > .lg-overlay-bg,
+.choice-key > [type="checkbox"]:disabled:checked + .choice-tile .choice-mark {
+  background-color: color-mix(in srgb, var(--brand) 40%, transparent);
+}
+
+/* Frost only the glass. A standalone acrylic rail retains its current value. */
+:disabled + .choice-tile .choice-mark {
+  background: transparent;
+  box-shadow: none;
+  border: 1px solid var(--disabled-etch);
+  border-block-end-color: var(--disabled-etch-bottom);
+}
+:disabled:checked + .choice-tile .choice-mark { background: var(--disabled-etch); }
+.ui-slide[data-recessed] > :disabled ~ .slide-rail::before { display: none; }
+.ui-slide[data-recessed][data-slide-kind="range"] > :disabled ~ .slide-rail {
+  height: 1px;
+  border-radius: 0;
+  background: var(--disabled-etch);
+  --center: calc(100% * var(--position));
+  mask-image: linear-gradient(to right, black calc(var(--center) - var(--thumb) / 2),
+    transparent 0, transparent calc(var(--center) + var(--thumb) / 2), black 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choice-mark { transition: opacity 150ms; }
+  .slide-well > .lg-overlay-bg { transition: background-color 160ms; }
+  .slide-rail::before { transition: opacity 150ms; }
+  .ui-slide > .slide-thumb {
+    translate: var(--pull-x, 0px) var(--pull-y, 0px);
+    transition: translate var(--lens-settle);
+  }
+  [data-slide-kind="switch"] > .slide-thumb {
+    transition: transform var(--lens-settle), translate var(--lens-settle);
+  }
+  .ui-slide[data-dragging] > .slide-thumb { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :enabled:checked + .choice-tile.lens-glass,
+  :enabled:checked + .choice-tile .choice-mark, .ui-slide[data-on] .slide-well,
+  .ui-slide:not([data-dragging]) > :enabled:checked ~ .slide-well { background: var(--choice-green); }
+}
+@media (forced-colors: active), (scripting: none) {
+  .choice-frame::before { display: none; }
+  :is(.ui-slide, .choice-key) > :not(input) { display: none; }
+  :is(.ui-slide, .choice-key) > input { opacity: 1; }
+  .ui-slide > input[type="range"] { appearance: auto; }
+  .ui-slide > input::-webkit-slider-thumb { appearance: auto; }
+}

@@ -1,0 +1,117 @@
+---
+title: "Quick start"
+description: "CLIFF 1.1 파일을 생성하고 검증합니다. 번역으로 상황에 맞는 여행 방법을 참조하십시오."
+section: start
+order: 1
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+CLIFF은 Contextual Localization Integrated File Format 을 뜻합니다. 각 번역은 문자열이 나타나는 것을 말할 수 있으며, 사용중인 것이 무엇인지 알 수 있습니다.
+
+## 첫 번째 파일
+
+이 콘텐츠를 `zh-CN/settings.cliff`로 만듭니다.
+
+```cliff title="zh-CN/settings.cliff"
+CLIFF 1.1
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+title: "Demo settings"
+
+[video]
+context: "Video settings screen."
+type: label
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<Fullscreen>
+source: "Fullscreen"
+target: "全屏"
+status: reviewed
+context: "Toggle label on the video settings screen."
+```
+
+- 첫번째 선은 CLIFF 버전을 선언합니다.
+- 네 개의 필수 헤더 필드는 프로젝트, 문자열의 가족 및 언어 쌍을 확인합니다.
+- `[video]` 그룹은 공유 유형과 컨텍스트를 설정합니다.
+- `<resolution>`과 같은 각 마커는 새로운 번역 단위를 시작합니다.
+
+> `Fullscreen`은 `[video]`의 유형에 대해 상속합니다. CLIFF은 그룹에 가입하고 전체 컨텍스트를 형성 할 수있는 공간과 입력 설명을 입력합니다.
+
+## 세 가지 규칙
+
+1. `source` 및 `target`와 같은 인용문. 견적없이 `type: label` 태그를 작성합니다.
+2. `emotion: [objective]`에서 한 값으로도 브라켓을 유지하십시오.
+3. 소스, 효과적인 유형 및 명시적 상태를 각 항목에 부여하십시오. `initial` 만 누락 된 대상을 허용합니다.
+
+<Callout title="관련 기사" tone="note">
+각 필드는 자체 라인에 시작합니다. 트레일 쉼표 또는 반콜론은 선택적이고 운하 직렬화 중에 사라집니다.
+</Callout>
+
+## 유효성 검사 JavaScript
+
+1. ** 파서가 있습니다. ** 프로젝트 디렉토리에 패키지 관리자의 명령을 실행하십시오.
+
+   ```bash group="Package manager" tab="pnpm"
+   pnpm add @cliff-format/core@0.2.1
+   ```
+
+   ```bash group="Package manager" tab="npm"
+   npm install @cliff-format/core@0.2.1
+   ```
+
+   ```bash group="Package manager" tab="Yarn"
+   yarn add @cliff-format/core@0.2.1
+   ```
+
+2. **파일을 읽고 검증합니다. ** `zh-CN` 폴더 옆에 `check.mjs`로 이 스크립트를 저장하십시오.
+
+   ```js title="check.mjs"
+   import { readFileSync } from "node:fs";
+   import { parse, validate } from "@cliff-format/core";
+
+   const text = readFileSync("zh-CN/settings.cliff", "utf8");
+   const issues = validate(text);
+   const optional = ["warning", "style", "extension", "correction"];
+   const errors = issues.filter(issue => !optional.includes(issue.category));
+
+   if (errors.length === 0) {
+     const document = parse(text);
+     console.log(document.groups[0]?.entries[0]?.target);
+   } else {
+     console.error(errors);
+   }
+   ```
+
+3. ** 결과 확인.** 실행 `node check.mjs`. 첫 번째 항목의 번역 `分辨率`를 참조하십시오.
+
+`parse`은 구조를 읽습니다. `validate`는 필수 필드, 구급차, ID 및 ICU 구문을 확인합니다.
+
+## 다음 단계
+
+살펴보기 [구문 구문](/ko/docs/1.1/syntax/), [(주)엠씨](/ko/docs/1.1/context/) 또는 [JavaScript SDK](/ko/docs/1.1/javascript/).
+
+## 실제 편집
+
+이 항목에 `[video]`. 전에 체크를 실행하고 그 번역을 공급 한 후.
+
+```cliff
+<brightness>
+source: "Brightness"
+status: initial
+context: "Label next to a slider that adjusts screen brightness."
+```
+
+1. `node check.mjs`을 다시 실행하십시오. 첫 번째 결과는 “分辨率” 남아 있습니다. 새로운 기록은 `type: label`을 상속하고 전체 키는 `demo.settings.video.brightness`입니다.
+2. `translated`과 rerun에 그것의 상태만 변화하십시오. 누락된 표적 진단을 예상하십시오. `target: "亮度"`를 추가하고 체크를 다시 달립니다.
+3. `entries[0]`에서 `entries[2]`을 샘플에서 “亮度”을 볼 수 있습니다. 위치 액세스는이 고정 된 운동을 위해 작동합니다. canonical ID로 일치 생산 레코드.
+4. 첫 번째 체크가 실패하면 `zh-CN`의 부모로부터 스크립트를 실행하고 UTF-8 선언을 확인하고 `CLIFF 1.1` 선언을 확인합니다. 첫 번째보고 된 라인과 전신 그룹 또는 엔트리 마커를 검사합니다.
+
+설정 `process.exitCode = 1` 오류 지점에서 자동화된 빌드를 중지합니다. 계속 [설치 및 툴링](/ko/docs/1.1/installation/).

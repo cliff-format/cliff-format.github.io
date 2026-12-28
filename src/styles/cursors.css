@@ -1,0 +1,139 @@
+.textarea-resizer { display: none; }
+
+:is(button, input, textarea, select, option):disabled,
+[aria-disabled="true"],
+:is(.ui-field, .ui-choice, .ui-slider):has(:disabled),
+.lg-btn:has(.btn:disabled) {
+  cursor: var(--cursor-disabled, not-allowed);
+}
+
+/* Hotspots sit on the arrow tip, fingertip, or center of the glyph. */
+@media (any-pointer: fine) and (forced-colors: none) {
+  :root {
+    --cursor-default: var(--default-image, url("/cursors/arrow.svg")) 4 3, default;
+    --cursor-pointer: var(--pointer-image, url("/cursors/pointer.svg")) 8 3, pointer;
+    --cursor-text: var(--text-image, url("/cursors/text.svg")) 12 12, text;
+    --cursor-grab: var(--grab-image, url("/cursors/grab.svg")) 12 12, grab;
+    --cursor-grabbing: var(--grabbing-image, url("/cursors/grabbing.svg")) 12 12, grabbing;
+    --cursor-ns-resize: var(--ns-resize-image, url("/cursors/resize.svg")) 12 12, ns-resize;
+    --cursor-not-allowed: var(--not-allowed-image, url("/cursors/not-allowed.svg")) 12 12, not-allowed;
+    --cursor-context-menu: var(--context-menu-image, url("/cursors/context-menu.svg")) 3 2, context-menu;
+    --cursor-help: var(--help-image, url("/cursors/help.svg")) 3 2, help;
+    --cursor-cell: var(--cell-image, url("/cursors/cell.svg")) 12 12, cell;
+    --cursor-crosshair: var(--crosshair-image, url("/cursors/crosshair.svg")) 12 12, crosshair;
+    --cursor-vertical-text: var(--vertical-text-image, url("/cursors/vertical-text.svg")) 12 12, vertical-text;
+    --cursor-move: var(--move-image, url("/cursors/move.svg")) 12 12, move;
+    --cursor-all-scroll: var(--all-scroll-image, url("/cursors/all-scroll.svg")) 12 12, all-scroll;
+    --cursor-alias: var(--alias-image, url("/cursors/alias.svg")) 3 2, alias;
+    --cursor-copy: var(--copy-image, url("/cursors/copy.svg")) 3 2, copy;
+    --cursor-no-drop: var(--no-drop-image, url("/cursors/no-drop.svg")) 3 2, no-drop;
+    --cursor-ew-resize: var(--ew-resize-image, url("/cursors/ew-resize.svg")) 12 12, ew-resize;
+    --cursor-nwse-resize: var(--nwse-resize-image, url("/cursors/nwse-resize.svg")) 12 12, nwse-resize;
+    --cursor-nesw-resize: var(--nesw-resize-image, url("/cursors/nesw-resize.svg")) 12 12, nesw-resize;
+    --cursor-row-resize: var(--row-resize-image, url("/cursors/row-resize.svg")) 12 12, row-resize;
+    --cursor-col-resize: var(--col-resize-image, url("/cursors/col-resize.svg")) 12 12, col-resize;
+    --cursor-n-resize: var(--n-resize-image, url("/cursors/n-resize.svg")) 12 12, n-resize;
+    --cursor-s-resize: var(--s-resize-image, url("/cursors/s-resize.svg")) 12 12, s-resize;
+    --cursor-e-resize: var(--e-resize-image, url("/cursors/e-resize.svg")) 12 12, e-resize;
+    --cursor-w-resize: var(--w-resize-image, url("/cursors/w-resize.svg")) 12 12, w-resize;
+    --cursor-ne-resize: var(--ne-resize-image, url("/cursors/ne-resize.svg")) 12 12, ne-resize;
+    --cursor-sw-resize: var(--sw-resize-image, url("/cursors/sw-resize.svg")) 12 12, sw-resize;
+    --cursor-nw-resize: var(--nw-resize-image, url("/cursors/nw-resize.svg")) 12 12, nw-resize;
+    --cursor-se-resize: var(--se-resize-image, url("/cursors/se-resize.svg")) 12 12, se-resize;
+    --cursor-wait: var(--wait-image, url("/cursors/wait.svg")) 12 12, wait;
+    --cursor-progress: var(--progress-image, url("/cursors/progress.svg")) 3 2, progress;
+    --cursor-zoom-in: var(--zoom-in-image, url("/cursors/zoom-in.svg")) 12 12, zoom-in;
+    --cursor-zoom-out: var(--zoom-out-image, url("/cursors/zoom-out.svg")) 12 12, zoom-out;
+    --cursor-auto: var(--cursor-default);
+    --cursor-none: none;
+    --cursor-arrow: var(--cursor-default);
+    --cursor-disabled: var(--cursor-not-allowed);
+    --cursor-resize: var(--cursor-ns-resize);
+    cursor: var(--cursor-default);
+  }
+  :root[data-theme="light"] {
+    --default-image: url("/cursors/light/arrow.svg");
+    --pointer-image: url("/cursors/light/pointer.svg");
+    --text-image: url("/cursors/light/text.svg");
+    --grab-image: url("/cursors/light/grab.svg");
+    --grabbing-image: url("/cursors/light/grabbing.svg");
+    --ns-resize-image: url("/cursors/light/resize.svg");
+    --not-allowed-image: url("/cursors/light/not-allowed.svg");
+    --context-menu-image: url("/cursors/light/context-menu.svg");
+    --help-image: url("/cursors/light/help.svg");
+    --cell-image: url("/cursors/light/cell.svg");
+    --crosshair-image: url("/cursors/light/crosshair.svg");
+    --vertical-text-image: url("/cursors/light/vertical-text.svg");
+    --move-image: url("/cursors/light/move.svg");
+    --all-scroll-image: url("/cursors/light/all-scroll.svg");
+    --alias-image: url("/cursors/light/alias.svg");
+    --copy-image: url("/cursors/light/copy.svg");
+    --no-drop-image: url("/cursors/light/no-drop.svg");
+    --ew-resize-image: url("/cursors/light/ew-resize.svg");
+    --nwse-resize-image: url("/cursors/light/nwse-resize.svg");
+    --nesw-resize-image: url("/cursors/light/nesw-resize.svg");
+    --row-resize-image: url("/cursors/light/row-resize.svg");
+    --col-resize-image: url("/cursors/light/col-resize.svg");
+    --n-resize-image: url("/cursors/light/n-resize.svg");
+    --s-resize-image: url("/cursors/light/s-resize.svg");
+    --e-resize-image: url("/cursors/light/e-resize.svg");
+    --w-resize-image: url("/cursors/light/w-resize.svg");
+    --ne-resize-image: url("/cursors/light/ne-resize.svg");
+    --sw-resize-image: url("/cursors/light/sw-resize.svg");
+    --nw-resize-image: url("/cursors/light/nw-resize.svg");
+    --se-resize-image: url("/cursors/light/se-resize.svg");
+    --wait-image: url("/cursors/light/wait.svg");
+    --progress-image: url("/cursors/light/progress.svg");
+    --zoom-in-image: url("/cursors/light/zoom-in.svg");
+    --zoom-out-image: url("/cursors/light/zoom-out.svg");
+  }
+
+  :where(a[href], button:enabled, summary, select:enabled, option:enabled, label[for], label:has(:enabled),
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]):enabled,
+    [role="button"]:not([aria-disabled="true"])) {
+    cursor: var(--cursor-pointer);
+  }
+  :where(input:not([type]), input:is([type="text"], [type="search"], [type="email"], [type="url"],
+    [type="tel"], [type="password"], [type="number"]), textarea):enabled,
+  :where([contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]),
+  :where(h1, h2, h3, h4, h5, h6, p, pre, blockquote, td, th, dt, dd, .prose li):not(:where(a *, button *, summary *, label *, [role="button"] *)) {
+    cursor: var(--cursor-text);
+  }
+  :where(input[type="range"]:enabled) { cursor: var(--cursor-grab); }
+  :where(input[type="range"]:enabled:active) { cursor: var(--cursor-grabbing); }
+  .kit-pop[data-context] [popovertarget]:enabled { cursor: var(--cursor-context-menu); }
+  :is(.code-copy, [data-copy], [data-copy-link]):enabled { cursor: var(--cursor-copy); }
+  :root[data-split-resize] * { cursor: var(--cursor-col-resize) !important; }
+  :where(input[type="range"])::-webkit-slider-thumb { cursor: inherit; }
+  :where(input[type="range"])::-moz-range-thumb { cursor: inherit; }
+  :is(dialog, [popover])::backdrop { cursor: var(--cursor-arrow); }
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar)::-webkit-scrollbar-track { cursor: var(--cursor-arrow); }
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar)::-webkit-scrollbar-thumb { cursor: var(--cursor-grab); }
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar)::-webkit-scrollbar-thumb:active { cursor: var(--cursor-grabbing); }
+
+  textarea:enabled:has(+ .textarea-resizer[data-resize-ready]) { resize: none; }
+  .ui-field:has(textarea:enabled + .textarea-resizer[data-resize-ready])::after { content: none; }
+  textarea:enabled + .textarea-resizer[data-resize-ready] {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    width: 22px;
+    height: 22px;
+    color: var(--muted);
+    cursor: var(--cursor-resize);
+    touch-action: none;
+  }
+  .textarea-resizer::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    background: currentColor;
+    mask: url("/icons/textarea-resize.svg") center / contain no-repeat;
+    opacity: 0.67;
+  }
+  textarea:enabled:hover + .textarea-resizer,
+  textarea:enabled + .textarea-resizer:is(:hover, [data-resizing]) { color: var(--accent-text); }
+  :root[data-textarea-resize] * { cursor: var(--cursor-resize) !important; }
+}

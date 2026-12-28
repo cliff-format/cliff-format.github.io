@@ -1,70 +1,112 @@
-// Audit the site's CLIFF catalogs and smoke-test every locale.
-//
-//   node scripts/check-locales.mjs [dir]
-//
-// Validates each document with the core checks, reports translated/missing
-// counts per document, and renders two sample entries per locale so a broken
-// document or a bad entry ID fails here instead of at build time. A locale
-// listed below without a document is an error, not a skip: the runtime would
-// otherwise fall back to another language without saying so.
-
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+// Check the exported catalogs and exercise the same lookup path as Astro.
+// Usage: node scripts/check-locales.mjs [locale-directory]
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-import { parse, validateDocument } from "@cliff-format/core";
+import { canonicalId, resolveEntry, validateDocument } from "@cliff-format/core";
 import { createI18n } from "@cliff-format/i18n";
+import { CLANS, createSiteCatalog } from "../src/lib/catalog.ts";
+import { DEFAULT_LOCALE, LOCALES, fallbackLocale } from "../src/lib/locales.ts";
+import { localeRoot, readCatalogs } from "./catalogs.mjs";
 
-const LOCALES = ["zh-CN", "en-US", "ja-JP", "ko-KR", "ar", "es-ES", "fr-FR", "pt-BR", "ru-RU", "de-DE"];
-const SOURCE = "zh-CN";
+const dir = process.argv[2] ?? localeRoot;
+const documents = readCatalogs(dir);
+const exported = createI18n({ locale: DEFAULT_LOCALE, resources: documents }).files({ layout: "folder" });
+for (const { filePath, text } of exported) {
+  const saved = readFileSync(join(dir, filePath), "utf8").replaceAll("\r\n", "\n");
+  assert.equal(saved, text, "Re-export " + filePath + " with cliff-js");
+}
+const { catalog, message, t } = createSiteCatalog(documents);
+const sources = new Map();
+const samples = {
+  "api-link": { name: "language" },
+  "api-section-packages": { scope: "@cliff-format" },
+  "api-title": { symbol: "parse", kind: "Function" },
+  "api-total": { total: 13 },
+  "blog-posts": { count: 2 },
+  "cta-body": { version: "1.2" },
+  "docs-heading": { version: "1.1", section: "Python" },
+  "docs-minutes": { minutes: 3 },
+  "docs-search-sdk": { sdk: ".NET" },
+  "docs-updated": { date: "2026-12-28" },
+  "docs-version-label": { version: "1.2", state: "Current" },
+  "features-tokens-body": { saving: 5254 },
+  "features-tokens-tag": { tokens: 47375 },
+  "features-typed-body": { type: "type", status: "status" },
+  "footer-legal": { year: "2026" },
+  "footer-spec": { version: "1.2" },
+  "footer-spec-short": { version: "1.2" },
+  "hero-announce": { version: "1.2" },
+  "hero-proof-version": { version: "1.2" },
+  "metrics-compare": { files: 16, entries: 392, cliff: 47375, po: 61484 },
+  "metrics-proof": { facts: 2464, declarations: 20 },
+  "search-scope": { section: "Python", version: "1.2" },
+  "ui-copy-icon": { icon: "book" },
+  "ui-hide": { label: "Password" },
+  "ui-show": { label: "Password" },
+};
 
-const dir = process.argv[2] ?? fileURLToPath(new URL("../src/locales", import.meta.url));
-const present = readdirSync(dir).filter((name) => /^[a-z]{2}(-[A-Z]{2})?$/.test(name));
-
-let failed = false;
-for (const name of present) {
-  if (!LOCALES.includes(name)) {
-    console.error(`locale directory missing from check-locales.mjs: ${name}`);
-    failed = true;
+for (const doc of documents.filter(d => d.header.targetLanguage === DEFAULT_LOCALE)) {
+  for (const group of doc.groups) for (const entry of group.entries) {
+    const { namespace, clan } = doc.header;
+    sources.set(canonicalId(namespace, clan, group.path, entry.id), entry.source);
   }
 }
+
 for (const locale of LOCALES) {
-  if (!existsSync(join(dir, locale, "site.cliff"))) {
-    console.error(`no document for ${locale}: expected src/locales/${locale}/site.cliff`);
-    failed = true;
+  const seen = new Set();
+  let missing = 0;
+  for (const doc of documents.filter(d => d.header.targetLanguage === locale)) {
+    const { namespace, clan } = doc.header;
+    const file = locale + "/" + clan + ".cliff";
+    const issues = validateDocument(doc, { checkWidth: true, checkLayout: true, style: true });
+    assert.deepEqual(issues, [], file + " " + JSON.stringify(issues));
+    for (const group of doc.groups) for (const entry of group.entries) {
+      const id = canonicalId(namespace, clan, group.path, entry.id);
+      const label = file + " " + id;
+      assert.equal(entry.source, sources.get(id), label + " has a missing or stale source");
+      assert.equal(resolveEntry(doc, group, entry).format, "mf2", label);
+      assert.equal(entry.target === undefined, entry.status === "initial", label);
+      if (locale === DEFAULT_LOCALE) assert.equal(entry.target, undefined, label);
+      if (locale !== DEFAULT_LOCALE) assert.notEqual(entry.target, undefined, label);
+      seen.add(id);
+
+      const params = samples[entry.id];
+      const rendered = message(locale, id);
+      const text = rendered.render(params);
+      assert.equal(t(locale, entry.id, params), text, label + " short ID");
+      const language = entry.target === undefined ? fallbackLocale(locale) : locale;
+      assert.equal(rendered.meta().targetLanguage, language, label + " language");
+      if (entry.target === undefined) {
+        missing++;
+        if (language !== locale) assert.equal(text, t(language, id, params), label + " fallback");
+      }
+      if (params) {
+        const values = rendered.renderToParts(params).filter(part => part.type === "expression");
+        for (const value of Object.values(params)) {
+          const expected = typeof value === "number" ? new Intl.NumberFormat(language).format(value) : value;
+          assert.ok(values.some(part => part.value === expected), label + " missing " + expected);
+        }
+      } else if (language === locale && !(entry.target ?? entry.source).startsWith("{{")) {
+        assert.equal(text, entry.target ?? entry.source, label);
+      }
+    }
   }
-}
-if (failed) {
-  console.error("fix the locale list first");
-  process.exit(1);
-}
-
-const documents = LOCALES.map((locale) => {
-  const text = readFileSync(join(dir, locale, "site.cliff"), "utf8");
-  return { locale, text, document: parse(text) };
-});
-const resources = documents.map((entry) => entry.text);
-
-for (const { locale, document } of documents) {
-  const issues = validateDocument(document, { checkWidth: true, checkLayout: true, style: true });
-  const entries = document.groups.flatMap((group) => group.entries);
-  const missing = entries.filter((entry) => entry.target === undefined).length;
-  const i18n = createI18n({ locale, fallbackLocale: SOURCE, resources, missing: "throw" });
-  const { t } = i18n.scope({ namespace: "cliff", clan: "site" });
-  const sample = t("hero-title-1").render();
-  const lede = t("hero-lede").render().slice(0, 40);
-
-  const coverage = locale === SOURCE ? "source" : `${String(entries.length - missing).padStart(3)}/${entries.length}`;
-  console.log(`${locale.padEnd(6)} ${coverage.padStart(7)}  "${sample}" / "${lede}…"`);
-  for (const issue of issues) {
-    failed = true;
-    console.log("  issue:", JSON.stringify(issue));
-  }
-  if (issues.length === 0 && missing > 0 && locale !== SOURCE) {
-    failed = true;
-    console.log("  missing targets:", missing);
-  }
+  assert.equal(seen.size, sources.size, locale + " has missing entries");
+  assert.deepEqual(catalog(locale).diagnostics(), [], locale + " has message diagnostics");
+  const summary = locale === DEFAULT_LOCALE ? "source" : (seen.size - missing) + "/" + seen.size + " translated";
+  console.log(locale, summary);
 }
 
-console.log(`locales=${documents.length}`);
-process.exitCode = failed ? 1 : 0;
+assert.equal(t("zh-CN", "ui-glass"), "透镜玻璃");
+assert.equal(t("en-US", "ui-glass"), "Lens Glass");
+for (const n of [0, 1, 2, 1234]) {
+  const number = new Intl.NumberFormat("en-US").format(n);
+  assert.equal(t("zh-CN", "blog-posts", { count: n }), number + " 篇文章");
+  assert.equal(t("en-US", "blog-posts", { count: n }), number + (n === 1 ? " article" : " articles"));
+  assert.equal(t("en-US", "docs-minutes", { minutes: n }), number + (n === 1 ? " minute to read" : " minutes to read"));
+  assert.equal(t("en-US", "api-total", { total: n }), number + (n === 1 ? " entry" : " entries"));
+}
+assert.equal(t("zh-CN", "docs-search-sdk", { sdk: t("zh-CN", "docs-dotnet") }), "搜索 .NET 文档");
+assert.throws(() => t("en-US", "missing-entry"), /Unknown translation/);
+console.log(LOCALES.length, "locales,", CLANS.length, "clans,", sources.size, "entries each");

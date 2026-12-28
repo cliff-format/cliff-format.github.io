@@ -1,0 +1,4 @@
+# SVGO 4.1 uses css-select 6, which pulls in vulnerable domutils and css-what versions.
+overrides:
+  "svgo@4.1.0>css-select": "7.0.0"
+  "svgo@4.1.0>css-what": "8.1.0"

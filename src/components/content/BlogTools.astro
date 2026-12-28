@@ -1,0 +1,21 @@
+---
+import SearchTrigger from "../ui/SearchTrigger.astro";
+import Tabs from "../ui/Tabs.astro";
+import { requireStandalone } from "@/lib/lens-glass/context";
+import { pageLocale, t } from "../../i18n";
+import { tagIndex, type BlogEntry } from "../../lib/content";
+import { blogHref, blogTagHref } from "../../lib/routes";
+interface Props { posts: BlogEntry[]; current?: string }
+requireStandalone("BlogTools");
+const locale = pageLocale(Astro.url);
+const { posts, current } = Astro.props;
+const all = blogHref("", locale);
+const items = [
+  { href: all, label: t(locale, "blog-every") },
+  ...tagIndex(posts, locale).map(tag => ({ href: blogTagHref(tag.slug, locale), label: tag.label })),
+];
+---
+<div class="blog-tools" data-pagefind-ignore>
+  <Tabs wrap label={t(locale, "blog-filter")} {items} current={current ? blogTagHref(current, locale) : all} />
+  <SearchTrigger {locale} />
+</div>

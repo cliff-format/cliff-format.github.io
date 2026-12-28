@@ -1,0 +1,110 @@
+---
+title: "Structure et syntaxe du document"
+description: "Lisez les quatre parties d'un fichier CLIFF et reconnaissez les limites des champs."
+section: format
+order: 10
+updatedAt: 2026-12-28
+---
+
+## Ordre des documents
+
+```text
+CLIFF 1.2
+header fields…
+
+[group.path]
+group metadata…
+
+<entryId>
+entry fields…
+```
+
+La première ligne non vide des commentaires externes sélectionne la grammaire. Un lecteur 1.2 accepte également les fichiers 1.0 et 1.1 et conserve leurs versions en sauvegarde.
+
+## En-tête
+
+| Champ | Requis | Objet |
+| --- | --- | --- |
+| `namespace` | Oui | Identité du projet |
+| `clan` | Oui | Famille de chaînes de caractères dans ce fichier |
+| `source-language` | Oui | Étiquette source BCP 47 |
+| `target-language` | Oui | Étiquette Cible BCP 47 |
+| `version` | Numéro | Produit version |
+| `variant` | Numéro | `standard` ou `glossary` |
+| `title`, `info`, `standard` | Numéro | Titre, contexte et lignes directrices pour la traduction |
+| `dependency` | Numéro | Liste des chemins relatifs des ressources |
+| `format` | Numéro | Format de message par défaut pour les deux langues, initialement `plain` |
+
+## Groupes et rubriques
+
+```cliff
+[video.advanced]
+context: "Advanced video settings overlay."
+type: label
+
+<contrast>
+source: "Contrast"
+target: "对比度"
+status: translated
+```
+
+Une section commence par un chemin entre crochets. Placez les champs partagés au-dessus de sa première entrée. Chaque entrée continue jusqu'à l'entrée suivante, section ou fin de fichier. Un chemin de groupe doit être unique. Deux groupes peuvent déclarer chacun `<contrast>` parce que le chemin de groupe fait partie de l'ID.
+
+Utilisation `context: "More detail"` pour ajouter un fragment, `context:: "New scene"` pour remplacer le texte hérité ou `context::` Pour l'effacer. [héritage](/fr/docs/context/).
+
+Utilisez `format`, `context`, `type`, `emotion` et `max-width` pour partager les paramètres d'un groupe. Dans 1.2, un ancêtre déclaré contribue à ses paramètres même s'il se produit plus tard dans le fichier. Utilisez les lettres, chiffres, tirets et tirets ASCII dans chaque segment de chemin ou nom d'entrée.
+
+## Valeurs
+
+Citation texte avec guillemets simples ou doubles. Écrire des étiquettes et des identifiants nus. Surround listes avec crochets. Chaîne adjacente ou fragments de liste continuent un champ sans ajouter un séparateur.
+
+```cliff
+info: "A long family description "
+      "continued on the next line."
+```
+
+| Genre | Exemple | Contrainte |
+| --- | --- | --- |
+| Texte | `target: "分辨率"` | Fermez la chaîne citée sur la même ligne physique |
+| Étiquette | `status: final` | Utilisez un membre non cité du vocabulaire du champ |
+| Liste | `emotion: [calm, polite]` | Le dernier point peut avoir une virgule traînante |
+| Entier | `max-width: 12` | Écrire le numéro sans citations |
+| Nom ou langue | `clan: settings`, `source-language: en-US` | Garder la case et omettre les citations |
+
+## Champs et contraintes requis
+
+Approvisionnement `source`, `type` effectif et `status` explicite pour chaque entrée. Seulement `initial` permet une absence `target`. Vérifier les valeurs héritées avant de signaler un type manquant.
+
+Utilisez chaque champ une fois par en-tête, groupe ou entrée. Combinez plusieurs références, dépendances ou émotions en une seule liste. Préfixez les touches d'extension avec `x-`, comme dans `x-engine-key: "video.contrast"`.
+
+Utilisez `:` ou `=` entre la clé et sa valeur. L'auteur canonique émet `key: value`, préserve le groupe et l'ordre d'entrée et supprime les terminateurs de ligne optionnels.
+
+## Sortie canonique
+
+Serialization utilise des guillemets doubles et combine des continuations. Gardez les instructions de traducteur dans `context`, `info` ou `standard` parce que les commentaires disparaissent du modèle de données.
+
+## Suspensions et évasions de trace
+
+Ajouter ce fragment à `[video]` dans les [démarrage rapide](/fr/docs/getting-started/). Les chaînes consécutives forment une valeur et les listes consécutives forment une liste ordonnée.
+
+```cliff
+<warning>
+source: "Click \"Apply\". "
+        "Changes take effect immediately."
+target: "点击“应用”。\n更改立即生效。"
+type: prompt
+status: translated
+reference: ["src/video.ts:41"]
+           ["design/video.md"]
+```
+
+- La source décode en une seule ligne, `Click "Apply". Changes take effect immediately.`. Son espace vient de la fin du premier fragment.
+- La cible a une vraie rupture de ligne après la première phrase. Ecrivez `\\n` pour afficher un backslash littéral et n.
+- Les deux emplacements de référence conservent leur commande. La deuxième ligne fournit une autre liste. Répéter le nom du champ créerait un duplicata.
+- Une ligne vide ou `#` interrompt la suite. Mettez les commentaires avant ou après la valeur entière.
+
+## Localiser une erreur de syntaxe
+
+Trouver le groupe le plus proche et les marqueurs d'entrée. Avant la première entrée, un champ `context` décrit le groupe. Après un marqueur d'entrée, il appartient à cet enregistrement.
+
+Vérifiez les guillemets extérieurs, les crochets, l'évasion et le placement sur le terrain d'abord. Une fois le modèle lisible, vérifiez [Vocabulaires](/fr/docs/vocabularies/) et [messages](/fr/docs/icu/). Recueillir les numéros de ligne sur l'entrée originale avant que la canonicalisation ne déplace les champs.

@@ -1,0 +1,125 @@
+---
+import { proseComponents } from "../../components/content/prose";
+import { render } from "astro:content";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import Breadcrumbs from "../../components/content/Breadcrumbs.astro";
+import DocsNavigation from "../../components/content/DocsNavigation.astro";
+import ApiIndex from "../../components/content/ApiIndex.astro";
+import ApiDetail from "../../components/content/ApiDetail.astro";
+import { apiDirectory, entrySections, entryTitle } from "../../lib/api/directory";
+import { sdkRelease } from "../../lib/api/index.mjs";
+import TableOfContents from "../../components/content/TableOfContents.astro";
+import Pager from "../../components/ui/Pager.astro";
+import ReadingProgress from "../../components/ui/ReadingProgress.astro";
+import Icon from "../../components/Icon.astro";
+import { directoryDocs, docNeighbors, formatDate, getDocs, groupDocs, readingMinutes } from "../../lib/content";
+import { docsHref, docSdk, docVersion, LATEST } from "../../lib/routes";
+import { existsSync } from "node:fs";
+import { breadcrumbLd, techArticleLd } from "../../lib/seo";
+
+import { message, pageLocale, t } from "../../i18n";
+import type { DocEntry } from "../../lib/content";
+
+interface Props { doc: DocEntry; apiId?: string }
+const { doc, apiId } = Astro.props;
+const locale = pageLocale(Astro.url);
+const version = docVersion(Astro.url);
+const tr = (key: string) => t(locale, "docs-" + key);
+const href = (slug = "") => docsHref(slug, locale, version);
+const currentSdk = docSdk(Astro.url);
+const isApi = currentSdk && doc.slug.startsWith(currentSdk + "/api");
+const directory = currentSdk && doc.slug.includes("/api/") ? await apiDirectory(currentSdk, locale, version) : undefined;
+const modulePage = directory?.pages.find(page => page.slug === doc.slug);
+const entry = apiId ? directory?.byId.get(apiId) : undefined;
+if (apiId && !entry) throw Error("Unknown API entry " + apiId);
+const heading = entry ? entryTitle(entry, locale) : doc.data.title;
+const updated = message(locale, "docs-updated").renderToParts({ date: formatDate(doc.data.updatedAt, locale) });
+const slug = entry?.part.slug ?? doc.slug;
+const allDocs = await getDocs(locale, version);
+const sdk = allDocs.filter(item => item.slug === item.data.section);
+const docs = directoryDocs(allDocs, currentSdk);
+const groups = groupDocs(docs, locale);
+const prefix = "/og/" + (locale !== "zh-CN" ? "en-" : "") + "docs-";
+const card = (modulePage ? currentSdk + "/api" : doc.slug).replaceAll("/", "-") + ".png";
+const archive = prefix + version + "-" + card;
+const image = version !== LATEST && existsSync("public" + archive) ? archive : prefix + card;
+const entries = directory?.entries ?? [];
+const position = entry ? entries.indexOf(entry) : -1;
+const { previous, next } = docNeighbors(docs, doc.slug);
+const { Content, headings: articleHeadings } = entry ? { Content: null, headings: [] } : await render(doc);
+const headings = entry ? entrySections(entry, locale) : [
+  ...(modulePage?.buckets.map(bucket => ({ depth: 2, slug: bucket.id, text: bucket.title })) ?? []),
+  ...articleHeadings,
+];
+const title = `${heading}${entry ? " · " + entry.page.title : ""} — ${tr("name")} · ${version}`;
+const description = entry?.part.purpose ?? doc.data.description;
+const trail = [{ name: t(locale,"site-nav-docs"), path: href() }];
+if (currentSdk && doc.slug !== currentSdk) trail.push({ name: tr(currentSdk), path: href(currentSdk) });
+if (directory) trail.push({ name: "API", path: directory.home });
+trail.push({ name: doc.data.title, path: href(doc.slug) });
+if (entry?.member) trail.push({ name: entry.item.name, path: href(entry.item.slug) });
+if (entry) trail.push({ name: entry.member ? entry.name.slice(entry.item.name.length + 1) : entry.name, path: href(slug) });
+---
+
+<DocsLayout
+  {title}
+  hasToc={headings.some(({ depth }) => depth === 2 || depth === 3)}
+  {description}
+  type="article"
+  section={tr(doc.data.section)}
+  modifiedTime={doc.data.updatedAt}
+  {image}
+  jsonLd={[
+    techArticleLd({ ...doc.data, title: heading, description, slug, image, section: tr(doc.data.section) }, locale, version),
+    breadcrumbLd(trail),
+  ]}
+>
+  <ReadingProgress />
+  <div class:list={["docs-shell", currentSdk && "sdk-shell"]}>
+    <DocsNavigation {groups} {sdk} currentSlug={doc.slug} {entry} />
+
+    <div class="docs-main">
+      <Breadcrumbs items={trail.map(({name, path}) => ({name, href: path}))} />
+
+      <article class:list={["docs-article", isApi && "sdk-reference"]} data-pagefind-body data-pagefind-filter={`version:${version}`} data-reading-article>
+        <header class="docs-article-head">
+          <p class="eyebrow" data-pagefind-filter={currentSdk && `sdk:${currentSdk}`}>{t(locale, "docs-heading", { version, section: tr(doc.data.section) })}</p>
+          <h1 data-pagefind-meta="title">{heading}</h1>
+          <p class="docs-article-desc" data-api-purpose={entry ? "" : undefined}>{description}</p>
+          <div class="article-meta">
+            {isApi && currentSdk ? <span>SDK {sdkRelease(currentSdk, version)}</span>
+              : <span><Icon name="clock" />{t(locale, "docs-minutes", { minutes: readingMinutes(doc) })}</span>}
+            <span>{updated.map(part => part.type === "expression"
+              ? <time datetime={doc.data.updatedAt}>{part.value}</time>
+              : part.type === "literal" && part.value)}</span>
+          </div>
+        </header>
+        <TableOfContents {headings} compact />
+
+        <div class="prose">
+          {entry && directory && <ApiDetail {entry} {directory} {headings} />}
+          {!entry && modulePage && directory && <ApiIndex page={modulePage} {directory} />}
+          {Content && <Content components={proseComponents} />}
+        </div>
+
+        <footer class="docs-article-foot" data-pagefind-ignore>
+          {entry ? <a class="doc-edit-link" href={entry.page.href}><Icon name="arrowLeft" />{entry.page.title}</a>
+          : <a class="doc-edit-link" href={`https://github.com/cliff-format/cliff-format.github.io/edit/main/src/content/docs/${doc.id}.mdx`} target="_blank" rel="noreferrer">
+            <Icon name="external" />{tr("edit")}
+          </a>}
+          <Pager label={tr("pager")}
+            previous={entry ? { href: entries[position-1]?.href ?? entry.page.href, label: tr("prev"), title: entries[position-1]?.name ?? entry.page.title }
+              : previous && { href: href(previous.slug), label: tr("prev"), title: previous.data.title }}
+            next={entry ? { href: entries[position+1]?.href ?? entry.page.href, label: tr("next"), title: entries[position+1]?.name ?? entry.page.title }
+              : next && { href: href(next.slug), label: tr("next"), title: next.data.title }} />
+        </footer>
+      </article>
+    </div>
+
+    <aside class="article-aside docs-toc">
+      <div class="docs-toc-sticky">
+        <TableOfContents {headings} />
+      </div>
+    </aside>
+  </div>
+</DocsLayout>

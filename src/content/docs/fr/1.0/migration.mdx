@@ -1,0 +1,58 @@
+---
+title: "Guide de migration"
+description: "Mettre à niveau à CLIFF 1.1 sans perdre de traductions."
+section: format
+order: 2
+updatedAt: 2026-12-28
+---
+
+## Mise à niveau en ordre
+
+1. Mettre à niveau les lecteurs d'abord. Un lecteur 1.1 accepte 1.0 fichiers.
+2. Faire le tour des documents existants et comparer les ID, le contexte et les traductions.
+3. Changez la ligne de version seulement après avoir retiré tous les lecteurs 1.0 seulement.
+
+## Compatibilité
+
+1.1 permet les lettres majuscules, souligne et les chiffres de tête dans les noms. Mise en page les erreurs d'appariement deviennent des avertissements par défaut. [la spécification 1.1](/fr/docs/1.1/specification/).
+
+## Essayez une mise à jour sur une copie
+
+Enregistrer la [exemple de base](/fr/docs/1.0/specification/) et installer `@cliff-format/core@0.2.1`. Changer seulement la version de format déclarée. Ce script valide l'original, génère 1.1 en mémoire et vérifie le résultat en serialisant à 1.0.
+
+```js title="upgrade.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const original = readFileSync(path, "utf8");
+const check = text => {
+  const issues = validate(text, { path, checkLayout: true });
+  if (hasErrors(issues)) throw new Error(JSON.stringify(issues));
+  return parse(text);
+};
+const oldDoc = check(original);
+if (oldDoc.specVersion !== "1.0") throw new Error("Expected CLIFF 1.0");
+const next = serialize(oldDoc, { version: "1.1" });
+const upgraded = check(next);
+if (upgraded.specVersion !== "1.1" ||
+    serialize(upgraded, { version: "1.0" }) !== serialize(oldDoc)) {
+  throw new Error("Check version and round trip");
+}
+writeFileSync("candidate.cliff", next, { flag: "wx" });
+```
+
+Exécuter `node upgrade.mjs`. Une exécution réussie produit `candidate.cliff` à partir de `CLIFF 1.1`. Validation utilise le chemin de livraison prévu. Le nom de fichier temporaire ne renomme pas le clan. L'écriture exclusive renvoie `EEXIST` si un candidat existe déjà. Inspecter la sortie avant de mettre à jour un répertoire de publication.
+
+## Interprétation de la comparaison
+
+La comparaison des formes canoniques élimine les différences dans la citation, les commentaires et l'espace blanc. Gardez l'original pour les notes omises du modèle. Dans un projet, comparez également les ID canoniques, les sources, les cibles, les états et le contexte par locale.
+
+| Fonctionnalité prévue 1.1 | Alors que 1.0 lecteurs restent |
+| --- | --- |
+| Importation de `3D_View` d'un moteur | Garder la clé 1.0 avec une cartographie séparée |
+| Choisissez un nom de fichier sans rapport avec le clan | Générer le chemin de libération depuis l'en-tête |
+| Utiliser une virgule ou un point-virgule | Canonicaliser avant la livraison |
+| Importer les étiquettes citées avec tolérance | Examiner les réparations et vérifier avec un lecteur strict |
+
+Ce test vérifie si les deux règles peuvent représenter cet exemple. Après avoir adopté de nouveaux noms, retournez avec la copie 1.0 conservée et son paquet de ressources correspondant. Une mise à niveau à 1.2 nécessite également un audit des champs hérités et de la syntaxe des messages. [1.2 liste de contrôle pour les migrations](/fr/blog/release-1-2/).

@@ -1,0 +1,17 @@
+---
+import Icon from "../Icon.astro";
+import LensGlass from "../../lib/lens-glass/LensGlass.astro";
+import { insideGlass } from "../../lib/lens-glass/context";
+interface Props { name: string; value: string; checked?: boolean; lang?: string }
+const { name, value, checked, lang } = Astro.props;
+const token = name === "status" ? "c-final" : value.startsWith('"') ? "c-str" : "c-lit";
+const inset = insideGlass.getStore();
+const Surface = inset ? Fragment : LensGlass;
+const surface = inset ? {} : { radius: "compact", inline: true, control: true } as const;
+---
+<Surface {...surface}>
+  <span class="chip" data-surface={inset ? "inset" : undefined}>
+    {checked && <Icon name="check" />}<span class="c-key">{name}</span><span class="c-op">:</span>
+    <span class={token} {lang}>{value}</span>
+  </span>
+</Surface>

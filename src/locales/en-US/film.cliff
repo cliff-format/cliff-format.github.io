@@ -1,0 +1,156 @@
+CLIFF 1.2
+namespace: cliff
+clan: film
+source-language: zh-CN
+target-language: en-US
+format: mf2
+title: "Product film"
+
+[controls]
+type: label
+
+<film-watch>
+source: "观看短片"
+target: "Watch film"
+status: translated
+
+<film-skip>
+source: "跳过"
+target: "Skip"
+status: translated
+
+<film-pause>
+source: "暂停"
+target: "Pause"
+status: translated
+
+<film-resume>
+source: "继续播放"
+target: "Resume"
+status: translated
+
+<film-sound-on>
+source: "开启声音"
+target: "Sound on"
+status: translated
+
+<film-sound-off>
+source: "静音"
+target: "Mute"
+status: translated
+
+[captions]
+type: label
+
+<film-in-player>
+source: "音乐播放器"
+target: "Music player"
+status: translated
+
+<film-in-game>
+source: "游戏菜单"
+target: "Game menu"
+status: translated
+
+<film-diff>
+source: "逐行写，逐行审。"
+target: "Review changes line by line."
+status: translated
+
+<film-changed>
+source: "只改了审校状态，译文保持不变。"
+target: "Only the review status changed."
+status: translated
+
+<film-measure>
+source: "输入 Token 对比"
+target: "Input tokens"
+status: translated
+
+<film-fewer>
+source: "CLIFF 的输入 Token 比 PO 少"
+target: "fewer input tokens than PO"
+status: translated
+
+<film-sample>
+source: "含上下文 · 16 份文件 · 392 个条目"
+target: "With context · 16 files · 392 entries"
+status: translated
+
+<film-check>
+source: "交付前，先校验。"
+target: "Validate before shipping."
+status: translated
+
+<film-syntax>
+source: "MF1 缺少右花括号"
+target: "Missing closing brace in MF1"
+status: translated
+
+<film-valid>
+source: "校验通过"
+target: "Validation passed"
+status: translated
+
+<film-sdk>
+source: "一份文件，三套 SDK。"
+target: "One file. Three SDKs."
+status: translated
+
+<film-branch>
+source: "一条消息，多种结果。"
+target: "One message, multiple outcomes."
+status: translated
+
+<film-branch-detail>
+source: "MF2 按邮件数量选择分支。"
+target: "MF2 selects a branch by message count."
+status: translated
+
+<film-inherit>
+source: "写一次，一组共用。"
+target: "Write once for the whole group."
+status: translated
+
+<film-inherit-detail>
+source: "条目继承类型和宽度，上下文逐层合并。"
+target: "Entries inherit the type and width. Nested groups add context."
+status: translated
+
+<film-width>
+source: "按显示宽度，检查译文。"
+target: "Check how the translation fits."
+status: translated
+
+<film-width-detail>
+source: "这里每个汉字占两格。"
+target: "Each Chinese character here takes two cells."
+status: translated
+
+<film-over>
+source: "超出宽度"
+target: "Too wide"
+status: translated
+
+<film-fit>
+source: "宽度合适"
+target: "Fits"
+status: translated
+
+<film-stages>
+source: "从提取，到定稿。"
+target: "From extraction to release."
+status: translated
+
+<film-stages-detail>
+source: "译文和状态会变，条目 ID 保持不变。"
+target: "The text and status change. The entry ID stays the same."
+status: translated
+
+[accessibility]
+type: label
+
+<film-summary>
+source: "Play 在播放器里译为“播放”，在游戏菜单里译为“游玩”。用 Git 逐行审查改动。对比 392 个含上下文的条目，CLIFF 比 PO 少用 22.9% 的输入 Token。校验 MF1 括号，用 MF2 按邮件数量选择提示语。工具栏的条目继承分组规则，交付前按显示格数检查译文。从提取到定稿，条目 ID 保持不变。JavaScript、Python 和 .NET 都能读取同一份文件。"
+target: "Play means 播放 in a music player and 游玩 in a game menu. Review changes line by line in Git. Across 392 entries with context, CLIFF used 22.9% fewer input tokens than PO. Catch a missing brace in MF1 and select a message by email count in MF2. Toolbar entries inherit group settings. Check the rendered width before delivery and track the same ID from extraction to release. JavaScript, Python and .NET read the same file."
+status: translated

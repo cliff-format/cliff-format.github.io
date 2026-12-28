@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.MSBuild"
+description: "Интегрируйте CLIFF в сборку и создавайте файлы RESX по имени ресурса и локали."
+section: dotnet
+order: 36
+updatedAt: 2026-12-28
+---
+
+## Когда выполняется задача
+
+Если в проекте есть элементы `CliffResource`, цель сборки вызывает [`GenerateCliffResx`](/ru/docs/dotnet/api/cliffformat-msbuild/GenerateCliffResx/) перед `AssignTargetPaths`. Используйте отдельную выходную папку и убедитесь, что в ней только сгенерированные файлы, прежде чем включать удаление устаревших файлов.
+
+См. [Сборка и генерация кода](/ru/docs/dotnet/build/) для настройки проекта и полных примеров.

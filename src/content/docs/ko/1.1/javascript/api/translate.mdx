@@ -1,0 +1,22 @@
+---
+title: "@cliff-format/translate"
+description: "번역 클라이언트, 일괄 처리 프로세스 메시지 및 반환 변경 및 진단 검사."
+section: javascript
+order: 35
+updatedAt: 2026-12-28
+---
+
+## 고객 및 일괄 옵션
+
+`createDeepSeekClient`은 `complete(messages, options)`을 제공합니다. `createDeepSeekTranslator`은 `translate`과 `translateDocument`을 추가하고 `Promise<TranslationResult>`을 반환합니다. `buildTranslationMessages`과 미리보기 메시지 또는 기존 클라이언트를 `translateWithClient`로 전달합니다.
+
+| 옵션 | 기본 사항 |
+| --- | --- |
+| `baseUrl`, `endpointPath` | `https://api.deepseek.com`, `/chat/completions` |
+| `model`, `thinking` | `deepseek-flash`, `"off"` |
+| `temperature`, `topP`, `maxTokens` | 1.3, 1, 8192 |
+| `timeoutMs`, `maxRetries`, `retryDelayMs` | 180000, 2, 1000 |
+| `overwrite`, `status` | `"initial"`, `"translated"` |
+| `batchSize`, `maxRepairAttempts` | 100, 1 |
+
+서버 클라이언트에 `apiKey` 또는 허가 헤더를 전달하십시오. `overwrite: "none"`는 항목이 없습니다. `instructions`, `glossary`, `targetLanguage`, `signal` 및 `onProgress`을 필요에 따라 공급하십시오. `cliff`을 저장하기 전에 `untranslated`, `structuralChanges`, `issues` 및 `corrections`를 확인하십시오. 구성 및 HTTP 실패는 `DeepSeekConfigError` 및 `DeepSeekHttpError`를 제기합니다. 잘못된 응답은 `TranslationParseError` 또는 `TranslationValidationError`를 제기합니다.

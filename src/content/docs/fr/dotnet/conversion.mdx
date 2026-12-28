@@ -1,0 +1,86 @@
+---
+title: "RESX et convertisseurs"
+description: "Exporter le RESX neutre et localisé à partir de CLIFF 1.2, importer des fichiers tiers et vérifier ce qui survit à la conversion."
+section: dotnet
+order: 24
+updatedAt: 2026-12-28
+---
+
+Utilisation `zh-CN/settings.cliff` de la [démarrage rapide](/fr/docs/getting-started/). Installer le [Outil .NET](/fr/docs/dotnet/) pour les exemples de shell et le paquet de convertisseurs pour C#.
+
+```bash
+dotnet add package CliffFormat.Converters --version 1.3.0
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## Exportation et réimportation RESX
+
+Attendre `Resources/settings.resx` et `Resources/settings.zh-CN.resx`. Le fichier neutre contient des sources. Le fichier spécifique à la culture inclut des entrées traduites. La correspondance des langues source et cible ne produit que le fichier neutre.
+
+```csharp
+using System;
+using CliffFormat;
+using CliffFormat.Converters;
+
+var doc = Cliff.Load("zh-CN/settings.cliff");
+ResxExporter.ExportToDirectory(doc, "Resources", new ResxExportOptions
+{
+    BaseName = "Settings",
+    IncludeComments = true,
+    Role = ResxExportRole.Both,
+});
+var result = ResxImporter.ImportFiles(
+    "Resources/Settings.resx", "Resources/Settings.zh-CN.resx",
+    new ResxImportOptions {
+        Namespace = "demo", Clan = "settings",
+        SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+    });
+foreach (var issue in result.Diagnostics)
+    Console.WriteLine(issue);
+```
+
+Utilisation `ResxImporter.Import` pour XML chaînes. Dans un lot, utiliser `Role = ResxExportRole.Neutral` une fois et `Target` pour chaque culture. `BaseName` à la base de ressources de l'application. `ResourceManager` retour à un texte neutre. ICU modèles ont encore besoin [formatage d'exécution](/fr/docs/dotnet/runtime/).
+
+## Convertir PO, JSON et autres formats
+
+```bash
+cliff-format export zh-CN/settings.cliff --format po --output settings.po
+cliff-format import settings.po --format po --namespace demo --clan settings --target-language zh-CN --output imported.cliff
+cliff-format validate imported.cliff
+```
+
+```csharp
+using System.IO;
+using CliffFormat;
+using CliffFormat.Converters;
+
+IResourceConverter po = new PoResourceConverter();
+var imported = po.Read(File.ReadAllText("settings.po"), new ResourceReadOptions
+{
+    Namespace = "demo", Clan = "settings",
+    SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+});
+if (!imported.Diagnostics.HasErrors() && !Cliff.Validate(imported.Document).HasErrors())
+    File.WriteAllText("settings.json", new JsonResourceConverter().Write(imported.Document));
+```
+
+`Read` supprime l'espace de noms correspondant et préfixe le clan et divise le reste en chemin de groupe et ID d'entrée. `Diagnostics` pour les touches rebaptisées et les collisions. `ValueIsTarget = false` d'importer des ressources de source.
+
+| `--format` | Comportement de conversion |
+| --- | --- |
+| `json`, `yaml` | Paires plates ou objets d'entrée avec métadonnées. |
+| `csv` | Colonnes pour clé, source, cible, état, type et contexte. |
+| `po` | `msgctxt` porte la clé. Les drapeaux flous ne conservent que certains statuts. Les enregistrements pluriels sont déclarés comme non soutenus. |
+| `xliff` | Lire 1.2 et 2.x et écrit 2.0. Les ID d'unité portent des chemins. Hiérarchies de groupe arbitraires sont perdues. |
+| `fluent`, `android`, `ios` | Exportations de valeur unique utilisent le texte source si la cible est manquante. Fluent et Android comptent sur les commentaires pour conserver les clés originales. |
+
+`--no-comments` Les formats d'échange peuvent manquer de créneaux pour 1.2 des opérations claires ou des formats de messages. CLIFF fichier et comparer les champs par ID canonique après importation.
+
+## Vérifier les ressources exportées dans la demande
+
+1. Vérifiez `demo.settings.video.resolution` dans le fichier neutre pour `Resolution` et la même clé dans le fichier chinois pour “分辨率”. Pour les touches courtes, appliquez la même cartographie aux deux.
+2. Construisez l'application. Vérifiez le nom de la base de ressources et la culture cible. Si seulement du texte neutre apparaît, vérifiez le nom de l'assemblage et de la culture satellite, puis vérifiez si l'exportateur a omis les cibles manquantes.
+3. Réimporter une ressource et inspecter `Diagnostics` pour les champs perdus, renommer et collisions. Correspondez au fichier de travail par la touche complète et conservez les états et métadonnées que le transport ne pouvait pas transporter.
+4. Pour les messages dynamiques, inspectez le motif récupéré par `ResourceManager` avant d'invoquer le contenu. Vérifiez les arguments, les règles d'évasion et les règles locales.
+
+Conservez les paramètres du convertisseur, la version d'entrée, les chemins et les diagnostics avec la version. Changer la stratégie clé modifie également les identifiants que l'application doit demander. Voir [les options d'écriture de la ressource](/fr/docs/dotnet/api/cliffformat-converters/ResourceWriteOptions/).

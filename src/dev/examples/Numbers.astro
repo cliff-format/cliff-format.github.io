@@ -1,0 +1,10 @@
+---
+import NumberField from "@/components/ui/NumberField.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="ui-fields">
+  <NumberField label={tr("quantity")} min="0" max="100" value="24" />
+  <NumberField label={tr("precision")} min="0" max="8" value="2" stepper />
+</div>

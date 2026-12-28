@@ -1,0 +1,115 @@
+---
+title: "المتصفحات وVite وReact"
+description: ":: توفير CLIFF 1.1 من الموارد، وتغيير اللغات، وترجمة الرسائل، وتتبع الترجمات المفقودة."
+section: javascript
+order: 21
+updatedAt: 2026-12-28
+---
+
+ضعوا الطرود في مشروع Vite [ابدأوا](/ar/docs/1.1/getting-started/) ملف `src/locales/zh-CN/settings.cliff`"الزمن الكامل تحت الدعم MF1 و MF2" بالنسبة لذوي الأماكن البسيطين يمكنك استيرادهم من `@cliff-format/i18n/lite`.
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/i18n@0.2.1
+pnpm add -D @cliff-format/vite@0.2.1
+```
+
+## استيراد ملف واحد أو كتالوج كامل
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+:: البدء في إصدار الإعلانات Vite - يعاد `.cliff` من الواردات إلى النص الخام عن طريق التقصير ويعرض `filePath` و `namespace` و `clan` و `locale` و `entryIds`، ويستخدم النموذج الافتراضي لتحميل دليل.
+
+```ts title="src/i18n.ts"
+import { createI18n } from "@cliff-format/i18n";
+import { resources, files, type CliffCanonicalId } from "virtual:cliff";
+
+export const i18n = createI18n<CliffCanonicalId>({
+  locale: "zh-CN",
+  fallbackLocale: "en-US",
+  resources,
+  onDiagnostic: issue => console.warn(issue.code, issue.entryId),
+});
+export const video = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(video);
+console.log(files[0].entryIds, t("resolution").render());
+```
+
+"القائمة الكونية للتعرف على الهوية والطبعات “分辨率”" "يحتوي على `t` من `scope`" "المكالمة `t("resolution")`" تعطيك بناة، تمرّ `t("resolution", {})` للحصول على سلسلة على الفور، استخدم `demo.settings.video.resolution` إذا كانت الهوية القصيرة غامضة"
+
+## رسالة مميّزة
+
+تذييل هذا القيد إلى `[video]`. CLIFF 1.1 يكتشف كل جانب بشكل مستقل `format` الحقل.
+
+```cliff
+<file-count>
+source: "{count, plural, one {# file} other {# files}}"
+target: "{count, plural, other {# 个文件}}"
+status: translated
+```
+
+```ts
+console.log(t("file-count", { count: 2 })); // 2 个文件
+const parts = t("file-count").renderToParts({ count: 2 });
+const off = i18n.subscribe(() => console.log(i18n.getLocale()));
+i18n.setLocale("en-US");
+off();
+```
+
+اتصل بـ `t` مرة أخرى بعد تغيير الموقع المحلي، وتعود الترجمات المفقودة إلى المحليات المهيأة، وفي نهاية المطاف إلى المصدر، واستخدام `renderToParts` في التعامل مع الأدبيات والتعبيرات والعلامات بشكل منفصل.
+
+## React
+
+وفي مشروع React، يزيد مقدم الخدمات على العناصر التي تترجم النص. `useTranslation` مشترك في التغييرات اللغوية، ويستخدم `useI18n()` على سبيل المثال وحده.
+
+```tsx title="src/App.tsx"
+import { I18nProvider, useTranslation } from "@cliff-format/i18n/react";
+import { i18n, video } from "./i18n";
+
+function Resolution() {
+  const { t, i18n } = useTranslation(video);
+  return <button onClick={() => i18n.setLocale("zh-CN")}>
+    {t("resolution").render()}
+  </button>;
+}
+
+export default function App() {
+  return <I18nProvider i18n={i18n}><Resolution /></I18nProvider>;
+}
+```
+
+## تحقق من ملف في المصفوف
+
+استخدم UTF-8 بوصة من ملتقط ملف أو عامل وحدة، تقرير تشخيصي قبل استخدام النموذج.
+
+```ts
+import { hasErrors, parse, validate } from "@cliff-format/core";
+
+export async function readCatalog(file: File) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const issues = validate(bytes, { path: file.name });
+  if (hasErrors(issues)) return { issues };
+  return { issues, document: parse(bytes, { path: file.name }) };
+}
+```
+
+للطيور بدون `Intl.Segmenter`تحقق من روايات (إيموجي) في النواة الفعلية، إذا فشل البناء، اصلح المورد في الطريق المبلّغ عنه وتحقق من ذلك [خيارات البلوغ والتشخيصات الجارية](/ar/docs/1.1/javascript/api/).
+
+## هبوط في الديون، والمفاتيح المفقودة، والمستجدات
+
+حافظ على حالة واحدة مشتركة في عام `src/i18n.ts`، حيث تم تجميع العينة الصينية فقط، وأعاد تحديد الموقع المحلي إلى `zh-CN` والتحقق من العمليات التالية.
+
+| الإجراء | الملاحظة المتوقعة | التفتيش على الفشل |
+| --- | --- | --- |
+| انظر `resolution` تحت `video` | “分辨率” | اللغة وعائلة الموارد والمعرّف في `files` |
+| تصاريح رقم `demo.settings.video.resolution` | نفس الرقم القياسي للاسم القصير | النطاق وحيز الاسم والمجموعة |
+| تحويل إلى `en-US` | فحص السجل المُحَلَّم وتراجع المصدر | موارد إنكليزية موزعة ونظام تداعيات |
+| إديت `target` ووفر | النص المستكمل بعد إصداره مرة أخرى | الأدلة والمثالية والاشتراكات المراقَبة |
+
+خلال عملية التزييف، `missing: "throw"` أو تسجيل المفتاح، المحلي والشفرة في `onDiagnostic`التصرف في الاشتراك اليدوي عند الإلغاء - فيما يتعلق بالخدمة التي تقدم، عزل اللغة حسب الطلب، نداء واحد `setLocale` لا يمكن أن يغير رد آخر. [الخيارات المتاحة](/ar/docs/1.1/javascript/api/i18n/I18nOptions/).

@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+import Icon from "../Icon.astro";
+
+type Props = { brand?: boolean; arrow?: boolean; class?: string } & (
+  | (Omit<HTMLAttributes<"a">, "type"> & { href: string })
+  | (HTMLAttributes<"button"> & { href?: never })
+);
+const { brand, arrow = brand, class: className, ...props } = Astro.props;
+---
+<Button {...props} size="lg" tone={brand ? "brand" : "neutral"} surfaceClass={className}>
+  <slot />{arrow && <Icon name="arrowRight" />}
+</Button>

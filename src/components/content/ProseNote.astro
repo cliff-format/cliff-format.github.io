@@ -1,0 +1,17 @@
+---
+import LensGlass from "../../lib/lens-glass/LensGlass.astro";
+
+const { as: Element = "blockquote", ...attrs } = Astro.props;
+const content = await Astro.slots.render("default");
+// If a note contains another pane, keep only the inner surface.
+const hasPane = content.includes("data-glass-root=");
+---
+<Element {...attrs}>
+  {hasPane ? (
+    <div class="prose-note-body" set:html={content} />
+  ) : (
+    <LensGlass class="prose-pane prose-note">
+      <div class="prose-note-body" set:html={content} />
+    </LensGlass>
+  )}
+</Element>

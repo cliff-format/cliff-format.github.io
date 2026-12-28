@@ -1,0 +1,84 @@
+---
+title: "Glossare und Terminologie"
+description: "Notieren Sie eine Terminologieentscheidung in einem wiederverwendbaren CLIFF-Dokument."
+section: format
+order: 14
+updatedAt: 2026-12-28
+---
+
+## Schreiben Sie ein Glossar
+
+Setzen Sie `variant: glossary` in der Kopfzeile. Jeder Eintrag stellt einen Begriff dar. Verwenden Sie einen Wort- oder Phrasentyp und erklären Sie, warum der Rezensent dieses Rendering gewählt hat.
+
+```cliff
+CLIFF 1.1
+namespace: studio
+clan: terms
+source-language: en-US
+target-language: zh-CN
+variant: glossary
+title: "Studio terminology"
+standard: "Prefer the canonical rendering below in every clan."
+
+[editor]
+type: noun-phrase
+
+<Timeline>
+source: "timeline"
+target: "时间线"
+type: noun
+status: final
+context: "The main editing timeline; always 时间线, never 时间轴。"
+```
+
+## Referenzieren Sie es von einem anderen Clan
+
+Fügen Sie einen relativen Pfad zur Liste `dependency` hinzu.
+
+```cliff
+CLIFF 1.1
+namespace: studio
+clan: editor
+source-language: en-US
+target-language: zh-CN
+dependency: ["../terms/terms.zh-CN.cliff"]
+
+[workspace]
+type: label
+
+<timelineLabel>
+source: "Timeline"
+target: "时间线"
+status: reviewed
+```
+
+Das Verbrauchswerkzeug entscheidet, wie die Referenz zu lösen ist. Behalten Sie Referenzen innerhalb des beabsichtigten Projekts.
+
+## Terminologie der Überprüfung
+
+Wenn eine Übersetzung eine wiederkehrende Frage löst, dann führe sie zum Glossar. Behalte die ursprüngliche Schreibweise in `source`, das genehmigte Formular in `target` und Ausnahmen in `context`. Benutze stabile Eintrags-IDs, damit ein späterer Umname des angezeigten Textes die Übersetzungsgeschichte bewahrt.
+
+Beginnen Sie mit der ersten Entscheidung, die ein anderer Übersetzer benötigt. Verwenden Sie den ausgewählten Begriff in der Arbeitsdatei und notieren Sie ihn in einem Glossar neben dem Grund. Wenn keine wiederkehrende Entscheidung getroffen wurde, können Sie ohne Glossar versenden. Fragen Sie einen Rezensenten, bevor Sie einen Begriff `reviewed` oder `final` ändern.
+
+Lösen Sie jede Abhängigkeit in Bezug auf die verweisende Datei. Der Anrufer liefert die referenzierten Dokumente an den Übersetzungsworkflow. Das Lesen der Hauptdatei allein lädt nicht deren Inhalt.
+
+## Nennen Sie ein Glossar
+
+Für Begriffe, die spezifisch für `settings` sind, zeigt ein Clan namens `settings-terms` die Verbindung an. Verwenden Sie `terms` für geteiltes Vokabular. Diese Namen sind Stilkonventionen. Der Leser erkennt ein Glossar an seinem `variant`-Feld.
+
+## Zusammenführung von Bedingungen aus zwei Teams
+
+Angenommen, das Redaktionsteam genehmigte “时间线” für `Timeline` und das Untertitelteam schlägt “时间轴” vor: Vergleichen Sie zuerst Sprachpaar, Clan, kanonische ID, Quelle und beabsichtigte Verwendung.
+
+| Vorhandene Aufzeichnungen | Vorgeschlagene Maßnahmen |
+| --- | --- |
+| Keine übereinstimmende Laufzeit | Bestätigen Sie die tatsächliche Verwendung im Text. Fügen Sie den Begriff hinzu und erklären Sie, warum |
+| Gleiche Bedeutung und Rendering | Behalten Sie den Überprüfungszustand und überprüfen Sie zusätzliche Referenzen |
+| Vorschlag kollidiert mit einer Begriffsbestimmung von `reviewed` oder `final` | Bewahren Sie den geschützten Datensatz auf und melden Sie den Konflikt zur Entscheidung |
+| Zwei Sinne des gleichen Wortes | Geben Sie ihnen unterscheidbare Schlüssel und Kontexte, mit einem Umfang für jeden |
+
+Nach der Genehmigung von “时间线” prüfen Sie alle betroffenen Einträge, einschließlich mehrerer Zweige und Tooltips, und notieren Sie die in der Übersetzung verwendete Wiedergabe.
+
+## Packen Sie das Handoff
+
+Lösen Sie die relativen Pfade aus dem Referenzdokument auf und verpacken Sie die Abhängigkeiten, verfolgen Sie die besuchten Pfade, melden Sie die Kette und stoppen Sie das wiederholte Laden. Senden Sie relevante Begriffe mit jeder Charge, während Sie das vollständige Quellenglossar führen. Geben Sie nur die Hauptdatei, wenn es keine wiederverwendbaren Entscheidungen gibt.

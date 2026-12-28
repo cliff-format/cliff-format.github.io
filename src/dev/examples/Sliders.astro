@@ -1,0 +1,9 @@
+---
+import Slider from "@/components/ui/Slider.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+---
+<div class="ui-fields">
+  <Slider min="0" max="100" value="60">{t(locale, "ui-volume")}</Slider>
+  <Slider min="0" max="100" value="30" disabled>{t(locale, "ui-disabled")}</Slider>
+</div>

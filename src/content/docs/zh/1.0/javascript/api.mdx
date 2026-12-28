@@ -1,0 +1,27 @@
+---
+title: "JavaScript API 参考"
+description: "查询 @cliff-format 0.2.1 的函数、选项和类型。覆盖核心库、运行时、React、JSON、翻译与 Vite。"
+section: javascript
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+按包查找函数、类型和常量。第一次使用可从[读取文件](/docs/1.0/javascript/)开始。
+
+## API 索引
+
+<ApiOverview />
+
+## 根据任务选择返回值
+
+| 需求 | 入口与判断方式 |
+| --- | --- |
+| 编辑器逐行标错 | [`validate`](/docs/1.0/javascript/api/core/validate/) 返回诊断列表。用原始输入定位，保留建议类诊断 |
+| 读取已校验的最新内容 | [`parse`](/docs/1.0/javascript/api/core/parse/) 生成文档模型。编辑后再做模型校验 |
+| 显示导入修复记录 | [`parseTolerant`](/docs/1.0/javascript/api/core/parseTolerant/) 返回文档和修复清单。异常路径也要检查诊断 |
+| 渲染或检查当前语言 | [`createI18n`](/docs/1.0/javascript/api/i18n/createI18n/) 创建实例。用作用域限定局部键，查询时明确语言 |
+| 在工具之间交换结构 | [`toCliJson`](/docs/1.0/javascript/api/json/toCliJson/) 输出结构化对象。扁平导出只适合使用方约定的键值视图 |
+
+`@cliff-format/i18n/lite` 复用主入口的运行时接口，`createI18n` 默认使用轻量格式化器。需要 `createFullIcu` 时从主入口导入。React 绑定在 `@cliff-format/i18n/react`。将 `parse` 输入上限和 `maxDiagnostics` 分开配置，后者只管理运行时保留的诊断数量。

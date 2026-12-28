@@ -1,0 +1,95 @@
+---
+title: ".NET e NuGet"
+description: "Use CliffFormat 1.3.0 com C#, RESX e MSBuild."
+section: dotnet
+order: 22
+updatedAt: 2026-12-28
+---
+
+[Navegue no .NET 1.3.0 API](/pt/docs/dotnet/api/) · [Tempo de execução e catálogos](/pt/docs/dotnet/runtime/) · [RESX e conversores](/pt/docs/dotnet/conversion/) · [Compila e gera código](/pt/docs/dotnet/build/)
+
+## Instalar o pacote principal
+
+Execute isso no diretório do projeto. O pacote NuGet 1.3.0 suporta os formatos de arquivo CLIFF 1.0, 1.1 e 1.2. A biblioteca principal tem como alvos .NET Standard 2.0 e .NET 10.
+
+```bash
+dotnet add package CliffFormat --version 1.3.0
+```
+
+## Ler, validar e serializar
+
+Salvar o [ficheiro de arranque rápido](/pt/docs/getting-started/) em `zh-CN/settings.cliff` em relação à pasta de trabalho. Use este código no projeto do console `Program.cs`.
+
+```csharp
+using System;
+using CliffFormat;
+
+var document = Cliff.Load("zh-CN/settings.cliff");
+var diagnostics = Cliff.Validate(document, new CliffValidateOptions
+{
+    CheckWidth = true,
+    CheckLayout = true,
+    CheckStyle = true,
+});
+foreach (var issue in diagnostics)
+    Console.WriteLine(issue);
+
+if (diagnostics.HasErrors()) return 1;
+Console.WriteLine(document.Header.Clan);
+Console.WriteLine(Cliff.Serialize(document));
+return 0;
+```
+
+`Cliff.Load` lê UTF-8 e grava o caminho. Use `Cliff.Parse(text)` para strings de memória. Erros de sintaxe podem ser lançados durante a análise. Após a análise, use `HasErrors()` para distinguir erros de conselhos de estilo. `Cliff.ValidateProject(documents)` verifica se há colisões de ID entre arquivos.
+
+## Escolha uma integração
+
+| Embalagem NuGet | Objecto |
+| --- | --- |
+| `CliffFormat.I18n` | Recuo de localização e ICU mensagens |
+| `CliffFormat.Converters` | Conversão de RESX, JSON, PO e XLIFF |
+| `CliffFormat.MSBuild` | Gerar o RESX neutro e localizado na hora de compilação |
+| `CliffFormat.I18n.Generators` | Acessores de recursos fortemente digitados |
+
+## Exportar RESX
+
+A ferramenta de linha de comando requer .NET 10. Instale-o uma vez, depois valide e exporte.
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.3.0
+cliff-format validate zh-CN/settings.cliff
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## Verificar uma pasta durante a compilação
+
+Em um projeto de console separado, substitua `Program.cs` com este exemplo e copiar o [arquivo de exemplo](/pt/docs/getting-started/) na pasta do projecto. Executar `dotnet run`. Verifique cada documento e, em seguida, verifique se há IDs conflitantes entre arquivos no mesmo idioma de destino.
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+Só com a amostra, a última linha deverá ser `1` e o código de saída 0. A entrada vazia devolve 1 para que um directório vazio não possa passar despercebido. Os erros de codificação, estruturais e de ficheiros podem interromper o carregamento. Para recolher erros por ficheiro, enumere os caminhos e chame o `Cliff.Load` individualmente. Mantenha as falhas no relatório e verifique os documentos carregados com sucesso.
+
+Para traduções paralelas, passe diferentes locais no mesmo espaço de nomes e clã para `Cliff.ValidateTranslationSet`. Verifique as chaves em falta, a deriva de origem e os espaços de placeholders. É esperado um ID compartilhado entre os idiomas. Veja [sobrecargas de validação](/pt/docs/dotnet/api/cliffformat/Cliff/).

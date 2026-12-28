@@ -1,0 +1,84 @@
+---
+title: "Installation et outils"
+description: "Choisissez un SDK et organisez vos ressources linguistiques."
+section: start
+order: 2
+updatedAt: 2026-12-28
+---
+
+## Choisir une implémentation
+
+| SDK | Installer | Meilleur pour |
+| --- | --- | --- |
+|[JavaScript](/fr/docs/1.1/javascript/)| `pnpm add @cliff-format/core@0.2.1` | Apps, Vite et validation |
+|[Python](/fr/docs/1.1/python/)| `python -m pip install cliff-python==0.2.1` | Construire des scripts et des convertisseurs |
+|[.NET](/fr/docs/1.1/dotnet/)| `dotnet add package CliffFormat --version 1.2.0` | C#, RESX et MSBuild |
+
+## JavaScript colis
+
+Choisissez votre gestionnaire de paquets et exécutez la commande dans le répertoire du projet.
+
+```bash group="Package manager" tab="pnpm"
+pnpm add @cliff-format/core@0.2.1
+```
+
+```bash group="Package manager" tab="npm"
+npm install @cliff-format/core@0.2.1
+```
+
+```bash group="Package manager" tab="Yarn"
+yarn add @cliff-format/core@0.2.1
+```
+
+Core fournit l'analyseur, validateur et sérializer. Ajouter `@cliff-format/i18n` pour les messages d'exécution et ICU, `@cliff-format/json` pour la conversion JSON, ou `@cliff-format/translate` pour la traduction côté serveur. Les outils de construction nécessitent Node.js 22 ou plus tard.
+
+## Plan du projet
+
+```filetree title="Language resources"
+locales/
+  zh-CN/  # Simplified Chinese
+    settings.cliff
+    terms.cliff
+  en-US/  # US English
+    settings.cliff
+    terms.cliff
+```
+
+Utilisez un dossier par langue cible et un fichier par clan. Les petits projets peuvent utiliser `settings.zh-CN.cliff`. Les deux mises en page nécessitent des déclarations de langage explicites dans le fichier.
+
+## Importer des ressources avec Vite
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+Le plugin collecte des documents dans `virtual:cliff` et génère des types pour les ID d'entrée. Ce site utilise ces ressources pour ses contrôles. [spécification](/fr/docs/1.1/specification/) pour les exigences relatives aux dossiers.
+
+## Parcourir par langue
+
+| Tutoriel | Guides d'intégration | API référence |
+| --- | --- | --- |
+|[JavaScript](/fr/docs/1.1/javascript/)|[Navigateurs, Vite et React](/fr/docs/1.1/javascript/web/) · [JSON et traduction par lots](/fr/docs/1.1/javascript/tools/)|[JavaScript 0.2.1](/fr/docs/1.1/javascript/api/)|
+|[Python](/fr/docs/1.1/python/)|[Convertisseurs et CLI](/fr/docs/1.1/python/conversion/)|[Python 0.2.1](/fr/docs/1.1/python/api/)|
+|[.NET](/fr/docs/1.1/dotnet/)|[Durée et catalogues](/fr/docs/1.1/dotnet/runtime/) · [RESX et convertisseurs](/fr/docs/1.1/dotnet/conversion/) · [Construits et génération de code](/fr/docs/1.1/dotnet/build/)|[.NET 1.2.0](/fr/docs/1.1/dotnet/api/)|
+
+## Vérifier le même fichier à travers les outils
+
+Enregistrer la [démarrage rapide](/fr/docs/1.1/getting-started/) fichier à `zh-CN/settings.cliff`. Lire dans le terminal avec votre SDK, puis charger le même fichier à travers l'application ou le plugin de construction. `demo.settings.video.resolution` à “分辨率”.
+
+| Symptôme | Premiers contrôles |
+| --- | --- |
+| Fichier manquant dans le terminal | Vérifiez le répertoire de travail, le cas et l'extension `.cliff`. |
+| Vite ne peut pas trouver `virtual:cliff` | Confirmer la configuration active comprend `cliff()`, redémarrer Vite et vérifier quelle racine `dirs` utilise |
+| L'éditeur n'offre aucune clé | Exécutez le serveur dev ou construisez une fois. Assurez-vous que le `.d.ts` généré appartient au projet TypeScript |
+| Inattendu `cliff-format` arguments | Python et .NET fournissent tous deux cette commande. Vérifiez `cliff-format --help` et l'environnement actif |
+| Déclaration non étayée | Vérifiez les versions du paquet et du fichier séparément. Mettez le lecteur à niveau d'abord et conservez la déclaration originale |
+
+## Faire des constructions reproductibles
+
+Enregistrez les versions de dépendance et les fichiers verrouillés dans le contrôle de la version. Groupez les entrées par locale. Validez les originaux avant de générer des ressources et placez les fichiers générés en dehors de l'arborescence des entrées.

@@ -1,0 +1,84 @@
+---
+title: "Glossaries and terminology"
+description: "Record a terminology decision in a reusable CLIFF document."
+section: format
+order: 14
+updatedAt: 2026-12-28
+---
+
+## Write a glossary
+
+Set `variant: glossary` in the header. Each entry represents a term. Use a word or phrase type and explain why the reviewer chose this rendering.
+
+```cliff
+CLIFF 1.2
+namespace: studio
+clan: terms
+source-language: en-US
+target-language: zh-CN
+variant: glossary
+title: "Studio terminology"
+standard: "Prefer the canonical rendering below in every clan."
+
+[editor]
+type: noun-phrase
+
+<Timeline>
+source: "timeline"
+target: "时间线"
+type: noun
+status: final
+context: "The main editing timeline; always 时间线, never 时间轴。"
+```
+
+## Reference it from another clan
+
+Add a relative path to the `dependency` list.
+
+```cliff
+CLIFF 1.2
+namespace: studio
+clan: editor
+source-language: en-US
+target-language: zh-CN
+dependency: ["../terms/terms.zh-CN.cliff"]
+
+[workspace]
+type: label
+
+<timelineLabel>
+source: "Timeline"
+target: "时间线"
+status: reviewed
+```
+
+The consuming tool decides how to resolve the reference. Keep references inside the intended project.
+
+## Review terminology
+
+When a translation settles a recurring question, promote it to the glossary. Keep the original spelling in `source`, the approved form in `target` and exceptions in `context`. Use stable entry IDs so a later rename of the displayed text preserves the translation history.
+
+Start with the first decision that another translator will need. Use the selected term in the working file and record it in a glossary alongside the reason. If no recurring decision has emerged, you can ship without a glossary. Ask a reviewer before changing a `reviewed` or `final` term.
+
+Resolve each dependency relative to the referring file. The caller supplies the referenced documents to the translation workflow. Reading the main file alone does not load their contents.
+
+## Name a glossary
+
+For terms specific to `settings`, a clan named `settings-terms` shows the connection. Use `terms` for shared vocabulary. These names are style conventions. The reader recognizes a glossary by its `variant` field.
+
+## Merge terms from two teams
+
+Suppose the editing team approved “时间线” for `Timeline` and the subtitle team proposes “时间轴”. Compare language pair, clan, canonical ID, source and intended use first. The two teams might be describing different controls.
+
+| Existing record | Suggested action |
+| --- | --- |
+| No matching term | Confirm actual use in the text. Add the term and explain why |
+| Same meaning and rendering | Keep the review state and check additional references |
+| Proposal conflicts with a `reviewed` or `final` term | Preserve the protected record. Report the conflict for a decision |
+| Two senses of the same word | Give them distinguishable keys and contexts, with a scope for each |
+
+After approving “时间线”, check all affected entries, including plural branches and tooltips. Record the rendering used in the translation. A disagreement between the glossary and the product leaves the next translator with two incompatible instructions.
+
+## Package the handoff
+
+Resolve relative paths from the referring document and package its dependencies. Track visited paths. If a reference cycle appears, report its chain and stop repeated loading. Send relevant terms with each batch while keeping the complete source glossary. Deliver just the main file if there are no reusable decisions.

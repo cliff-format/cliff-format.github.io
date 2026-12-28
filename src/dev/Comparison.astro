@@ -1,0 +1,245 @@
+---
+import Action from "@/components/ui/Action.astro";
+import Choice from "@/components/ui/Choice.astro";
+import Slider from "@/components/ui/Slider.astro";
+import ToggleButton from "@/components/ui/ToggleButton.astro";
+import Icon from "@/components/Icon.astro";
+import Optics from "@/lib/lens-glass/Optics.astro";
+import { fields } from "@/lib/lens-glass/optics";
+import Glass from "./examples/Glass.astro";
+import { pageLocale, t } from "@/i18n";
+
+const locale = pageLocale(Astro.url);
+const label = (name: string) => t(locale, "ui-" + name);
+const previews = Object.fromEntries(fields.filter(f => f.normal).flatMap(f => [
+  [`--normal-${f.name}`, `url("${f.normal}")`],
+  [`--curvature-${f.name}`, `url("${f.curvature}")`],
+]));
+---
+<Optics raw />
+<div class="comparison">
+  <div class="compare-intro">
+    <p class="compare-original">{label("compare-note")}</p>
+    <p class="compare-normal">{label("normal-note")}</p>
+    <p class="compare-curvature">{label("curvature-note")}</p>
+    <div class="compare-maps">
+      <ToggleButton label={label("view-normals")}><Icon name="layers" />{label("view-normals")}</ToggleButton>
+      <ToggleButton label={label("view-curvature")}><Icon name="trend" />{label("view-curvature")}</ToggleButton>
+    </div>
+  </div>
+  <div class="compare-pair">
+    {["before", "after"].map((version, i) => (
+      <figure data-glass-before={i === 0 ? "" : undefined} data-glass-after={i === 1 ? "" : undefined}
+        style={i === 0 ? previews : undefined}>
+        <figcaption>
+          <code>{i === 0 ? "A" : "B"}</code>
+          <span class="compare-original">{label(version)}</span>
+          <span class="compare-aa">{label(i === 0 ? "aa-off" : "aa-on")}</span>
+          {i === 0 && <span class="compare-normal">{label("normals")}</span>}
+          {i === 0 && <span class="compare-curvature">{label("curvature")}</span>}
+        </figcaption>
+        <div class="compare-window">
+          <div class="compare-scene">
+            <div class="compare-clip" aria-hidden="true">
+              <div class="compare-art">
+                <svg viewBox="0 0 640 300" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id={`ribbon-${version}`} x1="0" y1="0" x2="1" y2="0.4">
+                      <stop stop-color="#67ff87" />
+                      <stop offset=".45" stop-color="#34ffd7" />
+                      <stop offset=".72" stop-color="#60b9ff" />
+                      <stop offset="1" stop-color="#ab8aff" />
+                    </linearGradient>
+                  </defs>
+                  <g fill="none" stroke={`url(#ribbon-${version})`}>
+                    {Array.from({ length: 24 }, (_, j) => (
+                      <path d={`M-20 ${76 + j * 9} C180 ${-140 + j * 15} 280 ${456 - j * 18} 460 ${148 - j * 6} S660 ${25 + j * 15} 700 125`}
+                        stroke-width={j % 5 === 0 ? 3 : 1.6} />
+                    ))}
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <Glass />
+            <Action brand arrow={false} data-search-open>
+              <Icon name="search" />{label("dialog")}
+            </Action>
+          </div>
+        </div>
+      </figure>
+    ))}
+  </div>
+  <div class="compare-controls">
+    <fieldset class="ui-fields">
+      <legend class="sr-only">{label("scene")}</legend>
+      {["wave", "grid", "plain"].map((name, i) => (
+        <Choice kind="radio" name="backdrop" value={name} checked={i === 0}>{label(name)}</Choice>
+      ))}
+    </fieldset>
+    <Choice kind="switch" name="zoom" aria-label={label("zoom")}>2×</Choice>
+    <Choice kind="switch" name="aa">{label("aa-only")}</Choice>
+    <Slider min="-90" max="90" value="0">{label("slide")}</Slider>
+  </div>
+  <p class="compare-fallback" role="status">{label("fallback")}</p>
+</div>
+<script>
+  const compare = document.querySelector<HTMLElement>(".comparison")!;
+  const first = compare.querySelector<HTMLElement>("[data-glass-before]")!;
+  const aa = compare.querySelector<HTMLInputElement>('input[name="aa"]')!;
+
+  function syncView() {
+    const raw = aa.checked && !aa.disabled;
+    first.toggleAttribute("data-glass-before", !raw);
+    first.toggleAttribute("data-glass-raw", raw);
+  }
+  aa.addEventListener("change", syncView);
+  const buttons = compare.querySelectorAll<HTMLButtonElement>(".compare-maps button");
+  for (const button of buttons) {
+    button.addEventListener("toggle-change", () => {
+      const active = button.ariaPressed === "true";
+      for (const other of buttons) if (other !== button) other.ariaPressed = "false";
+      first.toggleAttribute("data-glass-normal", active && button === buttons[0]);
+      first.toggleAttribute("data-glass-curvature", active && button === buttons[1]);
+      first.querySelector<HTMLElement>(".compare-scene")!.inert = active;
+      aa.disabled = active;
+      syncView();
+    });
+  }
+  const shift = compare.querySelector<HTMLInputElement>("input[type=range]")!;
+  const artwork = compare.querySelectorAll<HTMLElement>(".compare-art");
+  shift.addEventListener("input", () => {
+    for (const layer of artwork) layer.style.transform = `translateX(${shift.value}px)`;
+  });
+  for (const radio of compare.querySelectorAll<HTMLInputElement>('input[name="backdrop"]')) {
+    radio.addEventListener("change", () => { shift.disabled = radio.value === "plain"; });
+  }
+</script>
+<style is:global>
+  [data-glass-before] .lens-glass::before { backdrop-filter: none; }
+  [data-glass-raw] .lg-btn { --lg-lens: url(#cliff-raw-button); }
+  .compare-scene > .lens-glass:not(.lg-btn) {
+    --lg-profile: panel;
+    --lg-lens: url(#cliff-lens-panel) url(#cliff-aa-panel);
+  }
+  [data-glass-raw] .compare-scene > .lens-glass:not(.lg-btn) { --lg-lens: url(#cliff-raw-panel); }
+  /* Keep the two reference filters fixed while the test pattern moves. */
+  .compare-scene > .lens-glass {
+    --lg-motion: var(--lg-lens);
+    --lg-live: var(--lg-lens);
+  }
+  .compare-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--text-2);
+  }
+  .compare-maps { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  :is([data-glass-normal], [data-glass-curvature]) .lens-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: var(--normal-panel) center / 100% 100% no-repeat;
+  }
+  [data-glass-normal] .lg-btn::after { background-image: var(--normal-button); }
+  [data-glass-curvature] .lens-glass::after { background-image: var(--curvature-panel); }
+  [data-glass-curvature] .lg-btn::after { background-image: var(--curvature-button); }
+  .comparison:not(:has([data-glass-normal])) .compare-normal,
+  .comparison:not(:has([data-glass-curvature])) .compare-curvature,
+  .comparison:has([data-glass-normal], [data-glass-curvature]) .compare-intro .compare-original,
+  :is([data-glass-normal], [data-glass-curvature]) .compare-original,
+  .comparison:not(:has([data-glass-raw])) .compare-aa,
+  .comparison:has([data-glass-raw]) figcaption .compare-original { display: none; }
+  .comparison > p { color: var(--text-2); }
+  .compare-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-block: 1.5rem 1rem;
+  }
+  .compare-pair figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: var(--fs-title);
+    margin-bottom: 0.8rem;
+  }
+  .compare-pair code { color: var(--muted); font-size: var(--fs-ui); }
+  [data-glass-after] code { color: var(--accent-text); }
+  .comparison:has([name="zoom"]:checked) .compare-window { overflow: clip; }
+  .comparison:has([name="zoom"]:checked) .compare-scene {
+    transform: scale(2);
+    transform-origin: 88% 16%;
+  }
+  .comparison:has([name="zoom"]:checked) .compare-scene :is(.lg-btn, .tool) { visibility: hidden; }
+  .compare-scene {
+    position: relative;
+    border-radius: var(--radius-card);
+    corner-shape: var(--corner);
+    background: var(--m3-surface-container-high);
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 2rem;
+    height: 19rem;
+  }
+  .compare-scene > .lens-glass:not(.lg-btn) {
+    width: min(68%, 18rem);
+    --glass-tint: color-mix(in srgb, var(--bg) 64%, transparent);
+  }
+  .compare-scene .tool {
+    display: grid;
+    place-items: center;
+    height: 7rem;
+    font-size: var(--fs-stat);
+  }
+  /* A second rounded clip around a glass control can suppress the backdrop
+     filter in Chromium. Clip only the artwork behind both controls. */
+  .compare-clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    corner-shape: inherit;
+  }
+  .compare-art {
+    position: absolute;
+    inset: 0 -6rem;
+    transform: translateX(0);
+    background: linear-gradient(115deg, #063931, #132132 56%, #32286a);
+  }
+  .compare-art svg { width: 100%; height: 100%; }
+  .comparison:has([value="grid"]:checked) .compare-art {
+    --line-color: color-mix(in srgb, var(--text) 55%, transparent);
+    background: linear-gradient(var(--line-color) 1.5px, transparent 1.5px) center / 24px 24px,
+      linear-gradient(90deg, var(--line-color) 1.5px, transparent 1.5px) center / 24px 24px;
+  }
+  .comparison:has([value="plain"]:checked) .compare-art,
+  .comparison:not(:has([value="wave"]:checked)) .compare-art svg { display: none; }
+  .compare-controls, .compare-controls .ui-fields, .compare-controls .ui-slider {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: var(--fs-ui);
+    accent-color: var(--accent-text);
+  }
+  .compare-controls { justify-content: space-between; gap: 0.5rem 1rem; }
+  .compare-controls .ui-fields { gap: 0; padding: 0; }
+  .compare-controls .ui-slider { gap: 0.8rem; flex: 1; min-width: min(15rem, 100%); max-width: 24rem; }
+  .compare-controls .ui-slide { flex: 1; min-width: 7rem; }
+  .compare-fallback { margin-top: 0.5rem; font-size: var(--fs-ui); }
+  @media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+    [data-refraction] .compare-fallback { display: none; }
+  }
+  @media (max-width: 680px) {
+    .comparison { display: flex; flex-direction: column; }
+    .compare-intro p { order: 1; }
+    .compare-controls { order: 1; margin-top: 0.75rem; }
+    .compare-pair { order: 2; margin-top: 0.75rem; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .compare-controls .ui-fields :global(.ui-choice) { margin-inline-end: 0.6rem; }
+    .compare-scene { height: 12.5rem; gap: 1.1rem; }
+    .compare-scene .tool { height: 5.25rem; }
+  }
+</style>

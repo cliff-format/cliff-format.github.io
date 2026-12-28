@@ -1,0 +1,15 @@
+---
+import GlassTool from "./GlassTool.astro";
+import { localePath, t, type Locale } from "../../i18n";
+
+interface Props { locale: Locale; passive?: boolean }
+const { locale, passive } = Astro.props;
+const Element = passive ? "span" : "a";
+---
+<GlassTool class="brand-glass">
+  <Element class="brand" href={passive ? undefined : localePath(locale)}
+    aria-label={passive ? undefined : t(locale, "nav-brand-home")}>
+    <img class="brand-light" src="/logos/cliff-wordmark-light.svg" alt="CLIFF" width="75" height="24" />
+    <img class="brand-dark" src="/logos/cliff-wordmark-dark.svg" alt="CLIFF" width="75" height="24" />
+  </Element>
+</GlassTool>

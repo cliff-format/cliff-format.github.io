@@ -1,0 +1,81 @@
+---
+title: "‎.NET وNuGet"
+description: "اقرأ الملفات القديمة وحافظ على CLIFF 1.0 خط النسخ."
+section: dotnet
+order: 12
+updatedAt: 2026-12-28
+---
+
+[تصفّح .NET 1.2.0 API](/ar/docs/1.0/dotnet/api/) · [وقت العمل والكتالوجات](/ar/docs/1.0/dotnet/runtime/) · [RESX ومحولات](/ar/docs/1.0/dotnet/conversion/) · [التشييد وتوليد الرموز](/ar/docs/1.0/dotnet/build/)
+
+## التثبيت
+
+```bash
+dotnet add package CliffFormat --version 1.2.0
+```
+
+## القراءة والتسلسل
+
+أنقذوا [1.0 مثال](/ar/docs/1.0/specification/) أولاً، أديري هذا من جذور المشروع
+
+```csharp
+using System;
+using CliffFormat;
+var doc = Cliff.Load("zh-CN/settings.cliff");
+Console.WriteLine(Cliff.Serialize(doc));
+```
+
+يبقى الخط الأول `CLIFF 1.0` · [دليل الهجرة](/ar/docs/1.0/migration/)
+
+## حماية 1.0 ملفاً أثناء البناء
+
+مواصلة المثال الوارد أعلاه للتحقق من المسارات والإعلانات. SDK كما يلي: 1.1استعراض النتائج المتعلقة بالأسلوب والإبقاء 1.0 اسماء لرسالة أولية أسفل الحقيبة تليها حروف أو أرقام أو هيفينات.
+
+```csharp
+var issues = Cliff.Validate(doc, new CliffValidateOptions { CheckLayout = true, CheckStyle = true });
+foreach (var issue in issues) Console.WriteLine(issue);
+if (issues.HasErrors() || doc.SpecVersion != CliffVersion.V1_0) return 1;
+return 0;
+```
+
+## "إتركوا "كلي
+
+إستخدموا .NET 10 وقت عمل.
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.2.0
+cliff-format validate zh-CN/settings.cliff --check-layout --style
+```
+
+## تحقق من دليل أثناء البناء
+
+يستعاض عن عبارة " في مشروع منفصل " ، بعبارة " `Program.cs` مع هذا المثال ونسخ [ملف العينة](/ar/docs/1.0/specification/) إلى دليل المشروع، اركض `dotnet run`تحقق من كل وثيقة، ثم تحقق من الهويات المتضاربة عبر الملفات بنفس اللغة المستهدفة.
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+مع العينة وحدها ينبغي أن يكون الخط الأخير هو `1` ورقم المخرج 0. ويعود رقم 1 بحيث لا يمكن لدليل فارغ أن يمر دون ملاحظة، ويمكن أن يقطع الترميز والأخطاء الهيكلية والملفية التحميل، ويجمع الأخطاء ذات الجرعة الواحدة، ويعدد المسارات ويتصل بـ `Cliff.Load` فرديا، ويحافظ على الفشل في التقرير ويتحقق من الوثائق المحملة بنجاح.
+
+بالنسبة للترجمة الموازية، تمرير مختلف المحليات بنفس الإسم الفضائي والعشيرة إلى `Cliff.ValidateTranslationSet`(أ) التحقق من المفاتيح المفقودة، ومن انجراف المصدر، ومن المسكنات، ومن المتوقع أن يكون هناك هوية مشتركة بين اللغات. [الحمولات الزائدة المصدق عليها](/ar/docs/1.0/dotnet/api/cliffformat/Cliff/).

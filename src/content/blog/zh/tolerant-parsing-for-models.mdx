@@ -1,0 +1,84 @@
+---
+title: "宽容解析器"
+description: "把一个多余的引号和一个写错的状态放进同一份文件，看解析器何时可以动手，何时必须把问题交还给作者。"
+publishedAt: "2026-12-08"
+updatedAt: "2026-12-28"
+author: "CLIFF 团队"
+tags: ["ai","tooling","practice"]
+---
+
+模型交回的译文很流畅，文件却打不开。第一个问题是 `status: "translated"`，第二个是 `status: approved`。如果你在做翻译工具，这两行该怎么处理？
+
+## 修复需要证据
+
+在 CLIFF 1.1 中，第一行去掉引号以后正好得到一个合法状态。第二行可能表示“已经审校”，也可能表示“可以发布”。替作者选择 `reviewed` 或 `final`，就会改变别人对这条译文的信任程度。
+
+这就是宽容解析的边界。修复操作要有明确规则，保留修复前后的证据，并且能用严格读取验证结果。用下面的文件试一遍。
+
+```text title="draft.cliff"
+CLIFF 1.1
+namespace: demo
+clan: editor
+source-language: en-US
+target-language: zh-CN
+[file]
+<save>
+source: "Save"
+target: "保存"
+type: verb
+status: "translated"
+```
+
+```js title="review.mjs"
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const input = readFileSync("draft.cliff", "utf8");
+const { document, corrections } = parseTolerant(input);
+for (const { line, category, before, after } of corrections) {
+  console.log(line, category, before, after);
+}
+const output = serialize(document);
+if (hasErrors(validate(output)) || serialize(parse(output)) !== output) {
+  throw new Error("Review the generated file");
+}
+```
+
+安装 `@cliff-format/core@0.3.0`，运行 `node review.mjs`。第 11 行会产生一条 `tag-quote` 记录。把最后一行改成 `status: approved` 再运行，这次必须处理异常。
+
+## 为什么要把版本放在第一行
+
+[1.1 的七类修复](/docs/1.1/validation/)涵盖单值列表、同一作用域中的重复文本或列表、带引号的标签、带引号的条目名、不合法的名称字符、版本行拼写和带引号的字段名。即便在这一版，`</terms>` 也不能变成新条目。文件里本来就没有那个条目。
+
+[1.2](/blog/release-1-2/) 引入了祖先继承。改动一段组路径，可能让一整组消息继承别处的格式和语境。因此，1.2 保护继承字段和运算符，禁止拼接多次出现的原文或译文，也禁止靠重命名消除冲突。JavaScript 0.3.0 读取 1.2 时只接受两种额外的版本行写法，`cliff 1.2` 和 `CLIFF 1.2.0`。把上例第一行改为 `CLIFF 1.2`，带引号的状态就会被拒绝。
+
+## 看一眼第 7 行，能省下一次错误合并
+
+先把第 11 行写成合法的 `status: translated`，让每次实验只剩一个变量。保持版本为 1.1，每次只替换第 7 行，重新运行脚本。
+
+| 第 7 行 | 结果 | 为什么 |
+| --- | --- | --- |
+| `<save>` | 无修复 | 条目名已经合法 |
+| `<"save">` | 一条 `name-quote`，从 `"save"` 变成 `save` | 引号内给出了完整名称 |
+| `<bad_id>` | 无修复 | 下划线合法。换成短横线会改变调用方使用的键 |
+| `</terms>` | 解析失败 | 斜线不能作为名称的首字符，CLIFF 也没有 XML 闭合标签 |
+| `<.hidden>` | 解析失败 | 开头的点号不能构成条目名 |
+
+最后两行特别容易让自动修补程序犯错。假设模型把术语表当成 XML，补写了 `</terms>`。如果接收端先删掉所有标点，就会得到一个看似合理的 `<terms>`。后面的字段会被归到一个作者从未创建的条目里。1.1 附录 C 第 2 节第 5 项要求在原位置报错，避免凭空生成数据。
+
+还有一种更隐蔽的情况。把 `<save>` 改成 `<bad_id>`，解析、校验、再序列化都能通过，条目数量也相同。但程序要找的是 `demo.editor.file.save`。交付前应报告这个键缺失，同时报告意外新增的 `demo.editor.file.bad_id`。这件事只有拿到发出去的原稿才能查出来。
+
+## 一份能复核的报告
+
+把第 7 行换成 `<"save">`，把第 11 行恢复成 `status: "translated"`。同一次读取会收到两条记录。这里的行号指向收到的原文，重排过的输出可能有不同的行号。
+
+| 行 | 类别 | 修复前 | 修复后 |
+| ---: | --- | --- | --- |
+| 7 | `name-quote` | `"save"` | `save` |
+| 11 | `tag-quote` | `"translated"` | `translated` |
+
+如果把第二处换成 `"approved"`，去掉引号仍然得不到合法状态。整份回稿应留在待处理区。向提交人显示文件名、原始行和允许的状态，保留上次通过审校的版本。修正后从原始回稿重新检查，防止把上一次尝试中途生成的内容带进主文件。
+
+## 把报告交给审校者
+
+实际接入时保留原稿、规范化稿和修复清单。对照完整 ID 检查是否有条目消失，再检查原文和已定稿译文有没有变化。即使脚本最后两项检查通过，也只能说明文件能稳定读写。那句“保存”是否该译成“存档”，仍要看它出现的场景。参阅[校验与宽容解析](/docs/validation/)。

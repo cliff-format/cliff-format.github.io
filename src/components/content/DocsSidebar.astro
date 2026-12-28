@@ -1,0 +1,75 @@
+---
+import Icon from "../Icon.astro";
+import SdkMark from "./SdkMark.astro";
+import ApiTree from "./ApiTree.astro";
+import { apiDirectory } from "../../lib/api/directory";
+import VerticalTabs from "../ui/VerticalTabs.astro";
+import ScrollButtons from "../ui/ScrollButtons.astro";
+import { pageLocale, t } from "../../i18n";
+import type { DocEntry } from "../../lib/content";
+import { docsHref, docSdk, docVersion } from "../../lib/routes";
+const locale = pageLocale(Astro.url);
+const version = docVersion(Astro.url);
+
+interface Props {
+  groups: { name: string; docs: DocEntry[] }[];
+  sdk: DocEntry[];
+  currentSlug?: string;
+  compact?: boolean;
+}
+
+const { groups, sdk, currentSlug, compact } = Astro.props;
+const currentSdk = docSdk(Astro.url);
+const directory = currentSdk && !compact ? await apiDirectory(currentSdk, locale, version) : undefined;
+const icons = { start: "sparkle", format: "code", reference: "book", libraries: "package" } as const;
+const sections = [
+  ...groups.map(group => ({ ...group, id: group.docs[0].data.section })),
+  {
+    id: "libraries" as const,
+    name: t(locale, currentSdk ? "docs-switch-sdk" : "docs-libraries"),
+    docs: sdk.filter(doc => doc.slug !== currentSdk),
+  },
+];
+---
+
+<div class="docs-nav-pane scroll-edge-frame">
+  <nav class="docs-nav" data-pagefind-ignore aria-label={t(locale, "docs-nav")}>
+    {currentSdk && (
+      <a class="docs-directory-back" href={docsHref("", locale, version)}>
+        <Icon name="arrowLeft" />{t(locale, "docs-name")}
+      </a>
+    )}
+    {
+      sections.map(({ id, name, docs }) => {
+        const icon = id in icons ? icons[id as keyof typeof icons] : undefined;
+        return (
+          <section class="docs-nav-group" data-directory={id}>
+            <h2 class="docs-nav-title">
+              {icon ? <Icon name={icon} /> : <SdkMark slug={id} />}
+              {name}
+            </h2>
+            <VerticalTabs>
+              <ul>
+                {docs.filter(doc => compact || !doc.slug.includes("/api/")).map((doc) => (
+                  <li>
+                    <a
+                      class="docs-nav-link"
+                      href={docsHref(doc.slug, locale, version)}
+                      aria-current={doc.slug === currentSlug ? "page" : undefined}
+                    >
+                      {id === "libraries" && <SdkMark slug={doc.slug} />}
+                      <span class="track-label">{id === "libraries" ? t(locale, "docs-" + doc.slug) : doc.data.title}</span>
+                      {id === "libraries" && <Icon name="arrowRight" />}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </VerticalTabs>
+            {directory && id === currentSdk && <ApiTree {directory} {currentSlug} />}
+          </section>
+        );
+      })
+    }
+  </nav>
+  <ScrollButtons {locale} />
+</div>

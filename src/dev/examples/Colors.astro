@@ -1,0 +1,7 @@
+---
+import ColorPicker from "@/components/ui/ColorPicker.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<ColorPicker name="color" label={tr("picker")} value="#00C853" />

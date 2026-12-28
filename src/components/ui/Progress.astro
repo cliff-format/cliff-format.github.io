@@ -1,0 +1,28 @@
+---
+import { insideGlass } from "@/lib/lens-glass/context";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+
+interface Props {
+  label: string;
+  value?: number;
+  max?: number;
+}
+const { label, value, max = 100 } = Astro.props;
+if (!Number.isFinite(max) || max <= 0 || (value !== undefined && !Number.isFinite(value))) {
+  throw new RangeError("Progress needs a positive maximum and a finite value.");
+}
+const current = value === undefined ? undefined : Math.min(max, Math.max(0, value));
+const percent = current === undefined ? undefined : current / max * 100;
+const inset = insideGlass.getStore();
+---
+<div class="ui-progress" data-recessed={inset || undefined}>
+  <div class="progress-caption">
+    <span>{label}</span>
+    {percent !== undefined && <span aria-hidden="true">{Math.round(percent)}%</span>}
+  </div>
+  <div class="progress-rail" role="progressbar" aria-label={label}
+    aria-valuemin="0" aria-valuemax={max} aria-valuenow={current}>
+    {!inset && <LensGlass control radius="copy" class="progress-glass" />}
+    <span class="progress-value" style={{ width: percent === undefined ? undefined : percent + "%" }}></span>
+  </div>
+</div>

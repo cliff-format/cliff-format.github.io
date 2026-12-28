@@ -1,0 +1,18 @@
+---
+import Icon from "../Icon.astro";
+import ProseNote from "./ProseNote.astro";
+import { pageLocale, t } from "../../i18n";
+const locale = pageLocale(Astro.url);
+const icons = { note: "info", tip: "sparkle", important: "important", warning: "warning", caution: "caution" } as const;
+interface Props {
+  title?: string;
+  tone?: keyof typeof icons;
+}
+
+const { tone = "note", title = t(locale, tone === "note" ? "docs-note" : "ui-" + tone) } = Astro.props;
+---
+
+<ProseNote as="aside" class:list={["doc-callout", `doc-callout--${tone}`]}>
+  <div class="doc-callout__title"><Icon name={icons[tone]} />{title}</div>
+  <div class="doc-callout__body"><slot /></div>
+</ProseNote>

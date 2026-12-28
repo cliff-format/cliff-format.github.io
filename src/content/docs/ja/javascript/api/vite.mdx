@@ -1,0 +1,11 @@
+---
+title: "@cliff-format/vite"
+description: "リソース検出、仮想モジュール、型宣言、開発時の再読み込みを設定します。"
+section: javascript
+order: 36
+updatedAt: 2026-12-28
+---
+
+## プラグインのオプション
+
+`cliff(options?)` は Vite プラグインを返します。相対パスは `root` を基準に解決します。`dirs` は `dir` より優先され、既定値は `src/locales` です。`include` は拡張子 `.cliff` に一致し、`exclude` は `node_modules` を除外します。`virtualModule` の既定値は `virtual:cliff`、`dts` は `src/cliff-entry-ids.d.ts` です。`typegen` と `reloadOnChange` は既定で有効です。宣言を省略するには `dts: false` を指定します。走査や変換が失敗したら `CliffPluginError` を確認してください。

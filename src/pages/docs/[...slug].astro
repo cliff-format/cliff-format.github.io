@@ -1,0 +1,9 @@
+---
+import Article from "../../views/docs/Article.astro";
+import { referencePaths } from "../../lib/api/directory";
+
+export async function getStaticPaths() {
+  return referencePaths("zh-CN");
+}
+---
+<Article {...Astro.props} />

@@ -1,0 +1,7 @@
+---
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+interface Props { tone?:"neutral"|"success"|"info"|"error" }
+---
+<span class="kit-badge" data-tone={Astro.props.tone??"neutral"}>
+  <LensGlass inline control class="kit-inline" radius="compact"><slot /></LensGlass>
+</span>

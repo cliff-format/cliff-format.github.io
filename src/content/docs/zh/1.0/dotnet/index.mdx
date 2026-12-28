@@ -1,0 +1,81 @@
+---
+title: ".NET 与 NuGet"
+description: "读取旧版文件并保留 CLIFF 1.0 版本行。"
+section: dotnet
+order: 12
+updatedAt: 2026-12-28
+---
+
+[.NET 1.2.0 API 参考](/docs/1.0/dotnet/api/) · [运行时与多语言目录](/docs/1.0/dotnet/runtime/) · [RESX 与格式转换](/docs/1.0/dotnet/conversion/) · [构建与代码生成](/docs/1.0/dotnet/build/)
+
+## 安装
+
+```bash
+dotnet add package CliffFormat --version 1.2.0
+```
+
+## 读取与序列化
+
+先保存[基础格式示例](/docs/1.0/specification/)，然后从项目根目录运行以下代码。
+
+```csharp
+using System;
+using CliffFormat;
+var doc = Cliff.Load("zh-CN/settings.cliff");
+Console.WriteLine(Cliff.Serialize(doc));
+```
+
+输出的首行仍为 `CLIFF 1.0` · [升级指南](/docs/1.0/migration/)
+
+## 在构建中保护旧版文件
+
+接着上面的示例，检查路径与版本。这个 SDK 也支持 1.1，风格提示需要人工核对。对 1.0 文件，只使用小写字母开头的名称，其余字符限小写字母、数字和连字符。
+
+```csharp
+var issues = Cliff.Validate(doc, new CliffValidateOptions { CheckLayout = true, CheckStyle = true });
+foreach (var issue in issues) Console.WriteLine(issue);
+if (issues.HasErrors() || doc.SpecVersion != CliffVersion.V1_0) return 1;
+return 0;
+```
+
+## 安装命令行工具
+
+使用 .NET 10 运行时。
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.2.0
+cliff-format validate zh-CN/settings.cliff --check-layout --style
+```
+
+## 在构建里检查整个目录
+
+在独立控制台项目中，用下列内容替换 `Program.cs`，将[样例文件](/docs/1.0/specification/)放在项目目录下。执行 `dotnet run`，先逐个检查布局和字段，再检查同一目标语言中跨文件的冲突。
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+只有样例文件时，最后一行应为 `1`，退出码为 0。没有输入时返回 1，以免空目录被误当成已检查。读取期间的编码、语法和文件系统异常会中断加载。需要收齐每个文件的异常时，先遍历文件并逐个调用 `Cliff.Load`，记录异常后再检查成功读取的文档。
+
+另一种任务是核对平行译本。把同一命名空间和家族下的不同语言交给 `Cliff.ValidateTranslationSet`，检查缺键、原文和占位符。不要把各语言正常复用的完整 ID 当作同一语言内的重复键。参见[校验重载](/docs/1.0/dotnet/api/cliffformat/Cliff/)。

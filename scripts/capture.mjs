@@ -1,12 +1,6 @@
 // Capture a page of the built site with the local Edge channel.
 // Usage: node scripts/capture.mjs <route> <output> [width] [height] [full] [scale]
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
-const playwrightPath =
-  process.env.PLAYWRIGHT_PATH ??
-  "D:/Projects/cliff-format/cliff-js/node_modules/.pnpm/playwright@1.64.1/node_modules/playwright";
-const { chromium } = require(playwrightPath);
+import { chromium } from "./browser.mjs";
 
 const [route = "/", output = "shot.png", width = "1440", height = "900", full = "0", scale = "1"] =
   process.argv.slice(2);

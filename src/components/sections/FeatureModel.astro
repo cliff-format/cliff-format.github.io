@@ -1,0 +1,43 @@
+---
+import Icon from "../Icon.astro";
+import Card from "../ui/Card.astro";
+import ValidationStatus from "../ui/ValidationStatus.astro";
+import { t, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section class="story" id="model">
+  <div class="wrap story-grid">
+    <div class="story-visual">
+      <Card class="story-pane">
+        <div class="story-surface pane-surface">
+          <div class="diff-panel">
+            <div class="diff-head">
+              <span class="diff-file"><Icon name="file" />settings.zh-CN.cliff</span>
+              <ValidationStatus {locale} />
+            </div>
+            <div class="diff-body" data-glass-code>
+              <div class="diff-line diff-code"><span class="diff-mark" aria-hidden="true"></span><span class="c-id">&lt;Gear&gt;</span></div>
+              <div class="diff-line diff-code"><span class="diff-mark" aria-hidden="true"></span><span class="c-key">source</span><span class="c-op">:</span> <span class="c-str">"Gear"</span></div>
+              <div class="diff-line diff-line--del diff-code"><span class="diff-mark" aria-hidden="true">−</span><span class="c-key">"target"</span><span class="c-op">:</span> <span class="c-str">"齿轮"</span></div>
+              <div class="diff-line diff-line--add diff-code"><span class="diff-mark" aria-hidden="true">+</span><span class="c-key">target</span><span class="c-op">:</span> <span class="c-str">"齿轮"</span></div>
+              <div class="diff-line diff-code"><span class="diff-mark" aria-hidden="true"></span><span class="c-key">type</span><span class="c-op">:</span> <span class="c-lit">noun</span></div>
+              <div class="diff-line diff-code"><span class="diff-mark" aria-hidden="true"></span><span class="c-key">status</span><span class="c-op">:</span> <span class="c-final">final</span></div>
+            </div>
+          </div>
+        </div>
+      </Card>
+    </div>
+
+    <div class="story-copy">
+      <p class="eyebrow">{t(locale, "features-model-tag")}</p>
+      <h2 class="story-title">{t(locale, "features-model-title")}</h2>
+      <p class="story-body">{t(locale, "features-model-body")}</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,113 @@
+---
+title: "Builds and code generation"
+description: "Configure MSBuild, Roslyn and source declarations to generate resources, typed keys and C# catalogs for CLIFF 1.1."
+section: dotnet
+order: 25
+updatedAt: 2026-12-28
+---
+
+Copy the [quick start](/en/docs/1.1/getting-started/) file to `Localization/zh-CN/settings.cliff`. For existing CLIFF documents, start with resources or typed keys. If C# owns the source text, start with the source declarations below.
+
+## Generate RESX with MSBuild
+
+Add these elements inside `Project` in the project file and run `dotnet build`.
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.MSBuild" Version="1.2.0" PrivateAssets="all" />
+  <CliffResource Include="Localization/**/*.cliff" />
+</ItemGroup>
+<PropertyGroup>
+  <CliffResxOutputPath>$(IntermediateOutputPath)Resources</CliffResxOutputPath>
+  <CliffResxLogicalNamePrefix>$(RootNamespace).Resources</CliffResxLogicalNamePrefix>
+</PropertyGroup>
+```
+
+Files sharing `BaseName` form one translation set. The default is the clan name. Look for `settings.resx` and `settings.zh-CN.resx` in the output directory. Each set gets one neutral file. Conflicts, missing keys and source drift fail the build.
+
+| Property | Defaults and behavior |
+| --- | --- |
+| `CliffResxOutputPath` | Defaults to `Resources`. The example writes to the intermediate directory. |
+| `CliffResxLogicalNamePrefix` | Empty by default. Stabilizes manifest names when writing to `obj`. |
+| `CliffResxKeyStyle` | Defaults to `canonical`. Use `entry` only for globally unique short IDs. |
+| `CliffResxIncludeComments` | Defaults to `true` and retains metadata comments. |
+| `CliffResxRemoveStale` | Defaults to `false`. Enabling it removes RESX files outside this build’s outputs. Use only a dedicated folder. |
+
+## Generate typed keys with Roslyn
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.I18n" Version="1.2.0" />
+  <PackageReference Include="CliffFormat.I18n.Generators" Version="1.2.0" PrivateAssets="all" />
+</ItemGroup>
+```
+
+The default input is `Localization/**/*.cliff`. For another tree use `<CliffTranslation Include="Strings/**/*.cliff" />`. After building, `CliffKeys.g.cs` supplies flat constants and nested classes. Add this line to the [runtime example](/en/docs/1.1/dotnet/runtime/).
+
+```csharp
+string label = video[CliffFormat.Generated.CliffKeys.Settings.Video.Resolution].Render();
+```
+
+The analyzer reports `CLF1001` for unknown literal keys. If no diagnostics appear, confirm the compiler receives additional files. Prefix each property below with `CliffI18n`.
+
+| Property suffix | Default and use |
+| --- | --- |
+| `Namespace`, `ClassName` | `CliffFormat.Generated`, `CliffKeys` |
+| `NestedClass`, `Accessibility` | `true`, `public` or `internal` |
+| `DefaultTranslationPath` | `Localization/**/*.cliff` |
+| `AccessorStyle` | `keys` for constants or `resources` for RESX accessors. |
+| `ResourceBaseName` | Empty by default. Example `$(RootNamespace).Resources.{clan}` |
+| `CultureProperty`, `ResourceKeyConstants` | `true`, `false` |
+
+## Declare source text in C#
+
+```bash
+dotnet add package CliffFormat.Authoring --version 1.2.0
+```
+
+```csharp title="Strings.cs"
+using CliffFormat.Authoring;
+
+[CliffCatalog("demo", "settings", SourceLanguage = "en-US")]
+internal static class Strings
+{
+    [CliffGroup(Type = "label", Context = "Video settings")]
+    internal static class Video
+    {
+        [CliffMessage(MaxWidth = 24)]
+        public const string Resolution = "Resolution";
+    }
+}
+```
+
+Install the [.NET CLI](/en/docs/1.1/dotnet/), preview the sync and then generate accessors.
+
+```bash
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --dry-run
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --output obj/CliffStrings.g.cs --class-name CliffStrings
+```
+
+Message type overrides group and catalog defaults. XML summaries can supply missing context. A width of 0 is unset. `Title`, `Info`, `Standard` and `Dependencies` map to header fields. Repeat `--target-language` for each locale. Reviewers own approval states. `--prune` removes retired declarations and defaults to off. Include the generated file in `Compile` and run automated sync before `CoreCompile`.
+
+## Generate a standalone catalog
+
+```bash
+cliff-format generate Localization/zh-CN/settings.cliff --generator csharp --namespace Demo.Localization --class-name AppStrings --output obj/AppStrings.g.cs
+cliff-format generate Localization/zh-CN/settings.cliff --generator json --output obj/catalog.json
+```
+
+Pass multiple files from the same clan for a multilingual set. `generate` consumes translations. `sync` updates sources from declarations. For custom builds combine documents with `CliffTranslationSet.Create` and use the [C# or JSON generators](/en/docs/1.1/dotnet/api/).
+
+## Diagnose a clean build
+
+Start from a separate working copy containing `Localization/zh-CN/settings.cliff`. Run `dotnet build` and verify input discovery before enabling CI.
+
+| Symptom | Inspect | Resolution |
+| --- | --- | --- |
+| Missing RESX | `CliffResource` and output directory | Resolve paths from the project file and find the input in build logs |
+| Unknown `CliffKeys` | Analyzer package and `CliffTranslation` | Check generator version and glob. Enable compiler-generated file output to inspect the source |
+| Duplicate constants | Conversion of keys to C# names | Inspect collisions after case, underscore and hyphen conversion. Disambiguate deliberately |
+| Translation set fails | Files sharing a clan | Compare source language, text, canonical IDs and placeholders. Check for unrelated families |
+| Unexpected updates | `sync --dry-run` differences | Review renames separately from text edits and preserve approved versions |
+
+Decide who maintains each artifact. With code-first authoring, translators edit targets in locale files. With CLIFF as the source, rebuild generated C# and RESX files. Manual changes to generated files disappear on the next build.

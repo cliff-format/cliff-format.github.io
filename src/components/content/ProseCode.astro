@@ -1,0 +1,48 @@
+---
+import LensGlass from "../../lib/lens-glass/LensGlass.astro";
+import GlassButton from "../GlassButton.astro";
+import Icon from "../Icon.astro";
+import Segmented from "../ui/Segmented.astro";
+import FileTree from "./FileTree.astro";
+import ProseScrollbar from "./ProseScrollbar.astro";
+import { pageLocale, t } from "../../i18n";
+
+const locale = pageLocale(Astro.url);
+const {
+  "data-code-title": title, "data-code-group": group, "data-code-tab": tab,
+  "data-file-tree": tree, ...attrs
+} = Astro.props;
+const language = attrs["data-language"];
+const terminal = ["sh", "shell", "bash", "zsh", "powershell"].includes(language);
+const Variant = group && (tab || title) ? "div" : Fragment;
+---
+{tree != null ? <FileTree source={tree} title={title} /> : (
+  <Variant class="code-variant" data-code-group={group}>
+    {group && (tab || title) && <Segmented label={group} options={[tab || title]} />}
+    <LensGlass class="prose-pane prose-scroll-pane prose-code">
+      <div class="code-toolbar" data-terminal={terminal || undefined} data-pagefind-ignore>
+        <div class="code-heading">
+          <Icon name={terminal ? "terminal" : title ? "file" : "code"} />
+          {(title || tab) && <span class="code-title" data-tab-name={!title || undefined}>{title || tab}</span>}
+          <span class="code-language">{language}</span>
+        </div>
+        <div class="code-actions">
+          <GlassButton inline class="code-copy-glass" radius="copy">
+            <button type="button" class="code-copy"
+              aria-label={t(locale, "docs-copy-code")} data-done={t(locale, "docs-copied")}>
+              <span class="btn__label">
+                <Icon name="copy" /><Icon name="check" /><span class="code-copy-caption">{t(locale, "docs-copy")}</span>
+              </span>
+            </button>
+          </GlassButton>
+        </div>
+      </div>
+      {Astro.slots.has("highlighted") ? (
+        <slot name="highlighted" />
+      ) : (
+        <pre {...attrs} data-prose-scroll><slot /></pre>
+      )}
+      <ProseScrollbar />
+    </LensGlass>
+  </Variant>
+)}

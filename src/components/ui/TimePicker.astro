@@ -1,0 +1,150 @@
+---
+import Popover from "./Popover.astro";
+import Button from "./Button.astro";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import Icon from "../Icon.astro";
+import { t, pageLocale } from "@/i18n";
+interface Props { name?: string; value?: string; label: string }
+const { name, value="09:30", label } = Astro.props;
+const id = "time-" + crypto.randomUUID();
+const locale = pageLocale(Astro.url);
+---
+<div class="kit-time">
+  <input type="hidden" {name} {value} />
+  <Popover {id} {label}>
+    <Button slot="trigger" popovertarget={id}>{label} <span data-time-value>{value}</span><Icon name="chevronDown" /></Button>
+    <div class="kit-clock">
+      {[24,60].map((count,i)=>(
+        <div class="kit-wheel" data-surface="inset" role="group" aria-label={t(locale,i?"ui-minute":"ui-hour")}>
+          <LensGlass inline control radius="compact" class="clock-lens" />
+          <div class="clock-numbers">
+            {Array.from({length:count},(_,n)=>(
+              <button type="button" data-part={i} value={String(n).padStart(2,"0")}>{String(n).padStart(2,"0")}</button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+    <Button data-dismiss tone="brand" surfaceClass="clock-done">{t(locale,"ui-done")}</Button>
+  </Popover>
+</div>
+<script>
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const root of document.querySelectorAll<HTMLElement>(".kit-time")) {
+    const input = root.querySelector("input")!;
+    const panel = root.querySelector<HTMLElement>("[popover]")!;
+    const display = root.querySelector<HTMLElement>("[data-time-value]")!;
+    root.querySelectorAll<HTMLElement>(".kit-wheel").forEach((wheel, part) => {
+      const list = wheel.querySelector<HTMLElement>(".clock-numbers")!;
+      const buttons = [...list.querySelectorAll("button")];
+      const step = () => buttons[0].getBoundingClientRect().height;
+      const clamp = (i:number) => Math.max(0, Math.min(buttons.length - 1, i));
+      const selected = () => Number(input.value.split(":")[part]);
+      let drag: { id:number; start:number; offset:number; frame:number; time:number } | undefined;
+      let ignoreClick = false;
+      const center = (smooth:boolean) => {
+        if (!panel.matches(":popover-open")) return;
+        list.scrollTo({ top: selected() * step(), behavior: smooth && !reduced.matches ? "smooth" : "instant" });
+      };
+      const sync = (smooth = false) => {
+        display.textContent = input.value;
+        const index = selected();
+        buttons.forEach((row,i) => {
+          row.ariaPressed = String(i === index);
+          row.tabIndex = i === index ? 0 : -1;
+        });
+        center(smooth);
+      };
+      const select = (index:number, focus:boolean) => {
+        const parts = input.value.split(":");
+        parts[part] = buttons[index].value;
+        const value = parts.join(":");
+        const changed = value !== input.value;
+        input.value = value;
+        sync(true);
+        if (focus) buttons[index].focus({preventScroll:true});
+        if (changed) {
+          input.dispatchEvent(new Event("input",{bubbles:true}));
+          input.dispatchEvent(new Event("change",{bubbles:true}));
+        }
+      };
+      const nearest = (offset = 0) => clamp(Math.round((list.scrollTop + offset) / step()));
+      const preview = (time = performance.now()) => {
+        if (!drag) return;
+        const limit = (list.clientHeight - step()) / 2;
+        const offset = Math.min(limit, Math.max(-limit, drag.offset));
+        wheel.style.setProperty("--clock-offset", offset + "px");
+        const next = buttons[nearest(offset)];
+        if (!next.hasAttribute("data-preview")) {
+          list.querySelector("[data-preview]")?.removeAttribute("data-preview");
+          next.setAttribute("data-preview","");
+        }
+        // Keep moving the numbers while the pointer rests against either edge.
+        const speed = Math.max(0, Math.abs(drag.offset) - limit + step() / 2);
+        if (drag.frame || !speed) return;
+        drag.time = time;
+        drag.frame = requestAnimationFrame(scroll);
+      };
+      const scroll = (time:number) => {
+        if (!drag) return;
+        drag.frame = 0;
+        const edge = list.clientHeight / 2 - step();
+        const distance = Math.abs(drag.offset) - edge;
+        if (distance <= 0) return;
+        const speed = Math.min(Math.max(80, distance * 10), step() * 12);
+        const before = list.scrollTop;
+        list.scrollTop += Math.sign(drag.offset) * speed * Math.max(0, Math.min(50, time - drag.time)) / 1000;
+        if (list.scrollTop !== before || time - drag.time < 12) preview(time);
+      };
+      const release = (commit:boolean) => {
+        if (!drag) return;
+        cancelAnimationFrame(drag.frame);
+        const next = buttons.findIndex(row => row.hasAttribute("data-preview"));
+        drag = undefined;
+        wheel.removeAttribute("data-dragging");
+        wheel.style.removeProperty("--clock-offset");
+        buttons[next]?.removeAttribute("data-preview");
+        if (commit && next >= 0) select(next,true);
+        else center(false);
+      };
+      buttons.forEach((row,i) => {
+        row.addEventListener("click", e => {
+          if (ignoreClick && e.detail) return;
+          select(i,true);
+        });
+        row.addEventListener("keydown", e => {
+          const targets:Record<string,number> = { ArrowUp:i-1, ArrowDown:i+1, Home:0, End:buttons.length-1, PageUp:i-5, PageDown:i+5 };
+          if (!(e.key in targets)) return;
+          e.preventDefault();
+          select(clamp(targets[e.key]),true);
+        });
+        row.addEventListener("pointerdown", e => {
+          if (e.button || !e.isPrimary) return;
+          ignoreClick = false;
+          if (i !== selected()) return;
+          row.setPointerCapture(e.pointerId);
+          drag = { id:e.pointerId, start:e.clientY, offset:0, frame:0, time:0 };
+          center(false);
+        });
+      });
+      wheel.addEventListener("pointermove", e => {
+        if (!drag || drag.id !== e.pointerId) return;
+        drag.offset = e.clientY - drag.start;
+        if (!ignoreClick && Math.abs(drag.offset) < 4) return;
+        ignoreClick = true;
+        wheel.setAttribute("data-dragging","");
+        preview();
+      });
+      wheel.addEventListener("pointerup", e => { if (drag?.id === e.pointerId) release(true); });
+      wheel.addEventListener("lostpointercapture", e => { if (drag?.id === e.pointerId) release(false); });
+      list.addEventListener("scrollend", () => {
+        if (drag || !panel.matches(":popover-open")) return;
+        const index = nearest();
+        if (index !== selected()) select(index, list.contains(document.activeElement));
+      });
+      panel.addEventListener("toggle", () => { release(false); sync(); });
+      input.form?.addEventListener("reset", () => requestAnimationFrame(() => sync()));
+      sync();
+    });
+  }
+</script>

@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.MSBuild"
+description: "Integrieren Sie CLIFF in den Build und erzeugen Sie RESX-Dateien nach Ressourcenname und Gebietsschema."
+section: dotnet
+order: 36
+updatedAt: 2026-12-28
+---
+
+## Wann die Aufgabe ausgeführt wird
+
+Bei `CliffResource`-Elementen im Projekt ruft das Build-Target vor `AssignTargetPaths` [`GenerateCliffResx`](/de/docs/1.0/dotnet/api/cliffformat-msbuild/GenerateCliffResx/) auf. Verwenden Sie einen eigenen Ausgabeordner und prüfen Sie vor dem Aktivieren der Löschung veralteter Dateien, dass er nur generierte Dateien enthält.
+
+Siehe [Build und Codegenerierung](/de/docs/1.0/dotnet/build/) für Projektkonfiguration und vollständige Beispiele.

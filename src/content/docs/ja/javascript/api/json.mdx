@@ -1,0 +1,15 @@
+---
+title: "@cliff-format/json"
+description: "文書と構造化 JSON、フラットなマップ、入れ子のオブジェクトを相互変換します。"
+section: javascript
+order: 34
+updatedAt: 2026-12-28
+---
+
+## インポートとエクスポート
+
+[変換ガイド](/ja/docs/javascript/tools/) はモデルと単純な JSON を扱います。`toCliJson` と `fromCliJson` はモデルを保持します。`toJsonString` と `fromJsonString` はテキストを処理します。`fromFlatJson` と `fromNestedJson` は `{ document, warnings }` を返します。
+
+- インポートに必須 · `namespace`, `clan`, `sourceLanguage`, `targetLanguage`
+- インポートの既定値 · `valueRole: "target"`, `entryType: "sentence"`, `keySeparator: "."`, `maxDepth: 64`, `maxEntries: 1000000`. 自動状態を上書きするには `entryStatus` を使います。
+- エクスポートの既定値 · `value: "target"`, `fallbackToSource: false`. `toFlatJson` の既定値は `keyStyle: "canonical"` です。 他のスタイルは `group-entry` と `entry` です。`toNestedJson` はグループのパスに従います。

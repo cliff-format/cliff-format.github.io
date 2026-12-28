@@ -1,0 +1,301 @@
+CLIFF 1.2
+namespace: cliff
+clan: api
+source-language: zh-CN
+target-language: zh-CN
+format: mf2
+title: "SDK 参考"
+
+[filter]
+type: label
+
+<docs-signatures>
+source: "浏览 API 参考"
+status: initial
+
+<docs-find-api>
+source: "按名称、参数或返回类型筛选"
+status: initial
+
+<docs-no-api>
+source: "没有匹配的接口。请尝试更短的名称或参数。"
+status: initial
+
+<api-total>
+source: "{$total :number} 项"
+status: initial
+
+<api-filter-name>
+source: "名称"
+status: initial
+
+<api-filter-page>
+source: "在本页查找"
+status: initial
+
+<api-filter-sdk>
+source: "在此 SDK 中查找 API、参数或类型"
+status: initial
+
+<api-filter-clear>
+source: "清空 API 搜索"
+status: initial
+
+<api-filter-try>
+source: "试试"
+status: initial
+
+<api-filter-result>
+source: "选择搜索结果直接查看用法。"
+status: initial
+
+<api-filter-help>
+source: "选择名称查看说明、参数和示例。"
+status: initial
+
+<api-filter-tree>
+source: "筛选 API 名称"
+status: initial
+
+<api-filter-tree-clear>
+source: "清空 API 目录筛选"
+status: initial
+
+<api-filter-tree-empty>
+source: "没有匹配的名称"
+status: initial
+
+[examples]
+type: label
+
+<api-snippet>
+source: "代码片段"
+status: initial
+
+<api-project>
+source: "项目配置"
+status: initial
+
+<api-setup>
+source: "含准备代码"
+status: initial
+
+<api-build-guide>
+source: "将项目配置中的 ItemGroup 加入项目文件后运行 dotnet build。任务片段仅用于自定义 Target。"
+type: description
+status: initial
+
+<api-generator-guide>
+source: "把项目配置中的 ItemGroup 加入项目文件后运行 dotnet build。片段中的配置行只需添加一次。"
+type: description
+status: initial
+
+<api-mock-guide>
+source: "准备代码使用本地模拟回复，不向外发送资源。"
+type: description
+status: initial
+
+<api-react-guide>
+source: "在 TSX 中运行，使用提供者包裹调用 Hook 的组件。"
+type: description
+status: initial
+
+[details]
+type: label
+
+<api-namespace>
+source: "命名空间"
+status: initial
+
+<api-module>
+source: "模块"
+status: initial
+
+<api-package>
+source: "包"
+status: initial
+
+<api-type>
+source: "所属类型"
+status: initial
+
+<api-no-args>
+source: "此调用无需传入参数。"
+status: initial
+
+<api-field>
+source: "字段"
+status: initial
+
+<api-parameter>
+source: "参数"
+status: initial
+
+<api-description>
+source: "说明"
+status: initial
+
+<api-link>
+source: "定位到 {$name}"
+status: initial
+
+<api-method>
+source: "方法"
+status: initial
+
+<api-index>
+source: "API 索引"
+status: initial
+
+<api-title>
+source: "{$symbol} {$kind}"
+status: initial
+
+[sections]
+type: label
+
+<api-section-namespaces>
+source: "命名空间"
+status: initial
+
+<api-section-packages>
+source: "包 · {$scope}"
+status: initial
+
+<api-section-modules>
+source: "模块"
+status: initial
+
+<api-section-definition>
+source: "定义"
+status: initial
+
+<api-section-parameters>
+source: "参数"
+status: initial
+
+<api-section-returns>
+source: "返回值"
+status: initial
+
+<api-section-data-fields>
+source: "构造参数与字段"
+status: initial
+
+<api-section-fields>
+source: "字段与属性"
+status: initial
+
+<api-section-methods>
+source: "方法"
+status: initial
+
+<api-section-example>
+source: "使用示例"
+status: initial
+
+<api-section-overloads>
+source: "其他重载"
+status: initial
+
+<api-section-see-also>
+source: "另请参阅"
+status: initial
+
+[kinds]
+type: label
+
+<api-kind-fn>
+source: "函数"
+status: initial
+
+<api-kind-method>
+source: "方法"
+status: initial
+
+<api-kind-class>
+source: "类"
+status: initial
+
+<api-kind-dataclass>
+source: "数据类"
+status: initial
+
+<api-kind-exception>
+source: "异常"
+status: initial
+
+<api-kind-struct>
+source: "结构体"
+status: initial
+
+<api-kind-record>
+source: "记录"
+status: initial
+
+<api-kind-interface>
+source: "接口"
+status: initial
+
+<api-kind-alias>
+source: "类型别名"
+status: initial
+
+<api-kind-enum>
+source: "枚举"
+status: initial
+
+<api-kind-delegate>
+source: "委托"
+status: initial
+
+<api-kind-value>
+source: "常量"
+status: initial
+
+[categories]
+type: label
+
+<api-category-fn>
+source: "函数"
+status: initial
+
+<api-category-class>
+source: "类"
+status: initial
+
+<api-category-dataclass>
+source: "数据类"
+status: initial
+
+<api-category-exception>
+source: "异常"
+status: initial
+
+<api-category-struct>
+source: "结构体"
+status: initial
+
+<api-category-record>
+source: "记录"
+status: initial
+
+<api-category-interface>
+source: "接口"
+status: initial
+
+<api-category-alias>
+source: "类型别名"
+status: initial
+
+<api-category-enum>
+source: "枚举"
+status: initial
+
+<api-category-delegate>
+source: "委托"
+status: initial
+
+<api-category-value>
+source: "常量"
+status: initial

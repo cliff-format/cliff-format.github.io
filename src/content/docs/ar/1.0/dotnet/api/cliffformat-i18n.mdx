@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n"
+description: "أنشئ الكتالوجات وحل المعرّفات ضمن النطاق واضبط البدائل ونسّق رسائل ICU."
+section: dotnet
+order: 31
+updatedAt: 2026-12-28
+---
+
+## إعدادات التشغيل
+
+يضبط [شرح بيئة التشغيل](/ar/docs/1.0/dotnet/runtime/) ‏`CliffI18nOptions`. القيم الافتراضية هي `Locale = "en-US"` و`StrictEntryIds = true` و`Missing = CliffMissingBehavior.Key`. لم تُضبط `FallbackLocale`. تكون `EnforceMaxWidth` و`Tolerant` و`BidiIsolation` معطلة. استخدم `Aliases` و`Resources` و`DefaultParameters` للأسماء المختصرة والمستندات المحملة مسبقًا والقيم المشتركة.
+
+تعيد `Scope` ‏`CliffScope` الذي يوفر مفهرسه `CliffMessageBuilder`. تعيد `Meta()` البيانات الوصفية المحلولة وتتيح `Entry()` تعديل العنصر. تقبل `Missing` القيم `Key` و`Source` و`Empty` و`Throw`. ترفع الأخيرة `CliffMissingEntryException`. عند الالتباس افحص `CliffAmbiguousEntryException.Candidates`.

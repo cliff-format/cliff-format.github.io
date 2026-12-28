@@ -1,0 +1,133 @@
+.ui-tip, .ui-toast, .ui-dialog {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--text);
+  max-width: calc(100vw - 2rem);
+  overflow-wrap: anywhere;
+}
+.feedback-pane { width: 100%; }
+.ui-tip-anchor { display: inline-flex; }
+.ui-tip { width: max-content; max-width: min(20rem, 100vw - 2rem); }
+.ui-tip-text { padding: .55rem 1rem; font-size: var(--fs-meta); }
+.ui-toast {
+  inset: auto 0 max(2rem, env(safe-area-inset-bottom)) 0;
+  margin-inline: auto;
+  width: max-content;
+}
+.ui-toast-body {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  padding: .5rem .5rem .5rem 1.25rem;
+}
+.ui-toast-body > .ico { color: var(--tertiary-text); flex: none; width: 1.35rem; height: 1.35rem; }
+.ui-toast[data-tone="success"] .ui-toast-body > .ico { color: var(--accent-text); }
+.ui-toast[data-tone="warning"] .ui-toast-body > .ico { color: var(--code-str); }
+.ui-toast[data-tone="error"] .ui-toast-body > .ico { color: var(--error); }
+.ui-toast-body > .lg-btn { flex: none; }
+.ui-dialog {
+  inset: 0;
+  margin: auto;
+  width: 25rem;
+  max-height: none;
+}
+:is(.ui-dialog, .search-dialog)::backdrop {
+  background: var(--m3-scrim);
+  backdrop-filter: blur(7px);
+}
+@media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+  :is(.ui-dialog, .search-dialog) {
+    border-radius: var(--radius-dialog);
+    corner-shape: var(--corner);
+    /* Let light glass sample the scrim and restore the contact shadow it softens. */
+    html[data-theme="light"] & {
+      box-shadow: var(--glass-pane-lift);
+      &::backdrop { background: color-mix(in srgb, var(--m3-scrim) 75%, transparent); }
+      > .lens-glass > .lg-frost::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        corner-shape: inherit;
+        box-shadow: inset 0 0 1.5px .5px #ffffffe0, inset 0 0 6px 1px #17252065;
+        mask-image: linear-gradient(140deg, #000, #000a 43%, #000d);
+      }
+    }
+    /* Dark glass already has a shaded base. Keep the scrim outside it. */
+    html[data-theme="dark"] & {
+      box-shadow: 0 0 0 100vmax var(--m3-scrim);
+      &::backdrop { background: transparent; }
+    }
+  }
+}
+.ui-dialog-body {
+  padding: clamp(1.5rem, 5vw, 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+}
+.ui-dialog-body h3 { font-size: var(--fs-title); margin-bottom: .65rem; }
+.ui-dialog[role="alertdialog"] h3 { color: var(--error); }
+.ui-dialog-body > div { color: var(--text-2); }
+.ui-dialog-body form {
+  display: flex;
+  justify-content: flex-end;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-top: 1.75rem;
+}
+.ui-spinner { display: inline-flex; gap: .6rem; align-items: center; }
+.ui-spinner svg { color: var(--accent-text); width: 1.5rem; flex: none; }
+.spinner-rail { stroke: color-mix(in srgb, var(--muted) 38%, transparent); }
+.lg-content .spinner-rail {
+  stroke: light-dark(#d6d6d6, #191a1b);
+}
+.ui-spinner[data-size="sm"] svg { width: 1rem; }
+.ui-spinner[data-size="lg"] svg { width: 2.25rem; }
+.ui-progress { display: grid; gap: .625rem; min-width: 0; }
+.progress-caption { display: flex; justify-content: space-between; gap: .75rem; }
+.progress-caption > [aria-hidden] { font: var(--fs-meta) var(--font-mono); color: var(--accent-text); }
+.ui-progress .progress-rail {
+  position: relative;
+  height: .625rem;
+  border-radius: calc(var(--radius-tool) * 10 / 44);
+  corner-shape: var(--corner);
+}
+.progress-rail .progress-glass {
+  --radius-copy: calc(var(--radius-tool) * 10 / 44);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.ui-progress[data-recessed] .progress-rail {
+  background: var(--well);
+  box-shadow: var(--recessed);
+}
+.progress-value {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: light-dark(#007536, var(--brand));
+}
+.progress-rail:not([aria-valuenow]) > span { width: 36%; margin-left: 32%; }
+@media (prefers-reduced-motion: no-preference) {
+  .ui-spinner circle:last-child { transform-origin: center; animation: ui-spin .95s linear infinite; }
+  .progress-rail:not([aria-valuenow]) > span { animation: ui-scan 1.45s ease-in-out infinite alternate; }
+  .ui-toast:popover-open, .ui-dialog[open] { animation: ui-rise var(--dur-2) var(--ease-out); }
+}
+@keyframes ui-spin { to { rotate: 1turn; } }
+@keyframes ui-scan { from { translate: -88% 0; } to { translate: 88% 0; } }
+@keyframes ui-rise { from { translate: 0 .75rem; } }
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :is(.ui-dialog, .search-dialog)::backdrop { backdrop-filter: none; }
+}
+@media (forced-colors: active) {
+  .progress-rail, .feedback-pane { outline: 1px solid CanvasText; }
+  .progress-rail > span { forced-color-adjust: none; background: Highlight; }
+}

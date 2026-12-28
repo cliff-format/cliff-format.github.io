@@ -1,0 +1,91 @@
+---
+title: "JSON 및 일괄 번역"
+description: "CLIFF 1.1로 키 가져 오기, 메타데이터를 유지하고 canonical ID로 서버 번역을 병합."
+section: javascript
+order: 22
+updatedAt: 2026-12-28
+---
+
+Node.js 프로젝트에서 이러한 패키지를 설치하십시오. 변환 단계는 오프라인으로 실행됩니다. 마지막 예만 제공 업체에 데이터를 보냅니다.
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/json@0.2.1 @cliff-format/translate@0.2.1
+```
+
+## string map을 번역 작업으로 설정
+
+분할 `video.resolution` 그룹과 항목. `valueRole: "source"` 을 설정하여 소스 텍스트를 `initial` 상태와 대상이 없습니다. 기본, `"target"`, 소스와 번역으로 키를 치료합니다.
+
+```js title="import.mjs"
+import { writeFileSync } from "node:fs";
+import { serialize, validate, hasErrors } from "@cliff-format/core";
+import { fromFlatJson, toNestedJson } from "@cliff-format/json";
+
+const { document, warnings } = fromFlatJson(
+  { "video.resolution": "Resolution" },
+  {
+    namespace: "demo", clan: "settings",
+    sourceLanguage: "en-US", targetLanguage: "zh-CN",
+    entryType: "label", valueRole: "source",
+  },
+);
+const text = serialize(document);
+if (warnings.length || hasErrors(validate(text))) throw new Error("Check imported keys");
+writeFileSync("pending.cliff", text);
+console.log(toNestedJson(document, { value: "source" }).video.resolution);
+```
+
+을 핥 `node import.mjs` 그리고 기대 `Resolution`. 체크 `warnings` 매칭된 번역 기억의 앞에 이름과 충돌을 위해. 사용 `fromNestedJson` 물체 및 `buildDocumentFromEntries` key/value 배열을 위해. 입장 전용 열쇠를 수출하기 전에 중복 짧은 ID를 검사하십시오.
+
+## metadata를 편집할 수 있습니다.
+
+평평하고 배열 된 JSON은 키와 값을 만 수행합니다. 편집기의 경우 `toCliJson` 및 `fromCliJson` 개체를 사용하거나,이 문자열 헬퍼는 버전, 헤더, 그룹, 항목 및 확장을 유지하도록 도와줍니다. 댓글, 줄 번호 및 수리 로그는 교환 모델 밖에 있습니다.
+
+```js
+import { toJsonString, fromJsonString } from "@cliff-format/json";
+
+const snapshot = toJsonString(document, 2);
+const restored = fromJsonString(snapshot);
+console.log(restored.specVersion); // 1.1
+```
+
+## 번역 및 결과 검사
+
+서버 또는 빌드 기계에서 이것을 실행하십시오. `DEEPSEEK_API_KEY`을 설정하고 문서가 `node translate.mjs`를 실행하기 전에 공급자로 전송 될 수 있음을 확인하십시오. 리뷰에 대해 별도로 결과를 작성하십시오.
+
+```js title="translate.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { createDeepSeekTranslator } from "@cliff-format/translate";
+import { parse, validate, hasErrors } from "@cliff-format/core";
+
+const translator = createDeepSeekTranslator({ apiKey: process.env.DEEPSEEK_API_KEY });
+const result = await translator.translate(readFileSync("pending.cliff", "utf8"), {
+  overwrite: "initial",
+  batchSize: 50,
+  onProgress: ({ batch, totalBatches }) => console.log(batch, totalBatches),
+});
+console.log(result.usage, result.issues, result.corrections);
+if (result.untranslated.length || result.structuralChanges.length ||
+    hasErrors(validate(result.cliff)) || parse(result.cliff).specVersion !== "1.1") {
+  console.error(result.untranslated, result.structuralChanges);
+  process.exitCode = 1;
+} else {
+  writeFileSync("review.cliff", result.cliff);
+}
+```
+
+각 배치는 canonical ID를 일치하고 대상과 상태를 병합합니다. 기본 건너뛰기 `reviewed` 으로 `final`. 사용 `overwrite: "all"` 그(것)들을 deliberately 대체하기 위하여만. 지나서 glossary 원본을 통과하십시오 `glossary` 명시적으로. 경로에 `dependency` 자동을 흠뻑 취하지 않습니다. [API 참조](/ko/docs/1.1/javascript/api/) 구성, HTTP, 응답 파싱 및 검증 실패를 구분합니다.
+
+## merging의 앞에 입력 그리고 결과를 검열하십시오
+
+수입은 `demo.settings.video.resolution` 소스 `Resolution` 및 상태 `initial`을 생산합니다. 제안 된 목표와 `translated` 상태와 응답에 동일한 운하 열쇠와 소스를 찾으십시오. 빈 `untranslated` 목록은 또한 선택 일치하지 않는 항목도 의미 할 수 있습니다. 선택한 배치를 확인하십시오.
+
+| 결과 | 작업 |
+| --- | --- |
+| `warnings`의 이름 | 원래 키에서 매핑을 유지. 충돌을 검토 |
+| 비empty `structuralChanges` | 쓰기 및 비교 그룹, 항목 및 소스 |
+| 비empty `corrections` | 각 수선의 앞에 선 번호와 가치를 검사하십시오 |
+| 비empty `untranslated` | 그들의 헤더, 그룹 및 용어로만 누락된 항목 |
+| Timeout 또는 잘못된 응답 | 입력 및 일괄 ID를 유지합니다. 제한, 설정 및 응답 형식 확인 |
+
+각 후보자가 자신의 디렉토리에 보관하십시오. 일괄 번호, 사용 및 영향을받는 키를 기록하십시오. 로그에서 자격 증명을 유지하십시오. 반환 된 필드를 확인하십시오. [`TranslationResult`](/ko/docs/1.1/javascript/api/translate/TranslationResult/).

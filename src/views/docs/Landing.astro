@@ -1,0 +1,79 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import DocsNavigation from "../../components/content/DocsNavigation.astro";
+import Action from "../../components/ui/Action.astro";
+import SdkCard from "../../components/content/SdkCard.astro";
+import Card from "../../components/ui/Card.astro";
+import Tabs from "../../components/ui/Tabs.astro";
+import Heading from "../../components/ui/Heading.astro";
+import Icon from "../../components/Icon.astro";
+import { pageLocale, t } from "../../i18n";
+import { directoryDocs, getDocs, groupDocs } from "../../lib/content";
+import { docsHref, docVersion, LATEST } from "../../lib/routes";
+import { breadcrumbLd, collectionPageLd, websiteLd } from "../../lib/seo";
+
+const locale = pageLocale(Astro.url);
+const version = docVersion(Astro.url);
+const archived = version !== LATEST;
+const legacy = version === "1.0";
+const tr = (key: string) => t(locale, "docs-" + key);
+const href = (slug = "") => docsHref(slug, locale, version);
+const docs = await getDocs(locale, version);
+const groups = groupDocs(directoryDocs(docs), locale);
+const description = tr(legacy ? "old" : "about");
+const name = tr("name") + " · " + version;
+const sdk = docs.filter(doc => doc.slug === doc.data.section);
+---
+<DocsLayout title={name} {description} image={legacy ? "/og/" + (locale !== "zh-CN" ? "en-" : "") + "docs-1.0-specification.png" : undefined}
+  jsonLd={[websiteLd(locale), collectionPageLd({name, description, path: href()},locale),
+    breadcrumbLd([{name, path: href()}])]}>
+  <div class="docs-landing">
+    <div class="docs-shell docs-shell--landing">
+      <DocsNavigation {groups} {sdk} />
+      <div class="docs-landing-main" data-pagefind-body data-pagefind-filter={`version:${version}`}>
+        <header class="docs-landing-hero">
+          <p class="eyebrow">{t(locale, "docs-heading", { version, section: tr(archived ? "archive" : "current") })}</p>
+          <h1 data-pagefind-meta="title">{tr("name")}</h1>
+          <p class="lede">{description}</p>
+          <div class="docs-landing-actions">
+            <Action brand href={href(legacy ? "specification" : "getting-started")}>
+              {legacy ? tr("short") : t(locale,"site-footer-quickstart")}
+            </Action>
+            <Action href={href(legacy ? "migration" : "specification")}>
+              {tr(legacy ? "migrate" : "spec")}
+            </Action>
+          </div>
+        </header>
+        <section id="sdk" class="docs-landing-section">
+          <div id="libraries"><Heading>{tr("libraries")}</Heading></div>
+          <div class="sdk-grid">
+            {sdk.map(doc => <SdkCard {doc} />)}
+          </div>
+        </section>
+        <section class="docs-landing-section">
+          <div class="docs-landing-section-head">
+            <Heading>{tr("all")}</Heading>
+            {groups.length > 1 && <Tabs label={tr("sections")} items={groups.map(group => ({
+              label: group.name, href: "#" + group.docs[0].data.section,
+            }))} />}
+          </div>
+          {groups.map(group => (
+            <section class="doc-list" id={group.docs[0].data.section}>
+              <Heading as="h3" size="title">{group.name}</Heading>
+              <Card class="docs-topic-card">
+                <ul class="docs-topic-list">
+                  {group.docs.map(doc => (
+                    <li><a href={href(doc.slug)}>
+                      <span class="docs-topic-link">{doc.data.title}<Icon name="arrowRight" /></span>
+                      <span class="docs-topic-desc">{doc.data.description}</span>
+                    </a></li>
+                  ))}
+                </ul>
+              </Card>
+            </section>
+          ))}
+        </section>
+      </div>
+    </div>
+  </div>
+</DocsLayout>

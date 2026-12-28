@@ -1,0 +1,17 @@
+---
+import Button from "./Button.astro";
+import Popover from "./Popover.astro";
+import Icon from "../Icon.astro";
+interface Props { label:string; more:string; items:{label:string;href:string}[]; href:string }
+const {label,more,items,href}=Astro.props;
+const id="split-"+crypto.randomUUID();
+---
+<div class="kit-split-button">
+  <Button {href} tone="brand">{label}</Button>
+  <Popover {id} label={more}>
+    <Button slot="trigger" iconOnly aria-label={more} popovertarget={id}><Icon name="chevronDown" /></Button>
+    <div class="lang-list kit-options">
+      {items.map(item=><a data-dismiss href={item.href}>{item.label}</a>)}
+    </div>
+  </Popover>
+</div>

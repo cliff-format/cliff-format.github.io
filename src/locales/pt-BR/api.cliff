@@ -1,0 +1,369 @@
+CLIFF 1.2
+namespace: cliff
+clan: api
+source-language: zh-CN
+target-language: pt-BR
+format: mf2
+title: "Referência de SDK"
+
+[filter]
+type: label
+
+<docs-signatures>
+source: "浏览 API 参考"
+target: "Consultar a referência da API"
+status: translated
+
+<docs-find-api>
+source: "按名称、参数或返回类型筛选"
+target: "Filtrar por nome, parâmetros ou tipo de retorno"
+status: translated
+
+<docs-no-api>
+source: "没有匹配的接口。请尝试更短的名称或参数。"
+target: "Nenhuma API correspondente. Tente um nome ou parâmetro mais curto."
+status: translated
+
+<api-total>
+source: "{$total :number} 项"
+target: ".input {$total :number}\n.match $total\none {{{$total} entrada}}\n* {{{$total} entradas}}"
+status: translated
+
+<api-filter-name>
+source: "名称"
+target: "Nome"
+status: translated
+
+<api-filter-page>
+source: "在本页查找"
+target: "Buscar nesta página"
+status: translated
+
+<api-filter-sdk>
+source: "在此 SDK 中查找 API、参数或类型"
+target: "Buscar APIs, parâmetros ou tipos neste SDK"
+status: translated
+
+<api-filter-clear>
+source: "清空 API 搜索"
+target: "Limpar busca de API"
+status: translated
+
+<api-filter-try>
+source: "试试"
+target: "Experimente"
+status: translated
+
+<api-filter-result>
+source: "选择搜索结果直接查看用法。"
+target: "Selecione um resultado para ver o uso."
+status: translated
+
+<api-filter-help>
+source: "选择名称查看说明、参数和示例。"
+target: "Selecione um nome para ver detalhes, parâmetros e exemplos."
+status: translated
+
+<api-filter-tree>
+source: "筛选 API 名称"
+target: "Filtrar nomes de API"
+status: translated
+
+<api-filter-tree-clear>
+source: "清空 API 目录筛选"
+target: "Limpar filtro de nomes de API"
+status: translated
+
+<api-filter-tree-empty>
+source: "没有匹配的名称"
+target: "Nenhum nome correspondente"
+status: translated
+
+[examples]
+type: label
+
+<api-snippet>
+source: "代码片段"
+target: "Trecho de código"
+status: translated
+
+<api-project>
+source: "项目配置"
+target: "Configuração do projeto"
+status: translated
+
+<api-setup>
+source: "含准备代码"
+target: "Com código de preparação"
+status: translated
+
+<api-build-guide>
+source: "将项目配置中的 ItemGroup 加入项目文件后运行 dotnet build。任务片段仅用于自定义 Target。"
+target: "Adicione o ItemGroup da configuração ao arquivo do projeto e execute dotnet build. Use o trecho da tarefa apenas em um Target personalizado."
+type: description
+status: translated
+
+<api-generator-guide>
+source: "把项目配置中的 ItemGroup 加入项目文件后运行 dotnet build。片段中的配置行只需添加一次。"
+target: "Adicione o ItemGroup ao arquivo do projeto e execute dotnet build. Inclua cada linha de configuração apenas uma vez."
+type: description
+status: translated
+
+<api-mock-guide>
+source: "准备代码使用本地模拟回复，不向外发送资源。"
+target: "O código de preparação usa respostas simuladas locais e não envia recursos para fora."
+type: description
+status: translated
+
+<api-react-guide>
+source: "在 TSX 中运行，使用提供者包裹调用 Hook 的组件。"
+target: "Execute em TSX e envolva os componentes que usam Hooks com o provedor."
+type: description
+status: translated
+
+[details]
+type: label
+
+<api-namespace>
+source: "命名空间"
+target: "Namespace"
+status: translated
+
+<api-module>
+source: "模块"
+target: "Módulo"
+status: translated
+
+<api-package>
+source: "包"
+target: "Pacote"
+status: translated
+
+<api-type>
+source: "所属类型"
+target: "Tipo associado"
+status: translated
+
+<api-no-args>
+source: "此调用无需传入参数。"
+target: "Esta chamada não exige parâmetros."
+status: translated
+
+<api-field>
+source: "字段"
+target: "Campo"
+status: translated
+
+<api-parameter>
+source: "参数"
+target: "Parâmetro"
+status: translated
+
+<api-description>
+source: "说明"
+target: "Descrição"
+status: translated
+
+<api-link>
+source: "定位到 {$name}"
+target: "Ir para {$name}"
+status: translated
+
+<api-method>
+source: "方法"
+target: "Métodos"
+status: translated
+
+<api-index>
+source: "API 索引"
+target: "Índice de API"
+status: translated
+
+<api-title>
+source: "{$symbol} {$kind}"
+target: "{$symbol} {$kind}"
+status: translated
+
+[sections]
+type: label
+
+<api-section-namespaces>
+source: "命名空间"
+target: "Namespaces"
+status: translated
+
+<api-section-packages>
+source: "包 · {$scope}"
+target: "Pacotes · {$scope}"
+status: translated
+
+<api-section-modules>
+source: "模块"
+target: "Módulos"
+status: translated
+
+<api-section-definition>
+source: "定义"
+target: "Definição"
+status: translated
+
+<api-section-parameters>
+source: "参数"
+target: "Parâmetros"
+status: translated
+
+<api-section-returns>
+source: "返回值"
+target: "Valores de retorno"
+status: translated
+
+<api-section-data-fields>
+source: "构造参数与字段"
+target: "Parâmetros do construtor e campos"
+status: translated
+
+<api-section-fields>
+source: "字段与属性"
+target: "Campos e propriedades"
+status: translated
+
+<api-section-methods>
+source: "方法"
+target: "Métodos"
+status: translated
+
+<api-section-example>
+source: "使用示例"
+target: "Exemplo"
+status: translated
+
+<api-section-overloads>
+source: "其他重载"
+target: "Outras sobrecargas"
+status: translated
+
+<api-section-see-also>
+source: "另请参阅"
+target: "Veja também"
+status: translated
+
+[kinds]
+type: label
+
+<api-kind-fn>
+source: "函数"
+target: "Função"
+status: translated
+
+<api-kind-method>
+source: "方法"
+target: "Método"
+status: translated
+
+<api-kind-class>
+source: "类"
+target: "Classe"
+status: translated
+
+<api-kind-dataclass>
+source: "数据类"
+target: "Classe de dados"
+status: translated
+
+<api-kind-exception>
+source: "异常"
+target: "Exceção"
+status: translated
+
+<api-kind-struct>
+source: "结构体"
+target: "Estrutura"
+status: translated
+
+<api-kind-record>
+source: "记录"
+target: "Registro"
+status: translated
+
+<api-kind-interface>
+source: "接口"
+target: "Interface"
+status: translated
+
+<api-kind-alias>
+source: "类型别名"
+target: "Alias de tipo"
+status: translated
+
+<api-kind-enum>
+source: "枚举"
+target: "Enumeração"
+status: translated
+
+<api-kind-delegate>
+source: "委托"
+target: "Delegado"
+status: translated
+
+<api-kind-value>
+source: "常量"
+target: "Constante"
+status: translated
+
+[categories]
+type: label
+
+<api-category-fn>
+source: "函数"
+target: "Funções"
+status: translated
+
+<api-category-class>
+source: "类"
+target: "Classes"
+status: translated
+
+<api-category-dataclass>
+source: "数据类"
+target: "Classes de dados"
+status: translated
+
+<api-category-exception>
+source: "异常"
+target: "Exceções"
+status: translated
+
+<api-category-struct>
+source: "结构体"
+target: "Estruturas"
+status: translated
+
+<api-category-record>
+source: "记录"
+target: "Registros"
+status: translated
+
+<api-category-interface>
+source: "接口"
+target: "Interfaces"
+status: translated
+
+<api-category-alias>
+source: "类型别名"
+target: "Aliases de tipos"
+status: translated
+
+<api-category-enum>
+source: "枚举"
+target: "Enumerações"
+status: translated
+
+<api-category-delegate>
+source: "委托"
+target: "Delegados"
+status: translated
+
+<api-category-value>
+source: "常量"
+target: "Constantes"
+status: translated

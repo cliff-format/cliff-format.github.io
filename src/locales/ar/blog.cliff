@@ -1,0 +1,176 @@
+CLIFF 1.2
+namespace: cliff
+clan: blog
+source-language: zh-CN
+target-language: ar
+format: mf2
+title: "المدونة"
+
+[listing]
+type: label
+
+<blog-name>
+source: "CLIFF 博客"
+target: "مدونة CLIFF"
+status: translated
+
+<blog-description>
+source: "CLIFF 的设计理念、1.0 至 1.2 版本发布记录和宽容解析器的实现思路。"
+target: "أفكار تصميم CLIFF وسجل إصداراته من 1.0 إلى 1.2 وكيفية بناء محلل متسامح مع الأخطاء."
+status: translated
+
+<blog-heading>
+source: "写本地化，"
+target: "نكتب التوطين،"
+status: translated
+
+<blog-heading-end>
+source: "也写格式本身。"
+target: "ونكتب التنسيق نفسه أيضًا."
+status: translated
+
+<blog-lede>
+source: "从一词多义的界面文案出发，看 CLIFF 如何记录翻译语境、演进语法，以及处理模型写错的文件。"
+target: "انطلاقًا من نصوص واجهة تحمل معاني متعددة، تعرّف كيف يسجل CLIFF سياق الترجمة ويطور القواعد ويتعامل مع أخطاء الملفات التي تكتبها النماذج."
+status: translated
+
+<blog-subscribe>
+source: "订阅与统计"
+target: "الاشتراك والإحصاءات"
+status: translated
+
+<blog-posts>
+source: "{$count :number} 篇文章"
+target: ".input {$count :number}\n.match $count\nzero {{{$count} لا مقالات}}\none {{{$count} مقالة واحدة}}\ntwo {{{$count} مقالتان}}\nfew {{{$count} مقالات}}\nmany {{{$count} مقالة}}\n* {{{$count} مقالة}}"
+status: translated
+
+<blog-featured>
+source: "封面文章"
+target: "المقال المميز"
+status: translated
+
+<blog-read>
+source: "阅读文章"
+target: "قراءة المقال"
+status: translated
+
+<blog-tags>
+source: "文章标签"
+target: "وسوم المقالات"
+status: translated
+
+<blog-all>
+source: "全部文章"
+target: "كل المقالات"
+status: translated
+
+<blog-filter>
+source: "按标签浏览"
+target: "تصفح حسب الوسم"
+status: translated
+
+<blog-every>
+source: "全部"
+target: "الكل"
+status: translated
+
+<blog-empty>
+source: "订阅 RSS，获取更多文章。"
+target: "اشترك في RSS للحصول على المزيد من المقالات."
+status: translated
+
+<blog-tag>
+source: "博客标签"
+target: "وسوم المدونة"
+status: translated
+
+[article]
+type: label
+
+<blog-share>
+source: "如果这篇文章对你有帮助，可以把它留给下一个需要的人。"
+target: "إذا أفادك هذا المقال، شاركه مع من قد يحتاج إليه."
+status: translated
+
+<blog-copy>
+source: "复制链接"
+target: "نسخ الرابط"
+status: translated
+
+<blog-copied>
+source: "已复制链接"
+target: "تم نسخ الرابط"
+status: translated
+
+<blog-page>
+source: "文章翻页"
+target: "تصفح صفحات المقالات"
+status: translated
+
+<blog-older>
+source: "更早的一篇"
+target: "المقال السابق زمنيًا"
+status: translated
+
+<blog-newer>
+source: "较新的一篇"
+target: "المقال الأحدث"
+status: translated
+
+<blog-return>
+source: "返回全部文章"
+target: "العودة إلى كل المقالات"
+status: translated
+
+<blog-related>
+source: "继续阅读"
+target: "متابعة القراءة"
+status: translated
+
+<blog-more>
+source: "同一主题下的更多文章。"
+target: "المزيد من المقالات حول الموضوع نفسه."
+status: translated
+
+<blog-team>
+source: "CLIFF 团队"
+target: "فريق CLIFF"
+status: translated
+
+[tags]
+type: label
+
+<tag-design>
+source: "设计"
+target: "التصميم"
+status: translated
+
+<tag-release>
+source: "版本发布"
+target: "إصدار النسخة"
+status: translated
+
+<tag-spec>
+source: "规范"
+target: "المواصفة"
+status: translated
+
+<tag-icu>
+source: "ICU"
+target: "ICU"
+status: translated
+
+<tag-ai>
+source: "AI"
+target: "الذكاء الاصطناعي"
+status: translated
+
+<tag-practice>
+source: "实践"
+target: "الممارسة"
+status: translated
+
+<tag-tooling>
+source: "工具"
+target: "الأدوات"
+status: translated

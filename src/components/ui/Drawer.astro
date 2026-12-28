@@ -1,0 +1,34 @@
+---
+import { requireStandalone } from "@/lib/lens-glass/context";
+import Button from "./Button.astro";
+import Icon from "../Icon.astro";
+import { pageLocale,t } from "@/i18n";
+interface Props { id:string; title:string; side?:"left"|"right"; rail?:boolean }
+requireStandalone("Drawer");
+const {id,title,side="left",rail}=Astro.props;
+---
+<dialog class:list={["docs-drawer", !rail && "kit-drawer"]} {id} aria-label={title} data-side={side} data-pagefind-ignore>
+  <div class="drawer-panel" tabindex="-1" autofocus>
+    <div class="drawer-heading">
+      <Icon name={side === "left" ? "panelLeft" : "panelRight"} />{title}
+      <Button iconOnly surfaceClass="drawer-close-glass" class="tool drawer-close"
+        aria-label={t(pageLocale(Astro.url),"docs-close")} data-drawer-close
+        commandfor={rail ? undefined : id} command={rail ? undefined : "close"}>
+        <Icon name="x" class="tool-ico" />
+      </Button>
+    </div>
+    {!rail && <div class="kit-drawer-body"><slot /></div>}
+  </div>
+</dialog>
+<script>
+  document.addEventListener("toggle", event => {
+    if (event.target instanceof HTMLDialogElement && event.target.matches(".docs-drawer")) {
+      document.documentElement.toggleAttribute("data-drawer-open", !!document.querySelector(".docs-drawer[open]"));
+    }
+  }, true);
+  for (const drawer of document.querySelectorAll<HTMLDialogElement>(".kit-drawer")) {
+    drawer.addEventListener("click", e=>{
+      if (e.target===drawer || (e.target as Element).closest("a[href]")) drawer.close();
+    });
+  }
+</script>

@@ -1,0 +1,14 @@
+---
+import Icon from "../Icon.astro";
+import Button from "./Button.astro";
+import { t,type Locale } from "@/i18n";
+interface Props { locale: Locale; preview?:boolean }
+const { locale, preview }=Astro.props;
+---
+<Button iconOnly surfaceClass="theme-glass" class="tool theme-toggle" aria-pressed="false"
+  aria-label={t(locale, "nav-theme")} data-theme-toggle={preview ? undefined : ""} data-theme-preview={preview || undefined}>
+  <span class="ts-icons" aria-hidden="true">
+    <span class="ts-icon ts-sun"><Icon name="sun" /></span>
+    <span class="ts-icon ts-moon"><Icon name="moon" /></span>
+  </span>
+</Button>

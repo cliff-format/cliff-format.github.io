@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n"
+description: "Erstellen Sie Kataloge, lösen Sie IDs im Gültigkeitsbereich auf, konfigurieren Sie Fallbacks und formatieren Sie ICU-Nachrichten."
+section: dotnet
+order: 31
+updatedAt: 2026-12-28
+---
+
+## Laufzeitkonfiguration
+
+[Laufzeitanleitung](/de/docs/1.1/dotnet/runtime/) konfiguriert `CliffI18nOptions`. Standardwerte sind `Locale = "en-US"`, `StrictEntryIds = true` und `Missing = CliffMissingBehavior.Key`. `FallbackLocale` ist nicht gesetzt. `EnforceMaxWidth`, `Tolerant` und `BidiIsolation` sind deaktiviert. Verwenden Sie `Aliases`, `Resources` und `DefaultParameters` für Kurzformen, vorgeladene Dokumente und gemeinsame Werte.
+
+`Scope` gibt `CliffScope` zurück, dessen Indexer einen `CliffMessageBuilder` liefert. `Meta()` gibt aufgelöste Metadaten zurück, `Entry()` macht den veränderbaren Eintrag zugänglich. `Missing` akzeptiert `Key`, `Source`, `Empty` und `Throw`. Letzteres löst `CliffMissingEntryException` aus. Prüfen Sie bei Mehrdeutigkeit `CliffAmbiguousEntryException.Candidates`.

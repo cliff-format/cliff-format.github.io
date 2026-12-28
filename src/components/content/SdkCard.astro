@@ -1,0 +1,22 @@
+---
+import { requireStandalone } from "@/lib/lens-glass/context";
+import GlassCardLink from "../GlassCardLink.astro";
+import Icon from "../Icon.astro";
+import SdkMark from "./SdkMark.astro";
+import type { DocEntry } from "../../lib/content";
+import { docsHref, docVersion } from "../../lib/routes";
+import { pageLocale } from "../../i18n";
+
+interface Props { doc: DocEntry }
+requireStandalone("SdkCard");
+const { doc } = Astro.props;
+---
+<GlassCardLink class="docs-quick-card" anchorClass="docs-quick-card-anchor"
+  href={docsHref(doc.slug, pageLocale(Astro.url), docVersion(Astro.url))}>
+  <span class="sdk-card-head">
+    <SdkMark slug={doc.slug} />
+    <Icon name="arrowRight" />
+  </span>
+  <span class="docs-quick-card-title">{doc.data.title}</span>
+  <span class="docs-quick-card-desc">{doc.data.description}</span>
+</GlassCardLink>

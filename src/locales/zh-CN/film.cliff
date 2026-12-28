@@ -1,0 +1,128 @@
+CLIFF 1.2
+namespace: cliff
+clan: film
+source-language: zh-CN
+target-language: zh-CN
+format: mf2
+title: "产品短片"
+
+[controls]
+type: label
+
+<film-watch>
+source: "观看短片"
+status: initial
+
+<film-skip>
+source: "跳过"
+status: initial
+
+<film-pause>
+source: "暂停"
+status: initial
+
+<film-resume>
+source: "继续播放"
+status: initial
+
+<film-sound-on>
+source: "开启声音"
+status: initial
+
+<film-sound-off>
+source: "静音"
+status: initial
+
+[captions]
+type: label
+
+<film-in-player>
+source: "音乐播放器"
+status: initial
+
+<film-in-game>
+source: "游戏菜单"
+status: initial
+
+<film-diff>
+source: "逐行写，逐行审。"
+status: initial
+
+<film-changed>
+source: "只改了审校状态，译文保持不变。"
+status: initial
+
+<film-measure>
+source: "输入 Token 对比"
+status: initial
+
+<film-fewer>
+source: "CLIFF 的输入 Token 比 PO 少"
+status: initial
+
+<film-sample>
+source: "含上下文 · 16 份文件 · 392 个条目"
+status: initial
+
+<film-check>
+source: "交付前，先校验。"
+status: initial
+
+<film-syntax>
+source: "MF1 缺少右花括号"
+status: initial
+
+<film-valid>
+source: "校验通过"
+status: initial
+
+<film-sdk>
+source: "一份文件，三套 SDK。"
+status: initial
+
+<film-branch>
+source: "一条消息，多种结果。"
+status: initial
+
+<film-branch-detail>
+source: "MF2 按邮件数量选择分支。"
+status: initial
+
+<film-inherit>
+source: "写一次，一组共用。"
+status: initial
+
+<film-inherit-detail>
+source: "条目继承类型和宽度，上下文逐层合并。"
+status: initial
+
+<film-width>
+source: "按显示宽度，检查译文。"
+status: initial
+
+<film-width-detail>
+source: "这里每个汉字占两格。"
+status: initial
+
+<film-over>
+source: "超出宽度"
+status: initial
+
+<film-fit>
+source: "宽度合适"
+status: initial
+
+<film-stages>
+source: "从提取，到定稿。"
+status: initial
+
+<film-stages-detail>
+source: "译文和状态会变，条目 ID 保持不变。"
+status: initial
+
+[accessibility]
+type: label
+
+<film-summary>
+source: "Play 在播放器里译为“播放”，在游戏菜单里译为“游玩”。用 Git 逐行审查改动。对比 392 个含上下文的条目，CLIFF 比 PO 少用 22.9% 的输入 Token。校验 MF1 括号，用 MF2 按邮件数量选择提示语。工具栏的条目继承分组规则，交付前按显示格数检查译文。从提取到定稿，条目 ID 保持不变。JavaScript、Python 和 .NET 都能读取同一份文件。"
+status: initial

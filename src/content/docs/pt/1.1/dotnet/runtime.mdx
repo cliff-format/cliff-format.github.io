@@ -1,0 +1,103 @@
+---
+title: "Ambiente de execução e catálogos"
+description: "Use CliffFormat.I18n 1.2.0 para backback locale, renderização ICU e criação de catálogos multilingues CLIFF 1.1."
+section: dotnet
+order: 23
+updatedAt: 2026-12-28
+---
+
+Instalar o pacote em tempo de execução e colocar `zh-CN/settings.cliff` da [início rápido](/pt/docs/1.1/getting-started/) no directório de trabalho.
+
+```bash
+dotnet add package CliffFormat.I18n --version 1.2.0
+```
+
+## Âmbito e retrocesso
+
+```csharp title="Program.cs"
+using System;
+using System.Collections.Generic;
+using CliffFormat.I18n;
+
+var i18n = new CliffI18n(new CliffI18nOptions
+{
+    Locale = "zh-CN",
+    FallbackLocale = "en-US",
+    Missing = CliffMissingBehavior.Throw,
+    EnforceMaxWidth = true,
+    OnDiagnostic = issue => Console.WriteLine(issue.Code),
+});
+i18n.AddFile("zh-CN/settings.cliff");
+var video = i18n.Scope("demo", "settings", "video");
+Console.WriteLine(video["resolution"].Render());
+Console.WriteLine(video["resolution"].Meta().Context);
+```
+
+A primeira linha imprime “分辨率”. Para carregar uma árvore, use `AddDirectory("Localization")`. Chame `SetLocale` e renderize novamente depois de mudar de idioma. A busca tenta a localização ativa, `FallbackLocale` e a língua de origem antes de aplicar o `Missing`. Um alvo legado vazio cai de volta à sua fonte.
+
+`Scope` requer o espaço de nomes e o clã. O grupo é opcional. Neste escopo `resolution`, `video.resolution` e `demo.settings.video.resolution` identificam o mesmo item. `StrictEntryIds` rejeita sufixos ambíguos por padrão. As tags locais ignoram o caso. Os IDs são sensíveis a maiúsculas.
+
+## Plural e formatação
+
+Anexar a mensagem para `[video]` e executar novamente o programa. Os dois lados detectam ICU de forma independente. Omitir o campo de formato.
+
+```cliff
+<items>
+source: "{count, plural, one {# item} other {# items}}"
+target: "{count, plural, other {# 项}}"
+status: translated
+```
+
+```csharp
+var values = new Dictionary<string, object?> { ["count"] = 2 };
+Console.WriteLine(video["items"].Render(values)); // 2 项
+```
+
+Para mensagens autônomas, `Format` retorna uma string e `FormatToParts` uma lista de valores `MessagePart`. MF1 suporta plural e select. MF2 suporta funções e ramificações de correspondência. Atribua `IcuFunctionRegistry.CreateDefault()` a `IcuFunctions` antes de registrar funções de projeto. Configure `BidiIsolation` para isolar valores interpolados em texto bidirecional.
+
+## Inspecionar o progresso da tradução
+
+```csharp
+var missing = i18n.Query(new CliffEntryQuery
+{
+    Namespace = "demo",
+    Clan = "settings",
+    Locale = "zh-CN",
+    Target = CliffTargetPresence.Missing,
+});
+Console.WriteLine(missing.Count);
+Console.WriteLine(i18n.ByStatus("final", video).Count);
+Console.WriteLine(i18n.Untranslated(video).Count);
+```
+
+Use `StatusCounts(video)` para contar os estados e `Diagnostics()` para rever as descobertas de faltosidade, falta de chave e largura. Isole escreve em serviços multithreaded ou crie instâncias por thread.
+
+## Autor e mesclar catálogos
+
+```csharp
+var catalog = new CliffCatalogSetBuilder("demo", "settings", "en-US");
+catalog.Group("video", group => group
+    .Type("label")
+    .Entry("resolution")
+        .Source("Resolution")
+        .Target("zh-CN", "分辨率")
+        .Target("ja-JP", "解像度"));
+catalog.WriteTo("Localization");
+```
+
+Isto escreve `settings.cliff` em três pastas locais sob `Localization`. Utilização `CliffCatalogBuilder` para uma única língua. A fusão mantém os itens omitidos e protege os alvos revisados e finais por omissão. `OverwriteReviewed`. Para declarações de origem, ver [integração de compilação](/pt/docs/1.1/dotnet/build/).
+
+## Rastreie um retrocesso inesperado
+
+Anexar estas verificações para `Program.cs` acima. O primeiro loop mostra as chaves visíveis no escopo atual. O segundo imprime os diagnósticos produzidos por esta instância.
+
+```csharp
+foreach (var id in i18n.EntryIds(video))
+    Console.WriteLine(id);
+foreach (var finding in i18n.Diagnostics())
+    Console.WriteLine($"{finding.Code} {finding.Locale} {finding.EntryId}");
+```
+
+Se faltar uma chave, inspeccione os caminhos, cabeçalhos, grupo e ortografia. Se a tecla existir mas renderizar a sua origem, inspeccione o registro local atual, registros de retorno e argumentos. Chame o `Render` novamente após mudar de idioma. As strings retornadas anteriormente mantêm seus valores.
+
+Um serviço Web pode partilhar uma fonte de recursos somente para leitura. Isole a localização mutável, os padrões e os diagnósticos por pedido. Atualizar as ligações após as alterações da linguagem do desktop. Antes de persistir com um valor de reserva, verifique se um tradutor realmente o forneceu. A renderização de um retorno não estabelece um estado traduzido.

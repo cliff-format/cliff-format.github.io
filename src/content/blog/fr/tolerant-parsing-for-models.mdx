@@ -1,0 +1,84 @@
+---
+title: "L’analyseur tolérant"
+description: "Ajoutez des guillemets et un état inconnu dans un fichier. Voyez quelle correction le lecteur peut justifier et laquelle revient à l’auteur."
+publishedAt: "2026-12-08"
+updatedAt: "2026-12-28"
+author: "Équipe CLIFF"
+tags: ["ai","tooling","practice"]
+---
+
+Un modèle renvoie des traductions fluides dans un fichier illisible. Le premier problème est `status: "translated"`, le second `status: approved`. Quelle modification feriez-vous en tant que responsable de l’outil ?
+
+## Qu’est-ce qui justifie une correction ?
+
+En CLIFF 1.1, retirer les guillemets de la première ligne donne un état connu. La seconde peut signifier « révisé » ou « prêt à publier ». Choisir `reviewed` ou `final` change ce que les autres croient du travail.
+
+Une correction exige une règle précise, un relevé de l’original et du remplacement et un résultat accepté en lecture stricte. Essayez cette entrée.
+
+```text title="draft.cliff"
+CLIFF 1.1
+namespace: demo
+clan: editor
+source-language: en-US
+target-language: zh-CN
+[file]
+<save>
+source: "Save"
+target: "保存"
+type: verb
+status: "translated"
+```
+
+```js title="review.mjs"
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const input = readFileSync("draft.cliff", "utf8");
+const { document, corrections } = parseTolerant(input);
+for (const { line, category, before, after } of corrections) {
+  console.log(line, category, before, after);
+}
+const output = serialize(document);
+if (hasErrors(validate(output)) || serialize(parse(output)) !== output) {
+  throw new Error("Review the generated file");
+}
+```
+
+Installez `@cliff-format/core@0.3.0` et lancez `node review.mjs`. Attendez un enregistrement `tag-quote` à la ligne 11. Remplacez la dernière ligne par `status: approved` et relancez. Une exception survient alors.
+
+## Pourquoi la déclaration vient en premier
+
+La [Liste des corrections 1.1](/fr/docs/1.1/validation/) couvre les éléments nus, champs répétés, tags et identifiants cités, caractères invalides, versions et clés entre guillemets. Même là, `</terms>` ne peut devenir une nouvelle entrée. L’auteur ne l’a pas créée.
+
+[Version 1.2](/fr/blog/release-1-2/) introduit l’héritage des ancêtres. Modifier un chemin peut changer format et contexte d’un groupe entier. La 1.2 protège les champs et opérateurs héritables, interdit de fusionner des sources ou cibles répétées et de renommer les conflits. JavaScript 0.3.0 accepte aussi `cliff 1.2` et `CLIFF 1.2.0`. Passez la première ligne à `CLIFF 1.2` et le tag cité sera rejeté.
+
+## Comment la ligne 7 change la fusion
+
+Mettez la ligne 11 à `status: translated` pour ne changer qu’une chose par essai. Gardez la version 1.1, remplacez seulement la ligne 7 et relancez pour chaque ligne du tableau.
+
+| Ligne 7 | Résultat | Raison |
+| --- | --- | --- |
+| `<save>` | Aucune correction | Le nom est valide |
+| `<"save">` | Un `name-quote` de `"save"` à `save` | Les guillemets entourent le nom entier |
+| `<bad_id>` | Aucune correction | Le tiret bas est valide. Le remplacer changerait la clé |
+| `</terms>` | Erreur d’analyse | Un slash ne commence pas un nom et CLIFF n’a pas de balises fermantes XML |
+| `<.hidden>` | Erreur d’analyse | Un point initial est interdit |
+
+Les deux derniers cas piègent les réparateurs automatiques. Si un modèle ajoute `</terms>` à un glossaire comme en XML, retirer la ponctuation pourrait produire `<terms>`. Les champs suivants appartiendraient à une entrée inexistante. L’annexe C.2, point 5 de la spécification 1.1 exige une erreur localisée.
+
+Un échec plus discret existe. Remplacez `<save>` par `<bad_id>` et le fichier peut être analysé, validé et sérialisé avec le même nombre d’entrées. L’application cherche toujours `demo.editor.file.save`. Signalez l’identifiant manquant et `demo.editor.file.bad_id` avant d’accepter. Il faut le fichier original.
+
+## Un rapport reproductible
+
+Remplacez la ligne 7 par `<"save">` et restaurez `status: "translated"` à la ligne 11. Une lecture produit deux corrections. Les numéros désignent le texte reçu. La sortie canonique peut placer les champs ailleurs.
+
+| Ligne | Catégorie | Avant | Après |
+| --- | --- | --- | --- |
+| 7 | `name-quote` | `"save"` | `save` |
+| 11 | `tag-quote` | `"translated"` | `translated` |
+
+Remplacez maintenant par `"approved"`. Sans guillemets, l’état reste invalide. Retenez toute la réponse pour révision. Montrez le nom du fichier, la ligne d’origine et les valeurs autorisées, et gardez le dernier fichier révisé. Revérifiez depuis le début pour exclure tout résultat partiel.
+
+## Fournir les éléments aux réviseurs
+
+Gardez entrée, sortie canonique et journal. Comparez les identifiants pour repérer les entrées perdues et vérifiez les sources et cibles approuvées. Les deux derniers contrôles établissent la stabilité. Le sens de « Save », document ou jeu, dépend du contexte. Voir [Validation et analyse tolérante](/fr/docs/validation/).

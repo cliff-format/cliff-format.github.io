@@ -1,0 +1,15 @@
+---
+title: "@cliff-format/json"
+description: "문서와 구조화된 JSON, 평면 맵, 중첩 객체를 상호 변환합니다."
+section: javascript
+order: 34
+updatedAt: 2026-12-28
+---
+
+## 가져오기 및 내보내기
+
+[변환 가이드](/ko/docs/1.1/javascript/tools/)은 모델과 일반 JSON을 다룹니다. `toCliJson`와 `fromCliJson`는 모델을 보존합니다. `toJsonString`와 `fromJsonString`는 텍스트를 처리합니다. `fromFlatJson`와 `fromNestedJson`은 `{ document, warnings }`을 반환합니다.
+
+- 가져오기에 필요 · `namespace`, `clan`, `sourceLanguage`, `targetLanguage`
+- 가져오기 기본값 · `valueRole: "target"`, `entryType: "sentence"`, `keySeparator: "."`, `maxDepth: 64`, `maxEntries: 1000000`. 자동 상태를 재정의하려면 `entryStatus`을 사용하세요.
+- 내보내기 기본값 · `value: "target"`, `fallbackToSource: false`. `toFlatJson`의 기본값은 `keyStyle: "canonical"`입니다. 다른 스타일은 `group-entry`과 `entry`입니다. `toNestedJson`는 그룹 경로를 따릅니다.

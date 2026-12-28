@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.MSBuild"
+description: "将 CLIFF 文件接入构建流程，按资源名称和语言生成 RESX。"
+section: dotnet
+order: 36
+updatedAt: 2026-12-28
+---
+
+## 任务调用时机
+
+项目声明 `CliffResource` 后，构建目标在 `AssignTargetPaths` 之前调用 [`GenerateCliffResx`](/docs/dotnet/api/cliffformat-msbuild/GenerateCliffResx/)。自定义输出路径时使用独立目录。确认目录中只包含生成物后，再决定是否启用过期文件清理。
+
+查看[构建与代码生成](/docs/dotnet/build/)中的项目配置和完整示例。

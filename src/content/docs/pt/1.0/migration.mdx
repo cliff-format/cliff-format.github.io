@@ -1,0 +1,58 @@
+---
+title: "Guia de migração"
+description: "Atualize para CLIFF 1.1 sem perder jogos de tradução."
+section: format
+order: 2
+updatedAt: 2026-12-28
+---
+
+## Atualizar em ordem
+
+1. Atualize os leitores primeiro. Um leitor 1.1 aceita 1.0 arquivos.
+2. Faça uma viagem de ida e volta aos documentos existentes e compare IDs, contexto e traduções.
+3. Altere a linha de versão somente após se aposentar de todos os leitores somente de 1.0.
+
+## Compatibilidade
+
+1.1 permite letras maiúsculas, sublinhados e dígitos principais em nomes. As diferenças de disposição tornam- se advertências por omissão. As etiquetas mantêm o seu vocabulário fechado em minúsculas. Preservar IDs existentes para correspondência de traduções. Veja [o caderno de especificações 1.1](/pt/docs/1.1/specification/).
+
+## Tente uma atualização em uma cópia
+
+Salvar o [exemplo básico](/pt/docs/1.0/specification/) e instalar `@cliff-format/core@0.2.1`. Alterar apenas a versão de formato declarado. Este script valida o original, gera 1.1 em memória e verifica o resultado por serialização de volta para 1.0.
+
+```js title="upgrade.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const original = readFileSync(path, "utf8");
+const check = text => {
+  const issues = validate(text, { path, checkLayout: true });
+  if (hasErrors(issues)) throw new Error(JSON.stringify(issues));
+  return parse(text);
+};
+const oldDoc = check(original);
+if (oldDoc.specVersion !== "1.0") throw new Error("Expected CLIFF 1.0");
+const next = serialize(oldDoc, { version: "1.1" });
+const upgraded = check(next);
+if (upgraded.specVersion !== "1.1" ||
+    serialize(upgraded, { version: "1.0" }) !== serialize(oldDoc)) {
+  throw new Error("Check version and round trip");
+}
+writeFileSync("candidate.cliff", next, { flag: "wx" });
+```
+
+Executar `node upgrade.mjs`. Uma execução bem sucedida produz `candidate.cliff` começando com `CLIFF 1.1`. A validação usa o caminho de entrega pretendido. O nome temporário do arquivo não renomeia o clã. A gravação exclusiva retorna `EEXIST` se um candidato já existir. Inspecione o resultado antes de atualizar um diretório de lançamento.
+
+## Interpretar a comparação
+
+A comparação de formas canónicas remove diferenças nas citações, comentários e espaços em branco. Mantenha o original para as notas omitidas do modelo. Num projecto, compare também IDs canónicos, fontes, alvos, estados e contexto por localização. Verifique as teclas emitidas pelos exportadores a jusante.
+
+| Funcionalidade 1.1 planejada | Enquanto 1.0 leitores permanecem |
+| --- | --- |
+| Importar `3D_View` de um motor | Mantenha a tecla 1.0 com um mapeamento separado |
+| Escolha um nome de ficheiro não relacionado com o clã | Gerar o caminho de lançamento do cabeçalho |
+| Usar uma vírgula ou ponto- e- vírgula | Canonicalizar antes da entrega |
+| Importar as etiquetas citadas de forma tolerante | Reveja reparos e verifique com um leitor rigoroso |
+
+Este teste verifica se ambas as regras podem representar este exemplo. Depois de adotar novos nomes, volte com a cópia 1.0 preservada e seu pacote de recursos correspondente. Uma atualização para 1.2 também requer uma auditoria de campos herdados e sintaxe de mensagens. Veja o [Lista de verificação de migração 1.2](/pt/blog/release-1-2/).

@@ -1,0 +1,62 @@
+---
+import ApiFilter from "./ApiFilter.astro";
+import ProseTable from "./ProseTable.astro";
+import { t } from "../../i18n";
+import { memberLabel, type ApiDirectory, type ApiPage } from "../../lib/api/directory";
+
+interface Props { directory: ApiDirectory; page: ApiPage }
+const { directory, page } = Astro.props;
+const { locale, links } = directory;
+const rows = page.items.map(item => ({
+  id: item.id, name: item.name, signature: item.signature, href: links.get(item.id),
+  members: [
+    ...item.methods.map(method => ({
+      id: method.id, name: memberLabel(item, method), signature: method.signature, href: links.get(method.id),
+    })),
+    ...item.fields.flatMap(field => field.id ? [{
+      id: field.id, name: field.name.replace(/^"|"$/g, ""), signature: field.signature, href: links.get(field.id),
+    }] : []),
+  ],
+}));
+---
+
+<div class="api-index" data-api-index data-module={page.group}>
+  <ApiFilter title={t(locale, "api-filter-page")} total={page.items.length} sample={page.sample} />
+  <div id="api-groups">
+    {page.buckets.map(bucket => (
+      <section data-api-group>
+        <h2 id={bucket.id}>{bucket.title}</h2>
+        <ProseTable class="api-table">
+          <thead><tr><th scope="col">{t(locale, "api-filter-name")}</th><th scope="col">{t(locale, "api-description")}</th></tr></thead>
+          <tbody>
+            {bucket.items.map(item => (
+              <tr data-api-symbol={item.id}>
+                <td><a href={links.get(item.id)}>{item.name}</a></td>
+                <td>{item.purpose}<div class="api-member-links" data-pagefind-ignore></div></td>
+              </tr>
+            ))}
+          </tbody>
+        </ProseTable>
+      </section>
+    ))}
+  </div>
+  <script type="application/json" is:inline data-api-rows set:html={JSON.stringify(rows).replaceAll("<", "\\u003c")} />
+</div>
+
+<style is:global>
+  .api-member-links a { display: block; margin-block-start: .35rem; }
+  .sdk-reference .api-index section + section { margin-block-start: 2.7rem; }
+  .sdk-reference .api-table :is(td, th):first-child { width: 39%; }
+  .sdk-reference .api-table :is(td, th):last-child { width: 61%; }
+  .sdk-reference .prose .api-table td { overflow-wrap: anywhere; }
+  .api-table [data-api-field] { scroll-margin-block-start: calc(var(--docs-head-height) + 1.2rem); }
+  .api-table [data-api-field]:target { background: var(--selection); }
+  @media (max-width: 620px) {
+    .sdk-reference .prose .api-table :is(tbody, tr), .sdk-reference .prose .api-table { display: block; }
+    .sdk-reference .prose .api-table thead { position: absolute; clip-path: inset(50%); }
+    .sdk-reference .prose .api-table tr td:is(:first-child,:last-child) {
+      display: block; width: 100%; padding: 1.25rem var(--reading-inset) .15rem;
+    }
+    .sdk-reference .prose .api-table tr td:last-child { padding-block: .15rem 1.25rem; }
+  }
+</style>

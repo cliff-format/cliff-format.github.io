@@ -1,0 +1,17 @@
+---
+import Icon from "../Icon.astro";
+import ControlSurface from "./ControlSurface.astro";
+interface Props { items: {title:string; body:string}[]; multiple?:boolean }
+const { items, multiple }=Astro.props;
+const name=multiple?undefined:crypto.randomUUID();
+---
+<div class="kit-accordion">
+  {items.map((item,i) => (
+    <ControlSurface compact>
+      <details {name} open={i===0}>
+        <summary>{item.title}<Icon name="chevronDown" /></summary>
+        <p>{item.body}</p>
+      </details>
+    </ControlSurface>
+  ))}
+</div>

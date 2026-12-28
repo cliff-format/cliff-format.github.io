@@ -1,0 +1,30 @@
+---
+import Brand from "./ui/Brand.astro";
+import SearchTrigger from "./ui/SearchTrigger.astro";
+import SearchDialog from "./SearchDialog.astro";
+import { pageLocale } from "../i18n";
+import { docVersion } from "../lib/routes";
+import HeaderTools from "./ui/HeaderTools.astro";
+import MobileNav from "./ui/MobileNav.astro";
+import DocsDrawer from "./ui/DocsDrawer.astro";
+
+interface Props { hasToc?: boolean }
+const { hasToc } = Astro.props;
+const locale = pageLocale(Astro.url);
+const version = docVersion(Astro.url);
+---
+
+<header class="docs-head" data-pagefind-ignore>
+  <div class="wrap docs-head-row">
+    <Brand {locale} />
+    <MobileNav {locale} current="docs">
+      <SearchTrigger {locale} docs />
+    </MobileNav>
+    <div class="docs-head-tools">
+      <HeaderTools {locale} />
+    </div>
+  </div>
+  <SearchDialog {locale} {version} />
+</header>
+<DocsDrawer {locale} side="left" />
+{hasToc && <DocsDrawer {locale} side="right" />}

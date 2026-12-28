@@ -1,0 +1,14 @@
+---
+import Button from "./Button.astro";
+interface Props { pressed?:boolean; label:string }
+const { pressed=false, label }=Astro.props;
+---
+<Button aria-label={label} aria-pressed={pressed} data-press-toggle><slot>{label}</slot></Button>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-press-toggle]")) {
+    button.addEventListener("click",()=>{
+      button.ariaPressed=String(button.ariaPressed!=="true");
+      button.dispatchEvent(new CustomEvent("toggle-change",{bubbles:true, detail:button.ariaPressed==="true"}));
+    });
+  }
+</script>

@@ -1,0 +1,19 @@
+---
+title: "CliffFormat.Generators"
+description: "並列翻訳からC#またはJSONカタログを生成し、結果を確認し、ファイルを書き込みます。"
+section: dotnet
+order: 34
+updatedAt: 2026-12-28
+---
+
+## 発電機およびCL
+
+`CliffTranslationSet.Create` 1つのクランのグループ言語。それを渡して下さい `CSharpCatalogGenerator.Generate` または `JsonCatalogGenerator.Generate` 取得する `GeneratedFile`. . . [ビルドガイド](/ja/docs/1.0/dotnet/build/) カバー `CliffFormat.Authoring` 属性, `CliffFormat.I18n.Generators` プロパティとプロパティ `CliffFormat.MSBuild` タスクオプション。
+
+| `cliff-format` | オプション |
+| --- | --- |
+| `validate` | `--tolerant`, `--style`, `--check-layout`, `--check-width`, `--no-check-width` |
+| `export` | `--format`, `--output`, `--base-name`, `--key-style`, `--no-comments`, `--tolerant` |
+| `import` | `--format`, `--target`, `--output`, `--source-language`, `--target-language`, `--namespace`, `--clan`, `--group`, `--type`, `--status`, `--key-style` |
+| `generate` | `--generator`, `--output`, `--namespace`, `--class-name` |
+| `sync` | `--root`, `--target-language`, `--output`, `--catalog-namespace`, `--class-name`, `--dry-run`, `--prune` |

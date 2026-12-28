@@ -1,0 +1,27 @@
+---
+title: "Python API リファレンス"
+description: "公開関数、データクラス、例外、制限、およびコンバーターオプションを cliff_format 0.2.1 で見つける。"
+section: python
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+`cliff_format` を使用して、ドキュメントと `cliff_format.converter` を読み込み、検証してリソースを交換します。 `*` の後のパラメーターはキーワードのみです。
+
+## API インデックス
+
+<ApiOverview />
+
+## 入力、編集、および輸出失敗を区別して下さい
+
+| 投稿ナビゲーション | インターフェイスおよび応答 |
+| --- | --- |
+| ミスまたは未読ファイル | `load` 境界線で `OSError` を扱い、実際のファイル名を記録します。 |
+| エディタはエラーの場所を必要とします | ソースを渡す [`validate`](/ja/docs/1.1/python/api/core/validate/). 保持 `line`, `text` とりあえず `category`|
+| テキストでサポートされていないバージョン | `UnsupportedSpecVersion`を最初に処理して下さい。宣言を保ち、多用性がある読者を選んで下さい |
+| ターゲットまたは状態の編集 | メモリーモデルのチェック [`validate_document`](/ja/docs/1.1/python/api/core/validate_document/)シリアライズされたテキストを再検証します。 |
+| 外国輸入後のキー変更 | `canonical_id`とソース言語を比較します。 コンバータの分割やマップされた名前のチェック |
+
+アップロードのために、行、文字列、エントリの制限をパースし、設定する前にバイトを制限します。 `path` 引数は、診断とレイアウト情報を供給します。 テキスト API は、呼び出し側がコンテンツを読むことを期待しています。 `doc.entries()` を反復すると、グループが保存されます。 `entry.id` 単独で保持すると、完全なマッチに必要なパスが失われます。

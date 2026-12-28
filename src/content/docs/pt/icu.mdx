@@ -1,0 +1,67 @@
+---
+title: "Mensagens ICU"
+description: "Declare um formato compartilhado para ambos os lados de uma mensagem e verifique branches plural."
+section: format
+order: 13
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+## Plural
+
+```cliff
+<fileCount>
+format: mf1
+source: "{count, plural, one {# file} other {# files}}"
+target: "{count, plural, one {# 个文件} other {# 个文件}}"
+type: label
+status: translated
+```
+
+Mantenha o nome do argumento `count` em ambos os idiomas. Traduza os branches de acordo com o local de destino.
+
+## Declare o formato
+
+CLIFF 1.2 padrão para `plain`. Braces no texto simples são literais. Declare `format: mf1` ou `format: mf2` no cabeçalho, grupo ou entrada para habilitar MessageFormat. O mesmo formato eficaz se aplica a ambas as linguagens. Validar cada lado independentemente. Um erro de sintaxe permanece um erro.
+
+Use `format::` para limpar a declaração de um pai e retornar ao texto simples. Ao migrar os arquivos 1.1, reveja ambos os lados antes de escolher um formato. Mudando apenas a linha de versão pode transformar os placeholders em texto literal.
+
+<Callout title="Citando">
+As fugas de texto CLIFF são processadas antes da sintaxe ICU. Escape de uma aspas duplas dentro de um campo de citação dupla. Braces e o sinal numérico não precisam de escape adicional CLIFF.
+</Callout>
+
+## Formatar em tempo de execução
+
+Instale `@cliff-format/i18n@0.3.0` em um projeto Node.js. Este exemplo formata dois padrões traduzidos diretamente. A opção `dialect` pertence ao método JavaScript.
+
+```js title="format.mjs"
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({ locale: "zh-CN" });
+const pattern = "{count, plural, =0 {暂无文件} other {# 个文件}}";
+for (const count of [0, 1, 2]) {
+  console.log(i18n.format(pattern, { count }, { dialect: "mf1" }));
+}
+console.log(i18n.format("欢迎，{$name}！", { name: "小林" }, { dialect: "mf2" }));
+```
+
+Espera “暂无文件”, “1 个文件”, “2 个文件” e “欢迎，小林！”. O caso exato `=0` ganha para zero. O caso `other` cobre as entradas restantes. Em MF2, `{$name}` lê `name` do objeto argumento.
+
+O ponto de entrada principal suporta ambos os dialetos ICU. O ponto de entrada lite lida com placeholders simples e reporta construções não suportadas.
+
+## Verificar a largura
+
+Medir células de exibição renderizadas através de ramos com argumentos representativos. Caracteres largos usam duas células e combinando marcas não adicionam nenhuma. Uma sequência de emoji unida com juntas de largura zero ocupa duas células.
+
+## Casos de ensaio antes da expedição
+
+| Entrada | Verificar |
+| --- | --- |
+| 0 | O caso exato produz “暂无文件” sem uma unidade órfã |
+| 1 e 2 | Verificar a substituição de números e as categorias exigidas por cada idioma |
+| 10000 | Medir o resultado localizado, incluindo separadores de agrupamento |
+| Faltando `count` | Diagnósticos de formatação de superfície e corrigir o chamador antes da liberação |
+| Um nome comprido | Verifique toda a frase, incluindo pontuação final |
+
+Mantenha o padrão original no arquivo. Os parâmetros de fornecimento ao renderizar. Salvando uma única amostra renderizada como `target` perde os outros caminhos. Verifique primeiro a saída externa, seguida da sintaxe da mensagem, nomes de argumentos e valores de tempo de execução. Para a integração, veja [navegadores e Vite](/pt/docs/javascript/web/) ou a [.NET tempo de execução](/pt/docs/dotnet/runtime/).

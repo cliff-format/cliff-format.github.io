@@ -1,0 +1,23 @@
+---
+import Button from "@/components/ui/Button.astro";
+import Spinner from "@/components/ui/Spinner.astro";
+import Dialog from "@/components/ui/Dialog.astro";
+import Action from "@/components/ui/Action.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="actions">
+  <Button disabled aria-busy="true"><Spinner size="sm" label={tr("loading")} /></Button>
+  <Button tone="danger" commandfor="reset-example" command="show-modal">{tr("danger")}</Button>
+  <Action brand href="#inputs">{tr("inputs")}</Action>
+</div>
+<Dialog id="reset-example" title={tr("danger")} confirmLabel={tr("confirm")} cancelLabel={tr("cancel")}>
+  {tr("reset-note")}
+</Dialog>
+<script>
+  const reset = document.querySelector<HTMLDialogElement>("#reset-example")!;
+  reset.addEventListener("close", () => {
+    if (reset.returnValue === "confirm") document.querySelector<HTMLFormElement>("#input-examples")?.reset();
+  });
+</script>

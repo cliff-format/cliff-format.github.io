@@ -1,8 +1,10 @@
 ---
-
+import LensGlass from "../lib/lens-glass/LensGlass.astro";
+import Command from "./ui/Command.astro";
 import Icon from "./Icon.astro";
-import LiquidGlass from "../lib/liquid-glass/LiquidGlass.astro";
-import { t, type Locale } from "../i18n";
+import GlassButton from "./GlassButton.astro";
+import { localize, t, type Locale } from "../i18n";
+import { BLOG_ROOT, DOCS_ROOT, LATEST, RELEASE } from "../lib/routes";
 
 interface Props {
   locale: Locale;
@@ -14,37 +16,41 @@ const columns = [
   {
     title: "footer-resources",
     links: [
-      { id: "footer-spec", href: "https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.1.0.md" },
-      { id: "footer-abnf", href: "https://github.com/cliff-format/cliff/blob/main/spec/abnf/cliff-1.1.abnf" },
-      { id: "footer-style-guide", href: "https://github.com/cliff-format/cliff/blob/main/style/README.md" },
-      { id: "footer-rationale", href: "https://github.com/cliff-format/cliff/blob/main/docs/design-rationale.md" },
-      { id: "footer-changelog", href: "https://github.com/cliff-format/cliff/blob/main/CHANGELOG.md" },
+      { id: "site-nav-docs", href: DOCS_ROOT },
+      { id: "site-footer-quickstart", href: "/docs/getting-started/" },
+      { id: "site-nav-blog", href: BLOG_ROOT },
+      { id: "site-footer-rss", href: "/rss.xml" },
+      { id: "footer-changelog", href: "https://github.com/cliff-format/cliff/blob/main/CHANGELOG.md", external: true },
     ],
   },
   {
     title: "footer-build",
     links: [
-      { id: null, label: "cliff-js", href: "https://github.com/cliff-format/cliff-js" },
-      { id: null, label: "cliff-python", href: "https://github.com/cliff-format/cliff-python" },
-      { id: "footer-conformance", href: "https://github.com/cliff-format/cliff-test" },
-      { id: "footer-implementations", href: "https://github.com/cliff-format/cliff/blob/main/docs/implementations.md" },
+      { label: "cliff-js", href: "https://github.com/cliff-format/cliff-js", external: true },
+      { label: "cliff-dotnet", href: "https://github.com/cliff-format/cliff-dotnet", external: true },
+      { label: "cliff-python", href: "https://github.com/cliff-format/cliff-python", external: true },
+      { id: "footer-conformance", href: "https://github.com/cliff-format/cliff-test", external: true },
+      { id: "footer-implementations", href: "https://github.com/cliff-format/cliff/blob/main/docs/implementations.md", external: true },
     ],
   },
   {
     title: "footer-project",
     links: [
-      { id: null, label: "GitHub", href: "https://github.com/cliff-format" },
-      { id: "footer-contributing", href: "https://github.com/cliff-format/cliff/blob/main/CONTRIBUTING.md" },
-      { id: "footer-security", href: "https://github.com/cliff-format/cliff/blob/main/SECURITY.md" },
-      { id: "footer-license", href: "https://github.com/cliff-format/cliff/blob/main/LICENSE" },
+      { label: t(locale, "footer-spec-short", { version: LATEST }), href: `https://github.com/cliff-format/cliff/blob/main/spec/cliff-${RELEASE}.md`, external: true },
+      { id: "footer-abnf", href: `https://github.com/cliff-format/cliff/blob/main/spec/abnf/cliff-${LATEST}.abnf`, external: true },
+      { id: "footer-style-guide", href: "https://github.com/cliff-format/cliff/blob/main/style/README.md", external: true },
+      { id: "footer-rationale", href: "https://github.com/cliff-format/cliff/blob/main/docs/design-rationale.md", external: true },
+      { id: "footer-contributing", href: "https://github.com/cliff-format/cliff/blob/main/CONTRIBUTING.md", external: true },
     ],
   },
   {
     title: "footer-community",
     links: [
-      { id: "footer-discussions", href: "https://github.com/cliff-format/cliff/discussions" },
-      { id: "footer-issues", href: "https://github.com/cliff-format/cliff/issues" },
-      { id: "footer-benchmark", href: "https://github.com/cliff-format/cliff-test/blob/main/BENCHMARK.md" },
+      { label: "GitHub", href: "https://github.com/cliff-format", external: true },
+      { id: "footer-discussions", href: "https://github.com/cliff-format/cliff/discussions", external: true },
+      { id: "footer-issues", href: "https://github.com/cliff-format/cliff/issues", external: true },
+      { id: "footer-security", href: "https://github.com/cliff-format/cliff/blob/main/SECURITY.md", external: true },
+      { id: "footer-license", href: "https://github.com/cliff-format/cliff/blob/main/LICENSE", external: true },
     ],
   },
 ] as const;
@@ -52,22 +58,17 @@ const columns = [
 const command = "pnpm add @cliff-format/core";
 ---
 
-<footer class="site-foot">
+<footer class="site-foot" data-pagefind-ignore>
   <div class="wrap">
-    <LiquidGlass class="foot-pane pane" radius={40} depth={10} blur={3}>
+    <div class="foot-pane">
+      <LensGlass class="pane foot-backdrop" radius="card" />
       <div class="foot-surface pane-surface">
         <div class="foot-top">
           <div class="foot-brand">
             <img class="brand-light" src="/logos/cliff-wordmark-light.svg" alt="CLIFF" height="24" />
             <img class="brand-dark" src="/logos/cliff-wordmark-dark.svg" alt="CLIFF" height="24" />
             <p class="foot-desc">{t(locale, "footer-description")}</p>
-            <div class="foot-install">
-              <code>{command}</code>
-              <button class="copy-btn" type="button" data-copy={command} aria-label={t(locale, "footer-copy")}>
-                <Icon name="copy" class="copy-idle ico" />
-                <Icon name="check" class="copy-done ico" />
-              </button>
-            </div>
+            <Command {command} inset />
           </div>
 
           <nav class="foot-cols" aria-label={t(locale, "footer-nav")}>
@@ -75,10 +76,15 @@ const command = "pnpm add @cliff-format/core";
               columns.map((column) => (
                 <section class="foot-col">
                   <h2 class="foot-col-title">{t(locale, column.title)}</h2>
-                  <ul>
+                  <ul id={column.title}>
                     {column.links.map((link) => (
                       <li>
-                        <a href={link.href} target="_blank" rel="noreferrer">
+                        <a
+                          href={link.href.startsWith("/") ? localize(locale, link.href) : link.href}
+                          target={"external" in link && link.external ? "_blank" : undefined}
+                          rel={"external" in link && link.external ? "noreferrer" : undefined}
+                          hreflang={link.href.startsWith("/docs/") || link.href.startsWith("/blog/") ? locale : undefined}
+                        >
                           {"id" in link && link.id ? t(locale, link.id) : link.label}
                         </a>
                       </li>
@@ -98,28 +104,25 @@ const command = "pnpm add @cliff-format/core";
             <a href="https://github.com/cliff-format" target="_blank" rel="noreferrer">{t(locale, "footer-contributors")}</a>
           </div>
           <div class="foot-social">
-            <a href="https://github.com/cliff-format" target="_blank" rel="noreferrer" aria-label="GitHub">
-              <Icon name="github" />
-            </a>
-            <a
-              href="https://github.com/cliff-format/cliff/discussions"
-              target="_blank"
-              rel="noreferrer"
-              aria-label={t(locale, "footer-discussions")}
-            >
-              <Icon name="sparkle" />
-            </a>
-            <a
-              href="https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.1.0.md"
-              target="_blank"
-              rel="noreferrer"
-              aria-label={t(locale, "footer-spec-short")}
-            >
-              <Icon name="file" />
-            </a>
+            <GlassButton inline inset radius="copy">
+              <a href="https://github.com/cliff-format" target="_blank" rel="noreferrer" aria-label="GitHub">
+                <span class="btn__label"><Icon name="github" /></span>
+              </a>
+            </GlassButton>
+            <GlassButton inline inset radius="copy">
+              <a href="https://github.com/cliff-format/cliff/discussions" target="_blank" rel="noreferrer"
+                aria-label={t(locale, "footer-discussions")}>
+                <span class="btn__label"><Icon name="sparkle" /></span>
+              </a>
+            </GlassButton>
+            <GlassButton inline inset radius="copy">
+              <a href={localize(locale, "/rss.xml")} aria-label={t(locale, "site-footer-rss")}>
+                <span class="btn__label"><Icon name="rss" /></span>
+              </a>
+            </GlassButton>
           </div>
         </div>
       </div>
-    </LiquidGlass>
+    </div>
   </div>
 </footer>

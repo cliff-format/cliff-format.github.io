@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.MSBuild"
+description: "ادمج CLIFF في عملية البناء وأنشئ ملفات RESX حسب اسم المورد واللغة."
+section: dotnet
+order: 36
+updatedAt: 2026-12-28
+---
+
+## متى تعمل المهمة
+
+عند وجود عناصر `CliffResource` في المشروع، يستدعي هدف البناء [`GenerateCliffResx`](/ar/docs/dotnet/api/cliffformat-msbuild/GenerateCliffResx/) قبل `AssignTargetPaths`. استخدم مجلد إخراج مخصصًا وتأكد من أنه يحتوي على الملفات المولدة فقط قبل تفعيل حذف الملفات القديمة.
+
+راجع [البناء وتوليد الشيفرة](/ar/docs/dotnet/build/) للاطلاع على إعداد المشروع والأمثلة الكاملة.

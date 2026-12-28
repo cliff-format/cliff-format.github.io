@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { insideGlass } from "@/lib/lens-glass/context";
+import GlassButton from "../GlassButton.astro";
+import SlideTrack from "./SlideTrack.astro";
+type Props = Omit<HTMLAttributes<"input">, "type" | "role"> & (
+  | { kind: "radio"; name: string; mixed?: never }
+  | { kind: "switch"; mixed?: never }
+  | { kind: "checkbox"; mixed?: boolean }
+);
+const { kind, mixed, ...attrs } = Astro.props;
+const inset = insideGlass.getStore();
+---
+<label class="ui-choice">
+  {kind === "switch" ? (
+    <SlideTrack kind="switch"><input type="checkbox" role="switch" {...attrs} /></SlideTrack>
+  ) : (
+    <span class:list={["choice-key", kind === "radio" && !inset && "choice-frame"]}>
+      <input type={kind} data-mixed={kind === "checkbox" && mixed || undefined} {...attrs} />
+      <GlassButton inline radius="tool" class="choice-tile">
+        {inset && <span class="choice-mark" aria-hidden="true"></span>}
+      </GlassButton>
+    </span>
+  )}
+  <slot />
+</label>
+<script>
+  for (const input of document.querySelectorAll<HTMLInputElement>("input[data-mixed]")) {
+    input.indeterminate = true;
+    input.form?.addEventListener("reset", () => { input.indeterminate = true; });
+  }
+</script>

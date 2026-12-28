@@ -1,0 +1,7 @@
+---
+import ControlSurface from "./ControlSurface.astro";
+interface Props { label:string }
+---
+<ControlSurface compact class="kit-group">
+  <div role="group" aria-label={Astro.props.label}><slot /></div>
+</ControlSurface>

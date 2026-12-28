@@ -1,0 +1,58 @@
+---
+title: "마이그레이션 가이드"
+description: "번역 일치를 잃지 않고 CLIFF 1.1로 업그레이드하십시오."
+section: format
+order: 2
+updatedAt: 2026-12-28
+---
+
+## 주문에서 업그레이드
+
+1. 업그레이드 리더 먼저. 1.1 리더는 1.0 파일을 받아들입니다.
+2. Round-trip 기존 문서 및 ID, 컨텍스트 및 번역 비교.
+3. 모든 1.0 전용 리더를 재전송 한 후 버전 라인을 변경하십시오.
+
+## 지원하다
+
+1.1은 위문자, 밑줄 및 이름의 주요 숫자를 허용합니다. 레이아웃 mismatches는 기본적으로 경고가됩니다. 태그는 닫히는 lowcase vocabulary를 유지합니다. 번역 일치하는 기존 ID를 보존하십시오. 참조 [1.1 사양](/ko/docs/1.1/specification/).
+
+## 복사에 대한 업그레이드
+
+더 보기 [기본 예](/ko/docs/1.0/specification/) 설치 및 설치 `@cliff-format/core@0.2.1`. 선언 된 형식 버전 만 변경하십시오. 이 스크립트는 원본을 검증하고 메모리에서 1.1을 생성하고 1.0로 직렬화하여 결과를 확인합니다.
+
+```js title="upgrade.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const original = readFileSync(path, "utf8");
+const check = text => {
+  const issues = validate(text, { path, checkLayout: true });
+  if (hasErrors(issues)) throw new Error(JSON.stringify(issues));
+  return parse(text);
+};
+const oldDoc = check(original);
+if (oldDoc.specVersion !== "1.0") throw new Error("Expected CLIFF 1.0");
+const next = serialize(oldDoc, { version: "1.1" });
+const upgraded = check(next);
+if (upgraded.specVersion !== "1.1" ||
+    serialize(upgraded, { version: "1.0" }) !== serialize(oldDoc)) {
+  throw new Error("Check version and round trip");
+}
+writeFileSync("candidate.cliff", next, { flag: "wx" });
+```
+
+`node upgrade.mjs`을 실행합니다. 성공적인 실행은 `candidate.cliff` 시작 `CLIFF 1.1`. 검증은 의도 한 배달 경로를 사용합니다. 임시 파일 이름은 명을 의미하지 않습니다. 독점적 인 쓰기는 이미 존재하는 경우 `EEXIST`를 반환합니다. 릴리스 디렉토리를 업데이트하기 전에 출력을 검사합니다.
+
+## 비교하기
+
+비교할 수 있는 형태는 인용, 의견 및 whitespace에 있는 다름을 제거합니다. 모형에서 omitted 노트를 위한 본래를 지키십시오. 프로젝트에서는, 또한 canonical IDs, 근원, 표적, 국가 및 국부적으로에 의하여 컨텍스트를 비교합니다. downstream 수출상에 의해 방출된 열쇠를 검사하십시오.
+
+| 계획된 1.1 특징 | 1.0개의 독자가 남아있는 동안 |
+| --- | --- |
+| 엔진에서 `3D_View` 가져 오기 | 별도의 매핑을 가진 1.0 키 유지 |
+| 원시와 관련된 파일명 선택 | header에서 릴리스 경로 생성 |
+| 트레일 쉼표 또는 반콜론 사용 | 납품의 앞에 Canonicalize |
+| 태그 tolerantly 견적 | 검토 수리 및 엄격한 리더로 확인 |
+
+이 시험은 규칙이 예를 표시 할 수 있는지 확인합니다. 새로운 이름을 채택 한 후, 보존 된 1.0 사본과 일치하는 리소스 패키지로 다시 롤. 1.2로 업그레이드하면 상속 된 필드와 메시지 구문의 감사가 필요합니다. [1.2 이주 체크리스트](/ko/blog/release-1-2/).

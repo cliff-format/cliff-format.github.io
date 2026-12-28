@@ -1,0 +1,19 @@
+---
+title: "CliffFormat.Generators"
+description: "병렬 번역에서 C# 또는 JSON 카탈로그를 생성하고 결과를 검사하고 파일을 작성합니다."
+section: dotnet
+order: 34
+updatedAt: 2026-12-28
+---
+
+## 발전기 및 CLI
+
+`CliffTranslationSet.Create` 1개의 종족을 위한 그룹 언어. 그것을에 통과하십시오 `CSharpCatalogGenerator.Generate` 또는 `JsonCatalogGenerator.Generate` 을 얻 `GeneratedFile`. 이 [회사연혁](/ko/docs/dotnet/build/) 포함 `CliffFormat.Authoring` 속성, `CliffFormat.I18n.Generators` 재산 및 `CliffFormat.MSBuild` 작업 옵션.
+
+| `cliff-format` | 옵션 |
+| --- | --- |
+| `validate` | `--tolerant`, `--style`, `--check-layout`, `--check-width`, `--no-check-width` |
+| `export` | `--format`, `--output`, `--base-name`, `--key-style`, `--no-comments`, `--tolerant` |
+| `import` | `--format`, `--target`, `--output`, `--source-language`, `--target-language`, `--namespace`, `--clan`, `--group`, `--type`, `--status`, `--key-style` |
+| `generate` | `--generator`, `--output`, `--namespace`, `--class-name` |
+| `sync` | `--root`, `--target-language`, `--output`, `--catalog-namespace`, `--class-name`, `--dry-run`, `--prune` |

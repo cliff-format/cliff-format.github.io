@@ -1,0 +1,78 @@
+---
+title: "Validation et analyse tolérante"
+description: "Il faut distinguer les erreurs strictes des sept réparations documentées de l'annexe C."
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+## Choisir un point d'entrée
+
+| API | Comportement |
+| --- | --- |
+| `parse(text)` | Lance sur la structure invalide |
+| `validate(text)` | Retourne les diagnostics incluant les problèmes sémantiques |
+| `parseTolerant(text)` | Répare les cas documentés et les rapports changements |
+
+## Sept réparations
+
+| Entrée | Correction |
+| --- | --- |
+| `emotion: objective` | `emotion: [objective]` |
+| Texte ou liste répétés dans le même champ | Combiner les valeurs dans l'ordre |
+| `status: "final"` | `status: final` |
+| `<"resolution">` | `<resolution>` |
+| `<Save & Load>` | Normaliser l'identification et gérer les collisions |
+| `cliff 1.1.0` | `CLIFF 1.1` |
+| `"context": "…"` | `context: "…"` |
+
+Essayez un tag cité avec le [fichier de démarrage rapide](/fr/docs/1.1/getting-started/). Ce script change la ligne 15 de mémoire et rapporte un `tag-quote` réparation. Le fichier sur le disque reste intact.
+
+```js
+import { readFileSync } from "node:fs";
+import { parseTolerant } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const modelOutput = text.replace("status: final", 'status: "final"');
+const { document, corrections } = parseTolerant(modelOutput);
+for (const fix of corrections) {
+  console.log(fix.line, fix.category, fix.message);
+}
+```
+
+<Callout title="Examiner les réparations" tone="warning">
+Afficher chaque changement à l'évaluateur. Un identifiant modifié peut affecter la correspondance de traduction. Le manque de données requises, les versions non prises en charge et les balises inconnues nécessitent toujours une correction.
+</Callout>
+
+## Ce que couvre la validation
+
+- Les contrôles sémantiques couvrent les champs requis, les identificateurs dupliqués, les vocabulaires fermés et la relation entre `status` et `target`.
+- ICU vérifie la syntaxe des messages et les accoudoirs déséquilibrés. Testez les valeurs réelles des paramètres dans l'application.
+- Examiner séparément la largeur, la mise en page des fichiers et les diagnostics de nommage. Les JavaScript options sont `checkWidth`, `checkLayout` et `style`.
+- Les vérifications de style laissent l'entrée inchangée. L'analyse de tolérance applique des corrections au document retourné, laissant la chaîne source disponible pour comparaison.
+
+## Valider le résultat
+
+Continuez avec la `document` de l'étape précédente. Validez la sortie canonique et confirmez que l'analyse et la sérialisation strictes la préservent.
+
+```js
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+Les limites par défaut sont de 16 MiB, 1.000.000 lignes et 1.000.000 entrées. [JavaScript API limites](/fr/docs/1.1/javascript/api/) avant de changer les longueurs maximales, la profondeur du groupe ou la taille de la liste.
+
+## Transformer les diagnostics en éléments de travail
+
+1. Conservez le fichier original, le chemin et la version déclarée. Inspectez le texte et la ligne rapportés. Distinguez un champ ou un marqueur mal formé à partir d'un motif cassé à l'intérieur d'une chaîne.
+2. Après avoir lu la structure, vérifiez la sémantique. Une cible manquante devient un problème en combinaison avec `status: final`. Demandez le texte ou confirmez si l'enregistrement appartient à nouveau à l'extraction.
+3. Recueillir toutes les clés et les emplacements touchés. Trouver l'étape d'importation qui a produit une autre occurrence. Garder seulement le dernier match perd un enregistrement.
+4. Revalider strictement et comparer avec la base de référence. Pour une modification de traduction seulement, vérifiez les sources, les ID canoniques, les chemins et les promotions non autorisées.
+5. Rapporter la validité du fichier, l'exhaustivité de la traduction et la couverture de rendu séparément. Un fichier valide peut contenir `initial` entrées.
+
+JavaScript fournitures `hasErrors`, Python expose `ADVISORY_CATEGORIES` et .NET fournit `HasErrors()`. Enregistrer les avis et décider dans IC quels contrôles faire.

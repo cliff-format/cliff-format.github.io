@@ -1,0 +1,118 @@
+---
+title: "JavaScript SDK"
+description: "Übersetzungen einlesen, prüfen und ausgeben mit cliff-js 0.2.1."
+section: javascript
+order: 20
+updatedAt: 2026-12-28
+---
+
+import Callout from "@/components/content/Callout.astro";
+
+[Durchsuchen Sie die JavaScript 0.2.1 API](/de/docs/1.1/javascript/api/) · [Browser, Vite und React](/de/docs/1.1/javascript/web/) · [JSON und Batch-Übersetzung](/de/docs/1.1/javascript/tools/)
+
+## Installieren
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/i18n@0.2.1
+pnpm add -D @cliff-format/vite@0.2.1
+```
+
+## Lesen Sie eine Datei in Node.js
+
+Verwenden Sie die [Schnellstartdatei](/de/docs/1.1/getting-started/) im Arbeitsverzeichnis.
+
+```ts
+import { parse, serialize, validate } from "@cliff-format/core";
+
+import { readFileSync } from "node:fs";
+const sourceText = readFileSync("zh-CN/settings.cliff", "utf8");
+const document = parse(sourceText);
+const issues = validate(sourceText);
+const canonical = serialize(document);
+
+console.log(document.header.clan);
+console.log(document.groups[0]?.entries[0]?.target);
+```
+
+`parse` wirft eine `CliffParseError` mit einer Zeilennummer für fehlerhafte Syntax. Verwenden Sie zuerst `validate`, wenn Sie eine Liste von Diagnosen benötigen. Behandeln Sie `syntax`, `semantic`, `vocabulary`, `icu` und `id` als Blockierungsprobleme.
+
+## Rendern zur Laufzeit
+
+Wiederverwenden Sie `sourceText` aus dem vorherigen Beispiel.
+
+```ts
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({
+  locale: "zh-CN",
+  fallbackLocale: "en-US",
+  resources: [sourceText],
+});
+
+const { t } = i18n.scope({ namespace: "demo", clan: "settings", group: "video" });
+const label = t("resolution").render();
+```
+
+Geben Sie den Namensraum und den Clan an, wenn Sie einen Scope definieren. Eine Gruppe kann die Suche einschränken. Mehrdeutige kurze IDs werfen standardmäßig. Wenn das Ziel fehlt oder der Eintrag initial ist, versucht der Katalog die Fallback-Sprache und dann die Quelle.
+
+<Callout title="Kleinere Bündel" tone="tip">
+Der Haupteinstiegspunkt unterstützt beide ICU Dialekte. Verwenden Sie `@cliff-format/i18n/lite` nur für einfache Platzhalter.
+</Callout>
+
+## Übersetzungsfortschritt überprüfen
+
+```ts
+const pending = i18n.untranslated({ namespace: "demo", clan: "settings" });
+const reviewed = i18n.byStatus("reviewed", { namespace: "demo", clan: "settings" });
+const counts = i18n.statusCounts({ namespace: "demo", clan: "settings" });
+```
+
+Verwenden Sie `query` für zusammengesetzte Filter. Geben Sie ein Gebietsschema an, um die Ergebnisse auf eine Sprache zu beschränken.
+
+## Vite Integration
+
+```ts
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+Importieren Sie `./locales/zh-CN/settings.cliff?raw` für eine Datei oder verwenden Sie die Ressourcenliste von `virtual:cliff`.
+
+## Gate ein Release in Node.js
+
+Beginnen Sie mit dem [Beispiel `settings.cliff`](/de/docs/1.1/getting-started/)Speichern Sie diese Datei in der Projektwurzel und führen Sie `node check-release.mjs`. Das Musterprojekt akzeptiert überprüfte und endgültige Eintragungen zur Freigabe.
+
+```js title="check-release.mjs"
+import { readFileSync as readText } from "node:fs";
+import * as cli from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const raw = readText(path, "utf8");
+const findings = cli.validate(raw, { path, checkLayout: true, style: true });
+for (const issue of findings) {
+  console.log(path, issue.line, issue.category, issue.message);
+}
+if (cli.hasErrors(findings)) throw new Error("Invalid catalog");
+
+const catalog = cli.parse(raw);
+if (catalog.specVersion !== "1.1") throw new Error("Unexpected edition");
+for (const section of catalog.groups) {
+  for (const item of section.entries) {
+    const key = cli.canonicalId(
+      catalog.header.namespace, catalog.header.clan, section.path, item.id,
+    );
+    console.log(key, item.status, item.target);
+    if (item.status !== "final" && item.status !== "reviewed") {
+      process.exitCode = 1;
+    }
+  }
+}
+```
+
+Suchen Sie nach `demo.settings.video.resolution final 分辨率`. Ändern Sie den Status auf `translated`. Das Format ist noch gültig, aber der Prozess wird nun mit Code 1 beendet. Dies trennt ein fehlerhaftes Dokument von der Arbeit, die auf eine Überprüfung wartet.
+
+Bei Lesefehlern überprüfen Sie das Arbeitsverzeichnis und die Kodierung; bei strukturellen Fehlern die Gruppe und den Eintrag über der gemeldeten Zeile; gültige vorhandene IDs beibehalten, wenn ein Stilvorschlag angezeigt wird; siehe [Diagnosefelder](/de/docs/1.1/javascript/api/core/ValidationIssue/).

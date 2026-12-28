@@ -1,0 +1,80 @@
+---
+title: "基础格式"
+description: "读写 CLIFF 1.0 的版本行、头部字段、分组和条目。"
+section: format
+order: 1
+updatedAt: 2026-12-28
+---
+
+## 最小示例
+
+把下面的 UTF-8 文件保存为 `zh-CN/settings.cliff`。三个库的旧版示例都读取这份文件。
+
+```cliff
+CLIFF 1.0
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[video]
+type: label
+context: "Video settings."
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+```
+
+## 结构约束
+
+- 首个有效行写 `CLIFF 1.0`。四个必填头部字段标识项目、家族和语言对。
+- 名称以小写英文字母开头，只能包含小写字母、数字和连字符。点号分隔组路径。
+- 每条记录都有唯一 ID、源文、类型和状态。类型可继承，状态必须显式给出。除 `initial` 外的状态都需要译文。
+- 组与条目的上下文用空格连接。文本加引号，标签不加，列表用方括号。
+
+## 路径与语法
+
+目录或平铺文件名必须匹配头部，例如 `zh-CN/settings.cliff` 和 `settings.zh-CN.cliff`。参阅 [CLIFF 1.0.0 规范](https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.0.0.md) 和[升级指南](/docs/1.0/migration/)。
+
+## 逐行读懂这份文件
+
+`CLIFF 1.0` 决定解析规则。文件头中 `namespace` 和 `clan` 对应项目及内容家族。`source-language` 与 `target-language` 是语言标签。示例的完整键是 `demo.settings.video.resolution`，换成日语文件时保留这个键，调整目标语言和译文。
+
+在头部补充翻译要求时，把 `standard: "Prefer short control labels."` 写在第一个组之前。产品简介放在 `info`，参考资料放在 `dependency` 列表。给维护者的 `#` 注释可能被序列化器去掉。产品版本可以写在头部 `version`，它不会改变第一行的规范版本。
+
+## 添加子组和条目
+
+把以下片段放到示例末尾。
+
+```cliff
+[video.advanced]
+type: label
+context: "Advanced settings."
+
+<refresh-rate>
+source: "Refresh rate"
+target: "刷新率"
+status: translated
+context: "Monitor frequency in Hz."
+reference: ["src/settings/video.ts:48"]
+```
+
+在 1.0 中，点号会成为完整键的一部分。`video.advanced` 有自己的元数据，不会从 `video` 继承默认值。这里必须重新给出 `type: label`。条目得到的说明是 `Advanced settings. Monitor frequency in Hz.`。原来的 `Video settings.` 不参与拼接。短名 `refresh-rate` 必须在文件内唯一，即使位于另一个组也不能重复。
+
+## 编辑值和状态
+
+字符串放进引号，`\n` 表示内容里的换行。需要换行排版时，把相邻的完整字符串写在连续行上，片段之间不会自动补空格。列表始终带方括号。数字宽度上限写作 `max-width: 12`。文本里的消息语法由旧版规则识别，1.0 没有 `format` 或双冒号运算符。
+
+| 试着修改一项 | 校验前先判断 |
+| --- | --- |
+| 删除 `target` 并标为 `initial` | 可提交给译者的待译条目 |
+| 删除 `target` 但保留 `final` | 缺少定稿译文 |
+| 把 `refresh-rate` 改为 `Refresh_Rate` | 超出 1.0 名称规则 |
+| 将 `emotion: [neutral]` 写成裸标签 | 列表形状有误 |
+| 在 `[video.advanced]` 下再次使用 `<resolution>` | 局部名称重复 |
+
+## 交付前核对
+
+用 [JavaScript](/docs/1.0/javascript/)、[Python](/docs/1.0/python/) 或 [.NET](/docs/1.0/dotnet/) 按示例路径加载。检查文件头与布局，确认两个完整键、两段译文和状态。规范化后再解析，输出首行仍应是 `CLIFF 1.0`。为其他语言生成资源时检查占位符、术语和真实界面宽度。保留原始文件和键映射，后续按[升级指南](/docs/1.0/migration/)迁移。

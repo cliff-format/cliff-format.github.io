@@ -1,13 +1,9 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import Header from "../../components/Header.astro";
-import Footer from "../../components/Footer.astro";
-import Hero from "../../components/sections/Hero.astro";
-import Metrics from "../../components/sections/Metrics.astro";
-import Features from "../../components/sections/Features.astro";
-import Lifecycle from "../../components/sections/Lifecycle.astro";
-import Cta from "../../components/sections/Cta.astro";
-import { LOCALES, LOCALE_PREFIX, type Locale } from "../../i18n";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import HomeSections from "../../components/HomeSections.astro";
+import { LOCALES, LOCALE_PREFIX, t, type Locale } from "../../i18n";
+import { homeAlternates } from "../../lib/routes";
+import { softwareLd, websiteLd } from "../../lib/seo";
 
 export function getStaticPaths() {
   return LOCALES.filter((locale) => LOCALE_PREFIX[locale].length > 0).map((locale) => ({
@@ -23,14 +19,12 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<BaseLayout {locale}>
-  <Header {locale} />
-  <main id="main">
-    <Hero {locale} />
-    <Metrics {locale} />
-    <Features {locale} />
-    <Lifecycle {locale} />
-    <Cta {locale} />
-  </main>
-  <Footer {locale} />
-</BaseLayout>
+<SiteLayout
+  {locale}
+  nav="home"
+  bodyClass="home-mode"
+  alternates={homeAlternates()}
+  jsonLd={[websiteLd(locale), softwareLd(t(locale, "meta-description"))]}
+>
+  <HomeSections {locale} />
+</SiteLayout>

@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.MSBuild"
+description: "CLIFF를 빌드에 통합하고 리소스 이름과 로캘별로 RESX 파일을 생성합니다."
+section: dotnet
+order: 36
+updatedAt: 2026-12-28
+---
+
+## 작업 실행 시점
+
+프로젝트에 `CliffResource` 항목이 있으면 빌드 대상이 `AssignTargetPaths` 전에 [`GenerateCliffResx`](/ko/docs/dotnet/api/cliffformat-msbuild/GenerateCliffResx/)를 호출합니다. 전용 출력 폴더를 사용하고 오래된 파일 삭제를 활성화하기 전에 생성된 파일만 있는지 확인하세요.
+
+프로젝트 설정과 전체 예제는 [빌드 및 코드 생성](/ko/docs/dotnet/build/)를 참조하세요.

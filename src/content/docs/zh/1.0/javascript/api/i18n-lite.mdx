@@ -1,0 +1,20 @@
+---
+title: "@cliff-format/i18n/lite"
+description: "在只需要普通文本和简单变量替换的环境中创建轻量运行时。"
+section: javascript
+order: 32
+updatedAt: 2026-12-28
+---
+
+## 格式化能力
+
+轻量入口把 `createLiteIcu()` 作为默认引擎。普通文本和 `{name}` 这类简单占位符可以直接使用。遇到复数、选择、数字或日期格式时，检查 `icu-unsupported` 诊断，再按需改用[完整引擎](/docs/1.0/javascript/api/i18n/createFullIcu/)。
+
+以下接口与主入口共享实现。
+
+- [`createLiteIcu`](/docs/1.0/javascript/api/i18n/createLiteIcu/)
+- [`analyzePlain`](/docs/1.0/javascript/api/i18n/analyzePlain/)
+- [`argumentNames`](/docs/1.0/javascript/api/i18n/argumentNames/)
+- [`detectDialect`](/docs/1.0/javascript/api/i18n/detectDialect/)
+- [`I18nOptions`](/docs/1.0/javascript/api/i18n/I18nOptions/)
+- [`I18n`](/docs/1.0/javascript/api/i18n/I18n/)

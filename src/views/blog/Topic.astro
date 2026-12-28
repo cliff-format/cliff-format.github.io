@@ -1,0 +1,44 @@
+---
+import { t, pageLocale } from "../../i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "blog-" + key);
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Breadcrumbs from "../../components/content/Breadcrumbs.astro";
+import BlogTools from "../../components/content/BlogTools.astro";
+import PostCard from "../../components/content/PostCard.astro";
+import { getPosts } from "../../lib/content";
+import { blogHref, blogTagHref } from "../../lib/routes";
+import { breadcrumbLd, collectionPageLd } from "../../lib/seo";
+
+
+const { slug, label } = Astro.props as {slug:string; label:string};
+const all = await getPosts(locale);
+const posts = all.filter((post) => post.data.tags.some((tag) => tag === slug));
+const title = `${label} — ${tr("name")}`;
+const description = tr("description");
+const breadcrumbItems = [{ name: t(locale,"site-nav-blog"), href: blogHref("",locale) }, { name: `#${label}` }];
+---
+
+<SiteLayout
+  {locale}
+  nav="blog"
+  {title}
+  {description}
+  jsonLd={[
+    collectionPageLd({ name: `${label} — ${tr("name")}`, description, path: blogTagHref(slug, locale) }, locale),
+    breadcrumbLd([{ name: t(locale,"site-nav-blog"), path: blogHref("",locale) }, { name: label, path: blogTagHref(slug, locale) }]),
+  ]}
+>
+  <div class="tag-page wrap">
+    <Breadcrumbs items={breadcrumbItems} />
+    <header class="tag-hero">
+      <p class="hero-kicker">{tr("tag")}</p>
+      <h1 class="section-title">#{label}</h1>
+      <p class="lede">{description} · {t(locale, "blog-posts", { count: posts.length })}</p>
+    </header>
+    <BlogTools posts={all} current={slug} />
+    <div class="post-grid">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  </div>
+</SiteLayout>

@@ -1,0 +1,27 @@
+---
+title: "Справочник по API JavaScript"
+description: "Посмотрите на @cliff-format 0.2.1 экспорт, типы, дефолты и ошибки для ядра, i18n, React, JSON, перевода и Vite."
+section: javascript
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Просмотреть функции, типы и константы по пакету. [Читать файл](/ru/docs/1.1/javascript/).
+
+## API индекс
+
+<ApiOverview />
+
+## Выберите значение возврата для задачи
+
+| Задание | API и толкование |
+| --- | --- |
+| Аннотировать строки редактора |[`validate`](/ru/docs/1.1/javascript/api/core/validate/) Найдите их в оригинальном тексте и сохраните рекомендации |
+| Проверенный вход |[`parse`](/ru/docs/1.1/javascript/api/core/parse/) строит документ. Проверяет модель после правок |
+| Обзор импортных ремонтов |[`parseTolerant`](/ru/docs/1.1/javascript/api/core/parseTolerant/) возвращает модель и исправления. Проверяет диагностику на исключениях тоже |
+| Проверить и осмотреть местность |[`createI18n`](/ru/docs/1.1/javascript/api/i18n/createI18n/) Обозначьте локальные ключи и укажите локализацию запроса |
+| Редактируемая структура Exchange |[`toCliJson`](/ru/docs/1.1/javascript/api/json/toCliJson/) Используйте плоский выход для просмотра вниз по течению ключевого значения |
+
+`@cliff-format/i18n/lite` разделяет основной интерфейс среды выполнения. Его `createI18n` выбирает легкий формататор. Импорт `createFullIcu` из основной записи. React привязки используют `@cliff-format/i18n/react`. Настройка пределов разбора отдельно от `maxDiagnostics`, которые ограничивают сохраненную диагностику среды выполнения.

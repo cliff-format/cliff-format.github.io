@@ -1,0 +1,118 @@
+---
+title: "JavaScript SDK"
+description: "cliff-js 0.2.1을 사용하여 번역을 검증하고 렌더링합니다."
+section: javascript
+order: 20
+updatedAt: 2026-12-28
+---
+
+import Callout from "@/components/content/Callout.astro";
+
+[JavaScript 0.2.1 API을 찾아보세요.](/ko/docs/1.1/javascript/api/) · [브라우저, Vite 및 React](/ko/docs/1.1/javascript/web/) · [JSON 및 일괄 번역](/ko/docs/1.1/javascript/tools/)
+
+## 설치하기
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/i18n@0.2.1
+pnpm add -D @cliff-format/vite@0.2.1
+```
+
+## Node.js 파일 읽기
+
+사용 방법 [빠른 시작 파일](/ko/docs/1.1/getting-started/) 작업 디렉토리에.
+
+```ts
+import { parse, serialize, validate } from "@cliff-format/core";
+
+import { readFileSync } from "node:fs";
+const sourceText = readFileSync("zh-CN/settings.cliff", "utf8");
+const document = parse(sourceText);
+const issues = validate(sourceText);
+const canonical = serialize(document);
+
+console.log(document.header.clan);
+console.log(document.groups[0]?.entries[0]?.target);
+```
+
+`parse`은 변형 된 구문에 대한 라인 번호와 `CliffParseError`을 던졌습니다. `validate`을 먼저 사용하여 진단 목록을 필요로합니다. `syntax`, `semantic`, `vocabulary`, `icu` 및 `id`를 차단하는 데 문제가 있습니다.
+
+## 런타임에 렌더링
+
+이전 예에서 `sourceText`을 재사용합니다.
+
+```ts
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({
+  locale: "zh-CN",
+  fallbackLocale: "en-US",
+  resources: [sourceText],
+});
+
+const { t } = i18n.scope({ namespace: "demo", clan: "settings", group: "video" });
+const label = t("resolution").render();
+```
+
+namespace를 공급하고 범위를 정의 할 때 종족. 그룹은 볼 수 있습니다. 기본으로 던져진 짧은 ID. 대상이 부유하거나 항목이 처음이라면 카탈로그는 낙하 언어와 그 소스를 삼습니다.
+
+<Callout title="더 작은 뭉치" tone="tip">
+주점은 ICU개의 방언을 모두 지원합니다. `@cliff-format/i18n/lite`개의 간단한 위주자를 위해서만 사용하십시오.
+</Callout>
+
+## 본문 바로가기
+
+```ts
+const pending = i18n.untranslated({ namespace: "demo", clan: "settings" });
+const reviewed = i18n.byStatus("reviewed", { namespace: "demo", clan: "settings" });
+const counts = i18n.statusCounts({ namespace: "demo", clan: "settings" });
+```
+
+`query`을 합성 필터에 사용합니다. 한 언어에 대한 결과를 제한하는 Locale를 공급합니다.
+
+## Vite 통합
+
+```ts
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+`./locales/zh-CN/settings.cliff?raw` 파일을 가져 오기 또는 `virtual:cliff`의 리소스 목록을 사용하십시오.
+
+## Node.js번 발매
+
+시작하기 [`settings.cliff` 예](/ko/docs/1.1/getting-started/). 프로젝트 루트에 이 파일을 저장하고 실행 `node check-release.mjs`. 표본 프로젝트는 방출을 위한 검토되고 마지막 입장을 받아들입니다.
+
+```js title="check-release.mjs"
+import { readFileSync as readText } from "node:fs";
+import * as cli from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const raw = readText(path, "utf8");
+const findings = cli.validate(raw, { path, checkLayout: true, style: true });
+for (const issue of findings) {
+  console.log(path, issue.line, issue.category, issue.message);
+}
+if (cli.hasErrors(findings)) throw new Error("Invalid catalog");
+
+const catalog = cli.parse(raw);
+if (catalog.specVersion !== "1.1") throw new Error("Unexpected edition");
+for (const section of catalog.groups) {
+  for (const item of section.entries) {
+    const key = cli.canonicalId(
+      catalog.header.namespace, catalog.header.clan, section.path, item.id,
+    );
+    console.log(key, item.status, item.target);
+    if (item.status !== "final" && item.status !== "reviewed") {
+      process.exitCode = 1;
+    }
+  }
+}
+```
+
+`demo.settings.video.resolution final 分辨率`을 찾습니다. `translated`의 상태를 변경하십시오. 형식은 여전히 유효합니다. 그러나 프로세스는 이제 코드 1로 종료됩니다. 이것은 작업이 기다리고있는 검토에서 변형 된 문서를 분리합니다.
+
+읽는 실패를 위해, 작업 디렉토리 및 인코딩을 확인합니다. 구조 오류를 위해, 그룹을 검사하고보고 된 선 위의 항목. 스타일 제안이 나타나면 유효한 기존 ID를 보존하십시오. 참조 [진단 분야](/ko/docs/1.1/javascript/api/core/ValidationIssue/).

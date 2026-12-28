@@ -1,0 +1,24 @@
+---
+import type { Props as BaseLayoutProps } from "./BaseLayout.astro";
+import BaseLayout from "./BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { DEFAULT_LOCALE } from "../i18n";
+import type { NavSection } from "../lib/routes";
+
+interface Props extends BaseLayoutProps {
+  nav?: NavSection;
+  mainClass?: string;
+}
+
+const { nav, mainClass, ...head } = Astro.props;
+const locale = head.locale ?? DEFAULT_LOCALE;
+---
+
+<BaseLayout {...head} locale={locale}>
+  <Header locale={locale} current={nav} />
+  <main id="main" class={mainClass}>
+    <slot />
+  </main>
+  <Footer locale={locale} />
+</BaseLayout>

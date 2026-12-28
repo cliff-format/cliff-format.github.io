@@ -1,0 +1,1355 @@
+CLIFF 1.2
+namespace: cliff
+clan: ui
+source-language: zh-CN
+target-language: en-US
+format: mf2
+title: "Controls and UI reference"
+
+[categories]
+type: label
+
+<ui-inputs>
+source: "输入与选择"
+target: "Input and selection"
+status: translated
+
+<ui-pickers>
+source: "日期、时间与颜色"
+target: "Date, time and color"
+status: translated
+
+<ui-structure>
+source: "导航与布局"
+target: "Navigation and layout"
+status: translated
+
+<ui-overlays>
+source: "菜单与抽屉"
+target: "Menus and drawers"
+status: translated
+
+<ui-display-kit>
+source: "数据展示"
+target: "Data display"
+status: translated
+
+<ui-variants>
+source: "常用控件与状态"
+target: "Controls and states"
+status: translated
+
+[inputs]
+type: label
+
+<ui-number>
+source: "数字输入框与步进器"
+target: "Number field and stepper"
+status: translated
+
+<ui-quantity>
+source: "条目数量"
+target: "Entries"
+status: translated
+
+<ui-precision>
+source: "小数位数"
+target: "Decimal places"
+status: translated
+
+<ui-increase>
+source: "增加"
+target: "Increase"
+status: translated
+
+<ui-decrease>
+source: "减少"
+target: "Decrease"
+status: translated
+
+<ui-password>
+source: "密码输入框"
+target: "Password field"
+status: translated
+
+<ui-sample-password>
+source: "示例密码"
+target: "Sample password"
+status: translated
+
+<ui-show>
+source: "显示 · {$label}"
+target: "Show · {$label}"
+status: translated
+
+<ui-hide>
+source: "隐藏 · {$label}"
+target: "Hide · {$label}"
+status: translated
+
+<ui-upload>
+source: "文件上传"
+target: "File upload"
+status: translated
+
+<ui-choose-file>
+source: "点选或拖入文件，仅在本地预览"
+target: "Choose or drop files for a local preview"
+status: translated
+
+<ui-clear>
+source: "清空"
+target: "Clear"
+status: translated
+
+<ui-segments>
+source: "分段选择器"
+target: "Segmented control"
+status: translated
+
+<ui-source-text>
+source: "原文"
+target: "Source"
+status: translated
+
+<ui-target-text>
+source: "译文"
+target: "Target"
+status: translated
+
+<ui-compare-text>
+source: "对照"
+target: "Compare"
+status: translated
+
+<ui-range>
+source: "双端滑块"
+target: "Range slider"
+status: translated
+
+<ui-quality>
+source: "匹配度"
+target: "Match score"
+status: translated
+
+<ui-minimum>
+source: "最小值"
+target: "Minimum"
+status: translated
+
+<ui-maximum>
+source: "最大值"
+target: "Maximum"
+status: translated
+
+<ui-rating>
+source: "评分"
+target: "Rating"
+status: translated
+
+[pickers]
+type: label
+
+<ui-combo>
+source: "组合框与多选下拉框"
+target: "Combobox and multi-select"
+status: translated
+
+<ui-locale>
+source: "语言"
+target: "Language"
+status: translated
+
+<ui-filter-list>
+source: "输入或选择语言"
+target: "Type or select a language"
+status: translated
+
+<ui-no-results>
+source: "没有匹配的选项"
+target: "No matches"
+status: translated
+
+<ui-multi>
+source: "选择格式"
+target: "Select formats"
+status: translated
+
+<ui-date-time>
+source: "日期与时间选择器"
+target: "Date and time pickers"
+status: translated
+
+<ui-date>
+source: "日期"
+target: "Date"
+status: translated
+
+<ui-time>
+source: "时间"
+target: "Time"
+status: translated
+
+<ui-calendar>
+source: "日历"
+target: "Calendar"
+status: translated
+
+<ui-prev-month>
+source: "上个月"
+target: "Previous month"
+status: translated
+
+<ui-next-month>
+source: "下个月"
+target: "Next month"
+status: translated
+
+<ui-today>
+source: "今天"
+target: "Today"
+status: translated
+
+<ui-hour>
+source: "小时"
+target: "Hour"
+status: translated
+
+<ui-minute>
+source: "分钟"
+target: "Minute"
+status: translated
+
+<ui-done>
+source: "完成"
+target: "Done"
+status: translated
+
+<ui-picker>
+source: "颜色选择器"
+target: "Color picker"
+status: translated
+
+<ui-hue>
+source: "色相"
+target: "Hue"
+status: translated
+
+<ui-saturation>
+source: "饱和度"
+target: "Saturation"
+status: translated
+
+<ui-brightness>
+source: "明度"
+target: "Brightness"
+status: translated
+
+[navigation]
+type: label
+
+<ui-pagination>
+source: "分页器"
+target: "Pagination"
+status: translated
+
+<ui-previous>
+source: "上一页"
+target: "Previous page"
+status: translated
+
+<ui-next>
+source: "下一页"
+target: "Next page"
+status: translated
+
+<ui-steps>
+source: "步骤条"
+target: "Steps"
+status: translated
+
+<ui-import>
+source: "导入"
+target: "Import"
+status: translated
+
+<ui-translate>
+source: "翻译"
+target: "Translate"
+status: translated
+
+<ui-review>
+source: "审核"
+target: "Review"
+status: translated
+
+<ui-import-note>
+source: "选择一个 CLIFF 文件，读取原文和上下文。"
+target: "Choose a CLIFF file to load the source and context."
+status: translated
+
+<ui-translate-note>
+source: "对照上下文填写译文。"
+target: "Use the context to translate each entry."
+status: translated
+
+<ui-review-note>
+source: "检查术语和占位符，确认后导出。"
+target: "Check terminology and placeholders before export."
+status: translated
+
+[layout]
+type: label
+
+<ui-tree>
+source: "树形菜单"
+target: "Tree navigation"
+status: translated
+
+<ui-accordion>
+source: "折叠面板"
+target: "Accordion"
+status: translated
+
+<ui-divider>
+source: "分隔线"
+target: "Divider"
+status: translated
+
+<ui-split>
+source: "可调分栏"
+target: "Resizable panes"
+status: translated
+
+<ui-resize-layout>
+source: "调整分栏宽度"
+target: "Resize columns"
+status: translated
+
+[overlays]
+type: label
+
+<ui-drawer>
+source: "抽屉"
+target: "Drawer"
+status: translated
+
+<ui-left>
+source: "左侧"
+target: "Left"
+status: translated
+
+<ui-right>
+source: "右侧"
+target: "Right"
+status: translated
+
+<ui-popover>
+source: "通用气泡"
+target: "Popover"
+status: translated
+
+<ui-context-menu>
+source: "右键菜单"
+target: "Context menu"
+status: translated
+
+<ui-context-open>
+source: "右键或轻触打开"
+target: "Right-click or tap"
+status: translated
+
+<ui-metadata>
+source: "文件信息"
+target: "File details"
+status: translated
+
+<ui-identity>
+source: "头像、徽标与标签"
+target: "Avatars, badges and tags"
+status: translated
+
+<ui-remove-tag>
+source: "移除标签"
+target: "Remove tag"
+status: translated
+
+<ui-restore>
+source: "恢复"
+target: "Restore"
+status: translated
+
+<ui-shortcut>
+source: "快捷键标签"
+target: "Keycaps"
+status: translated
+
+[feedback]
+type: label
+
+<ui-skeleton>
+source: "骨架屏"
+target: "Skeleton"
+status: translated
+
+<ui-empty>
+source: "空状态"
+target: "Empty state"
+status: translated
+
+<ui-no-drafts>
+source: "暂无草稿"
+target: "No drafts"
+status: translated
+
+<ui-draft-help>
+source: "导入文件后，可以在这里查看草稿。"
+target: "Import a file to see your drafts here."
+status: translated
+
+[states]
+type: label
+
+<ui-button-group>
+source: "按钮组、切换与分裂按钮"
+target: "Button groups, toggles and split buttons"
+status: translated
+
+<ui-more>
+source: "更多操作"
+target: "More actions"
+status: translated
+
+<ui-button-states>
+source: "按钮状态与主要操作"
+target: "Button states and primary actions"
+status: translated
+
+<ui-danger>
+source: "重置示例"
+target: "Reset sample"
+status: translated
+
+<ui-reset-note>
+source: "下方输入框将恢复初始值，已输入的内容会丢失。"
+target: "The fields below will return to their initial values. Any edits will be lost."
+status: translated
+
+<ui-input-states>
+source: "输入状态与辅助说明"
+target: "Field states and help text"
+status: translated
+
+<ui-readonly>
+source: "只读"
+target: "Read only"
+status: translated
+
+<ui-required>
+source: "必填"
+target: "Required"
+status: translated
+
+<ui-invalid>
+source: "格式错误"
+target: "Invalid format"
+status: translated
+
+<ui-valid>
+source: "格式正确"
+target: "Valid format"
+status: translated
+
+<ui-help-text>
+source: "使用小写字母和点分隔名称。"
+target: "Use lowercase letters separated by dots."
+status: translated
+
+<ui-selection-states>
+source: "选择状态"
+target: "Selection states"
+status: translated
+
+<ui-mixed>
+source: "部分选中"
+target: "Partially selected"
+status: translated
+
+<ui-checked-disabled>
+source: "选中且禁用"
+target: "Selected and disabled"
+status: translated
+
+<ui-unselected>
+source: "请选择"
+target: "Choose an option"
+status: translated
+
+<ui-slider-steps>
+source: "滑块边界与步进"
+target: "Slider limits and increments"
+status: translated
+
+<ui-increment>
+source: "步长"
+target: "Step"
+status: translated
+
+<ui-headings>
+source: "标题层级"
+target: "Heading sizes"
+status: translated
+
+[tools]
+type: label
+
+<ui-tools-theme>
+source: "工具按钮与主题切换"
+target: "Tool and theme buttons"
+status: translated
+
+<ui-glass-link>
+source: "可点击卡片"
+target: "Linked card"
+status: translated
+
+<ui-reading-tools>
+source: "阅读进度与滚动控件"
+target: "Reading progress and scrolling"
+status: translated
+
+<ui-paging>
+source: "单向翻页与文章翻页"
+target: "Single links and article pagination"
+status: translated
+
+<ui-text-menu>
+source: "文字菜单与文档搜索"
+target: "Text menu and docs search"
+status: translated
+
+<ui-format-label>
+source: "格式"
+target: "Format"
+status: translated
+
+<ui-select-all>
+source: "全选"
+target: "Select all"
+status: translated
+
+<ui-open-docs>
+source: "阅读文档"
+target: "Read docs"
+status: translated
+
+<ui-actions-extra>
+source: "组合按钮"
+target: "Grouped actions"
+status: translated
+
+<ui-copy-icon>
+source: "复制 {$icon}"
+target: "Copy {$icon}"
+status: translated
+
+[dialogs]
+type: label
+
+<ui-notifications>
+source: "提示与进度"
+target: "Feedback and progress"
+status: translated
+
+<ui-tooltip>
+source: "工具提示"
+target: "Tooltip"
+status: translated
+
+<ui-toast>
+source: "轻提示"
+target: "Toast"
+status: translated
+
+<ui-dialogs>
+source: "对话框"
+target: "Dialogs"
+status: translated
+
+<ui-spinner>
+source: "加载指示器"
+target: "Loading indicator"
+status: translated
+
+<ui-progress>
+source: "进度条"
+target: "Progress bar"
+status: translated
+
+<ui-above>
+source: "上方提示"
+target: "Above"
+status: translated
+
+<ui-below>
+source: "下方提示"
+target: "Below"
+status: translated
+
+<ui-tip-example>
+source: "按 T 切换深浅色模式。"
+target: "Press T to switch themes."
+status: translated
+
+<ui-tip-example-search>
+source: "按 Ctrl + K 打开搜索。"
+target: "Press Ctrl + K to open search."
+status: translated
+
+<ui-success>
+source: "成功"
+target: "Success"
+status: translated
+
+<ui-error>
+source: "错误"
+target: "Error"
+status: translated
+
+<ui-close>
+source: "关闭"
+target: "Close"
+status: translated
+
+<ui-cancel>
+source: "取消"
+target: "Cancel"
+status: translated
+
+<ui-confirm>
+source: "确认"
+target: "Confirm"
+status: translated
+
+<ui-okay>
+source: "知道了"
+target: "Got it"
+status: translated
+
+<ui-saved>
+source: "草稿已保存。"
+target: "Draft saved."
+status: translated
+
+<ui-offline>
+source: "连接已中断，请检查网络。"
+target: "Connection lost. Check your network."
+status: translated
+
+<ui-unfinished>
+source: "还有 3 条译文待审核。"
+target: "Three translations still need review."
+status: translated
+
+<ui-queued>
+source: "已加入导出队列。"
+target: "Export queued."
+status: translated
+
+<ui-modal>
+source: "普通弹窗"
+target: "Message"
+status: translated
+
+<ui-confirm-dialog>
+source: "确认框"
+target: "Confirmation"
+status: translated
+
+<ui-alert>
+source: "警告框"
+target: "Alert"
+status: translated
+
+<ui-export-title>
+source: "导出译文？"
+target: "Export translations?"
+status: translated
+
+<ui-export-body>
+source: "仅导出审核通过的 24 条译文。"
+target: "Only the 24 approved translations will be exported."
+status: translated
+
+<ui-save-title>
+source: "保存失败"
+target: "Save failed"
+status: translated
+
+<ui-review-title>
+source: "审核进度"
+target: "Review progress"
+status: translated
+
+<ui-loading>
+source: "加载中"
+target: "Loading"
+status: translated
+
+<ui-checking>
+source: "正在校验文件"
+target: "Checking file"
+status: translated
+
+<ui-translating>
+source: "翻译进度"
+target: "Translation progress"
+status: translated
+
+<ui-preparing>
+source: "正在准备导出"
+target: "Preparing export"
+status: translated
+
+[reference]
+type: label
+
+<ui-title>
+source: "控件规范"
+target: "UI reference"
+status: translated
+
+<ui-intro>
+source: "按类型比较控件的尺寸、颜色和状态，展开示例复制 Astro 代码。"
+target: "Compare sizes, colors, and states. Expand an example to copy its Astro code."
+status: translated
+
+<ui-horizontal>
+source: "横向标签栏"
+target: "Horizontal tabs"
+status: translated
+
+<ui-vertical>
+source: "竖向标签栏"
+target: "Vertical tabs"
+status: translated
+
+<ui-breadcrumb>
+source: "面包屑"
+target: "Breadcrumbs"
+status: translated
+
+<ui-trigger>
+source: "搜索按钮"
+target: "Search trigger"
+status: translated
+
+<ui-select>
+source: "下拉选择"
+target: "Select"
+status: translated
+
+<ui-choices>
+source: "单选按钮"
+target: "Radio buttons"
+status: translated
+
+<ui-checkboxes>
+source: "复选框"
+target: "Checkboxes"
+status: translated
+
+<ui-switches>
+source: "开关"
+target: "Switches"
+status: translated
+
+<ui-sliders>
+source: "滑块"
+target: "Sliders"
+status: translated
+
+<ui-autosave>
+source: "自动保存"
+target: "Autosave"
+status: translated
+
+<ui-preview>
+source: "预览"
+target: "Preview"
+status: translated
+
+<ui-volume>
+source: "音量"
+target: "Volume"
+status: translated
+
+<ui-panel>
+source: "玻璃卡片"
+target: "Glass card"
+status: translated
+
+<ui-feedback>
+source: "状态反馈"
+target: "Status indicator"
+status: translated
+
+<ui-patterns>
+source: "组合示例"
+target: "Composed examples"
+status: translated
+
+<ui-copy>
+source: "复制链接"
+target: "Copy link"
+status: translated
+
+[components]
+type: label
+
+<ui-primitives>
+source: "基础控件"
+target: "Controls"
+status: translated
+
+<ui-foundations>
+source: "设计基础"
+target: "Foundations"
+status: translated
+
+<ui-button-spec>
+source: "中性色与品牌色"
+target: "Neutral and brand"
+status: translated
+
+<ui-tab-spec>
+source: "方向"
+target: "Orientation"
+status: translated
+
+<ui-tab-spacing>
+source: "每个标签左右建议各留 20 px，让文字和图标避开滑块边缘的强折射区，防止字形扭曲。"
+target: "Allow 20 px of padding on each side of a tab. Keep text and icons away from the lens edges, where refraction can distort the lettering."
+status: translated
+
+<ui-tab-cards>
+source: "容器与标签"
+target: "Cards"
+status: translated
+
+<ui-menu-roomy>
+source: "空间充足 · 玻璃原位展开"
+target: "Ample space · Glass expands in place"
+status: translated
+
+<ui-menu-compact>
+source: "空间不足 · 菜单独立弹出"
+target: "Limited space · Separate popover"
+status: translated
+
+<ui-code>
+source: "查看代码"
+target: "View code"
+status: translated
+
+<ui-actions>
+source: "按钮"
+target: "Buttons"
+status: translated
+
+<ui-buttons>
+source: "尺寸与颜色"
+target: "Size and color"
+status: translated
+
+<ui-tools>
+source: "图标与禁用状态"
+target: "Icons and disabled state"
+status: translated
+
+<ui-navigation>
+source: "导航"
+target: "Navigation"
+status: translated
+
+<ui-tabs>
+source: "标签栏"
+target: "Tabs"
+status: translated
+
+<ui-filter>
+source: "博客标签与搜索"
+target: "Blog filters and search"
+status: translated
+
+<ui-docs>
+source: "文档目录与版本切换"
+target: "Documentation navigation and version switcher"
+status: translated
+
+<ui-pager>
+source: "翻页导航"
+target: "Pagination"
+status: translated
+
+<ui-forms>
+source: "表单控件"
+target: "Form controls"
+status: translated
+
+<ui-standalone>
+source: "独立样式 · 页面背景"
+target: "Standalone · Page background"
+status: translated
+
+<ui-no-nesting>
+source: "禁止卡片嵌套"
+target: "Do not nest in cards"
+status: translated
+
+<ui-inset>
+source: "内嵌样式 · 透镜玻璃"
+target: "Inset · Lens Glass"
+status: translated
+
+<ui-search-field>
+source: "搜索框"
+target: "Search field"
+status: translated
+
+<ui-fields>
+source: "单行与多行输入"
+target: "Single-line and multiline input"
+status: translated
+
+<ui-hint>
+source: "说明"
+target: "Description"
+status: translated
+
+<ui-disabled>
+source: "不可用"
+target: "Unavailable"
+status: translated
+
+<ui-cards>
+source: "容器与标签"
+target: "Containers and labels"
+status: translated
+
+<ui-surfaces>
+source: "字段标签"
+target: "Field chips"
+status: translated
+
+[content]
+type: label
+
+<ui-article>
+source: "文章卡片"
+target: "Post card"
+status: translated
+
+<ui-sdk>
+source: "开发库链接"
+target: "SDK links"
+status: translated
+
+<ui-reading>
+source: "内容与提示"
+target: "Content and notices"
+status: translated
+
+<ui-walkthrough>
+source: "步骤与分组代码"
+target: "Steps and code groups"
+status: translated
+
+<ui-descriptions>
+source: "列表与缩进引用"
+target: "Lists and block quotes"
+status: translated
+
+<ui-file-tree>
+source: "文件树"
+target: "File tree"
+status: translated
+
+<ui-prose>
+source: "代码与表格"
+target: "Code and tables"
+status: translated
+
+<ui-notes>
+source: "提示块"
+target: "Callouts"
+status: translated
+
+<ui-note>
+source: "信息"
+target: "Information"
+status: translated
+
+<ui-tip>
+source: "提示"
+target: "Tip"
+status: translated
+
+<ui-important>
+source: "重要"
+target: "Important"
+status: translated
+
+<ui-caution>
+source: "注意"
+target: "Caution"
+status: translated
+
+<ui-contrast>
+source: "切换主题后，检查文字与背景的对比度。"
+target: "Check text contrast in both themes."
+status: translated
+
+<ui-data-loss>
+source: "覆盖文件前，请先备份原文和译文。"
+target: "Back up the source and translation before overwriting the file."
+status: translated
+
+<ui-warning>
+source: "警告"
+target: "Warning"
+status: translated
+
+<ui-neutral>
+source: "每组控件共用一层玻璃。"
+target: "Use a single glass surface per group."
+status: translated
+
+<ui-focus>
+source: "按 Tab 键查看键盘焦点。"
+target: "Press Tab to inspect keyboard focus."
+status: translated
+
+<ui-avoid>
+source: "卡片内的控件共用外层玻璃，避免重复折射。"
+target: "Controls inside a card share its glass to avoid double refraction."
+status: translated
+
+<ui-example>
+source: "示例与校验"
+target: "Example and validation"
+status: translated
+
+[foundations]
+type: label
+
+<ui-tokens>
+source: "颜色与尺寸"
+target: "Color & sizing"
+status: translated
+
+<ui-type>
+source: "文字与图标"
+target: "Type & icons"
+status: translated
+
+<ui-text-layers>
+source: "玻璃上的文字"
+target: "Text on glass"
+status: translated
+
+<ui-engraved>
+source: "表面刻印"
+target: "Surface lettering"
+status: translated
+
+<ui-engraved-note>
+source: "卡片自带的文字刻在玻璃表面，不受折射影响。竖向菜单和目录的滑块始终以相同强度折射亚克力轨道。只有滑块覆盖的文字在起步时逐渐折射，减速时恢复清晰，停稳后回到玻璃上方。"
+target: "A card’s own text sits on the glass and stays sharp. In vertical menus and page outlines, the lens refracts the acrylic track at constant strength. Only the labels it covers ease into refraction as it moves. They sharpen as it slows and return to the surface when it stops."
+status: translated
+
+<ui-embedded>
+source: "玻璃下方"
+target: "Beneath the glass"
+status: translated
+
+<ui-embedded-note>
+source: "背景、时间轴和亚克力轨道上的文字只在玻璃覆盖处发生折射。代码、行号、表头和单元格都嵌在玻璃下方。工具栏、复制按钮和滚动条留在玻璃表面。"
+target: "Glass refracts background text, timeline labels and acrylic track labels wherever it covers them. Code, line numbers, table headers and cells sit beneath the glass. Toolbars, copy buttons and scrollbars stay on the surface."
+status: translated
+
+<ui-icons>
+source: "点击图标复制用法。"
+target: "Select an icon to copy its markup."
+status: translated
+
+<ui-toolbar>
+source: "页眉、页脚与弹窗"
+target: "Header, footer and dialogs"
+status: translated
+
+<ui-shell>
+source: "页面布局与搜索弹窗"
+target: "Page layout and search dialog"
+status: translated
+
+<ui-palette>
+source: "颜色"
+target: "Colors"
+status: translated
+
+<ui-shape>
+source: "圆角"
+target: "Radii"
+status: translated
+
+<ui-font>
+source: "字号"
+target: "Type scale"
+status: translated
+
+<ui-dialog>
+source: "打开搜索"
+target: "Open search"
+status: translated
+
+<ui-outline>
+source: "本页目录"
+target: "On this page"
+status: translated
+
+<ui-status>
+source: "翻译状态"
+target: "Translation status"
+status: translated
+
+<ui-glass>
+source: "透镜玻璃"
+target: "Lens Glass"
+status: translated
+
+<ui-promo>
+source: "品牌面板"
+target: "Brand panel"
+status: translated
+
+<ui-menu>
+source: "下拉菜单"
+target: "Dropdown menu"
+status: translated
+
+<ui-command>
+source: "复制命令"
+target: "Copy command"
+status: translated
+
+<ui-label>
+source: "名称"
+target: "Name"
+status: translated
+
+<ui-active>
+source: "启用"
+target: "Enabled"
+status: translated
+
+<ui-optics>
+source: "透镜玻璃对比"
+target: "Lens Glass comparison"
+status: translated
+
+[cursors]
+type: label
+
+<ui-cursors>
+source: "光标"
+target: "Cursors"
+status: translated
+
+<ui-cursor-arrow>
+source: "普通箭头"
+target: "Arrow"
+status: translated
+
+<ui-cursor-pointer>
+source: "点击"
+target: "Pointer"
+status: translated
+
+<ui-cursor-text>
+source: "文本选择"
+target: "Text selection"
+status: translated
+
+<ui-cursor-grab>
+source: "抓取"
+target: "Grab"
+status: translated
+
+<ui-cursor-grabbing>
+source: "拖拽中"
+target: "Grabbing"
+status: translated
+
+<ui-cursor-resize>
+source: "纵向缩放"
+target: "Vertical resize"
+status: translated
+
+<ui-cursor-drag-corner>
+source: "拖动右下角"
+target: "Drag the bottom corner"
+status: translated
+
+<ui-cursor-group-general>
+source: "通用与导航"
+target: "General and navigation"
+status: translated
+
+<ui-cursor-group-selection>
+source: "选择"
+target: "Selection"
+status: translated
+
+<ui-cursor-group-dragging>
+source: "拖放与移动"
+target: "Drag and move"
+status: translated
+
+<ui-cursor-group-resizing>
+source: "调整大小"
+target: "Resize"
+status: translated
+
+<ui-cursor-group-status>
+source: "等待与缩放"
+target: "Waiting and zoom"
+status: translated
+
+<ui-cursor-wait>
+source: "等待沙漏"
+target: "Hourglass"
+status: translated
+
+<ui-cursor-hover>
+source: "移到这里"
+target: "Hover here"
+status: translated
+
+<ui-cursor-click>
+source: "点击切换"
+target: "Click to toggle"
+status: translated
+
+<ui-cursor-select>
+source: "拖选这段文字"
+target: "Select this text"
+status: translated
+
+<ui-cursor-hover-slider>
+source: "移到滑块上"
+target: "Hover over slider"
+status: translated
+
+<ui-cursor-drag>
+source: "按住并拖动"
+target: "Hold and drag"
+status: translated
+
+[optics]
+type: label
+
+<ui-before>
+source: "基础玻璃"
+target: "Base glass"
+status: translated
+
+<ui-after>
+source: "折射玻璃"
+target: "Refractive glass"
+status: translated
+
+<ui-compare-note>
+source: "拖动滑块查看折射和色散。选择「纯色」，移动鼠标观察高光在边缘收窄。"
+target: "Slide to see refraction and color fringes. Choose Solid and move the pointer along an edge."
+status: translated
+
+<ui-scene>
+source: "背景"
+target: "Background"
+status: translated
+
+<ui-wave>
+source: "光带"
+target: "Ribbons"
+status: translated
+
+<ui-grid>
+source: "网格"
+target: "Grid"
+status: translated
+
+<ui-plain>
+source: "纯色"
+target: "Solid"
+status: translated
+
+<ui-slide>
+source: "移动背景"
+target: "Move background"
+status: translated
+
+<ui-zoom>
+source: "放大玻璃边缘"
+target: "Magnify glass edges"
+status: translated
+
+<ui-view-curvature>
+source: "查看 SDF 权重"
+target: "View SDF weights"
+status: translated
+
+<ui-curvature>
+source: "SDF 曲率权重"
+target: "SDF curvature weights"
+status: translated
+
+<ui-curvature-note>
+source: "权重取决于边缘距离和法线变化率。白色表示高斯平滑最强，黑色保留细节。"
+target: "Edge distance and changes in the normal set the weight. White blurs most. Black preserves detail."
+status: translated
+
+<ui-view-normals>
+source: "查看玻璃法线"
+target: "View glass normals"
+status: translated
+
+<ui-normals>
+source: "表面法线"
+target: "Surface normals"
+status: translated
+
+<ui-normal-note>
+source: "折射和高光共用这组法线。红、绿、蓝分别表示向右、向上和朝向观察者的分量。"
+target: "Refraction and highlights share these normals. Red points right, green up and blue toward you."
+status: translated
+
+<ui-aa-only>
+source: "仅对比抗锯齿"
+target: "Compare AA only"
+status: translated
+
+<ui-aa-off>
+source: "未平滑"
+target: "Unfiltered"
+status: translated
+
+<ui-aa-on>
+source: "边缘抗锯齿"
+target: "Edge AA"
+status: translated
+
+<ui-fallback>
+source: "当前环境使用简化材质。请在支持背景折射的 Chromium 浏览器中开启透明效果后对比。"
+target: "Simplified material is active. Enable transparency in a compatible Chromium browser to compare both lenses."
+status: translated

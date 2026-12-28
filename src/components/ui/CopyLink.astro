@@ -1,0 +1,12 @@
+---
+import Button from "./Button.astro";
+import Icon from "../Icon.astro";
+import { pageLocale, t } from "../../i18n";
+
+const locale = pageLocale(Astro.url);
+const label = t(locale, "blog-copy");
+---
+<Button class="copy-link" data-copy-link aria-label={label}>
+  <span class="copy-link-idle"><Icon name="link" />{label}</span>
+  <span class="copy-link-done"><Icon name="check" />{t(locale, "blog-copied")}</span>
+</Button>

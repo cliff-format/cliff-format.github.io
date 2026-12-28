@@ -1,0 +1,22 @@
+---
+title: "@cliff-format/translate"
+description: "创建翻译客户端，按批处理消息，检查译稿的结构变化和诊断。"
+section: javascript
+order: 35
+updatedAt: 2026-12-28
+---
+
+## 客户端与批量任务
+
+`createDeepSeekClient` 提供 `complete(messages, options)`。`createDeepSeekTranslator` 还提供 `translate` 和 `translateDocument`，返回 `Promise<TranslationResult>`。可用 `buildTranslationMessages` 预览提示，或向 `translateWithClient` 注入客户端。
+
+| 选项 | 默认值 |
+| --- | --- |
+| `baseUrl`, `endpointPath` | `https://api.deepseek.com`, `/chat/completions` |
+| `model`, `thinking` | `deepseek-flash`, `"off"` |
+| `temperature`, `topP`, `maxTokens` | 1.3, 1, 8192 |
+| `timeoutMs`, `maxRetries`, `retryDelayMs` | 180000, 2, 1000 |
+| `overwrite`, `status` | `"initial"`, `"translated"` |
+| `batchSize`, `maxRepairAttempts` | 100, 1 |
+
+将 `apiKey` 或授权头传给服务端客户端。`overwrite` 取 `none` 时不选择条目。可传 `instructions`、`glossary`、`targetLanguage`、`signal` 和 `onProgress`。检查 `untranslated`、`structuralChanges`、`issues` 和 `corrections` 后再保存 `cliff`。配置和请求错误分别是 `DeepSeekConfigError` 和 `DeepSeekHttpError`。响应无法解析或校验失败时分别抛出 `TranslationParseError`、`TranslationValidationError`。

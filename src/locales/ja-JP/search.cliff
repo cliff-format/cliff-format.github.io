@@ -1,0 +1,88 @@
+CLIFF 1.2
+namespace: cliff
+clan: search
+source-language: zh-CN
+target-language: ja-JP
+format: mf2
+title: "検索"
+
+[global]
+type: label
+
+<site-search-open>
+source: "搜索文档和文章"
+target: "ドキュメントと記事を検索"
+status: translated
+
+<site-search-title>
+source: "搜索"
+target: "検索"
+status: translated
+
+<site-search-placeholder>
+source: "搜索文档和文章…"
+target: "ドキュメントと記事を検索…"
+status: translated
+
+<site-search-hint>
+source: "输入关键词，搜索 CLIFF 文档与博客。"
+target: "キーワードを入力して CLIFF のドキュメントとブログ記事を検索します。"
+status: translated
+
+<site-search-empty>
+source: "没有找到匹配的内容。"
+target: "一致する内容はありませんでした。"
+status: translated
+
+<site-search-error>
+source: "搜索暂时不可用，请稍后重试。"
+target: "検索は現在利用できません。少し時間をおいて再度お試しください。"
+status: translated
+
+<site-search-close>
+source: "关闭搜索"
+target: "検索を閉じる"
+status: translated
+
+<site-search-clear>
+source: "清除搜索内容"
+target: "検索内容をクリア"
+status: translated
+
+<site-search-loading>
+source: "正在搜索…"
+target: "検索中…"
+status: translated
+
+<site-search-select>
+source: "选择"
+target: "選択"
+status: translated
+
+<site-search-visit>
+source: "打开"
+target: "開く"
+status: translated
+
+<site-search-results>
+source: "搜索结果"
+target: "検索結果"
+status: translated
+
+[docs]
+type: label
+
+<docs-search>
+source: "搜索当前版本文档"
+target: "現在のバージョンのドキュメントを検索"
+status: translated
+
+<docs-search-sdk>
+source: "搜索 {$sdk} 文档"
+target: "{$sdk} のドキュメントを検索"
+status: translated
+
+<search-scope>
+source: "{$section} · CLIFF {$version}"
+target: "{$section} · CLIFF {$version}"
+status: translated

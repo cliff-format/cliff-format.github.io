@@ -1,0 +1,86 @@
+---
+title: "RESX und Konverter"
+description: "Exportieren Sie neutrale und lokalisierte RESX von CLIFF 1.0, importieren Sie Dateien von Drittanbietern und überprüfen Sie, was die Konvertierung überlebt."
+section: dotnet
+order: 24
+updatedAt: 2026-12-28
+---
+
+Verwendung `zh-CN/settings.cliff` aus dem [Beispiel 1.0](/de/docs/1.0/specification/). Installieren Sie [.NET Werkzeug](/de/docs/1.0/dotnet/) für Shell-Beispiele und das Konverterpaket für C#.
+
+```bash
+dotnet add package CliffFormat.Converters --version 1.2.0
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## Export und Reimport RESX
+
+Erwarten Sie `Resources/settings.resx` und `Resources/settings.zh-CN.resx`. Die neutrale Datei enthält Quellen. Die kulturspezifische Datei enthält übersetzte Einträge. Passende Quell- und Zielsprachen erzeugen nur die neutrale Datei. Schlüssel standardmäßig auf kanonische IDs.
+
+```csharp
+using System;
+using CliffFormat;
+using CliffFormat.Converters;
+
+var doc = Cliff.Load("zh-CN/settings.cliff");
+ResxExporter.ExportToDirectory(doc, "Resources", new ResxExportOptions
+{
+    BaseName = "Settings",
+    IncludeComments = true,
+    Role = ResxExportRole.Both,
+});
+var result = ResxImporter.ImportFiles(
+    "Resources/Settings.resx", "Resources/Settings.zh-CN.resx",
+    new ResxImportOptions {
+        Namespace = "demo", Clan = "settings",
+        SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+    });
+foreach (var issue in result.Diagnostics)
+    Console.WriteLine(issue);
+```
+
+Verwendung `ResxImporter.Import` für XML Strings. `Role = ResxExportRole.Neutral` einmal und `Target` für jede Kultur. Match `BaseName` zur Ressourcenbasis der Anwendung. `ResourceManager` fällt zurück auf neutralen Text. ICU Muster brauchen noch [Laufzeitformatierung](/de/docs/1.0/dotnet/runtime/).
+
+## Konvertieren Sie PO, JSON und andere Formate
+
+```bash
+cliff-format export zh-CN/settings.cliff --format po --output settings.po
+cliff-format import settings.po --format po --namespace demo --clan settings --target-language zh-CN --output imported.cliff
+cliff-format validate imported.cliff
+```
+
+```csharp
+using System.IO;
+using CliffFormat;
+using CliffFormat.Converters;
+
+IResourceConverter po = new PoResourceConverter();
+var imported = po.Read(File.ReadAllText("settings.po"), new ResourceReadOptions
+{
+    Namespace = "demo", Clan = "settings",
+    SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+});
+if (!imported.Diagnostics.HasErrors() && !Cliff.Validate(imported.Document).HasErrors())
+    File.WriteAllText("settings.json", new JsonResourceConverter().Write(imported.Document));
+```
+
+`Read` entfernt übereinstimmende Namespace- und Clan-Präfixe und teilt den Rest in Gruppenpfad und Eintrags-ID auf. `Diagnostics` auf umbenannte Schlüssel und Kollisionen prüfen. Einzelwerte standardmäßig auf Ziele festlegen `ValueIsTarget = false` auf Quellressourcen importieren.
+
+| `--format` | Konversionsverhalten |
+| --- | --- |
+| `json`, `yaml` | Flat-Paare oder Eintragsobjekte mit Metadaten. |
+| `csv` | Spalten für Schlüssel, Quelle, Ziel, Zustand, Typ und Kontext. |
+| `po` | Der Schlüssel ist in der Nummer `msgctxt` enthalten. Fuzzy-Flags behalten nur einige Status. Plural Records werden als nicht unterstützt gemeldet. |
+| `xliff` | Sie lesen 1.2 und 2.x und schreiben 2.0. Einheiten-IDs tragen Pfade. Willkürliche Gruppenhierarchien gehen verloren. |
+| `fluent`, `android`, `ios` | Single-Value-Exporte verwenden Quelltext, wenn das Ziel fehlt. fließend und Android verlassen sich auf Kommentare, um die Originalschlüssel beizubehalten. |
+
+`--no-comments` lässt Metadaten fallen, wenn sie unterstützt werden. Überprüfen Sie die Versionszeile nach dem Import. Neue Dokumente sind standardmäßig auf 1.1. Überprüfen Sie die Namensgebung und das Layout, bevor Sie 1.0 ausliefern. Behalten Sie die Originaldatei CLIFF und vergleichen Sie die Felder nach dem Import nach kanonischer ID.
+
+## Überprüfen Sie die exportierten Ressourcen in der Anwendung
+
+1. Überprüfen Sie `demo.settings.video.resolution` in der neutralen Datei auf `Resolution` und den gleichen Schlüssel in der chinesischen Datei auf “分辨率”.
+2. Wenn nur neutraler Text angezeigt wird, überprüfen Sie die Satellitenmontage und den Kulturnamen und sehen Sie dann, ob der Exporteur fehlende Ziele übersprungen hat.
+3. Reimportieren Sie eine Ressource und prüfen Sie `Diagnostics` auf verlorene Felder, Umbenennungen und Kollisionen.
+4. Bei dynamischen Nachrichten prüfen Sie das von `ResourceManager` abgerufene Muster, bevor Sie den Formatierer aufrufen, Argumente, Flucht- und Lokalregeln überprüfen.
+
+Konvertereinstellungen, Eingabeversion, Pfade und Diagnosen mit dem Release beibehalten. [Ressourcenschreiboptionen](/de/docs/1.0/dotnet/api/cliffformat-converters/ResourceWriteOptions/).

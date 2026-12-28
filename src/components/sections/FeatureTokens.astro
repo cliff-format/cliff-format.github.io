@@ -1,0 +1,32 @@
+---
+import { t, type Locale } from "../../i18n";
+import { benchmark as data } from "../../lib/scenes";
+import Card from "../ui/Card.astro";
+import Segmented from "../ui/Segmented.astro";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const views = ["context", "stripped", "facts", "mf1"];
+const labels = views.map(view => t(locale, "metrics-view-" + view));
+const number = new Intl.NumberFormat(locale);
+const maxima = ([1,2,3,4] as const).map(column => Math.max(...data.map(row => row[column])));
+const scales = ["o200k_base", "o200k_base", "/ "+number.format(maxima[2]), "/ "+number.format(maxima[3])];
+function barPercent(value: number, column: number) {
+  const [min, max] = views[column] === "facts" ? [2000, 2500] : [0, maxima[column]];
+  return Math.max(0, Math.min(100, (value - min) * 100 / (max - min)));
+}
+---
+<figure class="benchmark" dir="ltr">
+  <figcaption aria-live="polite">
+    {views.map((view,i) => <span data-unit hidden={i!==0}>{t(locale, "metrics-unit-" + view)} · {scales[i]}</span>)}
+  </figcaption>
+  <Segmented name="play-metric" label={t(locale,"metrics-caption")} options={labels} />
+  <Card class="benchmark-pane">
+    <ol data-reveal>{data.map(([format,...values],i) => (
+      <li>
+        <span>{format}</span>
+        <i style={{width: barPercent(values[0],0)+"%", "--delay":i*45+"ms"}}></i>
+        <span>{values.map((count,k) => <span hidden={k!==0} data-percent={barPercent(count,k)}>{number.format(count)}</span>)}</span>
+      </li>
+    ))}</ol>
+  </Card>
+</figure>

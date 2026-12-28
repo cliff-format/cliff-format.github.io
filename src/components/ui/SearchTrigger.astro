@@ -1,0 +1,21 @@
+---
+import { requireStandalone } from "@/lib/lens-glass/context";
+import GlassTool from "./GlassTool.astro";
+import Icon from "../Icon.astro";
+import { t, type Locale } from "../../i18n";
+import { docSdk } from "../../lib/routes";
+interface Props { locale: Locale; docs?: boolean }
+requireStandalone("SearchTrigger");
+const { locale, docs } = Astro.props;
+const sdk = docs && docSdk(Astro.url);
+const label = sdk ? t(locale, "docs-search-sdk", { sdk: t(locale, "docs-" + sdk) })
+  : t(locale, docs ? "docs-search" : "site-search-open");
+---
+<GlassTool class="search-glass">
+  <button class:list={["search-trigger", docs && "docs-search-trigger"]} type="button" aria-label={label + " Ctrl+K"} aria-keyshortcuts="Control+k Meta+k"
+    aria-haspopup="dialog" aria-controls="site-search" data-search-open>
+    <Icon name="search" class="docs-search-icon" />
+    <span class="docs-search-label">{label}{" "}</span>
+    <kbd class="docs-search-kbd" aria-hidden="true">Ctrl+K</kbd>
+  </button>
+</GlassTool>

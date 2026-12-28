@@ -1,0 +1,121 @@
+---
+title: "السياق والوراثة"
+description: "أعطي المترجمين المعلومات التي يحتاجونها على مستوى الملف والمجموعة والدخول."
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+قد تدل كلمة «Open» على حالة أو أمر. استخدم السياق لتوضيح المعنى الذي يظهر على الشاشة للمترجم.
+
+## ثلاث طبقات
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+ويعرض الرئيس الجمهور والمصطلحات، ويصف الفريق الشاشة، ويصف القيد مراقبة محددة.
+
+## الإرث
+
+ابدأوا بالخيار رقم `format` المتحركون أعلنوا عن أقصر طريق إلى الأطول ثم المجموعة الحالية و الدخول
+
+```cliff
+[video.advanced]
+context: "Advanced controls."
+
+<preview>
+source: "Play"
+context:: "Music player"
+target: "播放"
+status: translated
+```
+
+ويورد هذا القسم في الملف الأول `type: label` و14 خلية من `[video]`، ويستعيض عن كل من شظايا السياق بعبارة " لاعب الموسيقى " ، ويوضح النص الموروث بالرقم `context::`.
+
+عادي `context` ينضم إلى الشظايا غير المفرغة في الفضاء، أقرب إعلان يفوز `type`, `emotion`, `max-width` و `format`تطهير الحقل يزيل القيم في أعلى المجرى، ولا يزال كل دخول يحتاج إلى نوع فعال. [أشكال الرسائل](/ar/docs/icu/).
+
+<Callout title="النظام الميداني">
+ضع الحقول المشتركة قبل الدخول الأول بعد علامة دخول، الحقول تنتمي إلى ذلك الدخول
+</Callout>
+
+## وصف المقرر
+
+قل ما يمكن للمستعمل أن يفعله، ليس فقط كيف تبدو السيطرة.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## المراجع والمعالين
+
+الاستخدام `reference` على مدخل لشاشة أو موقع رمزي `dependency` في الرأس لتقاسم [مسرد](/ar/docs/glossary/)- حل مسارات نسبية تحت سيطرة المشروع.
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## حل خطى زر الدفع خطوة بخطوة
+
+أبقوا [البداية السريعة](/ar/docs/getting-started/) وتضيف المجموعات التالية: أولاً لا يورد سوى الإعلانات.
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+| النطاق | السياق الفعال | النوع | العرض |
+| --- | --- | --- | --- |
+| `checkout` | تفقد. | بطاقة تعريف | 12 |
+| `checkout.payment` | دفتر الشحنات | بطاقة تعريف | 8 |
+| `confirm` | افحصوا، دفعة البطاقة، اشحنوا البطاقة المختارة | بطاقة تعريف | 8 |
+
+حرك `[checkout]` وإعلاناته حتى النهاية، وينبغي أن تبقى النتيجة كما هي `[checkout2]` لا تسهم بأي شيء، فالربط بين مسارات كاملة ومراعية للحالة، ويعطي فتح بارود الطفل 12 الكتابة `max-width::` تزيل الحد الأقصى، حيث يبلغ الزر `context:: "Refund."` الآن `Refund. Charge the selected card.`، وينبغي للمستعرض أن يلاحظ التعليمات المتضاربة.
+
+## تحديد القيود المتأثرة قبل تحرير أحد الوالدين
+
+قارن `format`, `context`, `type`, `emotion` و `max-width` (ب) تحديد الهوية الكانتونية قبل وبعد نقل المجموعة، والتأكد من الانتدابات الواضحة والوضوح حتى عندما تتفق القيم، وتسجيل 12 وراثة كثابتة للطفل سيعرقل تحديث الوالدين المقبلين. [استعراض سير العمل](/ar/docs/translation-workflow/).

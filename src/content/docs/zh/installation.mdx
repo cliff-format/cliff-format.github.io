@@ -1,0 +1,105 @@
+---
+title: 安装与工具链
+description: 选择 JavaScript、Python 或 .NET 实现，安装依赖并组织多语言资源。
+section: start
+order: 2
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+CLIFF 是开放规范，不是某一家公司的服务。你可以直接按规范实现，也可以使用现有的 JavaScript、Python、.NET 或浏览器端实现。
+
+## JavaScript 生态
+
+在 Node.js 项目根目录中，选择包管理器并运行对应的命令。
+
+```bash group="包管理器" tab="pnpm"
+pnpm add @cliff-format/core@0.3.0
+```
+
+```bash group="包管理器" tab="npm"
+npm install @cliff-format/core@0.3.0
+```
+
+```bash group="包管理器" tab="Yarn"
+yarn add @cliff-format/core@0.3.0
+```
+
+| 包 | 用途 |
+| --- | --- |
+| `@cliff-format/core` | 数据模型、严格解析、宽容解析、校验与规范化序列化 |
+| `@cliff-format/i18n` | 浏览器和运行时国际化、ICU 渲染、回退与查询 |
+| `@cliff-format/json` | 无损 CLIFF JSON、扁平 JSON 和嵌套 JSON 互转 |
+| `@cliff-format/vite` | Vite 插件、`virtual:cliff` 与 entry ID 类型生成 |
+| `@cliff-format/translate` | 在服务端或构建期接入 DeepSeek 翻译工作流 |
+
+构建工具需要 Node.js 22.12 或更新版本；发布出来的运行时包面向现代浏览器，不依赖 Node.js 内置模块。
+
+<Callout title="选择要点" tone="tip">
+如果你只需要在构建时检查文件，安装 `@cliff-format/core` 就够了。只有在浏览器里渲染消息时，才需要引入较大的 ICU 运行时 `@cliff-format/i18n`。
+</Callout>
+
+## 推荐的目录结构
+
+规范推荐用目标语言作为目录边界，一个 clan 对应一个文件：
+
+```filetree title="多语言资源"
+locales/
+  zh-CN/  # 简体中文
+    settings.cliff
+    terms.cliff
+  en-US/  # 美式英语
+    settings.cliff
+    terms.cliff
+```
+
+这种布局让每个文件保持自描述：`source-language` 与 `target-language` 必须写进 header，目录结构只是交付约定，不能替代 header 中的语言声明。
+
+小项目也可以使用 `settings.zh-CN.cliff` 这样的扁平命名。无论选哪一种，整个项目应保持一致。
+
+## 其他语言与运行时
+
+- [JavaScript SDK](/docs/javascript/)：TypeScript 优先，覆盖解析、校验、i18n 和 Vite。
+- [Python SDK](/docs/python/)：适合构建脚本与翻译流水线。
+- [.NET 与 NuGet](/docs/dotnet/)：从 C# 读取译文，导出 RESX 或集成 MSBuild。
+- 需要判断不同实现的一致性，请查看 [cliff-test](https://github.com/cliff-format/cliff-test) 的一致性与性能测试。
+
+## 在 Vite 中使用 .cliff 文件
+
+`@cliff-format/vite` 会把 `.cliff` 文档变成可导入的字符串，并生成 `virtual:cliff` 资源列表与完整 ID 类型：
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+本站所有界面文案正是通过这个插件从 `src/locales/zh-CN/` 和 `src/locales/en-US/` 加载的。下一步可以阅读 [JavaScript SDK](/docs/javascript/) 或直接查看[规范速览](/docs/specification/)。
+
+## 按开发语言查阅
+
+| 入门教程 | 集成指南 | API 参考 |
+| --- | --- | --- |
+| [JavaScript](/docs/javascript/) | [浏览器、Vite 与 React](/docs/javascript/web/) · [JSON 转换与批量翻译](/docs/javascript/tools/) | [JavaScript 0.3.0](/docs/javascript/api/) |
+| [Python](/docs/python/) | [格式转换与命令行](/docs/python/conversion/) | [Python 0.3.0](/docs/python/api/) |
+| [.NET](/docs/dotnet/) | [运行时与多语言目录](/docs/dotnet/runtime/) · [RESX 与格式转换](/docs/dotnet/conversion/) · [构建与代码生成](/docs/dotnet/build/) | [.NET 1.3.0](/docs/dotnet/api/) |
+
+## 验证工具链是否读到了同一份文件
+
+将[快速开始](/docs/getting-started/)中的样例放在 `zh-CN/settings.cliff`。先在终端运行当前 SDK 的最小读取程序，再把同一文件交给应用或构建插件。两处都应读出 `demo.settings.video.resolution` 和“分辨率”。
+
+| 现象 | 排查顺序 |
+| --- | --- |
+| 终端报找不到文件 | 核对工作目录、大小写和 `.cliff` 后缀。示例路径相对启动目录 |
+| Vite 中的 `virtual:cliff` 不存在 | 确认应用实际使用包含 `cliff()` 的配置，重启 Vite，检查 `dirs` 相对的根目录 |
+| 编辑器缺少键提示 | 先启动一次构建或开发服务器，再确认生成的 `.d.ts` 在项目编译范围内 |
+| `cliff-format` 参数不匹配 | Python 和 .NET 都提供同名命令。查看 `cliff-format --help`，确认当前虚拟环境和工具路径 |
+| 同一文件里出现不支持的版本行 | 区分 SDK 包版本与文件版本。优先升级读取端，保留文件原来的声明 |
+
+## 让构建结果可复现
+
+把包版本和锁文件纳入版本管理。同一批资源按目标语言分目录，构建先校验原始文件，再生成运行时资源。把生成物放到独立输出目录，避免下一次扫描又把它们当作输入。升级 SDK 时先比较规范化文本、完整 ID 和关键译文，再更新发布环境。

@@ -1,0 +1,11 @@
+---
+import Slider from "@/components/ui/Slider.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="ui-fields">
+  <Slider showValue min="0" max="100" value="0">{tr("minimum")}</Slider>
+  <Slider showValue min="0" max="100" value="100">{tr("maximum")}</Slider>
+  <Slider showValue min="0" max="100" value="40" step="10">{tr("increment")} · 10</Slider>
+</div>

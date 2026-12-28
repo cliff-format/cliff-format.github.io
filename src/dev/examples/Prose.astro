@@ -1,0 +1,29 @@
+---
+import ProseCode from "@/components/content/ProseCode.astro";
+import ProseTable from "@/components/content/ProseTable.astro";
+import { Code } from "astro:components";
+import { parse } from "@cliff-format/core";
+import { shikiConfig } from "@/lib/syntax.mjs";
+import { readFileSync } from "node:fs";
+const example = readFileSync("public/examples/player.cliff", "utf8").trimEnd() + `
+context: "Music player > Now playing > Playback controls. Start the current track or resume it from the paused position."`;
+const { entries } = parse(example).groups[0]!;
+---
+<div class="prose">
+  <ProseCode data-language="cliff" data-code-title="player.cliff">
+    <Code slot="highlighted" data-language="cliff" data-prose-scroll=""
+      code={example} lang={shikiConfig.langs[0]}
+      themes={shikiConfig.themes} transformers={shikiConfig.transformers} />
+  </ProseCode>
+  <ProseTable>
+    <thead><tr><th>id</th><th>source</th><th>target</th><th>status</th><th>context</th></tr></thead>
+    <tbody>
+      {entries.map(entry => (
+        <tr>
+          <td>{entry.id}</td><td>{entry.source}</td><td>{entry.target}</td><td>{entry.status}</td>
+          <td class="whitespace-nowrap">{entry.context}</td>
+        </tr>
+      ))}
+    </tbody>
+  </ProseTable>
+</div>

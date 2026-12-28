@@ -1,0 +1,204 @@
+CLIFF 1.2
+namespace: cliff
+clan: docs
+source-language: zh-CN
+target-language: en-US
+format: mf2
+title: "Documentation"
+
+[overview]
+type: label
+
+<docs-name>
+source: "CLIFF 文档"
+target: "CLIFF Documentation"
+status: translated
+
+<docs-about>
+source: "从编写第一份 CLIFF 文件到接入应用。按开发语言查找教程、集成指南和 API 参考。"
+target: "Write a CLIFF file and use it in your app. Browse tutorials, integration guides and API references by language."
+status: translated
+
+<docs-old>
+source: "查阅 1.0 语法、迁移步骤和兼容 1.0 的开发库教程与 API 参考。"
+target: "Explore the 1.0 format, migration steps, SDK tutorials and API references for 1.0 files."
+status: translated
+
+<docs-version>
+source: "规范版本"
+target: "Format version"
+status: translated
+
+<docs-current>
+source: "最新"
+target: "Latest"
+status: translated
+
+<docs-archive>
+source: "历史版本"
+target: "Archive"
+status: translated
+
+<docs-start>
+source: "开始"
+target: "Start"
+status: translated
+
+<docs-format>
+source: "格式"
+target: "Format"
+status: translated
+
+<docs-reference>
+source: "参考"
+target: "Reference"
+status: translated
+
+<docs-all>
+source: "格式指南与参考"
+target: "Format guides and reference"
+status: translated
+
+<docs-spec>
+source: "规范速览"
+target: "Specification"
+status: translated
+
+<docs-short>
+source: "基础格式"
+target: "Format basics"
+status: translated
+
+<docs-migrate>
+source: "升级指南"
+target: "Migration guide"
+status: translated
+
+<docs-heading>
+source: "CLIFF {$version} · {$section}"
+target: "CLIFF {$version} · {$section}"
+status: translated
+
+[navigation]
+type: label
+
+<docs-close>
+source: "关闭目录"
+target: "Close navigation"
+status: translated
+
+<docs-nav>
+source: "文档目录"
+target: "Documentation"
+status: translated
+
+<docs-sections>
+source: "章节"
+target: "Chapters"
+status: translated
+
+<docs-toc>
+source: "本页目录"
+target: "On this page"
+status: translated
+
+<docs-breadcrumb>
+source: "面包屑"
+target: "Breadcrumbs"
+status: translated
+
+<docs-pager>
+source: "文档翻页"
+target: "Document navigation"
+status: translated
+
+<docs-prev>
+source: "上一篇"
+target: "Previous"
+status: translated
+
+<docs-first>
+source: "已经是第一页了"
+target: "You’re on the first page"
+status: translated
+
+<docs-last>
+source: "已经是最后一页了"
+target: "You’re on the last page"
+status: translated
+
+<docs-next>
+source: "下一篇"
+target: "Next"
+status: translated
+
+<docs-version-label>
+source: "{$version} · {$state}"
+target: "{$version} · {$state}"
+status: translated
+
+[article]
+type: label
+
+<docs-minutes>
+source: "{$minutes :number} 分钟阅读"
+target: ".input {$minutes :number}\n.match $minutes\none {{{$minutes} minute to read}}\n* {{{$minutes} minutes to read}}"
+status: translated
+
+<docs-updated>
+source: "更新于 {$date}"
+target: "Updated {$date}"
+status: translated
+
+<docs-edit>
+source: "在 GitHub 上编辑本页"
+target: "Edit this page on GitHub"
+status: translated
+
+<docs-copy>
+source: "复制"
+target: "Copy"
+status: translated
+
+<docs-copy-code>
+source: "复制代码"
+target: "Copy code"
+status: translated
+
+<docs-copied>
+source: "已复制"
+target: "Copied"
+status: translated
+
+<docs-note>
+source: "说明"
+target: "Note"
+status: translated
+
+[sdk]
+type: label
+
+<docs-libraries>
+source: "开发库"
+target: "SDKs"
+status: translated
+
+<docs-switch-sdk>
+source: "切换开发库"
+target: "Switch SDK"
+status: translated
+
+<docs-javascript>
+source: "JavaScript"
+target: "JavaScript"
+status: translated
+
+<docs-python>
+source: "Python"
+target: "Python"
+status: translated
+
+<docs-dotnet>
+source: "{{.NET}}"
+target: "{{.NET}}"
+status: translated

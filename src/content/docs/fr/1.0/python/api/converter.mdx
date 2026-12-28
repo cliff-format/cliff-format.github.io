@@ -1,0 +1,13 @@
+---
+title: "cliff_format.converter"
+description: "Importez et exportez des ressources JSON, YAML, CSV, PO, XLIFF, Fluent et mobiles."
+section: python
+order: 31
+updatedAt: 2026-12-28
+---
+
+## Choisir une paire de conversion
+
+Passez le texte décodé à `from_*` et le document à la fonction `to_*` correspondante. Utilisez `from_dict` et `to_dict` pour les dictionnaires en mémoire. Choisissez [`to_json`](/fr/docs/1.0/python/api/converter/to_json/) pour conserver les en-têtes et groupes ou [`from_plain_json`](/fr/docs/1.0/python/api/converter/from_plain_json/) pour importer une simple table de clés et valeurs.
+
+Comparez les identifiants canoniques et paires de langues après l’aller-retour, puis vérifiez les traductions manquantes, variables et commentaires. Consultez [Convertisseurs et CLI](/fr/docs/1.0/python/conversion/).

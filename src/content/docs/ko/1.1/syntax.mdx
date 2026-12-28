@@ -1,0 +1,107 @@
+---
+title: "문서 구조와 구문"
+description: "CLIFF 파일의 4 부분을 읽고 필드 경계를 인식합니다."
+section: format
+order: 10
+updatedAt: 2026-12-28
+---
+
+## 문서 주문
+
+```text
+CLIFF 1.1
+header fields…
+
+[group.path]
+group metadata…
+
+<entryId>
+entry fields…
+```
+
+버전 라인은 논평이 아닌 첫 번째 비empty 라인입니다. 1.1 리더는 `CLIFF 1.0` 및 `CLIFF 1.1`을 모두 수용합니다.
+
+## 헤더
+
+| - 연혁 | 필수 | 용도 |
+| --- | --- | --- |
+| `namespace` | 예 | 프로젝트 정체 |
+| `clan` | 예 | 이 파일에 문자열의 가족 |
+| `source-language` | 예 | 소스 BCP 47 태그 |
+| `target-language` | 예 | 대상 BCP 47 태그 |
+| `version` | 아니요 | 제품 버전 |
+| `variant` | 아니요 | `standard` 또는 `glossary` |
+| `title`, `info`, `standard` | 아니요 | 제목, 문맥 및 번역 가이드 |
+| `dependency` | 아니요 | 관련 자료의 목록 |
+
+## 그룹 및 항목
+
+```cliff
+[video.advanced]
+context: "Advanced video settings overlay."
+type: label
+
+<contrast>
+source: "Contrast"
+target: "对比度"
+status: translated
+```
+
+섹션은 브래킷 경로로 시작합니다. 첫 번째 항목 위에 공유 필드를 넣어. 각 항목은 다음 항목, 섹션 또는 파일의 끝까지 계속.
+
+유일한 그룹 경로를 사용하여 전체 파일에 걸쳐 고유 한 항목 이름을 유지하십시오. 도트는 경로 세그먼트를 분리합니다. 그것은 1.1에서 그룹 사이에 상속을 만들지 않습니다. 각 그룹은 `context`, `type`, `emotion` 및 `max-width` 자신의 항목에 공급 할 수 있습니다. 각 경로 세그먼트 또는 항목 이름에 ASCII 문자, 자리, 밑줄 및 하이픈을 사용하십시오. 케이스 문제. 읽을 수있는 빈 라인과 분리 그룹 및 항목.
+
+## 값
+
+단일 또는 이중 인용문 텍스트. 태그 및 식별자 표시를 작성합니다. 브래킷이있는 서라운드 목록. Adjacent 문자열 또는 목록 조각은 분리기를 추가하지 않고 필드를 계속합니다.
+
+```cliff
+info: "A long family description "
+      "continued on the next line."
+```
+
+| 의 특징 | 예제 | 제약 조건 |
+| --- | --- | --- |
+| 텍스트 | `target: "分辨率"` | 같은 물리적 라인에 인용된 문자열을 닫습니다. |
+| (주) | `status: final` | 필드의 구급차의 정당한 구성원을 사용합니다. |
+| 의 의 의 | `emotion: [calm, polite]` | 마지막 항목은 트레일 쉼표가있을 수 있습니다. |
+| 팟캐스트 | `max-width: 12` | 견적없이 번호를 씁니다 |
+| 이름 또는 언어 | `clan: settings`, `source-language: en-US` | 케이스 및 오스트 견적 유지 |
+
+## 필수 필드 및 제약
+
+`source`, 효과적인 `type` 및 모든 항목에 대한 명시 적 `status`. 만 `initial` 허용 부패 `target`. 누락 된 유형을보고하기 전에 상속 값을 확인하십시오.
+
+헤더, 그룹 또는 항목 당 각 필드를 사용하십시오. 여러 참조, 종속 또는 감정을 하나의 목록에 결합하십시오. `x-engine-key: "video.contrast"`에서 `x-`과의 접두사 확장 키. 선언 된 확장 체재.
+
+키와 그 값 사이에 `:` 또는 `=`를 사용하십시오. 도덕적 인 작가는 `key: value`을 방출하고 그룹을 보존하고 입력 순서를 제거하고 선택적인 선 종료기를 제거합니다.
+
+## Canonical 산출
+
+직렬화는 두 배 따옴표를 사용하고 continuations를 결합합니다. `context`, `info` 또는 `standard`에 있는 통역 지시를 자료 모형에서 사라지기 때문에 유지합니다.
+
+## Trace continuations와 탈출
+
+이 파편을 `[video]` 으로 [빠른 시작](/ko/docs/1.1/getting-started/). Consecutive strings는 1개의 값과 연속적인 리스트를 1개의 주문한 리스트로 만듭니다.
+
+```cliff
+<warning>
+source: "Click \"Apply\". "
+        "Changes take effect immediately."
+target: "点击“应用”。\n更改立即生效。"
+type: prompt
+status: translated
+reference: ["src/video.ts:41"]
+           ["design/video.md"]
+```
+
+- 소스는 하나의 라인, `Click "Apply". Changes take effect immediately.`. 그것의 공간은 첫 번째 파편의 끝에서 온다.
+- 대상은 첫 문장 후 실제 행이 있습니다. `\\n`을 작성하여 리터의 백슬래시와 n을 표시합니다.
+- 두 개의 참조 위치는 주문을 유지합니다. 두 번째 라인은 다른 목록을 공급합니다. 필드 이름을 반복하면 중복됩니다.
+- 빈 또는 `#` 라인은 연속 중단. 전체 값이 끝나기 전에 의견을 넣으십시오.
+
+## 구문 오류를 찾습니다.
+
+가장 가까운 그룹 및 엔트리 마커를 찾으십시오. 첫 번째 항목 전에 `context` 필드는 그룹을 설명합니다. 엔트리 마커가 그 기록에 속한 후. 들여지는 들여지는 그룹 범위로 돌아갈 수 없습니다.
+
+외부 견적, 브래킷, 스캐핑 및 필드 배치를 먼저 확인하십시오. 모델이 읽을 때 체크 [구급차](/ko/docs/1.1/vocabularies/) 으로 [메시지](/ko/docs/1.1/icu/). canonicalization 움직임 분야의 앞에 본래 입력에 선 수를 모으십시오.

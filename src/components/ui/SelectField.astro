@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { insideGlass } from "@/lib/lens-glass/context";
+import GlassButton from "../GlassButton.astro";
+import Icon from "../Icon.astro";
+import Field from "./Field.astro";
+
+type Option = string | { value: string; label: string; disabled?: boolean };
+type Props = Omit<HTMLAttributes<"select">, "multiple" | "size" | "value"> & {
+  label: string;
+  options: readonly Option[];
+  value?: string;
+};
+const { label, options, value, ...attributes } = Astro.props;
+const items = options.map(item => typeof item === "string" ? { value: item, label: item } : item);
+const inset = insideGlass.getStore();
+const ArrowLabel = inset ? Fragment : "span";
+---
+<Field {label}>
+  <select {...attributes} data-select-field>
+    <div class="lang-list select-picker-options">
+      {items.map(item => (
+        <option value={item.value} selected={item.value === value} disabled={item.disabled}>
+          {item.label}<Icon name="check" class="ico select-option-check" />
+        </option>
+      ))}
+    </div>
+  </select>
+  <GlassButton inline class="select-glass" radius="copy" recessed={!inset}>
+    <ArrowLabel class="btn__label"><Icon name="chevronDown" class="tool-ico" /></ArrowLabel>
+  </GlassButton>
+</Field>

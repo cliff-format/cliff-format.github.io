@@ -1,0 +1,33 @@
+---
+import Icon from "../Icon.astro";
+import TreeItem, { type TreeNode } from "./TreeItem.astro";
+import VerticalTabs from "./VerticalTabs.astro";
+
+interface Props { nodes: TreeNode[]; expanded?: boolean }
+const { nodes, expanded } = Astro.props;
+// Consecutive links share one rail, separate from the disclosure buttons.
+const groups: (TreeNode | TreeNode[])[] = [];
+for (const node of nodes) {
+  const last = groups.at(-1);
+  if (node.children?.length) groups.push(node);
+  else if (Array.isArray(last)) last.push(node);
+  else groups.push([node]);
+}
+---
+{groups.map(group => Array.isArray(group) ? (
+  <VerticalTabs>
+    <ul>
+      {group.map(node => (
+        <li>
+          <a href={node.href} title={node.title} aria-current={node.current ? "page" : undefined}>
+            <Icon name="file" /><span class="track-label">{node.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </VerticalTabs>
+) : (
+  <TreeItem node={group} {expanded}>
+    <Astro.self nodes={group.children!} />
+  </TreeItem>
+))}

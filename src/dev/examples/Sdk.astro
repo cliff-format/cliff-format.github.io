@@ -1,0 +1,9 @@
+---
+import SdkCard from "@/components/content/SdkCard.astro";
+import { getDocs } from "@/lib/content";
+import { pageLocale } from "@/i18n";
+const docs = await getDocs(pageLocale(Astro.url));
+---
+<div class="sdk-grid">
+  {docs.filter(doc => doc.slug === doc.data.section).map(doc => <SdkCard {doc} />)}
+</div>

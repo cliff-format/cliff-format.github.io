@@ -1,0 +1,11 @@
+---
+import DatePicker from "@/components/ui/DatePicker.astro";
+import TimePicker from "@/components/ui/TimePicker.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="actions">
+  <DatePicker label={tr("date")} name="date" value="2026-12-26" />
+  <TimePicker label={tr("time")} name="time" value="14:30" />
+</div>

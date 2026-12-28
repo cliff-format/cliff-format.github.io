@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n"
+description: "Build catalogs, resolve scoped IDs, configure fallbacks and format ICU messages."
+section: dotnet
+order: 31
+updatedAt: 2026-12-28
+---
+
+## Runtime configuration
+
+The [runtime tutorial](/en/docs/1.0/dotnet/runtime/) configures `CliffI18nOptions`. Defaults are `Locale = "en-US"`, `StrictEntryIds = true` and `Missing = CliffMissingBehavior.Key`. `FallbackLocale` is unset. `EnforceMaxWidth`, `Tolerant` and `BidiIsolation` are off. Use `Aliases`, `Resources` and `DefaultParameters` for shortcuts, preloaded documents and shared values.
+
+`Scope` returns a `CliffScope` whose indexer supplies a `CliffMessageBuilder`. `Meta()` returns resolved metadata and `Entry()` exposes the mutable entry. `Missing` accepts `Key`, `Source`, `Empty` and `Throw`. The last raises `CliffMissingEntryException`. For ambiguity, inspect `CliffAmbiguousEntryException.Candidates`.

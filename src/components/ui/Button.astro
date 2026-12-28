@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import GlassButton from "../GlassButton.astro";
+import { insideGlass, insideWell } from "../../lib/lens-glass/context";
+
+type Props = {
+  size?: "md" | "lg";
+  tone?: "neutral" | "brand" | "danger";
+  surfaceClass?: string;
+} & (
+  | { iconOnly: true; "aria-label": string }
+  | { iconOnly?: false }
+) & (
+  | (Omit<HTMLAttributes<"a">, "type"> & { href: string })
+  | (HTMLAttributes<"button"> & { href?: never })
+);
+const { size = "md", tone = "neutral", iconOnly, surfaceClass, class: className, ...attrs } = Astro.props;
+const Tag = attrs.href === undefined ? "button" : "a";
+const brand = tone === "brand";
+const wellAction = insideWell.getStore();
+const inset = insideGlass.getStore() && !wellAction;
+---
+<GlassButton {brand} recessed={!wellAction} radius={size === "lg" ? "action" : "tool"} class={surfaceClass}>
+  <Tag type={Tag === "button" ? "button" : undefined} {...attrs}
+    class:list={["btn", brand ? "btn-primary" : "btn-ghost", className]}
+    data-size={size} data-tone={tone} data-icon-only={iconOnly || undefined}>
+    {inset ? <span class="btn__label"><slot /></span> : <slot />}
+  </Tag>
+</GlassButton>

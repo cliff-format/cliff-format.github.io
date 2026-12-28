@@ -1,0 +1,77 @@
+---
+title: "CLIFF 1.2 lançado"
+description: "Declare a sintaxe, herde contexto pelos caminhos e verifique a identidade no documento. Revise três mudanças antes de migrar."
+publishedAt: "2026-12-25"
+updatedAt: "2026-12-28"
+author: "Equipe CLIFF"
+tags: ["release","spec","icu"]
+---
+
+Uma configuração pede `{name}`. Uma saudação na mesma tela substitui `{name}` por um nome real. Como o formatador distingue os casos? Na 1.2 o autor declara a diferença.
+
+## Tornar as chaves inequívocas
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[profile]
+context: "Account profile."
+type: prompt
+
+<example>
+source: "Type {name} here."
+target: "在这里输入 {name}。"
+status: reviewed
+
+[profile.preview]
+context: "Preview after signing in."
+
+<greeting>
+format: mf1
+source: "Hello, {name}!"
+target: "你好，{name}！"
+status: translated
+```
+
+`example` usa o padrão `plain`, então o usuário vê `{name}`. `greeting` declara `mf1` e exibe “你好，小林！” para 小林. Original e tradução compartilham o formato e são validados separadamente. Use `mf2` para MessageFormat 2.
+
+## Herdar contexto pelo caminho
+
+`profile.preview` herda `type: prompt` de `profile`. As notas formam “Account profile. Preview after signing in.”. O resultado é igual se o ancestral for declarado depois.
+
+Para uma prévia independente, escreva `context:: "Public preview."` para substituir notas herdadas. `context::` sem valor as limpa. Só ancestrais declarados fornecem padrões.
+
+## IDs canônicos e destinos vazios
+
+Cada grupo pode definir `<title>`. Repetir um ID canônico exige diagnóstico com as posições conflitantes. A ferramenta não pode renomear a segunda ocorrência. `target: ""` solicita uma string vazia. Um destino omitido está ausente.
+
+## Migrar uma tela duas vezes
+
+Suponha que a orientação de `[profile]` era específica do formulário. Visitantes também abrem a prévia e “Account profile.” pode indicar o público errado. Na 1.1 os grupos eram independentes. Registre a finalidade antes de conferir a herança.
+
+| Comportamento a preservar | Após mudar só a versão | Expressão na 1.2 |
+| --- | --- | --- |
+| Exibir `{name}` literalmente no tutorial | O padrão mostra texto simples | Mantenha `plain`. Defina `format: plain` se um ancestral declarar padrão |
+| Inserir nome na saudação | O padrão mostra `{name}` literalmente | Defina `format: mf1` e teste nomes curtos e longos |
+| Dar instruções próprias à prévia pública | A orientação do formulário chega aos visitantes | Defina `context:: "Public preview."` no grupo da prévia |
+| Limitar só o formulário a 12 células | O limite do pai também afeta a prévia | Limpe com `max-width::` na prévia ou mova o limite às entradas do formulário |
+
+Mude o limite do pai de 12 para 10. O formulário deve acompanhar e a prévia ficar livre. Um conversor que copiou 12 para cada entrada bloquearia a atualização. A segunda edição revela o erro.
+
+Cada entrada tem um formato efetivo. Se o original saúda pelo nome e a tradução pede um marcador literal, confira a tela. Se ambos forem necessários, crie IDs estáveis distintos e atualize as chamadas juntas. Mantenha o arquivo antigo até resolver a diferença.
+
+## O que a linha extra oferece
+
+Em uma auditoria externa, dois pacotes continham chaves de fechamento literais rejeitadas na 1.1. A 1.2 aceitou como `plain`. Medimos o custo. Em 16 arquivos e 392 entradas, declarar 20 padrões MF1 adicionou 100 tokens à 1.1 com `o200k_base`.
+
+Python, JavaScript e .NET processaram 7.313 entradas cada, contando origem e referência separadamente. Campos resolvidos e saída canônica coincidiram antes e depois da mesma edição. Isso verifica leitura e escrita. A equipe ainda precisa julgar o texto e testar um nome longo na tela. Veja [Comparações de formatos e métodos de teste](/pt/docs/evidence/).
+
+## Lista de migração
+
+1. Leia a declaração com [JavaScript 0.3.0](/pt/docs/javascript/), [Python 0.3.0](/pt/docs/python/) ou [.NET 1.3.0](/pt/docs/dotnet/).
+2. Liste textos com chaves. Confira [Formatos e argumentos de mensagens](/pt/docs/icu/) nos dois lados e compare [Metadados efetivos](/pt/docs/context/) por grupo filho.
+3. Verifique colisões e destinos vazios por ID canônico. Renderize valores representativos e confira larguras antes de adotar 1.2.

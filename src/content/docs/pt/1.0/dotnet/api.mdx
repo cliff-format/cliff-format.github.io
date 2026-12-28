@@ -1,0 +1,27 @@
+---
+title: "Referência da API de .NET"
+description: "Navegue CliffFormat 1.2.0 tipos, sobrecargas, diagnósticos, MSBuild tarefas e opções de linha de comando."
+section: dotnet
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Navegar por tipos, métodos e sobrecargas pelo espaço de nomes. Veja [.NET e NuGet](/pt/docs/1.0/dotnet/) para instalar os pacotes.
+
+## índice API
+
+<ApiOverview />
+
+## Excepções de rota e diagnósticos
+
+| Etapa | Inspecionar | Resposta |
+| --- | --- | --- |
+| Carregamento de arquivos | Erros de E/S e [`CliffFormatException`](/pt/docs/1.0/dotnet/api/cliffformat/CliffFormatException/)| Manter o caminho e a localização. Uma carga falhada não pode ficar parada para um catálogo vazio |
+| Importação tolerante | `Repairs` e reparações anexas a exceções | Compare valores antigos e novos e valide estritamente |
+| Verificação de documentos ou projectos |[`CliffDiagnostic`](/pt/docs/1.0/dotnet/api/cliffformat/CliffDiagnostic/) gravidade, código e posição | Use `HasErrors()` para bloquear a entrega. |
+| renderização em tempo de execução | `CliffI18nDiagnostic`, falta e ambígua exceções de entrada | Grave local e chave. Inspecione o escopo, recursos e argumentos |
+| Geração e conversão | Importar o resultado, os nomes dos recursos e a lista de saída | Verificar colisões e resolver diagnósticos antes da entrega |
+
+Os resultados da rota em `Code` e mostram `Message` aos usuários. Os modelos construídos podem não ter uma posição de origem, portanto, registe também o nome do ficheiro, o clã e o ID completo. Lide com exceções estruturais separadamente dos resultados de validação devolvidos para um relatório de compilação completo.

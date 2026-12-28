@@ -1,0 +1,13 @@
+CLIFF 1.2
+namespace: demo
+clan: player
+source-language: en-US
+target-language: zh-CN
+
+[controls]
+context: "Music player"
+<play>
+source: "Play"
+type: label
+target: "播放"
+status: translated

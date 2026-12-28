@@ -1,0 +1,78 @@
+---
+title: "Validation and tolerant parsing"
+description: "Distinguish strict errors from the seven documented repairs in Appendix C."
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+## Choose an entry point
+
+| API | Behavior |
+| --- | --- |
+| `parse(text)` | Throws on invalid structure |
+| `validate(text)` | Returns diagnostics including semantic issues |
+| `parseTolerant(text)` | Repairs documented cases and reports changes |
+
+## Seven repairs
+
+| Input | Correction |
+| --- | --- |
+| `emotion: objective` | `emotion: [objective]` |
+| Repeated text or list in the same scope | Combine values in order |
+| `status: "final"` | `status: final` |
+| `<"resolution">` | `<resolution>` |
+| `<Save & Load>` | Normalize the ID and handle collisions |
+| `cliff 1.1.0` | `CLIFF 1.1` |
+| `"context": "…"` | `context: "…"` |
+
+Try a quoted tag with the [quick start file](/en/docs/1.1/getting-started/). This script changes line 15 in memory and reports one `tag-quote` repair. The file on disk stays intact.
+
+```js
+import { readFileSync } from "node:fs";
+import { parseTolerant } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const modelOutput = text.replace("status: final", 'status: "final"');
+const { document, corrections } = parseTolerant(modelOutput);
+for (const fix of corrections) {
+  console.log(fix.line, fix.category, fix.message);
+}
+```
+
+<Callout title="Review repairs" tone="warning">
+Show each change to the reviewer. A changed identifier can affect translation matching. Missing required data, unsupported versions and unknown tags still require correction.
+</Callout>
+
+## What validation covers
+
+- Semantic checks cover required fields, duplicate identifiers, closed vocabularies and the relationship between `status` and `target`.
+- ICU checks recognize message syntax and unbalanced braces. Test actual parameter values in the application.
+- Review width, file layout and naming diagnostics separately. The JavaScript options are `checkWidth`, `checkLayout` and `style`.
+- Style checks leave the input unchanged. Tolerant parsing applies corrections to the returned document, leaving the source string available for comparison.
+
+## Validate the result
+
+Continue with the `document` from the previous step. Validate the canonical output and confirm that strict parsing and serialization preserve it.
+
+```js
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+The default limits are 16 MiB, 1,000,000 lines and 1,000,000 entries. Check [JavaScript API limits](/en/docs/1.1/javascript/api/) before changing maximum lengths, group depth or list size.
+
+## Turn diagnostics into work items
+
+1. Keep the original file, path and declared version. Inspect the reported text and line. Distinguish a malformed field or marker from a broken pattern inside a string.
+2. After reading the structure, check semantics. A missing target becomes a problem in combination with `status: final`. Ask for the text or confirm whether the record belongs in extraction again.
+3. Collect all affected keys and locations. Find the import step that produced another occurrence. Keeping only the last match loses a record.
+4. Revalidate strictly and compare with the baseline. For a translation-only edit, check sources, canonical IDs, paths and unauthorized promotions.
+5. Report file validity, translation completeness and rendering coverage separately. A valid file can contain `initial` entries. Unchecked message branches still belong in a delivery report.
+
+JavaScript supplies `hasErrors`, Python exposes `ADVISORY_CATEGORIES` and .NET provides `HasErrors()`. Record advisories and decide in CI which checks to enforce.

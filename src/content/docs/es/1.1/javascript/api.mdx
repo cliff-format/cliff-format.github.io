@@ -1,0 +1,27 @@
+---
+title: "Referencia de la API de JavaScript"
+description: "Busque @cliff-format 0.2.1 exportaciones, tipos, defectos y errores para núcleo, i18n, React, JSON, traducir y Vite."
+section: javascript
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Buscar funciones, tipos y constantes por paquete. Para empezar, [leer un archivo](/es/docs/1.1/javascript/).
+
+## Índice API
+
+<ApiOverview />
+
+## Elija un valor de retorno para la tarea
+
+| Tareas | API e interpretación |
+| --- | --- |
+| Líneas de redacción anotadas |[`validate`](/es/docs/1.1/javascript/api/core/validate/) devuelve los problemas. Localízalos en el texto original y conserva asesorías |
+| Introducciones revisadas |[`parse`](/es/docs/1.1/javascript/api/core/parse/) construye el documento. Validar el modelo después de las ediciones |
+| Reparaciones de las importaciones de revisión |[`parseTolerant`](/es/docs/1.1/javascript/api/core/parseTolerant/) devuelve un modelo y correcciones. Inspeccione el diagnóstico sobre excepciones también |
+| Render e inspeccionar un locale |[`createI18n`](/es/docs/1.1/javascript/api/i18n/createI18n/) crea la instancia. Alcance las teclas locales y especifique la consulta locale |
+| Estructura editable |[`toCliJson`](/es/docs/1.1/javascript/api/json/toCliJson/) produce un objeto. Utilice la salida plana para una vista de valor clave de aguas abajo |
+
+`@cliff-format/i18n/lite` comparte la interfaz principal de tiempo de ejecución. Su `createI18n` selecciona el formador ligero. Importación `createFullIcu` de la entrada principal. React unións utilizan `@cliff-format/i18n/react`. Configurar los límites de parización separadamente de `maxDiagnostics`, los límites retenidos diagnósticos de tiempo de ejecución.

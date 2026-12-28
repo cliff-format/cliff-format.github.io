@@ -1,0 +1,14 @@
+---
+import LensGlass from "../../lib/lens-glass/LensGlass.astro";
+
+interface Props {
+  class?: string;
+  as?: "section" | "article" | "div";
+}
+const { class: className, as: Element = "div" } = Astro.props;
+---
+<Element class:list={["ui-card", className]}>
+  <LensGlass class="pane card-pane" radius="card">
+    <slot />
+  </LensGlass>
+</Element>

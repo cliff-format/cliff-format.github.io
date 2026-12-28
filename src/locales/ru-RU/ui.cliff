@@ -1,0 +1,1355 @@
+CLIFF 1.2
+namespace: cliff
+clan: ui
+source-language: zh-CN
+target-language: ru-RU
+format: mf2
+title: "Справочник элементов управления и интерфейса"
+
+[categories]
+type: label
+
+<ui-inputs>
+source: "输入与选择"
+target: "Ввод и выбор"
+status: translated
+
+<ui-pickers>
+source: "日期、时间与颜色"
+target: "Дата, время и цвет"
+status: translated
+
+<ui-structure>
+source: "导航与布局"
+target: "Навигация и макет"
+status: translated
+
+<ui-overlays>
+source: "菜单与抽屉"
+target: "Меню и выдвижные панели"
+status: translated
+
+<ui-display-kit>
+source: "数据展示"
+target: "Отображение данных"
+status: translated
+
+<ui-variants>
+source: "常用控件与状态"
+target: "Частые элементы управления и состояния"
+status: translated
+
+[inputs]
+type: label
+
+<ui-number>
+source: "数字输入框与步进器"
+target: "Числовое поле и счётчик"
+status: translated
+
+<ui-quantity>
+source: "条目数量"
+target: "Число элементов"
+status: translated
+
+<ui-precision>
+source: "小数位数"
+target: "Знаки после запятой"
+status: translated
+
+<ui-increase>
+source: "增加"
+target: "Увеличить"
+status: translated
+
+<ui-decrease>
+source: "减少"
+target: "Уменьшить"
+status: translated
+
+<ui-password>
+source: "密码输入框"
+target: "Поле пароля"
+status: translated
+
+<ui-sample-password>
+source: "示例密码"
+target: "Пример пароля"
+status: translated
+
+<ui-show>
+source: "显示 · {$label}"
+target: "Показать · {$label}"
+status: translated
+
+<ui-hide>
+source: "隐藏 · {$label}"
+target: "Скрыть · {$label}"
+status: translated
+
+<ui-upload>
+source: "文件上传"
+target: "Загрузка файлов"
+status: translated
+
+<ui-choose-file>
+source: "点选或拖入文件，仅在本地预览"
+target: "Выберите или перетащите файл. Предпросмотр доступен только локально."
+status: translated
+
+<ui-clear>
+source: "清空"
+target: "Очистить"
+status: translated
+
+<ui-segments>
+source: "分段选择器"
+target: "Сегментированный переключатель"
+status: translated
+
+<ui-source-text>
+source: "原文"
+target: "Исходный текст"
+status: translated
+
+<ui-target-text>
+source: "译文"
+target: "Перевод"
+status: translated
+
+<ui-compare-text>
+source: "对照"
+target: "Сравнение"
+status: translated
+
+<ui-range>
+source: "双端滑块"
+target: "Двухползунковый слайдер"
+status: translated
+
+<ui-quality>
+source: "匹配度"
+target: "Степень совпадения"
+status: translated
+
+<ui-minimum>
+source: "最小值"
+target: "Минимум"
+status: translated
+
+<ui-maximum>
+source: "最大值"
+target: "Максимум"
+status: translated
+
+<ui-rating>
+source: "评分"
+target: "Оценка"
+status: translated
+
+[pickers]
+type: label
+
+<ui-combo>
+source: "组合框与多选下拉框"
+target: "Комбинированный список и множественный выбор"
+status: translated
+
+<ui-locale>
+source: "语言"
+target: "Язык"
+status: translated
+
+<ui-filter-list>
+source: "输入或选择语言"
+target: "Введите или выберите язык"
+status: translated
+
+<ui-no-results>
+source: "没有匹配的选项"
+target: "Нет подходящих вариантов"
+status: translated
+
+<ui-multi>
+source: "选择格式"
+target: "Выберите формат"
+status: translated
+
+<ui-date-time>
+source: "日期与时间选择器"
+target: "Выбор даты и времени"
+status: translated
+
+<ui-date>
+source: "日期"
+target: "Дата"
+status: translated
+
+<ui-time>
+source: "时间"
+target: "Время"
+status: translated
+
+<ui-calendar>
+source: "日历"
+target: "Календарь"
+status: translated
+
+<ui-prev-month>
+source: "上个月"
+target: "Предыдущий месяц"
+status: translated
+
+<ui-next-month>
+source: "下个月"
+target: "Следующий месяц"
+status: translated
+
+<ui-today>
+source: "今天"
+target: "Сегодня"
+status: translated
+
+<ui-hour>
+source: "小时"
+target: "Час"
+status: translated
+
+<ui-minute>
+source: "分钟"
+target: "Минута"
+status: translated
+
+<ui-done>
+source: "完成"
+target: "Готово"
+status: translated
+
+<ui-picker>
+source: "颜色选择器"
+target: "Выбор цвета"
+status: translated
+
+<ui-hue>
+source: "色相"
+target: "Цветовой тон"
+status: translated
+
+<ui-saturation>
+source: "饱和度"
+target: "Насыщенность"
+status: translated
+
+<ui-brightness>
+source: "明度"
+target: "Яркость"
+status: translated
+
+[navigation]
+type: label
+
+<ui-pagination>
+source: "分页器"
+target: "Пагинация"
+status: translated
+
+<ui-previous>
+source: "上一页"
+target: "Предыдущая страница"
+status: translated
+
+<ui-next>
+source: "下一页"
+target: "Следующая страница"
+status: translated
+
+<ui-steps>
+source: "步骤条"
+target: "Индикатор шагов"
+status: translated
+
+<ui-import>
+source: "导入"
+target: "Импорт"
+status: translated
+
+<ui-translate>
+source: "翻译"
+target: "Перевод"
+status: translated
+
+<ui-review>
+source: "审核"
+target: "Проверка"
+status: translated
+
+<ui-import-note>
+source: "选择一个 CLIFF 文件，读取原文和上下文。"
+target: "Выберите файл CLIFF, чтобы прочитать исходный текст и контекст."
+status: translated
+
+<ui-translate-note>
+source: "对照上下文填写译文。"
+target: "Введите перевод с учётом контекста."
+status: translated
+
+<ui-review-note>
+source: "检查术语和占位符，确认后导出。"
+target: "Проверьте термины и заполнители, затем подтвердите экспорт."
+status: translated
+
+[layout]
+type: label
+
+<ui-tree>
+source: "树形菜单"
+target: "Древовидное меню"
+status: translated
+
+<ui-accordion>
+source: "折叠面板"
+target: "Сворачиваемая панель"
+status: translated
+
+<ui-divider>
+source: "分隔线"
+target: "Разделитель"
+status: translated
+
+<ui-split>
+source: "可调分栏"
+target: "Настраиваемые панели"
+status: translated
+
+<ui-resize-layout>
+source: "调整分栏宽度"
+target: "Изменить ширину панелей"
+status: translated
+
+[overlays]
+type: label
+
+<ui-drawer>
+source: "抽屉"
+target: "Выдвижная панель"
+status: translated
+
+<ui-left>
+source: "左侧"
+target: "Слева"
+status: translated
+
+<ui-right>
+source: "右侧"
+target: "Справа"
+status: translated
+
+<ui-popover>
+source: "通用气泡"
+target: "Всплывающая панель"
+status: translated
+
+<ui-context-menu>
+source: "右键菜单"
+target: "Контекстное меню"
+status: translated
+
+<ui-context-open>
+source: "右键或轻触打开"
+target: "Щёлкните правой кнопкой или коснитесь, чтобы открыть"
+status: translated
+
+<ui-metadata>
+source: "文件信息"
+target: "Сведения о файле"
+status: translated
+
+<ui-identity>
+source: "头像、徽标与标签"
+target: "Аватары, логотипы и метки"
+status: translated
+
+<ui-remove-tag>
+source: "移除标签"
+target: "Удалить метку"
+status: translated
+
+<ui-restore>
+source: "恢复"
+target: "Восстановить"
+status: translated
+
+<ui-shortcut>
+source: "快捷键标签"
+target: "Метка сочетания клавиш"
+status: translated
+
+[feedback]
+type: label
+
+<ui-skeleton>
+source: "骨架屏"
+target: "Экран-заглушка"
+status: translated
+
+<ui-empty>
+source: "空状态"
+target: "Пустое состояние"
+status: translated
+
+<ui-no-drafts>
+source: "暂无草稿"
+target: "Черновиков пока нет"
+status: translated
+
+<ui-draft-help>
+source: "导入文件后，可以在这里查看草稿。"
+target: "Импортируйте файл, чтобы увидеть здесь черновики."
+status: translated
+
+[states]
+type: label
+
+<ui-button-group>
+source: "按钮组、切换与分裂按钮"
+target: "Группы кнопок, переключатели и разделённые кнопки"
+status: translated
+
+<ui-more>
+source: "更多操作"
+target: "Другие действия"
+status: translated
+
+<ui-button-states>
+source: "按钮状态与主要操作"
+target: "Состояния кнопок и основные действия"
+status: translated
+
+<ui-danger>
+source: "重置示例"
+target: "Сбросить пример"
+status: translated
+
+<ui-reset-note>
+source: "下方输入框将恢复初始值，已输入的内容会丢失。"
+target: "Поля ниже вернутся к исходным значениям. Введённые данные будут потеряны."
+status: translated
+
+<ui-input-states>
+source: "输入状态与辅助说明"
+target: "Состояния ввода и подсказки"
+status: translated
+
+<ui-readonly>
+source: "只读"
+target: "Только чтение"
+status: translated
+
+<ui-required>
+source: "必填"
+target: "Обязательно"
+status: translated
+
+<ui-invalid>
+source: "格式错误"
+target: "Неверный формат"
+status: translated
+
+<ui-valid>
+source: "格式正确"
+target: "Верный формат"
+status: translated
+
+<ui-help-text>
+source: "使用小写字母和点分隔名称。"
+target: "Используйте строчные буквы и разделяйте части имени точками."
+status: translated
+
+<ui-selection-states>
+source: "选择状态"
+target: "Состояния выбора"
+status: translated
+
+<ui-mixed>
+source: "部分选中"
+target: "Частично выбрано"
+status: translated
+
+<ui-checked-disabled>
+source: "选中且禁用"
+target: "Выбрано и отключено"
+status: translated
+
+<ui-unselected>
+source: "请选择"
+target: "Выберите"
+status: translated
+
+<ui-slider-steps>
+source: "滑块边界与步进"
+target: "Границы и шаг слайдера"
+status: translated
+
+<ui-increment>
+source: "步长"
+target: "Шаг"
+status: translated
+
+<ui-headings>
+source: "标题层级"
+target: "Уровни заголовков"
+status: translated
+
+[tools]
+type: label
+
+<ui-tools-theme>
+source: "工具按钮与主题切换"
+target: "Кнопки инструментов и смена темы"
+status: translated
+
+<ui-glass-link>
+source: "可点击卡片"
+target: "Кликабельная карточка"
+status: translated
+
+<ui-reading-tools>
+source: "阅读进度与滚动控件"
+target: "Ход чтения и управление прокруткой"
+status: translated
+
+<ui-paging>
+source: "单向翻页与文章翻页"
+target: "Однонаправленная навигация и переходы между статьями"
+status: translated
+
+<ui-text-menu>
+source: "文字菜单与文档搜索"
+target: "Текстовое меню и поиск по документации"
+status: translated
+
+<ui-format-label>
+source: "格式"
+target: "Формат"
+status: translated
+
+<ui-select-all>
+source: "全选"
+target: "Выбрать всё"
+status: translated
+
+<ui-open-docs>
+source: "阅读文档"
+target: "Читать документацию"
+status: translated
+
+<ui-actions-extra>
+source: "组合按钮"
+target: "Составные кнопки"
+status: translated
+
+<ui-copy-icon>
+source: "复制 {$icon}"
+target: "Копировать {$icon}"
+status: translated
+
+[dialogs]
+type: label
+
+<ui-notifications>
+source: "提示与进度"
+target: "Уведомления и ход выполнения"
+status: translated
+
+<ui-tooltip>
+source: "工具提示"
+target: "Подсказка"
+status: translated
+
+<ui-toast>
+source: "轻提示"
+target: "Всплывающее уведомление"
+status: translated
+
+<ui-dialogs>
+source: "对话框"
+target: "Диалоговое окно"
+status: translated
+
+<ui-spinner>
+source: "加载指示器"
+target: "Индикатор загрузки"
+status: translated
+
+<ui-progress>
+source: "进度条"
+target: "Индикатор выполнения"
+status: translated
+
+<ui-above>
+source: "上方提示"
+target: "Подсказка сверху"
+status: translated
+
+<ui-below>
+source: "下方提示"
+target: "Подсказка снизу"
+status: translated
+
+<ui-tip-example>
+source: "按 T 切换深浅色模式。"
+target: "Нажмите T, чтобы переключить светлую и тёмную темы."
+status: translated
+
+<ui-tip-example-search>
+source: "按 Ctrl + K 打开搜索。"
+target: "Нажмите Ctrl + K, чтобы открыть поиск."
+status: translated
+
+<ui-success>
+source: "成功"
+target: "Успешно"
+status: translated
+
+<ui-error>
+source: "错误"
+target: "Ошибка"
+status: translated
+
+<ui-close>
+source: "关闭"
+target: "Закрыть"
+status: translated
+
+<ui-cancel>
+source: "取消"
+target: "Отмена"
+status: translated
+
+<ui-confirm>
+source: "确认"
+target: "Подтвердить"
+status: translated
+
+<ui-okay>
+source: "知道了"
+target: "Понятно"
+status: translated
+
+<ui-saved>
+source: "草稿已保存。"
+target: "Черновик сохранён."
+status: translated
+
+<ui-offline>
+source: "连接已中断，请检查网络。"
+target: "Соединение прервано. Проверьте сеть."
+status: translated
+
+<ui-unfinished>
+source: "还有 3 条译文待审核。"
+target: "Осталось проверить 3 перевода."
+status: translated
+
+<ui-queued>
+source: "已加入导出队列。"
+target: "Добавлено в очередь экспорта."
+status: translated
+
+<ui-modal>
+source: "普通弹窗"
+target: "Обычное модальное окно"
+status: translated
+
+<ui-confirm-dialog>
+source: "确认框"
+target: "Окно подтверждения"
+status: translated
+
+<ui-alert>
+source: "警告框"
+target: "Окно предупреждения"
+status: translated
+
+<ui-export-title>
+source: "导出译文？"
+target: "Экспортировать переводы?"
+status: translated
+
+<ui-export-body>
+source: "仅导出审核通过的 24 条译文。"
+target: "Будут экспортированы только 24 одобренных перевода."
+status: translated
+
+<ui-save-title>
+source: "保存失败"
+target: "Не удалось сохранить"
+status: translated
+
+<ui-review-title>
+source: "审核进度"
+target: "Ход проверки"
+status: translated
+
+<ui-loading>
+source: "加载中"
+target: "Загрузка"
+status: translated
+
+<ui-checking>
+source: "正在校验文件"
+target: "Проверка файла"
+status: translated
+
+<ui-translating>
+source: "翻译进度"
+target: "Ход перевода"
+status: translated
+
+<ui-preparing>
+source: "正在准备导出"
+target: "Подготовка экспорта"
+status: translated
+
+[reference]
+type: label
+
+<ui-title>
+source: "控件规范"
+target: "Спецификация элементов управления"
+status: translated
+
+<ui-intro>
+source: "按类型比较控件的尺寸、颜色和状态，展开示例复制 Astro 代码。"
+target: "Сравните размеры, цвета и состояния элементов по типам. Раскройте примеры, чтобы скопировать код Astro."
+status: translated
+
+<ui-horizontal>
+source: "横向标签栏"
+target: "Горизонтальные вкладки"
+status: translated
+
+<ui-vertical>
+source: "竖向标签栏"
+target: "Вертикальные вкладки"
+status: translated
+
+<ui-breadcrumb>
+source: "面包屑"
+target: "Навигационная цепочка"
+status: translated
+
+<ui-trigger>
+source: "搜索按钮"
+target: "Кнопка поиска"
+status: translated
+
+<ui-select>
+source: "下拉选择"
+target: "Выпадающий список"
+status: translated
+
+<ui-choices>
+source: "单选按钮"
+target: "Радиокнопки"
+status: translated
+
+<ui-checkboxes>
+source: "复选框"
+target: "Флажки"
+status: translated
+
+<ui-switches>
+source: "开关"
+target: "Переключатели"
+status: translated
+
+<ui-sliders>
+source: "滑块"
+target: "Ползунки"
+status: translated
+
+<ui-autosave>
+source: "自动保存"
+target: "Автосохранение"
+status: translated
+
+<ui-preview>
+source: "预览"
+target: "Предпросмотр"
+status: translated
+
+<ui-volume>
+source: "音量"
+target: "Громкость"
+status: translated
+
+<ui-panel>
+source: "玻璃卡片"
+target: "Стеклянная карточка"
+status: translated
+
+<ui-feedback>
+source: "状态反馈"
+target: "Обратная связь о состоянии"
+status: translated
+
+<ui-patterns>
+source: "组合示例"
+target: "Примеры сочетаний"
+status: translated
+
+<ui-copy>
+source: "复制链接"
+target: "Скопировать ссылку"
+status: translated
+
+[components]
+type: label
+
+<ui-primitives>
+source: "基础控件"
+target: "Базовые элементы управления"
+status: translated
+
+<ui-foundations>
+source: "设计基础"
+target: "Основы дизайна"
+status: translated
+
+<ui-button-spec>
+source: "中性色与品牌色"
+target: "Нейтральные и фирменные цвета"
+status: translated
+
+<ui-tab-spec>
+source: "方向"
+target: "Направление"
+status: translated
+
+<ui-tab-spacing>
+source: "每个标签左右建议各留 20 px，让文字和图标避开滑块边缘的强折射区，防止字形扭曲。"
+target: "Оставьте по 20 px с каждой стороны вкладки, чтобы текст и значки не попадали в область сильного преломления у края ползунка."
+status: translated
+
+<ui-tab-cards>
+source: "容器与标签"
+target: "Контейнеры и подписи"
+status: translated
+
+<ui-menu-roomy>
+source: "空间充足 · 玻璃原位展开"
+target: "Места достаточно · Стекло раскрывается на месте"
+status: translated
+
+<ui-menu-compact>
+source: "空间不足 · 菜单独立弹出"
+target: "Места мало · Меню открывается отдельно"
+status: translated
+
+<ui-code>
+source: "查看代码"
+target: "Показать код"
+status: translated
+
+<ui-actions>
+source: "按钮"
+target: "Кнопки"
+status: translated
+
+<ui-buttons>
+source: "尺寸与颜色"
+target: "Размеры и цвета"
+status: translated
+
+<ui-tools>
+source: "图标与禁用状态"
+target: "Значки и отключённые состояния"
+status: translated
+
+<ui-navigation>
+source: "导航"
+target: "Навигация"
+status: translated
+
+<ui-tabs>
+source: "标签栏"
+target: "Панель вкладок"
+status: translated
+
+<ui-filter>
+source: "博客标签与搜索"
+target: "Метки и поиск по блогу"
+status: translated
+
+<ui-docs>
+source: "文档目录与版本切换"
+target: "Оглавление и смена версии"
+status: translated
+
+<ui-pager>
+source: "翻页导航"
+target: "Навигация по страницам"
+status: translated
+
+<ui-forms>
+source: "表单控件"
+target: "Элементы формы"
+status: translated
+
+<ui-standalone>
+source: "独立样式 · 页面背景"
+target: "Отдельный стиль · Фон страницы"
+status: translated
+
+<ui-no-nesting>
+source: "禁止卡片嵌套"
+target: "Не вкладывать карточки"
+status: translated
+
+<ui-inset>
+source: "内嵌样式 · 透镜玻璃"
+target: "Встроенный стиль · Линзовое стекло"
+status: translated
+
+<ui-search-field>
+source: "搜索框"
+target: "Поле поиска"
+status: translated
+
+<ui-fields>
+source: "单行与多行输入"
+target: "Однострочный и многострочный ввод"
+status: translated
+
+<ui-hint>
+source: "说明"
+target: "Описание"
+status: translated
+
+<ui-disabled>
+source: "不可用"
+target: "Недоступно"
+status: translated
+
+<ui-cards>
+source: "容器与标签"
+target: "Контейнеры и подписи"
+status: translated
+
+<ui-surfaces>
+source: "字段标签"
+target: "Подписи полей"
+status: translated
+
+[content]
+type: label
+
+<ui-article>
+source: "文章卡片"
+target: "Карточка статьи"
+status: translated
+
+<ui-sdk>
+source: "开发库链接"
+target: "Ссылки на SDK"
+status: translated
+
+<ui-reading>
+source: "内容与提示"
+target: "Содержимое и подсказки"
+status: translated
+
+<ui-walkthrough>
+source: "步骤与分组代码"
+target: "Шаги и группы кода"
+status: translated
+
+<ui-descriptions>
+source: "列表与缩进引用"
+target: "Списки и цитаты с отступом"
+status: translated
+
+<ui-file-tree>
+source: "文件树"
+target: "Дерево файлов"
+status: translated
+
+<ui-prose>
+source: "代码与表格"
+target: "Код и таблицы"
+status: translated
+
+<ui-notes>
+source: "提示块"
+target: "Блоки примечаний"
+status: translated
+
+<ui-note>
+source: "信息"
+target: "Информация"
+status: translated
+
+<ui-tip>
+source: "提示"
+target: "Подсказка"
+status: translated
+
+<ui-important>
+source: "重要"
+target: "Важно"
+status: translated
+
+<ui-caution>
+source: "注意"
+target: "Внимание"
+status: translated
+
+<ui-contrast>
+source: "切换主题后，检查文字与背景的对比度。"
+target: "После смены темы проверьте контраст текста и фона."
+status: translated
+
+<ui-data-loss>
+source: "覆盖文件前，请先备份原文和译文。"
+target: "Перед перезаписью файла сохраните копии оригинала и перевода."
+status: translated
+
+<ui-warning>
+source: "警告"
+target: "Предупреждение"
+status: translated
+
+<ui-neutral>
+source: "每组控件共用一层玻璃。"
+target: "Каждая группа элементов использует один слой стекла."
+status: translated
+
+<ui-focus>
+source: "按 Tab 键查看键盘焦点。"
+target: "Нажмите Tab, чтобы увидеть фокус клавиатуры."
+status: translated
+
+<ui-avoid>
+source: "卡片内的控件共用外层玻璃，避免重复折射。"
+target: "Элементы карточки используют внешнее стекло, чтобы избежать повторного преломления."
+status: translated
+
+<ui-example>
+source: "示例与校验"
+target: "Примеры и проверка"
+status: translated
+
+[foundations]
+type: label
+
+<ui-tokens>
+source: "颜色与尺寸"
+target: "Цвета и размеры"
+status: translated
+
+<ui-type>
+source: "文字与图标"
+target: "Текст и значки"
+status: translated
+
+<ui-text-layers>
+source: "玻璃上的文字"
+target: "Текст на стекле"
+status: translated
+
+<ui-engraved>
+source: "表面刻印"
+target: "Гравировка поверхности"
+status: translated
+
+<ui-engraved-note>
+source: "卡片自带的文字刻在玻璃表面，不受折射影响。竖向菜单和目录的滑块始终以相同强度折射亚克力轨道。只有滑块覆盖的文字在起步时逐渐折射，减速时恢复清晰，停稳后回到玻璃上方。"
+target: "Текст карточки выгравирован на поверхности стекла и не преломляется. Ползунки вертикальных меню и оглавлений всегда преломляют акриловую дорожку с одинаковой силой. Только перекрытый текст постепенно преломляется при старте, становится чётким при замедлении и возвращается над стекло после остановки."
+status: translated
+
+<ui-embedded>
+source: "玻璃下方"
+target: "Под стеклом"
+status: translated
+
+<ui-embedded-note>
+source: "背景、时间轴和亚克力轨道上的文字只在玻璃覆盖处发生折射。代码、行号、表头和单元格都嵌在玻璃下方。工具栏、复制按钮和滚动条留在玻璃表面。"
+target: "Текст фона, временной шкалы и акриловой дорожки преломляется только под стеклом. Код, номера строк, заголовки и ячейки таблиц находятся под стеклом. Панели инструментов, кнопки копирования и полосы прокрутки остаются на поверхности."
+status: translated
+
+<ui-icons>
+source: "点击图标复制用法。"
+target: "Щёлкните значок, чтобы скопировать способ использования."
+status: translated
+
+<ui-toolbar>
+source: "页眉、页脚与弹窗"
+target: "Шапка, подвал и окна"
+status: translated
+
+<ui-shell>
+source: "页面布局与搜索弹窗"
+target: "Макет страницы и окно поиска"
+status: translated
+
+<ui-palette>
+source: "颜色"
+target: "Цвет"
+status: translated
+
+<ui-shape>
+source: "圆角"
+target: "Скругление"
+status: translated
+
+<ui-font>
+source: "字号"
+target: "Размер шрифта"
+status: translated
+
+<ui-dialog>
+source: "打开搜索"
+target: "Открыть поиск"
+status: translated
+
+<ui-outline>
+source: "本页目录"
+target: "На этой странице"
+status: translated
+
+<ui-status>
+source: "翻译状态"
+target: "Статус перевода"
+status: translated
+
+<ui-glass>
+source: "透镜玻璃"
+target: "Линзовое стекло"
+status: translated
+
+<ui-promo>
+source: "品牌面板"
+target: "Фирменная панель"
+status: translated
+
+<ui-menu>
+source: "下拉菜单"
+target: "Выпадающее меню"
+status: translated
+
+<ui-command>
+source: "复制命令"
+target: "Копировать команду"
+status: translated
+
+<ui-label>
+source: "名称"
+target: "Название"
+status: translated
+
+<ui-active>
+source: "启用"
+target: "Включить"
+status: translated
+
+<ui-optics>
+source: "透镜玻璃对比"
+target: "Сравнение линзового стекла"
+status: translated
+
+[cursors]
+type: label
+
+<ui-cursors>
+source: "光标"
+target: "Курсор"
+status: translated
+
+<ui-cursor-arrow>
+source: "普通箭头"
+target: "Обычная стрелка"
+status: translated
+
+<ui-cursor-pointer>
+source: "点击"
+target: "Щелчок"
+status: translated
+
+<ui-cursor-text>
+source: "文本选择"
+target: "Выделение текста"
+status: translated
+
+<ui-cursor-grab>
+source: "抓取"
+target: "Захват"
+status: translated
+
+<ui-cursor-grabbing>
+source: "拖拽中"
+target: "Перетаскивание"
+status: translated
+
+<ui-cursor-resize>
+source: "纵向缩放"
+target: "Изменение высоты"
+status: translated
+
+<ui-cursor-drag-corner>
+source: "拖动右下角"
+target: "Перетащите правый нижний угол"
+status: translated
+
+<ui-cursor-group-general>
+source: "通用与导航"
+target: "Общее и навигация"
+status: translated
+
+<ui-cursor-group-selection>
+source: "选择"
+target: "Выбор"
+status: translated
+
+<ui-cursor-group-dragging>
+source: "拖放与移动"
+target: "Перетаскивание и перемещение"
+status: translated
+
+<ui-cursor-group-resizing>
+source: "调整大小"
+target: "Изменить размер"
+status: translated
+
+<ui-cursor-group-status>
+source: "等待与缩放"
+target: "Ожидание и масштабирование"
+status: translated
+
+<ui-cursor-wait>
+source: "等待沙漏"
+target: "Курсор ожидания"
+status: translated
+
+<ui-cursor-hover>
+source: "移到这里"
+target: "Наведите указатель сюда"
+status: translated
+
+<ui-cursor-click>
+source: "点击切换"
+target: "Щёлкните для переключения"
+status: translated
+
+<ui-cursor-select>
+source: "拖选这段文字"
+target: "Выделите этот текст перетаскиванием"
+status: translated
+
+<ui-cursor-hover-slider>
+source: "移到滑块上"
+target: "Наведите указатель на слайдер"
+status: translated
+
+<ui-cursor-drag>
+source: "按住并拖动"
+target: "Удерживайте и перетащите"
+status: translated
+
+[optics]
+type: label
+
+<ui-before>
+source: "基础玻璃"
+target: "Базовое стекло"
+status: translated
+
+<ui-after>
+source: "折射玻璃"
+target: "Преломляющее стекло"
+status: translated
+
+<ui-compare-note>
+source: "拖动滑块查看折射和色散。选择「纯色」，移动鼠标观察高光在边缘收窄。"
+target: "Перетащите ползунок, чтобы увидеть преломление и дисперсию. Выберите «Сплошной цвет» и двигайте мышь, наблюдая, как блик сужается у края."
+status: translated
+
+<ui-scene>
+source: "背景"
+target: "Фон"
+status: translated
+
+<ui-wave>
+source: "光带"
+target: "Световая полоса"
+status: translated
+
+<ui-grid>
+source: "网格"
+target: "Сетка"
+status: translated
+
+<ui-plain>
+source: "纯色"
+target: "Сплошной цвет"
+status: translated
+
+<ui-slide>
+source: "移动背景"
+target: "Переместить фон"
+status: translated
+
+<ui-zoom>
+source: "放大玻璃边缘"
+target: "Увеличить край стекла"
+status: translated
+
+<ui-view-curvature>
+source: "查看 SDF 权重"
+target: "Показать веса SDF"
+status: translated
+
+<ui-curvature>
+source: "SDF 曲率权重"
+target: "Вес кривизны SDF"
+status: translated
+
+<ui-curvature-note>
+source: "权重取决于边缘距离和法线变化率。白色表示高斯平滑最强，黑色保留细节。"
+target: "Вес зависит от расстояния до края и скорости изменения нормалей. Белый означает максимальное гауссово сглаживание, чёрный сохраняет детали."
+status: translated
+
+<ui-view-normals>
+source: "查看玻璃法线"
+target: "Показать нормали стекла"
+status: translated
+
+<ui-normals>
+source: "表面法线"
+target: "Нормали поверхности"
+status: translated
+
+<ui-normal-note>
+source: "折射和高光共用这组法线。红、绿、蓝分别表示向右、向上和朝向观察者的分量。"
+target: "Преломление и блики используют эти нормали. Красный, зелёный и синий обозначают компоненты вправо, вверх и к наблюдателю."
+status: translated
+
+<ui-aa-only>
+source: "仅对比抗锯齿"
+target: "Сравнить только сглаживание"
+status: translated
+
+<ui-aa-off>
+source: "未平滑"
+target: "Без сглаживания"
+status: translated
+
+<ui-aa-on>
+source: "边缘抗锯齿"
+target: "Сглаживание краёв"
+status: translated
+
+<ui-fallback>
+source: "当前环境使用简化材质。请在支持背景折射的 Chromium 浏览器中开启透明效果后对比。"
+target: "В этой среде используется упрощённый материал. Для сравнения включите прозрачность в браузере Chromium с поддержкой линзового стекла."
+status: translated

@@ -1,0 +1,73 @@
+---
+title: "CLIFF 1.1 released"
+description: "Keep existing key spellings, choose a project layout and review repairs when importing hand-written or generated files."
+publishedAt: "2026-09-18"
+updatedAt: "2026-12-28"
+author: "CLIFF Team"
+tags: ["release","spec"]
+---
+
+Migrating a project to 1.0 could mean renaming `SaveAs`, `save_as` and `save-as`. If all three become `save-as`, which translation memory belongs to which entry? Version 1.1 lets the original spellings survive.
+
+## Keep the original names
+
+```cliff
+CLIFF 1.1
+namespace: Studio
+clan: Editor_UI
+source-language: en-US
+target-language: zh-CN
+
+[FileMenu]
+type: label
+
+<SaveAs>
+source: "Save As"
+target: "另存为"
+status: reviewed
+
+<3D_View>
+source: "3D View"
+target: "三维视图"
+status: translated
+```
+
+Names now match `[A-Za-z0-9_-]+`. They can start with digits and remain case-sensitive. Dots separate path segments. Each part of `Studio.Editor_UI.FileMenu.SaveAs` survives unchanged.
+
+Tags still belong to closed vocabularies. `type: Label` remains invalid. New projects can use lowercase names with hyphens. Existing projects can retain their conventions. A single trailing comma or semicolon is allowed and disappears on canonical output.
+
+## Three ways to “tidy” a name
+
+Imagine an importer lowercasing three old keys, replacing separators with hyphens and keeping the last row. The application still compiles and still finds a string. Only someone opening the affected panel may notice that it is the wrong one.
+
+| Original | Treatment in 1.1 | Reason |
+| --- | --- | --- |
+| `SaveAs`, `save_as`, `save-as` | Keep all three verbatim | Three valid, distinct match keys |
+| `FileMenu.SaveAs` | Map to a group and local name. Record the mapping | Dots already have a structural meaning |
+| `Save As` | Propose a valid name, record the rename and check collisions | A name cannot contain spaces |
+
+Consistent spelling still helps maintainers. Style checks can recommend lowercase hyphenation for new keys while allowing imported project keys to keep their spelling. That gives the reader and the linter separate, predictable responsibilities.
+
+## Punctuation in a hand-edited file
+
+These three lines show a legal terminator, punctuation inside data and a quoted tag that requires tolerant input.
+
+```text
+type = label,
+source: "Save, then close;"
+status: "translated"
+```
+
+The first line canonicalizes to `type: label`. The comma and semicolon inside the second line are part of the source and must survive. On the third line the quotes change the value’s shape. Strict reading rejects it. Tolerant reading requires explicit selection and a repair record. The translation is still required after removing those quotes. Two successive line terminators also remain invalid.
+
+Style checks advise. Canonical writing chooses a single spelling for equivalent forms. Tolerant reading must account for each change it makes.
+
+## Let the project choose its layout
+
+We still recommend a path such as `zh-CN/Editor_UI.cliff`. Applications with a custom tree get a warning by default when the path and header disagree. Teams that require one layout can enforce it during builds.
+
+## Record repairs at intake
+
+With tolerant reading explicitly enabled, a tool may remove the quotes in `status: "reviewed"` and record the line, original value and replacement. If the value is `approved`, the tool must reject it. A reviewer needs to decide what that state means.
+
+All conforming 1.0 files remain readable in 1.1. Upgrade readers, round-trip existing files with their declarations intact and enable 1.1 where you need its syntax. Explore the [archived SDK guides](/en/docs/1.1/), [repair list](/en/docs/1.1/validation/) and [tolerant parser design](/en/blog/tolerant-parsing-for-models/).

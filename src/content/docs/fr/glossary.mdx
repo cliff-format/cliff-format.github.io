@@ -1,0 +1,84 @@
+---
+title: "Glossaires et terminologie"
+description: "Inscrire une décision terminologique dans un document réutilisable CLIFF."
+section: format
+order: 14
+updatedAt: 2026-12-28
+---
+
+## Écrire un glossaire
+
+Définir `variant: glossary` dans l'en-tête. Chaque entrée représente un terme. Utilisez un type de mot ou de phrase et expliquez pourquoi l'examinateur a choisi ce rendu.
+
+```cliff
+CLIFF 1.2
+namespace: studio
+clan: terms
+source-language: en-US
+target-language: zh-CN
+variant: glossary
+title: "Studio terminology"
+standard: "Prefer the canonical rendering below in every clan."
+
+[editor]
+type: noun-phrase
+
+<Timeline>
+source: "timeline"
+target: "时间线"
+type: noun
+status: final
+context: "The main editing timeline; always 时间线, never 时间轴。"
+```
+
+## Faites référence à un autre clan.
+
+Ajouter un chemin relatif à la liste `dependency`.
+
+```cliff
+CLIFF 1.2
+namespace: studio
+clan: editor
+source-language: en-US
+target-language: zh-CN
+dependency: ["../terms/terms.zh-CN.cliff"]
+
+[workspace]
+type: label
+
+<timelineLabel>
+source: "Timeline"
+target: "时间线"
+status: reviewed
+```
+
+L'outil de consommation décide comment résoudre la référence. Gardez les références à l'intérieur du projet prévu.
+
+## Révision de la terminologie
+
+Lorsqu'une traduction règle une question récurrente, faites la promotion au glossaire. Gardez l'orthographe originale en `source`, le formulaire approuvé en `target` et les exceptions en `context`. Utilisez des ID d'entrée stables afin que le nom du texte affiché conserve l'historique de la traduction.
+
+Commencez par la première décision qu'un autre traducteur aura besoin. Utilisez le terme sélectionné dans le fichier de travail et enregistrez-le dans un glossaire à côté de la raison. Si aucune décision récurrente n'est apparue, vous pouvez expédier sans glossaire. `reviewed` ou `final` durée.
+
+Résoudre chaque dépendance par rapport au fichier de référence. L'appelant fournit les documents référencés au flux de travail de traduction. La lecture du fichier principal seul ne charge pas leur contenu.
+
+## Nommer un glossaire
+
+Pour les termes spécifiques à `settings`, un clan nommé `settings-terms` montre la connexion. Utilisez `terms` pour le vocabulaire partagé. Ces noms sont des conventions de style. Le lecteur reconnaît un glossaire par son champ `variant`.
+
+## Fusionner les mandats de deux équipes
+
+Supposons que l'équipe d'édition approuve “时间线” pour `Timeline` et que l'équipe de sous-titres propose “时间轴”. Comparez la paire de langues, le clan, l'ID canonique, la source et l'utilisation prévue en premier.
+
+| Enregistrement existant | Mesures proposées |
+| --- | --- |
+| Pas de terme correspondant | Confirmer l'utilisation réelle dans le texte. Ajouter le terme et expliquer pourquoi |
+| Même signification et rendu | Conserver l'état de l'examen et vérifier les références supplémentaires |
+| La proposition est en conflit avec un terme `reviewed` ou `final` | Préserver le dossier protégé. Signaler le conflit pour une décision |
+| Deux sens du même mot | Donnez-leur des clés et des contextes distinctifs, avec une portée pour chaque |
+
+Après avoir approuvé “时间线”, vérifiez toutes les entrées concernées, y compris les branches plurielles et les bouts d'outils. Enregistrez le rendu utilisé dans la traduction. Un désaccord entre le glossaire et le produit laisse le traducteur suivant avec deux instructions incompatibles.
+
+## Emballez la remise
+
+Resolvez les chemins relatifs du document de référence et emballez ses dépendances. Suivez les chemins visités. Si un cycle de référence apparaît, signalez sa chaîne et arrêtez le chargement répété. Envoyez les termes pertinents avec chaque lot tout en conservant le glossaire source complet. Livrez seulement le fichier principal s'il n'y a pas de décisions réutilisables.

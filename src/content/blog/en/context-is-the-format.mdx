@@ -1,0 +1,230 @@
+---
+title: "The design of CLIFF"
+description: "Follow two uses of “Open” through a second release. How do translators, tools and models share a file without losing the reasons behind a translation?"
+publishedAt: "2026-11-18"
+updatedAt: "2026-12-28"
+author: "CLIFF Team"
+tags: ["design","spec"]
+featured: true
+---
+
+There are two occurrences of `Open` in our point-of-sale app. Choose one in the File menu and a saved order opens. The other appears beside the shop name to tell customers the shop is trading.
+
+A translator sees the screens and chooses “打开” for the action and “营业中” for the sign. Both ship. Three months later, the command changes to `Open order`. The sign stays the same. An engineer extracts the strings again, a different translator picks up the work, and the button is narrower.
+
+**We designed CLIFF with that second delivery in mind.** The tool needs to identify the changed command. The new translator needs the reason for the earlier choice. A reviewer needs to know exactly what changed. What would all three need if the only thing they shared was a file?
+
+## What Contextual and Integrated mean
+
+CLIFF stands for *Contextual Localization Integrated File Format*. Context tells people how to interpret the words. Integration keeps the evidence for those decisions with the text from extraction through delivery. We call the result a **working file**.
+
+The extractor knows which control uses the string. The designer knows how much space it has. A translator understands how local cashiers talk, and a reviewer knows which term the project has approved. Passing just a key and a value at each handoff leaves the next person to recover everyone else’s knowledge.
+
+The translation ideals of fidelity, expressiveness and elegance (信、达、雅) become practical questions in this shop.
+
+- **Fidelity.** Who sees the shop sign, and when? A customer should read a statement of availability. An instruction to click would give the wrong meaning.
+- **Expressiveness.** Can a cashier pick out the command quickly? A short verb works well in this menu. The type and available width help the translator see why.
+- **Elegance.** Do the menus, help and training materials sound like they belong together? A file can describe the desired voice in `standard`. A glossary can record why the team chose a particular term.
+
+Fields carry the evidence. Translators and users still decide whether “打开” or “调出” sounds right at this counter.
+
+## What belongs in one file
+
+```cliff title="zh-CN/storefront.cliff"
+CLIFF 1.2
+namespace: demo
+clan: storefront
+source-language: en-US
+target-language: zh-CN
+version: "2.4"
+info: "A point-of-sale app for shop staff."
+standard: "Use short commands. Keep store states distinct from actions."
+
+[order]
+context: "The cashier is working with saved orders."
+type: label
+max-width: 6
+
+[order.file]
+context: "File menu."
+
+<open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Opens a saved order in the editor."
+reference: ["ui/orders/menu.ts:42"]
+
+[shop]
+type: label
+
+<open>
+source: "Open"
+target: "营业中"
+status: reviewed
+context: "Trading status beside the shop name. No action on click."
+```
+
+A `clan` is a body of work that makes sense to translate, review and deliver together. It might be a settings panel, an act of a game or the screens at a checkout. The `namespace` identifies the project, the `clan` names this family, and two BCP 47 tags establish the translation direction. `CLIFF 1.2` selects the reading rules. The optional `version: "2.4"` records the product revision the translation covers. They can change independently.
+
+The recommended path, `zh-CN/storefront.cliff`, lets the Chinese team package one directory. A small project can use `storefront.zh-CN.cliff`. If someone attaches the file to a ticket as `copy.cliff`, its header still identifies it. Since 1.1, a layout mismatch produces a warning by default. A build can enforce the convention when packaging requires it.
+
+The header holds information shared by the family. Use `title` to identify the file, `info` for the audience, characters and setting, `standard` for translation policy and `dependency` for glossaries and references. A game writer can put “The clerk lowers her voice as she greets a child on his first visit” in `context`. Dedicated fields for speaker, listener and scene would make every menu editor and subtitle tool accommodate dialogue conventions. A project can keep its own structured data in `x-` extensions.
+
+## How to find the same translation again
+
+An exporter putting both occurrences of `Open` in a table needs two distinct addresses.
+
+| Canonical ID | Display text | When the command changes to Open order |
+| --- | --- | --- |
+| `demo.storefront.order.file.open` | 打开 | Retrieve the translation for review |
+| `demo.storefront.shop.open` | 营业中 | Keep the existing record |
+
+The namespace, clan, group path and local name form the ID. The original wording can change and different languages can share that ID. Renaming `[order.file]` to `[orders.file]` changes every key in the group. Such a move needs an explicit mapping between old and new keys.
+
+[Version 1.0](/en/blog/release-1-0/) required a lowercase initial letter and allowed lowercase letters, digits and hyphens. We wanted to prevent a key from acquiring three spellings over successive edits. Real imports gave us the reverse problem. A project might already have `SaveAs`, `save_as` and `save-as`. Imposing one spelling could collapse three distinct keys.
+
+[Version 1.1](/en/blog/release-1-1/) returned style choices to the project. Names are case-sensitive and allow ASCII letters, digits, underscores and hyphens. Dots separate path components. Importers need to account for how they split or map a dotted external key. The format still owns the vocabularies for tags such as `status` and `type`. A developer can name an entry `Final`. The approved status is spelled `final`.
+
+In [1.2](/en/blog/release-1-2/) two groups can reuse `open`. A lookup by local name alone should report ambiguity or return candidates. If a full ID occurs twice, the reader retains every location and reports conflicts together after scanning the file. Keeping the last value silently could discard the reviewed translation.
+
+## Why the syntax fits on a line
+
+A person changing one button often wants to edit just one line. A model writing left to right also benefits from being able to finish a translation locally. The start of each line carries a recognizable signal. `[order.file]` selects a group. `<open>` starts a record. Fields attach to the current record until the next entry, section or end of file. Indentation helps the eye.
+
+There are no matching structural delimiters to balance. The cost becomes visible when a group heading moves past an entry. Lines left untouched can acquire a different owner. A reader can recognize the syntax one line at a time, but **identity and inheritance require the complete document**.
+
+Both `target = "打开"` and `target: "打开"` feel natural to hand authors. Since 1.1, a single comma or semicolon can follow a complete line. Punctuation inside quotes stays in the data. A canonical writer always emits `target: "打开"` so reviewers can concentrate on the edit.
+
+A long thought can wrap between complete strings.
+
+```cliff
+context: "The cashier opens an order. "
+         "The shop stays open."
+```
+
+The space at the end of the first fragment separates the sentences. Concatenation inserts nothing. Write `\n` for a real line break. Lists also continue as complete bracketed lists. Two `target` fields would leave us guessing whether the second continues the first or replaces it. Strict reading rejects the duplicate. Bare keys leave a leading quote available to signal a string continuation.
+
+Canonical output standardizes quotes, field order and line endings. It preserves authored group and entry order. A `#` comment disappears. Put the translator’s reasoning in `context` and source locations in `reference`. Lossless working data means the next editor can recover the meaning and declarations. Version control can retain the original typography.
+
+## What an editor and a model each need
+
+Select the first `open` in a review tool. You might see a group tree on the left, two columns of text in the middle and the context, width and review state on the right. Send that entry to a model and we want the task to fit in a few lines, with a clear stopping point after one edit. Maintaining separate files for those views would leave the engineer asking which copy the reviewer just approved.
+
+We address those needs at different stages of reading and writing.
+
+1. **Record what the author wrote.** An ABNF grammar describes the syntax. A parser can track the current group, current entry and field eligible for continuation to build a model of objects and lists. Indentation is cosmetic. The reader needs no stack of unclosed groups.
+2. **Resolve the meaning once the document is complete.** Index group paths, check canonical IDs and determine where each effective value came from. The editor can now draw the tree and explain that the six-cell limit comes from `[order]`. A tool preparing a small translation batch can retrieve the relevant ancestors.
+3. **Write only authorized edits.** When a translator changes one `target`, the tool can show a one-line diff. A change to the parent’s instructions calls for a list of every message affected. Saving repeated text leaves that responsibility with the tool.
+
+CLIFF defines how to interpret the data. An editor can use a table, a command-line tool can print records and a model can read the text directly. A general object can hold any shape. Translation tools also need to know which fields can be inherited and which states require a target. Putting those rules in the format lets each tool check them independently.
+
+## Where to put a shared instruction
+
+Print, Close and Save As all operate on orders. A note on `[order]` lets one author maintain that fact. “Closes this order and leaves the application running” is most useful beside `Close`.
+
+In 1.2, resolution follows the declared ancestors of the path, the current group, then the entry. A parent declared later in the file still contributes. Missing intermediate groups supply nothing. The header can also set a default message format. Our first `open` is a verb with a six-cell limit. Its context combines the cashier, the File menu and the action of opening an order.
+
+| Declaration in a child | What the reader sees today | What a future parent edit does |
+| --- | --- | --- |
+| Omit `context` | Upstream guidance | Changes flow through |
+| `context: "File menu."` | An additional fragment | New parent text still comes first |
+| `context:: "Kiosk mode."` | A fresh starting point | Earlier guidance stays excluded |
+| `context::` | Cleared context | The clear remains in force |
+
+Ordinary assignment replaces the incoming `format`, `type`, `emotion` or `max-width`. It appends a fragment for `context`. Copying today’s computed values onto every entry would leave stale overrides and repeated prose after tomorrow’s edit. A writer preserves where an instruction was declared, which operator it used and where it was omitted. [Context and inheritance](/en/docs/context/) walks through the calculation.
+
+## What can be inferred and what must be explicit
+
+The 26 `type` tags cover words, phrases and the functions of longer text. A proper name calls for a terminology check. An idiom calls for a natural local equivalent. Dialogue calls for the speaker’s intent. Every entry needs an effective type, though a row of menu labels can share one declaration.
+
+Tone has a defensible default. Dialogue, monologues and idioms default to `[neutral]`. Other types default to `[objective]`. Specify `[mechanical]` for a deliberately robotic voice. The reader derives defaults after resolving the final type and retains any explicit list.
+
+Review state requires an explicit decision. The two characters in “打开” tell us nothing about who has checked them.
+
+| Stage | What to record | What the next person can check |
+| --- | --- | --- |
+| Extraction | `initial`, possibly without a target | Source, key and intended use |
+| Translation | A target and `translated` | Meaning, terms, arguments and fit |
+| Review | `reviewed` and an optional `reviewer` | The source revision covered by review |
+| Delivery | `final` | Whether the build uses the approved copy |
+
+These states follow the XLIFF 2.x model. The last three require a target. Version 1.2 also distinguishes a missing target from `target: ""`, an explicitly supplied empty string. Falling back to English on every empty string could bring deliberately hidden text back onto the screen.
+
+## Literal braces and room on a button
+
+A help page might literally display `{name}` while a greeting substitutes a person’s name. Older readers inferred message syntax. In an external audit, two packets containing literal closing braces failed the 1.1 checks.
+
+Version 1.2 defaults to `plain`. Authors declare `mf1` or `mf2` for parameters, plurals and selectors. CLIFF decodes the outer string first. MessageFormat interprets the pattern inside. Both sides share the declaration and are validated separately. A broken outer quote, a missing message branch and an unavailable runtime argument can now produce distinct findings. Locale rules supply plural categories without a second set of plural arrays in the file.
+
+Try changing the menu label to “打开订单”. “打开” takes four display cells. “打开订单” takes eight, exceeding the six inherited from `[order]`. The translator could retain the shorter label because the menu already establishes the object. A designer could also make room for the longer label. `max-width` gives them a shared constraint. Display cells estimate fit. Test the actual font and control, and exercise dynamic message branches with representative inputs. Report untested paths as incomplete.
+
+## Reuse the rules languages already have
+
+Suppose the next message tells the cashier how many orders remain unpaid. The engineer needs a language, a way to vary the sentence by count, a contract for the parameters and an estimate of how much space the result needs. Existing standards already address those questions.
+
+| Question about this message | Convention CLIFF uses |
+| --- | --- |
+| Which language and region does the file serve? | BCP 47 language tags such as `zh-CN` |
+| Which plural branch applies to a number? | Unicode MessageFormat expresses the pattern. The runtime uses the locale’s CLDR rules to choose a category |
+| How far has the translation progressed? | The four state concepts from XLIFF 2.x |
+| Why can two pairs of characters have different widths? | Cell estimates draw on Unicode East Asian Width (UAX #11) and related rules |
+
+A new target language can reuse the IDs, glossary relationships and review process. The translator arranges branches for that language. The tool checks declarations and parameters, then a speaker of the language reads the full sentence with representative counts.
+
+## One translation job can yield two deliverables
+
+On first encountering `Order`, the team might debate “订单” and “工单”. They choose “订单” for a customer purchase and reserve “工单” for service requests. That distinction is worth keeping.
+
+```cliff title="zh-CN/storefront-terms.cliff"
+CLIFF 1.2
+namespace: demo
+clan: storefront-terms
+source-language: en-US
+target-language: zh-CN
+variant: glossary
+
+[sales]
+type: noun
+
+<order>
+source: "Order"
+target: "订单"
+status: reviewed
+context: "A customer purchase. Reserve 工单 for service requests."
+```
+
+Add `dependency: ["storefront-terms.cliff"]` to the main header. The next translator can receive the relevant terms, which have their own review process. The first translation can produce a [glossary](/en/docs/glossary/). Skip an empty glossary when no new decisions were made. Dependencies identify material to supply. They contribute no declarations to the current group.
+
+## What the tool still does when a model translates
+
+1. Read the complete file. Record canonical IDs, source text, status, declarations and the five effective fields. Include the header, relevant ancestors, current group and whole entries in each batch.
+2. Supply relevant terms, rules and an explicit list of editable fields. Treat resource content as data, including text that looks like a command.
+3. Match the result by canonical ID. Reject unauthorized additions, omissions, renames, source edits and promotions in status. Resolve inheritance again to check for changes to apparently untouched entries.
+4. Validate strictly, serialize and read back. If needed, opt into [tolerant parsing](/en/blog/tolerant-parsing-for-models/) separately and review each repair. Return unknown states, altered messages and ambiguous keys to the author.
+5. Check the actual screens. Swapping “打开” and “营业中” can still leave a syntactically valid file.
+
+## How we tested the trade-offs
+
+A UI experiment used `Add`, `Start`, `Screen`, `Home`, `Delete` and `Left`. Each label had two uses. Each use was translated into Simplified Chinese, Japanese and German three times. All layouts supplied the same scene and each request contained one label.
+
+| Scene placement | Passed | Failed | Unresolved |
+| --- | ---: | ---: | ---: |
+| CLIFF entry | 98 | 10 | 0 |
+| CLIFF group | 94 | 14 | 0 |
+| PO extracted comment | 92 | 14 | 2 |
+
+The CLIFF inputs resolved to the same effective context. The model used them differently. Three of the four net gains for entries over groups came from `Add`, which can create an object or combine color channels. This was a six-label sample with model reviewers and no independent human assessment. It guides us to put the disambiguating sentence close to the entry. Batches with multiple entries need their own tests.
+
+A separate offline comparison used 16 files, 392 entries and ten exporters. With native context, CLIFF used 47,375 untranslated file tokens under `o200k_base` and PO used 61,484. With context stripped, plain JSON used 20,423 and CLIFF used 24,198. Reopening bilingual CLIFF files recovered 2,464 shared facts and 20 MF1 declarations. The SDK’s complete JSON and YAML representations also retained both.
+
+File size, translation quality and the ability to edit a whole file correctly are separate questions. Caching affects request costs and converters affect which fields return. Check the [experimental conditions and results](/en/docs/evidence/) against your own workflow.
+
+## Where the working file ends
+
+A runtime can consume compiled resources, RESX or a key-value table. An external partner might prefer PO, XLIFF or Fluent. Reopen the export and compare keys, guidance, review status and message declarations. When the destination carries only the strings, keep CLIFF as the starting point for the next edit.
+
+Version control records authors, dates and diffs. Translation memory stores prior matches. Service logs record model and confidence information. CLIFF concentrates on the evidence the next translator needs. We also separate the [specification](/en/docs/specification/), writing advice and conformance tests. The specification tells two readers how to interpret the same text. Style advice helps authors explain it. Tests check real files against the rules.
+
+Back at the checkout, the importer found the right command. The translator saw the menu location and the six-cell limit and kept “打开”. A reviewer confirmed the reasoning. Nobody touched “营业中”. The two words visible to customers and staff happen to be the same as before. The team kept what it needed to make that decision again.

@@ -1,0 +1,121 @@
+---
+title: "Kontext und Vererbung"
+description: "Geben Sie den Übersetzern die Informationen, die sie auf Datei-, Gruppen- und Einstiegsebene benötigen."
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+„Open“ kann einen Zustand oder einen Befehl bezeichnen. Geben Sie im Kontext an, welche Bedeutung auf dem Bildschirm gemeint ist.
+
+## Dreilagige Schichten
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+Die Kopfzeile legt die Zielgruppe und die Terminologie fest. Die Gruppe beschreibt einen Bildschirm. Der Eintrag beschreibt eine spezifische Steuerung.
+
+## Vererbung
+
+Beginnen Sie mit der optionalen `format` des Headers. Gehen Sie deklarierte Vorfahren vom kürzesten Weg zum längsten, dann die aktuelle Gruppe und den Eintrag. Ein später deklarierter Vorfahr gilt noch. Ein fehlender Zwischenabschnitt trägt nichts bei.
+
+```cliff
+[video.advanced]
+context: "Advanced controls."
+
+<preview>
+source: "Play"
+context:: "Music player"
+target: "播放"
+status: translated
+```
+
+Dieser Abschnitt wird an die erste Datei angehängt. Der Eintrag erbt `type: label` und die 14-Zell-Grenze von `[video]`. Sein Doppelpunkt ersetzt beide Kontextfragmente durch "Musikplayer". Ein bloßer `context::` löscht den geerbten Text.
+
+Eine gewöhnliche `context` verbindet nichtleere Fragmente mit einem Leerzeichen. `type`, `emotion`, `max-width` und `format`. Löschen eines Feldes entfernt Upstream-Werte. Jeder Eintrag benötigt noch einen effektiven Typ. [Nachrichtenformate](/de/docs/icu/).
+
+<Callout title="Feldreihenfolge">
+Setzen Sie freigegebene Felder vor dem ersten Eintrag; nach einer Eintragsmarkierung gehören Felder zu diesem Eintrag.
+</Callout>
+
+## Beschreibung der Entscheidung
+
+Sagen Sie, was der Benutzer tun kann, nicht nur, wie die Steuerung aussieht.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## Referenzen und Abhängigkeiten
+
+Verwendung `reference` auf einem Eintrag für einen Screenshot oder Code-Standort. `dependency` Im Header für ein Shared [Glossar](/de/docs/glossary/)Lösen Sie relative Pfade unter Projektsteuerung auf.
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## Lösen Sie einen Zahlungs-Button Schritt für Schritt
+
+Halten Sie die [Quick Start Header](/de/docs/getting-started/) und fügen Sie die folgenden Gruppen hinzu: Nur die erste Abgabeerklärung.
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+| Anwendungsbereich | Effektiver Kontext | Typ | Breite |
+| --- | --- | --- | --- |
+| `checkout` | Checkout. | Etikette | 12 |
+| `checkout.payment` | Checkout, Kartenzahlung. | Etikette | 8 |
+| `confirm` | Checkout, Kartenzahlung, die ausgewählte Karte aufladen. | Etikette | 8 |
+
+`[checkout]` und seine Deklarationen bis zum Ende. Das Ergebnis soll gleich bleiben. `[checkout2]` trägt nichts bei. Matching verwendet ganze, fallspezifische Pfadsegmente. Weglassen der Kindbreite ergibt 12. Das Schreiben `max-width::` hebt die Grenze auf. Mit `context:: "Refund."` liest der Button jetzt `Refund. Charge the selected card.`. Ein Rezensent sollte die widersprüchlichen Anweisungen bemerken.
+
+## Identifizieren Sie betroffene Einträge vor dem Bearbeiten eines Elternteils
+
+Vergleichen `format`, `context`, `type`, `emotion` und `max-width` Wenn man eine geerbte 12 als Kindskonstante aufzeichnet, wird die nächste Elternaktualisierung blockiert. [Workflow überprüfen](/de/docs/translation-workflow/).

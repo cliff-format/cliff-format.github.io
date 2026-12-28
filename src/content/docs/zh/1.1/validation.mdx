@@ -1,0 +1,86 @@
+---
+title: 校验与宽容解析
+description: 严格解析拒绝语法错误，宽容解析只修复规范 Appendix C 列出的七类问题，并逐条报告每一处修改。
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+面对手工编写或模型生成的文件，CLIFF 提供两种读取方式。它们服务于不同目的，调用方必须明确选择，运行时不会替你做决定。
+
+## 两种入口
+
+| 入口 | 输入不合法时 | 适用场景 |
+| --- | --- | --- |
+| `parse(text)` | 抛出 `CliffParseError` | 读取受信任的文件，检查结构 |
+| `validate(text)` | 返回 `ValidationIssue[]` | 编辑器、报告工具，需要一次列出所有问题 |
+| `parseTolerant(text)` | 修复已列出的可修复问题；仍有硬错误则抛出 | 接模型输出、迁移手写文件 |
+
+`parse()` 只做语法与结构检查；必填字段、封闭词表、重复 ID、ICU 括号平衡等语义问题由 `validate()` 检查。在序列化前先调用 `validate()`，能避免把错误模型整理成「格式正确的错误内容」。
+
+## 宽容解析的七种修复
+
+`parseTolerant()` 只应用规范 Appendix C 允许的放宽，而且每处修改都会出现在 `corrections` 里：
+
+| 分类 | 输入 | 修复后 |
+| --- | --- | --- |
+| 列表值裸写 | `emotion: objective` | `emotion: [objective]` |
+| 同一作用域重复文本或列表 | 两行 `target:` | 按顺序拼接字段值 |
+| 带引号的 tag | `status: "final"` | `status: final` |
+| 带引号的 entry ID | `<"resolution">` | `<resolution>` |
+| ID 有保留字符 | `<Save & Load>` | 归一化为 `<Save-Load>`，必要时处理冲突 |
+| 版本行拼写 | `cliff 1.1.0` | `CLIFF 1.1` |
+| 带引号的 key | `"context": "…"` | `context: "…"` |
+
+用[快速开始](/docs/1.1/getting-started/)中的文件测试带引号的标签。以下脚本在内存中改动第 15 行，原文件保持不变。运行后会看到一条 `tag-quote` 修复记录。
+
+```js
+import { readFileSync } from "node:fs";
+import { parseTolerant } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const modelOutput = text.replace("status: final", 'status: "final"');
+const { document, corrections } = parseTolerant(modelOutput);
+for (const fix of corrections) {
+  console.log(fix.line, fix.category, fix.message);
+}
+```
+
+宽容解析**不会**猜测缺失的必填字段、封闭词表之外的新 tag、不平衡的 ICU 花括号、格式错误的行或不支持的版本。这些问题会直接抛出错误，而不是被悄悄改掉。修复后的文档必须能通过严格校验，规范化输出也必须是稳定不动点。
+
+<Callout title="保留修复记录" tone="warning">
+接受一份被宽容解析的文件，不代表可以忽略 `corrections`。把修正写进日志或在审校界面展示，才能知道模型到底改了哪些地方。
+</Callout>
+
+## 校验的边界
+
+- 必填字段、重复 ID、封闭词表、状态与 target 的关系属于语义校验。
+- ICU 检查括号是否平衡和消息是否能被识别，不负责执行翻译或展开业务参数。
+- `max-width` 与布局检查属于警告；需要时通过选项启用 `checkWidth`、`checkLayout` 或 `style`。
+- 宽容解析与 style 检查不会修改输入字符串，所有修复只存在于返回的文档模型中。
+
+## 安全的往返流程
+
+继续使用上一步的 `document`。序列化后重新校验，并确认严格读取后再次序列化的结果一致。
+
+```js
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+如果输入可能非常大，解析器支持通过资源上限选项限制字节数、行数、行长度、字符串长度、group 深度、列表长度与 entry 数量。默认最多读取 16 MiB、100 万行和 100 万个条目。[JavaScript API 参考](/docs/1.1/javascript/api/)列出了所有上限。
+
+## 把诊断转成可处理的任务
+
+1. 保留原文件、路径和读取版本。先看行号及原始文本，区分字段拼写、条目标记和消息内部的错误。不要一开始就覆盖原稿。
+2. 结构读取成功后检查语义。比如 `status: final` 和省略的 `target` 组合在一起才构成问题。让译者补文本，或由负责人确认是否应退回待译状态。
+3. 汇总冲突涉及的键及位置。查明哪个导入步骤产生了第二个键。自动取最后一个会让原记录消失。
+4. 重新严格验证并核对与基线相比的变化。只允许译文修改时，检查原文、完整 ID、组路径以及审校状态是否越权变化。
+5. 分别报告“文件有效”“译文完整”和“显示检查完成”。包含 `initial` 条目的文件可以完全有效，未检查的渲染分支仍需在交付报告里显示。
+
+JavaScript 用 `hasErrors` 分类，Python 可对照 `ADVISORY_CATEGORIES`，.NET 用 `HasErrors()`。记录建议项并由持续集成配置决定是否提高检查级别。

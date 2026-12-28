@@ -1,0 +1,13 @@
+---
+title: "cliff_format.converter"
+description: "导入与导出 JSON、YAML、CSV、PO、XLIFF、Fluent 和移动平台资源。"
+section: python
+order: 31
+updatedAt: 2026-12-28
+---
+
+## 选择一对转换函数
+
+导入时把解码后的文本交给 `from_*`，导出时把文档交给对应的 `to_*`。`from_dict` 和 `to_dict` 接收或返回内存字典。需要保留文件头和组结构时选用 [`to_json`](/docs/1.0/python/api/converter/to_json/)，导入普通键值对时使用 [`from_plain_json`](/docs/1.0/python/api/converter/from_plain_json/)。
+
+往返测试先对照完整键和语言对，再检查未翻译状态、占位符和注释。参阅[格式转换与命令行](/docs/1.0/python/conversion/)。

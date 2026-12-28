@@ -1,0 +1,121 @@
+---
+title: "Контекст и наследование"
+description: "Предоставьте переводчикам необходимую информацию на уровне файла, группы и входа."
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+«Open» может обозначать состояние или команду. Укажите в контексте, в каком значении это слово используется на экране.
+
+## Три слоя
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+Заголовок задает аудиторию и терминологию. Группа описывает экран. В записи описывается конкретный контроль.
+
+## Наследование
+
+Начните с факультативного заголовка `format`. Прогулка объявлена предками от кратчайшего пути к самому длинному, затем текущая группа и запись. Объявленный позднее предок все же применяется. Отсутствующий промежуточный раздел ничего не вносит.
+
+```cliff
+[video.advanced]
+context: "Advanced controls."
+
+<preview>
+source: "Play"
+context:: "Music player"
+target: "播放"
+status: translated
+```
+
+Приложите этот раздел к первому файлу. В записи наследуется `type: label` и 14-ячеечный предел от `[video]`. Его двойная толстая кишка заменяет оба контекстных фрагмента на "Музыкальный проигрыватель". Обнаженный `context::` очищает унаследованный текст.
+
+Обычный `context` Присоединяет непустые фрагменты с пространством. Ближайшая декларация выигрывает для `type`, `emotion`, `max-width` и `format`Очистка поля удаляет значения выше по течению. Каждая запись все еще нуждается в эффективном типе. [форматы сообщений](/ru/docs/icu/).
+
+<Callout title="Полевой порядок">
+Поместите общие поля перед первой записью. После маркера входа поля принадлежат этой записи.
+</Callout>
+
+## Опишите решение
+
+Говорите, что может сделать пользователь, а не только как выглядит управление.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## Ссылки и зависимости
+
+Использовать `reference` на входе для скриншота или местоположения кода. `dependency` в заголовок для общего [глоссарий](/ru/docs/glossary/)Решать относительные пути под контролем проекта.
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## Разрешите кнопку оплаты шаг за шагом
+
+Держи. [Быстрый стартовый заголовок](/ru/docs/getting-started/) и добавьте следующие группы. Первые представляют только декларации.
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+| Сфера применения | Эффективный контекст | Тип | широта |
+| --- | --- | --- | --- |
+| `checkout` | Касса. | этикетка | 12 |
+| `checkout.payment` | Выписка, оплата карты. | этикетка | 8 |
+| `confirm` | Оплата карточки. Зарядка выбранной карты. | этикетка | 8 |
+
+Переместить `[checkout]` и его декларации до конца. Результат должен остаться прежним. `[checkout2]` ничего не вносит. Матчирование использует целые, чувствительные к случаю сегменты пути. Отбрасывание ширины ребенка дает 12. Написание `max-width::` снимает предел. С `context:: "Refund."` кнопка теперь читает `Refund. Charge the selected card.`. Рецензент должен заметить противоречивые инструкции.
+
+## Определите затронутые записи перед редактированием родителя
+
+сравнивать `format`, `context`, `type`, `emotion` и `max-width` с помощью канонического идентификатора до и после перемещения группы. Сохраняйте явные задания и прояснения даже тогда, когда значения совпадают. Запись унаследованных 12 в качестве детской константы блокирует следующее обновление для родителей. Попробуйте это в [Обзор рабочего процесса](/ru/docs/translation-workflow/).

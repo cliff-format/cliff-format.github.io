@@ -1,0 +1,56 @@
+---
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import { requireStandalone } from "@/lib/lens-glass/context";
+import Icon from "../Icon.astro";
+import Button from "./Button.astro";
+
+interface Props {
+  id: string;
+  message: string;
+  closeLabel: string;
+  tone?: "info" | "success" | "warning" | "error";
+  duration?: number;
+}
+requireStandalone("Toast");
+const { id, tone = "info", message, closeLabel, duration = 5000 } = Astro.props;
+const icons = { info: "info", success: "check", warning: "warning", error: "caution" } as const;
+---
+<div {id} popover="manual" class="ui-toast" data-tone={tone} data-duration={duration}>
+  <LensGlass class="feedback-pane" radius="link">
+    <div class="ui-toast-body">
+      <Icon name={icons[tone]} />
+      <span role={tone === "error" ? "alert" : "status"}>{message}</span>
+      <Button iconOnly aria-label={closeLabel} popovertarget={id} popovertargetaction="hide">
+        <Icon name="x" />
+      </Button>
+    </div>
+  </LensGlass>
+</div>
+
+<script>
+  for (const toast of document.querySelectorAll<HTMLElement>(".ui-toast")) {
+    let timer: number;
+    const duration = Number(toast.dataset.duration);
+    const pause = () => window.clearTimeout(timer);
+    const schedule = () => {
+      pause();
+      if (duration > 0 && toast.matches(":popover-open:not(:hover, :focus-within)")) {
+        timer = window.setTimeout(() => toast.hidePopover(), duration);
+      }
+    };
+    toast.addEventListener("beforetoggle", event => {
+      pause();
+      if ((event as ToggleEvent).newState === "open") {
+        document.querySelectorAll<HTMLElement>(".ui-toast:popover-open").forEach(other => other.hidePopover());
+      }
+    });
+    toast.addEventListener("toggle", schedule);
+    toast.addEventListener("pointerenter", pause);
+    toast.addEventListener("pointerleave", schedule);
+    toast.addEventListener("focusin", pause);
+    toast.addEventListener("focusout", () => queueMicrotask(schedule));
+    toast.addEventListener("keydown", event => {
+      if (event.key === "Escape") toast.hidePopover();
+    });
+  }
+</script>

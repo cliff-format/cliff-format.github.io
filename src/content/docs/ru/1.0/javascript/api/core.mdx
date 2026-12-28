@@ -1,0 +1,54 @@
+---
+title: "@cliff-format/core"
+description: "Проанализируйте, валидируйте и сериализуйте CLIFF файл, проверьте записи, унаследованные значения и диагностику."
+section: javascript
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Чтение и проверка
+
+`CliffInput` принимает струны и строгие UTF-8 байта в `Uint8Array`. Модельные поля используют верблюжью коробку. `path` позволяет проверять макет. Линии начинаются с 1, с 0 для построенных узлов.
+
+| Звони. | Поведение результата и неудачи |
+| --- | --- |
+| `parse(input, options?)` | Возвращает `CliffDocument`. Недействительная структура бросает `CliffParseError` с `line`, `text` и `category`. |
+| `parseTolerant(input, options?)` | Возвращает `{ document, corrections }`. Нерешенные ошибки повышают `CliffValidationError` с `issues` и `corrections`. |
+| `validate(input, options?)` | Возвращает `ValidationIssue[]`, охватывающий синтаксис и семантику. Позвоните `hasErrors`, чтобы решить, стоит ли останавливаться. |
+| `validateDocument(doc, options?)` | Проверяет отредактированную модель. Используйте `validate`, чтобы проверить оригинальную орфографию. |
+| `serialize(doc, { version })` | Возвращает канонический текст. Отбрасывает опции для сохранения версии. Непредставляемые значения бросают `CliffModelError`. |
+
+`createDocument()` по умолчанию до CLIFF 1.1. Используйте `createDocument("1.0")` для новой модели 1.0. Примените имена строчек и передайте `checkLayout: true`, чтобы отклонить несоответствия макета.
+
+### Варианты и ограничения ресурсов
+
+`ParseOptions` берет `path` и положительные безопасные целые числа из таблицы. `TolerantParseOptions` добавляет `onIdCollision`. По умолчанию `"disambiguate"` добавляет суффиксы. Выберите `"error"`, чтобы отклонить столкновения. `ValidateOptions` также принимает `tolerant`, `checkWidth`, `checkLayout` и `style`, все по умолчанию. Проверка модели принимает только последние три флага.
+
+| `ResourceLimits` | по умолчанию |
+| --- | --- |
+| `maxBytes` | 16 МиБ. |
+| `maxLines` / `maxEntries` | 1,000,000 |
+| `maxLineLength` / `maxStringLength` | 1 048 576 кодовых единиц UTF-16 |
+| `maxGroupSegments` | 64 |
+| `maxListItems` | 10,000 |
+
+`checkLayout` способствует предупреждению о путях к ошибкам. Ширина и стиль результатов остаются консультативными. `CliffLimitError` подвергает `limit` и `observed`. `UnsupportedSpecVersion` подвергает `declared` и `supported`. Только `warning`, `extension`, `style` и `correction` проходят `isAdvisory`.
+
+### Входы и наследование
+
+```ts
+import { readFileSync } from "node:fs";
+import { parse, canonicalId, effectiveContext, effectiveType, displayWidth } from "@cliff-format/core";
+
+const document = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+const group = document.groups[0];
+const entry = group.entries[0];
+const { namespace, clan } = document.header;
+console.log(canonicalId(namespace, clan, group.path, entry.id));
+console.log(effectiveContext(entry, group), effectiveType(entry, group));
+console.log(displayWidth(entry.target ?? entry.source ?? ""));
+```
+
+Группы являются независимыми. `effectiveContext`, `effectiveType`, `effectiveEmotion` и `effectiveMaxWidth` принимают запись первой и ее группу второй. Используйте `displayWidth` на визуализированных образцах из каждой ветви ICU.
+
+`isName` и `isTag` проверить правописание. Тестовое членство с наборами, такими как `TYPE_TAGS`. Для иностранных ключей используйте `normalizeIdentifier` и `uniqueIdentifier`, сохраняя карту к оригинальным идентификаторам.

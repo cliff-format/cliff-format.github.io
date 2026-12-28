@@ -1,0 +1,10 @@
+---
+import Breadcrumbs from "@/components/content/Breadcrumbs.astro";
+import { localize, pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+---
+<Breadcrumbs items={[
+  { name: t(locale, "site-nav-home"), href: localize(locale, "/") },
+  { name: t(locale, "site-nav-docs"), href: localize(locale, "/docs/") },
+  { name: t(locale, "site-footer-quickstart") },
+]} />

@@ -1,0 +1,176 @@
+CLIFF 1.2
+namespace: cliff
+clan: blog
+source-language: zh-CN
+target-language: ja-JP
+format: mf2
+title: "ブログ"
+
+[listing]
+type: label
+
+<blog-name>
+source: "CLIFF 博客"
+target: "CLIFF ブログ"
+status: translated
+
+<blog-description>
+source: "CLIFF 的设计理念、1.0 至 1.2 版本发布记录和宽容解析器的实现思路。"
+target: "CLIFF の設計思想、1.0～1.2 のリリース履歴、寛容なパーサーの実装方針。"
+status: translated
+
+<blog-heading>
+source: "写本地化，"
+target: "ローカライズを書き、"
+status: translated
+
+<blog-heading-end>
+source: "也写格式本身。"
+target: "形式そのものも書く。"
+status: translated
+
+<blog-lede>
+source: "从一词多义的界面文案出发，看 CLIFF 如何记录翻译语境、演进语法，以及处理模型写错的文件。"
+target: "多義的な UI 文言を例に、CLIFF が翻訳の文脈を記録し、構文を発展させ、モデルが誤って書いたファイルを処理する方法を紹介します。"
+status: translated
+
+<blog-subscribe>
+source: "订阅与统计"
+target: "購読と統計"
+status: translated
+
+<blog-posts>
+source: "{$count :number} 篇文章"
+target: ".input {$count :number}\n.match $count\n* {{{$count} 件の記事}}"
+status: translated
+
+<blog-featured>
+source: "封面文章"
+target: "注目の記事"
+status: translated
+
+<blog-read>
+source: "阅读文章"
+target: "記事を読む"
+status: translated
+
+<blog-tags>
+source: "文章标签"
+target: "記事のタグ"
+status: translated
+
+<blog-all>
+source: "全部文章"
+target: "すべての記事"
+status: translated
+
+<blog-filter>
+source: "按标签浏览"
+target: "タグで探す"
+status: translated
+
+<blog-every>
+source: "全部"
+target: "すべて"
+status: translated
+
+<blog-empty>
+source: "订阅 RSS，获取更多文章。"
+target: "RSS を購読してさらに記事を読む。"
+status: translated
+
+<blog-tag>
+source: "博客标签"
+target: "ブログタグ"
+status: translated
+
+[article]
+type: label
+
+<blog-share>
+source: "如果这篇文章对你有帮助，可以把它留给下一个需要的人。"
+target: "この記事が役に立ったら、必要としている人に共有してください。"
+status: translated
+
+<blog-copy>
+source: "复制链接"
+target: "リンクをコピー"
+status: translated
+
+<blog-copied>
+source: "已复制链接"
+target: "リンクをコピーしました"
+status: translated
+
+<blog-page>
+source: "文章翻页"
+target: "記事のページ送り"
+status: translated
+
+<blog-older>
+source: "更早的一篇"
+target: "古い記事"
+status: translated
+
+<blog-newer>
+source: "较新的一篇"
+target: "新しい記事"
+status: translated
+
+<blog-return>
+source: "返回全部文章"
+target: "記事一覧に戻る"
+status: translated
+
+<blog-related>
+source: "继续阅读"
+target: "続きを読む"
+status: translated
+
+<blog-more>
+source: "同一主题下的更多文章。"
+target: "同じテーマの関連記事。"
+status: translated
+
+<blog-team>
+source: "CLIFF 团队"
+target: "CLIFF チーム"
+status: translated
+
+[tags]
+type: label
+
+<tag-design>
+source: "设计"
+target: "設計"
+status: translated
+
+<tag-release>
+source: "版本发布"
+target: "リリース"
+status: translated
+
+<tag-spec>
+source: "规范"
+target: "仕様"
+status: translated
+
+<tag-icu>
+source: "ICU"
+target: "ICU"
+status: translated
+
+<tag-ai>
+source: "AI"
+target: "AI"
+status: translated
+
+<tag-practice>
+source: "实践"
+target: "実践"
+status: translated
+
+<tag-tooling>
+source: "工具"
+target: "ツール"
+status: translated

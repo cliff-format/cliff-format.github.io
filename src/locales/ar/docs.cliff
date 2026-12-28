@@ -1,0 +1,204 @@
+CLIFF 1.2
+namespace: cliff
+clan: docs
+source-language: zh-CN
+target-language: ar
+format: mf2
+title: "الوثائق"
+
+[overview]
+type: label
+
+<docs-name>
+source: "CLIFF 文档"
+target: "وثائق CLIFF"
+status: translated
+
+<docs-about>
+source: "从编写第一份 CLIFF 文件到接入应用。按开发语言查找教程、集成指南和 API 参考。"
+target: "من كتابة أول ملف CLIFF إلى دمجه في التطبيق. تصفح الدروس وأدلة الدمج ومراجع API حسب لغة التطوير."
+status: translated
+
+<docs-old>
+source: "查阅 1.0 语法、迁移步骤和兼容 1.0 的开发库教程与 API 参考。"
+target: "راجع قواعد 1.0 وخطوات الترحيل ودروس مكتبات التطوير المتوافقة مع 1.0 ومراجع API."
+status: translated
+
+<docs-version>
+source: "规范版本"
+target: "إصدار المواصفة"
+status: translated
+
+<docs-current>
+source: "最新"
+target: "الأحدث"
+status: translated
+
+<docs-archive>
+source: "历史版本"
+target: "الإصدارات السابقة"
+status: translated
+
+<docs-start>
+source: "开始"
+target: "البدء"
+status: translated
+
+<docs-format>
+source: "格式"
+target: "التنسيق"
+status: translated
+
+<docs-reference>
+source: "参考"
+target: "المرجع"
+status: translated
+
+<docs-all>
+source: "格式指南与参考"
+target: "دليل التنسيق ومرجعه"
+status: translated
+
+<docs-spec>
+source: "规范速览"
+target: "نظرة سريعة على المواصفة"
+status: translated
+
+<docs-short>
+source: "基础格式"
+target: "التنسيق الأساسي"
+status: translated
+
+<docs-migrate>
+source: "升级指南"
+target: "دليل الترقية"
+status: translated
+
+<docs-heading>
+source: "CLIFF {$version} · {$section}"
+target: "CLIFF {$version} · {$section}"
+status: translated
+
+[navigation]
+type: label
+
+<docs-close>
+source: "关闭目录"
+target: "إغلاق الفهرس"
+status: translated
+
+<docs-nav>
+source: "文档目录"
+target: "فهرس الوثائق"
+status: translated
+
+<docs-sections>
+source: "章节"
+target: "الأقسام"
+status: translated
+
+<docs-toc>
+source: "本页目录"
+target: "محتويات الصفحة"
+status: translated
+
+<docs-breadcrumb>
+source: "面包屑"
+target: "مسار التنقل"
+status: translated
+
+<docs-pager>
+source: "文档翻页"
+target: "تصفح صفحات الوثائق"
+status: translated
+
+<docs-prev>
+source: "上一篇"
+target: "الصفحة السابقة"
+status: translated
+
+<docs-first>
+source: "已经是第一页了"
+target: "هذه هي الصفحة الأولى"
+status: translated
+
+<docs-last>
+source: "已经是最后一页了"
+target: "هذه هي الصفحة الأخيرة"
+status: translated
+
+<docs-next>
+source: "下一篇"
+target: "الصفحة التالية"
+status: translated
+
+<docs-version-label>
+source: "{$version} · {$state}"
+target: "{$version} · {$state}"
+status: translated
+
+[article]
+type: label
+
+<docs-minutes>
+source: "{$minutes :number} 分钟阅读"
+target: ".input {$minutes :number}\n.match $minutes\nzero {{{$minutes} أقل من دقيقة للقراءة}}\none {{{$minutes} دقيقة للقراءة}}\ntwo {{{$minutes} دقيقتان للقراءة}}\nfew {{{$minutes} دقائق للقراءة}}\nmany {{{$minutes} دقيقة للقراءة}}\n* {{{$minutes} دقيقة للقراءة}}"
+status: translated
+
+<docs-updated>
+source: "更新于 {$date}"
+target: "حُدّث في {$date}"
+status: translated
+
+<docs-edit>
+source: "在 GitHub 上编辑本页"
+target: "تحرير هذه الصفحة على GitHub"
+status: translated
+
+<docs-copy>
+source: "复制"
+target: "نسخ"
+status: translated
+
+<docs-copy-code>
+source: "复制代码"
+target: "نسخ الشيفرة"
+status: translated
+
+<docs-copied>
+source: "已复制"
+target: "تم النسخ"
+status: translated
+
+<docs-note>
+source: "说明"
+target: "الوصف"
+status: translated
+
+[sdk]
+type: label
+
+<docs-libraries>
+source: "开发库"
+target: "مكتبات التطوير"
+status: translated
+
+<docs-switch-sdk>
+source: "切换开发库"
+target: "تبديل مكتبة التطوير"
+status: translated
+
+<docs-javascript>
+source: "JavaScript"
+target: "JavaScript"
+status: translated
+
+<docs-python>
+source: "Python"
+target: "Python"
+status: translated
+
+<docs-dotnet>
+source: "{{.NET}}"
+target: "{{.NET}}"
+status: translated

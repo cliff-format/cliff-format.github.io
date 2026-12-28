@@ -1,9 +1,4 @@
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
-const playwrightPath =
-  process.env.PLAYWRIGHT_PATH ??
-  "D:/Projects/cliff-format/cliff-js/node_modules/.pnpm/playwright@1.64.1/node_modules/playwright";
-const { chromium } = require(playwrightPath);
+import { chromium } from "./browser.mjs";
 const cpu = Number(process.env.CPU ?? 1);
 const route = process.env.ROUTE ?? "/?t=dark&static=1";
 const port = process.env.PORT ?? "4173";

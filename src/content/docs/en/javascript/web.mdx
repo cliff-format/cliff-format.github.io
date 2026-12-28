@@ -1,0 +1,116 @@
+---
+title: "Browsers, Vite and React"
+description: "Bundle CLIFF 1.2 resources, change languages, render messages and track missing translations."
+section: javascript
+order: 21
+updatedAt: 2026-12-28
+---
+
+Install the packages in a Vite project. Save the [quick start](/en/docs/getting-started/) file as `src/locales/zh-CN/settings.cliff`. The full runtime below supports MF1 and MF2. For simple placeholders you can import from `@cliff-format/i18n/lite`.
+
+```bash
+pnpm add @cliff-format/core@0.3.0 @cliff-format/i18n@0.3.0
+pnpm add -D @cliff-format/vite@0.3.0
+```
+
+## Import one file or the entire catalog
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+Start Vite to generate the declarations. A single `.cliff` import returns raw text by default and exposes `filePath`, `namespace`, `clan`, `locale` and `entryIds`. Use the virtual module to load a directory.
+
+```ts title="src/i18n.ts"
+import { createI18n } from "@cliff-format/i18n";
+import { resources, files, type CliffCanonicalId } from "virtual:cliff";
+
+export const i18n = createI18n<CliffCanonicalId>({
+  locale: "zh-CN",
+  fallbackLocale: "en-US",
+  resources,
+  onDiagnostic: issue => console.warn(issue.code, issue.entryId),
+});
+export const video = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(video);
+console.log(files[0].entryIds, t("resolution").render());
+```
+
+The console lists canonical IDs and prints “分辨率”. Obtain `t` from `scope`. Calling `t("resolution")` gives you a builder. Pass `t("resolution", {})` to get a string immediately. Use `demo.settings.video.resolution` if the short ID is ambiguous.
+
+## Render a parameterized message
+
+Append this entry to `[video]`. Declare MF1 for both strings. The default, `plain`, shows braces literally.
+
+```cliff
+<file-count>
+format: mf1
+source: "{count, plural, one {# file} other {# files}}"
+target: "{count, plural, other {# 个文件}}"
+status: translated
+```
+
+```ts
+console.log(t("file-count", { count: 2 })); // 2 个文件
+const parts = t("file-count").renderToParts({ count: 2 });
+const off = i18n.subscribe(() => console.log(i18n.getLocale()));
+i18n.setLocale("en-US");
+off();
+```
+
+Call `t` again after changing the locale. Missing translations fall back through the configured locales and ultimately to the source. Use `renderToParts` to handle literals, expressions and markup separately.
+
+## React
+
+In a React project, mount the provider above the components that translate text. `useTranslation` subscribes to language changes. Use `useI18n()` for the instance alone.
+
+```tsx title="src/App.tsx"
+import { I18nProvider, useTranslation } from "@cliff-format/i18n/react";
+import { i18n, video } from "./i18n";
+
+function Resolution() {
+  const { t, i18n } = useTranslation(video);
+  return <button onClick={() => i18n.setLocale("zh-CN")}>
+    {t("resolution").render()}
+  </button>;
+}
+
+export default function App() {
+  return <I18nProvider i18n={i18n}><Resolution /></I18nProvider>;
+}
+```
+
+## Check a file in the browser
+
+Use UTF-8 bytes from a file picker or a module worker. Report diagnostics before using the model.
+
+```ts
+import { hasErrors, parse, validate } from "@cliff-format/core";
+
+export async function readCatalog(file: File) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const issues = validate(bytes, { path: file.name });
+  if (hasErrors(issues)) return { issues };
+  return { issues, document: parse(bytes, { path: file.name }) };
+}
+```
+
+For browsers without `Intl.Segmenter`, check emoji widths in the actual font. If the build fails, fix the resource at the reported path and check the [plugin options and runtime diagnostics](/en/docs/javascript/api/).
+
+## Debug fallback, missing keys and updates
+
+Keep one shared instance in `src/i18n.ts`. With only the Chinese sample bundled, reset the locale to `zh-CN` and check the following operations.
+
+| Action | Expected observation | Inspect on failure |
+| --- | --- | --- |
+| Look up `resolution` under `video` | “分辨率” | Locale, clan and ID in `files` |
+| Pass `demo.settings.video.resolution` | Same record as the short name | Scope, namespace and group |
+| Switch to `en-US` | Inspect the resolved record and source fallback | Loaded English resources and fallback order |
+| Edit `target` and save | Updated text after rendering again | Watched directories, instance and subscriptions |
+
+During debugging, set `missing: "throw"` or record the key, locale and code in `onDiagnostic`. Dispose manual subscriptions when unmounting. For server rendering, isolate language state per request so one call to `setLocale` cannot change another response. See [runtime options](/en/docs/javascript/api/i18n/I18nOptions/).

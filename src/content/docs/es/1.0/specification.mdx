@@ -1,0 +1,80 @@
+---
+title: "Fundamentos del formato"
+description: "Lea las líneas de versión, encabezados, grupos y entradas en CLIFF 1.0."
+section: format
+order: 1
+updatedAt: 2026-12-28
+---
+
+## Ejemplo mínimo
+
+Guardar este documento UTF-8 como `zh-CN/settings.cliff` para los tres SDK ejemplos.
+
+```cliff
+CLIFF 1.0
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[video]
+type: label
+context: "Video settings."
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+```
+
+## Estructura
+
+- Comience con `CLIFF 1.0` y los cuatro campos requeridos para el proyecto, clan y par de idiomas.
+- Comience los nombres con una letra ASCII minúscula. Utilice sólo letras minúsculas, dígitos e hipens.
+- Cada entrada necesita un ID único, una fuente, un tipo y un estado explícito. El tipo puede ser heredado. Sólo `initial` permite una traducción perdida.
+- Únete al contexto de grupo y entrada con un espacio. Corta cuerdas, deja etiquetas desnudas y usa corchetes para listas.
+
+## - ¿Qué?
+
+El diseño de la carpeta `zh-CN/settings.cliff` o el nombre plano `settings.zh-CN.cliff` debe coincidir con el encabezado. Leer el [1.0.0 especificación](https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.0.0.md) y [Guía de migración](/es/docs/1.0/migration/).
+
+## Lea la línea de archivo por línea
+
+La primera línea selecciona el lector 1.0. El encabezado identifica el proyecto y la familia con `namespace` y `clan`. Las etiquetas de idioma dan la dirección. La clave de ejemplo es `demo.settings.video.resolution`. Mantenlo al preparar el archivo japonés y cambiar el idioma y el texto de destino.
+
+Coloque `standard: "Prefer short control labels."` antes del primer grupo para dar a los traductores una política. Use `info` para el fondo y la lista `dependency` para los materiales de soporte. Un escritor puede dejar `#` comentarios destinados a los usuarios. El encabezado `version` puede registrar una revisión del producto sin cambiar la primera línea.
+
+## Añadir un subgrupo y entrada
+
+Apéndice este fragmento al ejemplo.
+
+```cliff
+[video.advanced]
+type: label
+context: "Advanced settings."
+
+<refresh-rate>
+source: "Refresh rate"
+target: "刷新率"
+status: translated
+context: "Monitor frequency in Hz."
+reference: ["src/settings/video.ts:48"]
+```
+
+Los puntos son parte del camino en la clave canónica. En 1.0 el grupo `video.advanced` suministra todos sus propios metadatos. Declarar `type: label` de nuevo. La entrada recibe `Advanced settings. Monitor frequency in Hz.`. El `Video settings.` de los padres está excluido. Mantenga `refresh-rate` único en todo el archivo, incluso a través de diferentes grupos.
+
+## Editar valores y estado
+
+Citar cuerdas. Usar `\n` para una ruptura de línea real. Cadenas completas adyacentes en líneas sucesivas concatenadas sin separador. Mantener los corchetes en las listas. Escriba un límite de ancho numérico como `max-width: 12`. El lector reconoce los patrones de mensaje dentro del texto. Versión 1.0 no tiene ningún campo `format` o operadores de doble color.
+
+| Editar | Interpretación esperada |
+| --- | --- |
+| Eliminar `target` y establecer `initial` | Listo para la traducción |
+| Quitar `target` y mantener `final` | Falta de traducción aprobada |
+| Rename `refresh-rate` a `Refresh_Rate` | Deletreo inválido 1.0 |
+| Escribe `emotion: [neutral]` como una etiqueta desnuda | Forma de lista inválida |
+| Usar `<resolution>` de nuevo en `[video.advanced]` | Nombre local repetido |
+
+## Verificar la entrega
+
+Cargar el ejemplo utilizando [JavaScript](/es/docs/1.0/javascript/), [Python](/es/docs/1.0/python/) o [.NET](/es/docs/1.0/dotnet/). Revise el encabezado, el diseño, las teclas canónicas, los objetivos y los estados. Serialice y vuelva a abrir el documento. `CLIFF 1.0`. Verificar argumentos, terminología y anchuras renderizadas en cada locale. Mantener la fuente y el mapeo clave para [migración](/es/docs/1.0/migration/).

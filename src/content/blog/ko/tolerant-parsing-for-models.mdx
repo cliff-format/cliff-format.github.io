@@ -1,0 +1,84 @@
+---
+title: "관대한 파서"
+description: "한 파일에 추가 따옴표와 알 수 없는 상태를 넣어 보세요. 읽기 도구가 정당화할 수 있는 수정과 작성자가 결정할 수정을 살펴보세요."
+publishedAt: "2026-12-08"
+updatedAt: "2026-12-28"
+author: "CLIFF 팀"
+tags: ["ai","tooling","practice"]
+---
+
+모델이 유창한 번역을 반환했지만 파일을 열 수 없습니다. 첫 문제는 `status: "translated"`, 둘째는 `status: approved`입니다. 번역 도구를 관리한다면 어떤 수정을 하겠습니까?
+
+## 수정을 정당화하는 조건
+
+CLIFF 1.1에서 첫 줄의 따옴표를 지우면 알려진 상태가 됩니다. 둘째 줄은 ‘검토 완료’ 또는 ‘출시 준비’를 뜻할 수 있습니다. `reviewed`와 `final` 중 선택하면 다른 사람이 번역을 이해하는 방식이 달라집니다.
+
+수정에는 구체적인 규칙, 원래 값과 대체 값의 기록, 엄격한 읽기를 통과하는 결과가 필요합니다. 다음 입력을 시도하세요.
+
+```text title="draft.cliff"
+CLIFF 1.1
+namespace: demo
+clan: editor
+source-language: en-US
+target-language: zh-CN
+[file]
+<save>
+source: "Save"
+target: "保存"
+type: verb
+status: "translated"
+```
+
+```js title="review.mjs"
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const input = readFileSync("draft.cliff", "utf8");
+const { document, corrections } = parseTolerant(input);
+for (const { line, category, before, after } of corrections) {
+  console.log(line, category, before, after);
+}
+const output = serialize(document);
+if (hasErrors(validate(output)) || serialize(parse(output)) !== output) {
+  throw new Error("Review the generated file");
+}
+```
+
+`@cliff-format/core@0.3.0`를 설치하고 `node review.mjs`를 실행하세요. 11행에 `tag-quote` 기록이 나옵니다. 마지막 줄을 `status: approved`로 바꾸고 다시 실행하면 예외가 발생합니다.
+
+## 선언을 먼저 읽는 이유
+
+[1.1 수정 목록](/ko/docs/1.1/validation/)은 따옴표 없는 목록 항목, 중복 필드, 인용 태그와 ID, 잘못된 이름 문자, 버전 표기, 인용 키를 다룹니다. 그 버전에서도 `</terms>`는 새 항목이 될 수 없습니다. 작성자가 만들지 않았습니다.
+
+[Version 1.2](/ko/blog/release-1-2/)은 조상 상속을 도입합니다. 경로 수정은 그룹 전체 형식과 문맥을 바꿀 수 있습니다. 1.2는 상속 필드와 연산자를 보호하고 중복 원문·번역 결합 및 충돌 개명을 금지합니다. JavaScript 0.3.0은 `cliff 1.2`와 `CLIFF 1.2.0`도 허용합니다. 첫 줄을 `CLIFF 1.2`로 바꾸면 인용 태그가 거부됩니다.
+
+## 7행이 병합을 바꾸는 방식
+
+실험마다 하나만 바뀌도록 11행을 `status: translated`로 설정하세요. 1.1을 유지하고 7행만 바꿔 각 행에서 다시 실행하세요.
+
+| 7행 | 결과 | 이유 |
+| --- | --- | --- |
+| `<save>` | 수정 없음 | 유효한 이름 |
+| `<"save">` | `"save"`에서 `save`로 `name-quote` 한 건 | 따옴표가 이름 전체를 감쌈 |
+| `<bad_id>` | 수정 없음 | 밑줄은 허용됩니다. 하이픈으로 바꾸면 키가 바뀝니다 |
+| `</terms>` | 파싱 오류 | 슬래시로 이름을 시작할 수 없고 CLIFF에는 XML 닫는 태그가 없습니다 |
+| `<.hidden>` | 파싱 오류 | 점으로 항목 이름을 시작할 수 없습니다 |
+
+마지막 두 사례는 자동 수정의 함정입니다. 모델이 용어집을 XML처럼 다뤄 `</terms>`를 추가하면 문장 부호 제거로 그럴듯한 `<terms>`가 생길 수 있습니다. 다음 필드가 작성하지 않은 항목에 속하게 됩니다. 1.1 명세 부록 C.2 항목 5는 이를 막기 위해 위치가 있는 오류를 요구합니다.
+
+조용한 실패도 있습니다. `<save>`를 `<bad_id>`로 바꾸면 항목 수가 같아도 파싱, 검증, 직렬화를 통과할 수 있습니다. 앱은 여전히 `demo.editor.file.save`를 찾습니다. 수락 전에 누락 ID와 예상 밖의 `demo.editor.file.bad_id`를 보고하세요. 번역에 보낸 원본이 필요합니다.
+
+## 재현 가능한 보고서
+
+7행을 `<"save">`로 바꾸고 11행의 `status: "translated"`를 복원하세요. 한 번 읽으면 기록 두 개가 나옵니다. 줄 번호는 받은 텍스트 기준입니다. 정규 출력에서는 필드 위치가 달라질 수 있습니다.
+
+| 줄 | 범주 | 수정 전 | 수정 후 |
+| --- | --- | --- | --- |
+| 7 | `name-quote` | `"save"` | `save` |
+| 11 | `tag-quote` | `"translated"` | `translated` |
+
+이제 `"approved"`로 바꾸세요. 따옴표를 지워도 상태는 잘못되었습니다. 응답 전체를 검토 대기시키세요. 제출자에게 파일명, 원래 줄, 허용 값을 보여 주고 마지막 검토 파일을 유지하세요. 부분 결과가 섞이지 않도록 처음부터 다시 검증하세요.
+
+## 검토자에게 근거 제공
+
+입력, 정규 출력, 수정 로그를 보관하세요. ID로 누락 항목을 비교하고 원문이나 승인된 번역이 바뀌었는지 확인하세요. 마지막 두 검사는 파일 안정성을 확인합니다. ‘Save’가 문서인지 게임인지는 문맥이 필요합니다. [검증 및 관대한 파싱](/ko/docs/validation/)을 참조하세요.

@@ -1,0 +1,80 @@
+---
+title: "유형, 감정 및 상태"
+description: "grammatical 역할, 배달 및 검토에 대한 닫힌 어휘를 사용하십시오."
+section: format
+order: 12
+updatedAt: 2026-12-28
+---
+
+태그는 unquoted, lowcase 및 case-sensitive. 검증자는 알 수없는 태그를 거부합니다.
+
+## 유형
+
+모든 항목 공급 또는 유형 상속.
+
+| 을 얻 | 태그 |
+| --- | --- |
+| 단어 | `noun` `verb` `adjective` `adverb` `pronoun` `numeral` `preposition` `conjunction` `particle` `interjection` `proper-noun` |
+| 구문 | `noun-phrase` `verb-phrase` `adjective-phrase` `adverb-phrase` `fixed-phrase` `idiom` |
+| 텍스트 또는 기능 | `sentence` `description` `narration` `dialogue` `monologue` `prompt` `label` `subtitle` `accessibility-cue` |
+
+`label`을 짧은 제어 및 `prompt`를 사용하여 지침에 대한. 길이보다 오히려 의미로 역할을 선택하십시오.
+
+## 팟캐스트
+
+항상 괄호가있는 선택적 감정 목록을 작성합니다.
+
+```cliff
+emotion: [surprised, playful]
+```
+
+구급차 포함 `neutral`, `objective`, `mechanical`, `joyful`, `sad`, `angry`, `fearful`, `surprised`, `curious`, `disgusted`, `anxious`, `calm`, `playful`, `serious`, `urgent`, `romantic`, `hopeful`, `grateful`, `formal`, `informal`, `polite`, `rude` 으로 `nostalgic`.
+
+Dialogue, monologue 및 idiom 기본값은 `[neutral]`입니다. 다른 유형은 기본적으로 `[objective]`입니다.
+
+## (주)
+
+| (주) | 의 의 | 관련 상품 |
+| --- | --- | --- |
+| `initial` | 뚱 베어 | 아니요 |
+| `translated` | 번역 제공 | 예 |
+| `reviewed` | 의 의 의 | 예 |
+| `final` | 납품을 위해 찬성하는 | 예 |
+
+각 항목은 자신의 상태를 필요로합니다. 성공적인 형식 검사는 인간의 리뷰를 구성하지 않습니다.
+
+`type: noun` 및 `status: final` 견적없이 인용하지 않고 브라켓을 유지 `emotion: [neutral]`. 런타임 편집기는 새로운 번역을 `translated`로 설정하거나 편집, 검토 된 번역을 그 단계로 반환 할 수 있습니다. `reviewed` 또는 `final`로 홍보하는 명시적 검토 결정이 필요합니다.
+
+## 사용의 유형 일치
+
+| 독자가 만나는 것 | 제안 된 유형 |
+| --- | --- |
+| 설정에서 제어 캡션 | `label` |
+| 교육 및 도구 팁 | `prompt` |
+| 기능에 대한 설명 | `description` |
+| Spoken 단어 또는 내부 생각 | `dialogue` 또는 `monologue` |
+| a narrator 설명 | `narration` |
+| 자막 텍스트 또는 소리의 표시 | `subtitle` 또는 `accessibility-cue` |
+
+## 같은 단어에 대한 유형과 톤을 선택하십시오.
+
+`Ready?`은 디바이스 프롬프트 또는 호스트가 게스트를 주소링 할 수 있습니다. 태그를 선택하기 전에 사용 설치.
+
+```cliff
+<ready>
+source: "Ready?"
+target: "准备好了吗？"
+type: dialogue
+emotion: [curious, polite]
+status: translated
+context: "The host asks the guest before starting the recording."
+```
+
+장치 프롬프트의 경우, `prompt`에 입력을 변경하고 그룹 공급이 none 때 기본 `[objective]`를 얻을 수있는 명시적 인 감정을 제거합니다. 명시적 그룹 목록은 여전히 필드를 omits 할 때 적용됩니다. 이를 무시하기 위해, 완전한 새로운 목록을 공급하십시오. deliberately Robotic 납품에 대해 `[mechanical]`을 명시적으로 사용하십시오.
+
+## 기록에 대한 의견
+
+1. “Ready?”가 “지금 시작?”되면, 행동이 바뀌는지 확인하십시오. ID를 유지하고 번역을 재구성합니다.
+2. 작업 복사에 승인 된 텍스트에 대한 제안 변경 및 신선한 리뷰를 요청. 선택적 `reviewer` 최신 검토를 식별합니다. 버전 컨트롤에 전체 역사를 유지하십시오.
+3. `status` 및 `target` 쌍을 확인하십시오. `initial` 만 복부 대상을 허용합니다. 메모 또는 음색은 누락 된 상태를 제공 할 수 없습니다.
+4. `approved`과 같은 외부 라벨에 대한 매핑을 정의합니다. 혼자 맞춤은 `reviewed` 또는 `final`을 의미하는지 알려지지 않습니다.

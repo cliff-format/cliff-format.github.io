@@ -1,0 +1,88 @@
+CLIFF 1.2
+namespace: cliff
+clan: search
+source-language: zh-CN
+target-language: pt-BR
+format: mf2
+title: "Busca"
+
+[global]
+type: label
+
+<site-search-open>
+source: "搜索文档和文章"
+target: "Pesquisar na documentação e nos artigos"
+status: translated
+
+<site-search-title>
+source: "搜索"
+target: "Pesquisar"
+status: translated
+
+<site-search-placeholder>
+source: "搜索文档和文章…"
+target: "Pesquisar na documentação e nos artigos…"
+status: translated
+
+<site-search-hint>
+source: "输入关键词，搜索 CLIFF 文档与博客。"
+target: "Digite uma palavra-chave para pesquisar na documentação e no blog da CLIFF."
+status: translated
+
+<site-search-empty>
+source: "没有找到匹配的内容。"
+target: "Nenhum resultado encontrado."
+status: translated
+
+<site-search-error>
+source: "搜索暂时不可用，请稍后重试。"
+target: "A pesquisa está indisponível. Tente novamente em instantes."
+status: translated
+
+<site-search-close>
+source: "关闭搜索"
+target: "Fechar a pesquisa"
+status: translated
+
+<site-search-clear>
+source: "清除搜索内容"
+target: "Limpar busca"
+status: translated
+
+<site-search-loading>
+source: "正在搜索…"
+target: "Pesquisando…"
+status: translated
+
+<site-search-select>
+source: "选择"
+target: "Seleção"
+status: translated
+
+<site-search-visit>
+source: "打开"
+target: "Abrir"
+status: translated
+
+<site-search-results>
+source: "搜索结果"
+target: "Resultados da pesquisa"
+status: translated
+
+[docs]
+type: label
+
+<docs-search>
+source: "搜索当前版本文档"
+target: "Buscar na documentação desta versão"
+status: translated
+
+<docs-search-sdk>
+source: "搜索 {$sdk} 文档"
+target: "Buscar na documentação de {$sdk}"
+status: translated
+
+<search-scope>
+source: "{$section} · CLIFF {$version}"
+target: "{$section} · CLIFF {$version}"
+status: translated

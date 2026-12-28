@@ -1,0 +1,80 @@
+---
+title: "Types, émotions et statuts"
+description: "Utilisez les vocabulaires fermés pour les rôles grammaticaux, la prestation et l'examen."
+section: format
+order: 12
+updatedAt: 2026-12-28
+---
+
+Les étiquettes sont non citées, minuscules et sensibles aux cas. Le validateur rejette les étiquettes inconnues.
+
+## Type
+
+Chaque entrée fournit ou hérite d'un type.
+
+| Niveau | Étiquettes |
+| --- | --- |
+| Mots | `noun` `verb` `adjective` `adverb` `pronoun` `numeral` `preposition` `conjunction` `particle` `interjection` `proper-noun` |
+| Phrase | `noun-phrase` `verb-phrase` `adjective-phrase` `adverb-phrase` `fixed-phrase` `idiom` |
+| Texte ou fonction | `sentence` `description` `narration` `dialogue` `monologue` `prompt` `label` `subtitle` `accessibility-cue` |
+
+Utilisez `label` pour les contrôles courts et `prompt` pour les instructions. Choisissez le rôle par sens plutôt que par longueur.
+
+## Émotion
+
+Toujours écrire la liste d'émotions optionnelle avec des crochets.
+
+```cliff
+emotion: [surprised, playful]
+```
+
+Le vocabulaire contient `neutral`, `objective`, `mechanical`, `joyful`, `sad`, `angry`, `fearful`, `surprised`, `curious`, `disgusted`, `anxious`, `calm`, `playful`, `serious`, `urgent`, `romantic`, `hopeful`, `grateful`, `formal`, `informal`, `polite`, `rude` et `nostalgic`.
+
+Dialogue, monologue et idiome par défaut `[neutral]`. Autres types par défaut `[objective]`.
+
+## État
+
+| Étiquette | Étape | Cible requise |
+| --- | --- | --- |
+| `initial` | Extraits | Numéro |
+| `translated` | Traduction fournie | Oui |
+| `reviewed` | Révisé | Oui |
+| `final` | Approuvé pour livraison | Oui |
+
+Chaque entrée a besoin de son propre statut. Une vérification de format réussie ne constitue pas un examen humain.
+
+Ecrivez `type: noun` et `status: final` sans devis, et conservez les crochets dans `emotion: [neutral]`. Un éditeur d'exécution peut fixer une nouvelle traduction à `translated` ou renvoyer une traduction révisée et éditée à cette étape. Exigez une décision de révision explicite pour la promouvoir à `reviewed` ou `final`.
+
+## Correspond au type à son utilisation
+
+| Ce que le lecteur rencontre | Type suggéré |
+| --- | --- |
+| Une légende de contrôle dans les paramètres | `label` |
+| Une instruction ou un outil | `prompt` |
+| Copie explicative d'une fonctionnalité | `description` |
+| Mots parlés ou pensées internes | `dialogue` ou `monologue` |
+| Un narrateur décrivant une scène | `narration` |
+| Texte de sous-titre ou indication d'un son | `subtitle` ou `accessibility-cue` |
+
+## Choisissez le type et le ton pour les mêmes mots
+
+`Ready?` pourrait être une invite de périphérique ou un hôte s'adressant à un invité. Établir l'utilisation avant de choisir une étiquette.
+
+```cliff
+<ready>
+source: "Ready?"
+target: "准备好了吗？"
+type: dialogue
+emotion: [curious, polite]
+status: translated
+context: "The host asks the guest before starting the recording."
+```
+
+Pour une demande d'appareil, changez le type en `prompt` et supprimez les émotions explicites pour obtenir la `[objective]` par défaut lorsque le groupe ne fournit aucun. Une liste de groupes explicite s'applique quand l'entrée omet le champ. Pour la remplacer, fournissez une nouvelle liste complète. Utilisez la `[mechanical]` explicitement pour une livraison délibérément robotique.
+
+## Examiner les changements apportés à un dossier
+
+1. Si "Ready" devient "Démarrer maintenant ?", vérifiez si l'action a changé. Conservez l'ID et reconsidérez la traduction.
+2. Proposer des modifications au texte approuvé dans une copie de travail et demander un nouvel examen. L'option `reviewer` identifie le dernier évaluateur. Conserver l'historique complet dans le contrôle de la version.
+3. Vérifiez la paire `status` et `target`. Seulement `initial` permet une cible absente. Une note ou un ton ne peut fournir un état manquant.
+4. Définissez une cartographie pour des étiquettes externes comme `approved`. L'orthographe seule ne peut pas vous dire si elle signifie `reviewed` ou `final`.

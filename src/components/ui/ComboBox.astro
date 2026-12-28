@@ -1,0 +1,120 @@
+---
+import Popover from "./Popover.astro";
+import Button from "./Button.astro";
+import Field from "./Field.astro";
+import Icon from "../Icon.astro";
+import { t, pageLocale } from "@/i18n";
+interface Props { label: string; options: string[]; name?: string; multiple?: boolean; selected?: string[] }
+const { label, options, name, multiple, selected = [] } = Astro.props;
+const id = "list-" + crypto.randomUUID();
+const locale = pageLocale(Astro.url);
+---
+<div class="kit-combo" data-multiple={multiple || undefined}>
+  <Popover {id} {label}>
+    <div slot="trigger">
+    {multiple ? (
+      <Button popovertarget={id} aria-label={[label, selected.join(", ")].filter(Boolean).join(" — ")} aria-haspopup="listbox" aria-controls={id+"-items"}>
+        <span data-values data-label={label}>{selected.join(", ") || label}</span><Icon name="chevronDown" />
+      </Button>
+    ) : (
+        <Field {label}>
+          <input {name} value={selected[0]} role="combobox" autocomplete="off" aria-autocomplete="list"
+            aria-expanded="false" aria-controls={id+"-items"} placeholder={t(locale,"ui-filter-list")} />
+        </Field>
+    )}
+    </div>
+    <div class="lang-list kit-options" role="listbox" id={id+"-items"} aria-label={label} aria-multiselectable={multiple ? "true" : undefined}>
+      {options.map((option,i) => (
+        <button id={id+"-"+i} type="button" role="option" tabindex="-1" aria-selected={selected.includes(option)}
+          data-value={option}>{option}<Icon name="check" /></button>
+      ))}
+    </div>
+    <p role="status" hidden>{t(locale,"ui-no-results")}</p>
+  </Popover>
+  {multiple && options.map(value => <input type="hidden" {name} {value} disabled={!selected.includes(value)} />)}
+</div>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>(".kit-combo")) {
+    const input = root.querySelector<HTMLInputElement>("input[role=combobox]");
+    const panel = root.querySelector<HTMLElement>("[popover]")!;
+    const options = [...panel.querySelectorAll<HTMLButtonElement>("[role=option]")];
+    const hidden = [...root.querySelectorAll<HTMLInputElement>("input[type=hidden]")];
+    const values = root.querySelector<HTMLElement>("[data-values]");
+    const field = input ?? root.querySelector("button")!;
+    const initial = options.map(o => o.ariaSelected);
+    let active: HTMLButtonElement | undefined;
+    const mark = (item?: HTMLButtonElement) => {
+      active?.removeAttribute("data-active");
+      active = item;
+      if (!item) { input?.removeAttribute("aria-activedescendant"); return; }
+      item.dataset.active = "";
+      if (input) input.setAttribute("aria-activedescendant", item.id);
+      else item.focus({ preventScroll:true });
+      item.scrollIntoView({block:"nearest"});
+    };
+    const sync = () => {
+      if (!values) return;
+      const chosen = options.filter((o,i) => {
+        hidden[i].disabled = o.ariaSelected !== "true";
+        return !hidden[i].disabled;
+      });
+      const selection = chosen.map(o => o.dataset.value).join(", ");
+      values.textContent = selection || values.dataset.label!;
+      field.setAttribute("aria-label", [values.dataset.label, selection].filter(Boolean).join(" — "));
+    };
+    const filter = () => {
+      for (const item of options) item.hidden = !item.dataset.value!.toLowerCase().includes(input!.value.toLowerCase());
+      panel.querySelector("p")!.hidden = options.some(o=>!o.hidden);
+      mark();
+      panel.showPopover();
+    };
+    input?.addEventListener("click", () => {
+      for (const item of options) item.hidden = false;
+      panel.querySelector("p")!.hidden = !!options.length;
+      panel.showPopover();
+    });
+    input?.addEventListener("input", () => {
+      for (const item of options) item.ariaSelected = String(item.dataset.value === input.value);
+      filter();
+    });
+    input?.addEventListener("blur", () => panel.hidePopover());
+    panel.addEventListener("toggle", () => {
+      if (!panel.matches(":popover-open")) mark();
+      else if (!input) mark(options.find(o=>o.ariaSelected==="true") ?? options[0]);
+    });
+    options.forEach(item => {
+      if (input) item.addEventListener("mousedown", e=>e.preventDefault());
+      item.addEventListener("click", () => {
+        if (input) {
+          input.value = item.dataset.value!;
+          input.dispatchEvent(new Event("input",{bubbles:true}));
+          input.dispatchEvent(new Event("change",{bubbles:true}));
+          panel.hidePopover();
+          input.focus();
+        } else {
+          item.ariaSelected = String(item.ariaSelected !== "true");
+          mark(item);
+          sync();
+          root.dispatchEvent(new Event("change",{bubbles:true}));
+        }
+      });
+    });
+    root.addEventListener("keydown", e => {
+      if (e.key === "Tab") { panel.hidePopover(); return; }
+      if (e.key === "Enter" && input && active) { e.preventDefault(); active.click(); return; }
+      if (!["ArrowUp","ArrowDown"].includes(e.key)) return;
+      e.preventDefault();
+      if (!panel.matches(":popover-open")) panel.showPopover();
+      const items = options.filter(item=>!item.hidden);
+      const current = active ? items.indexOf(active) : -1;
+      if (!items.length) return;
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      const start = current < 0 && step < 0 ? 0 : current;
+      mark(items[(start + step + items.length) % items.length]);
+    });
+    field.closest("form")?.addEventListener("reset", () => {
+      options.forEach((o,i)=>{o.ariaSelected=initial[i];o.hidden=false;});
+      sync();
+    });
+  }
+</script>

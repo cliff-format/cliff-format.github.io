@@ -1,0 +1,117 @@
+---
+title: "Schnellstart"
+description: "Erstellen und prüfen Sie eine CLIFF-1.2-Datei. Sehen Sie, wie Kontext mit der Übersetzung übertragen wird."
+section: start
+order: 1
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+CLIFF steht für Contextual Localization Integrated File Format. Jede Übersetzung kann angeben, wo der Text erscheint, wer ihn liest und welcher Ton passt.
+
+## Ihre erste Datei
+
+Erstellen Sie `zh-CN/settings.cliff` mit diesem Inhalt.
+
+```cliff title="zh-CN/settings.cliff"
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+title: "Demo settings"
+
+[video]
+context: "Video settings screen."
+type: label
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<Fullscreen>
+source: "Fullscreen"
+target: "全屏"
+status: reviewed
+context: "Toggle label on the video settings screen."
+```
+
+- Die erste Zeile gibt die CLIFF-Version an.
+- Die vier Pflichtfelder des Headers bestimmen Projekt, Textfamilie und Sprachpaar.
+- Die Gruppe `[video]` legt einen gemeinsamen Typ und Kontext fest.
+- Jede Markierung wie `<resolution>` beginnt eine neue Übersetzungseinheit.
+
+> `Fullscreen` erbt seinen Typ von `[video]`. CLIFF verbindet Gruppen- und Eintragsbeschreibung mit einem Leerzeichen zum vollständigen Kontext.
+
+## Drei Regeln
+
+1. Setzen Sie Texte wie `source` und `target` in Anführungszeichen. Schreiben Sie Tags wie `type: label` ohne Anführungszeichen.
+2. Behalten Sie die Klammern auch bei einem einzelnen Wert bei, etwa bei `emotion: [objective]`.
+3. Geben Sie jedem Eintrag Quelltext, wirksamen Typ und expliziten Status. Nur `initial` erlaubt ein fehlendes Ziel.
+
+<Callout title="Zeilengrenzen" tone="note">
+Jedes Feld beginnt in einer eigenen Zeile. Ein abschließendes Komma oder Semikolon ist optional und entfällt bei der kanonischen Serialisierung.
+</Callout>
+
+## Mit JavaScript prüfen
+
+1. **Parser installieren.** Führen Sie den Befehl Ihres Paketmanagers im Projektverzeichnis aus.
+
+   ```bash group="Package manager" tab="pnpm"
+   pnpm add @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="npm"
+   npm install @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="Yarn"
+   yarn add @cliff-format/core@0.3.0
+   ```
+
+2. **Datei lesen und prüfen.** Speichern Sie das Skript als `check.mjs` neben dem Ordner `zh-CN`.
+
+   ```js title="check.mjs"
+   import { readFileSync } from "node:fs";
+   import { parse, validate } from "@cliff-format/core";
+
+   const text = readFileSync("zh-CN/settings.cliff", "utf8");
+   const issues = validate(text);
+   const optional = ["warning", "style", "extension", "correction"];
+   const errors = issues.filter(issue => !optional.includes(issue.category));
+
+   if (errors.length === 0) {
+     const document = parse(text);
+     console.log(document.groups[0]?.entries[0]?.target);
+   } else {
+     console.error(errors);
+   }
+   ```
+
+3. **Ergebnis prüfen.** Führen Sie `node check.mjs` aus. Sie sollten `分辨率` sehen, die Übersetzung des ersten Eintrags.
+
+`parse` liest die Struktur. `validate` prüft auch Pflichtfelder, Vokabular, IDs und ICU-Syntax.
+
+## Nächste Schritte
+
+Entdecken Sie [Syntax](/de/docs/syntax/), [Kontext](/de/docs/context/) oder [JavaScript-SDK](/de/docs/javascript/).
+
+## Eine echte Änderung vornehmen
+
+Fügen Sie diesen Eintrag in `[video]` ein. Prüfen Sie vor und nach dem Ergänzen der Übersetzung.
+
+```cliff
+<brightness>
+source: "Brightness"
+status: initial
+context: "Label next to a slider that adjusts screen brightness."
+```
+
+1. Führen Sie `node check.mjs` erneut aus. Das erste Ergebnis bleibt „分辨率“. Der neue Eintrag erbt `type: label`, sein vollständiger Schlüssel ist `demo.settings.video.brightness`.
+2. Ändern Sie nur den Status zu `translated` und prüfen Sie erneut. Ein fehlendes Ziel sollte gemeldet werden. Fügen Sie `target: "亮度"` hinzu und prüfen Sie nochmals.
+3. Ändern Sie im Beispiel `entries[0]` zu `entries[2]`, um „亮度“ zu sehen. Positionszugriff genügt für diese feste Übung. Gleichen Sie Produktionsdaten anhand der kanonischen ID ab.
+4. Schlägt die erste Prüfung fehl, starten Sie das Skript im übergeordneten Ordner von `zh-CN`. Prüfen Sie UTF-8 und die Deklaration `CLIFF 1.2`. Untersuchen Sie die erste gemeldete Zeile und die vorherige Gruppen- oder Eintragsmarkierung.
+
+Setzen Sie im Fehlerzweig `process.exitCode = 1`, um den automatischen Build bei Fehlern zu stoppen. Weiter mit [Installation und Werkzeuge](/de/docs/installation/).

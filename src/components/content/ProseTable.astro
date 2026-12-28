@@ -1,0 +1,10 @@
+---
+import LensGlass from "../../lib/lens-glass/LensGlass.astro";
+import ProseScrollbar from "./ProseScrollbar.astro";
+---
+<LensGlass class="prose-pane prose-scroll-pane">
+  <div class="prose-table" tabindex="0" data-prose-scroll>
+    <table {...Astro.props}><slot /></table>
+  </div>
+  <ProseScrollbar />
+</LensGlass>

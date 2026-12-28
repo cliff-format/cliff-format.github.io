@@ -1,0 +1,19 @@
+---
+import ContextMenu from "@/components/ui/ContextMenu.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="context-example actions">
+  <ContextMenu label={tr("context-open")} items={["source-text","target-text","compare-text"].map(key=>({
+    value:tr(key),label:tr(key),
+  }))} />
+  <output>{tr("compare-text")}</output>
+</div>
+<script>
+  for (const demo of document.querySelectorAll(".context-example")) {
+    demo.addEventListener("menu-select", event => {
+      demo.querySelector("output")!.value = (event as CustomEvent<string>).detail;
+    });
+  }
+</script>

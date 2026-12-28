@@ -1,0 +1,230 @@
+---
+title: "Das Design von CLIFF"
+description: "Verfolgen Sie zwei Verwendungen von „Open“ durch eine zweite Version. Wie teilen Übersetzer, Werkzeuge und Modelle eine Datei samt Übersetzungsgründen?"
+publishedAt: "2026-11-18"
+updatedAt: "2026-12-28"
+author: "CLIFF-Team"
+tags: ["design","spec"]
+featured: true
+---
+
+`Open` kommt in unserer Kassensoftware zweimal vor. Im Dateimenü öffnet die Auswahl einen gespeicherten Auftrag. Neben dem Ladenname zeigt das Wort Kunden an, dass geöffnet ist.
+
+Der Übersetzer wählt anhand der Ansichten „打开“ für die Aktion und „营业中“ für das Schild. Beide werden ausgeliefert. Drei Monate später heißt der Befehl `Open order`, das Schild bleibt gleich. Ein Entwickler extrahiert die Texte erneut, ein anderer Übersetzer übernimmt und die Schaltfläche ist schmaler.
+
+**Wir entwarfen CLIFF für diese zweite Lieferung.** Das Werkzeug muss den geänderten Befehl erkennen. Der neue Übersetzer braucht den Grund der früheren Wahl, der Prüfer die genaue Änderung. Was brauchen alle drei, wenn sie nur eine Datei teilen?
+
+## Was Kontext und Integration bedeuten
+
+CLIFF steht für *Contextual Localization Integrated File Format*. Kontext erklärt die Wörter. Integration bewahrt die Entscheidungsgrundlagen vom Extrahieren bis zur Lieferung beim Text. Das Ergebnis nennen wir **Arbeitsdatei**.
+
+Das Extraktionswerkzeug kennt das verwendete Steuerelement, der Designer dessen Platz. Der Übersetzer kennt die Sprache der örtlichen Kassierer, der Prüfer den freigegebenen Begriff. Wer nur Schlüssel und Wert weitergibt, zwingt den Nächsten, dieses Wissen neu zu sammeln.
+
+Die Übersetzungsziele Treue, Ausdruckskraft und Eleganz (信、达、雅) werden hier zu praktischen Fragen.
+
+- **Treue.** Wer sieht das Ladenschild wann? Kunden brauchen eine Verfügbarkeitsanzeige. Eine Klickanweisung wäre falsch.
+- **Ausdruckskraft.** Findet der Kassierer den Befehl schnell? Ein kurzes Verb passt ins Menü. Typ und Breite erklären dem Übersetzer warum.
+- **Eleganz.** Klingen Menüs, Hilfe und Schulung zusammengehörig? `standard` beschreibt die Stimme, ein Glossar den Grund einer Wortwahl.
+
+Die Felder tragen die Belege. Übersetzer und Nutzer entscheiden weiterhin, ob „打开“ oder „调出“ an dieser Kasse passt.
+
+## Was in eine Datei gehört
+
+```cliff title="zh-CN/storefront.cliff"
+CLIFF 1.2
+namespace: demo
+clan: storefront
+source-language: en-US
+target-language: zh-CN
+version: "2.4"
+info: "A point-of-sale app for shop staff."
+standard: "Use short commands. Keep store states distinct from actions."
+
+[order]
+context: "The cashier is working with saved orders."
+type: label
+max-width: 6
+
+[order.file]
+context: "File menu."
+
+<open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Opens a saved order in the editor."
+reference: ["ui/orders/menu.ts:42"]
+
+[shop]
+type: label
+
+<open>
+source: "Open"
+target: "营业中"
+status: reviewed
+context: "Trading status beside the shop name. No action on click."
+```
+
+Ein `clan` ist Arbeit, die gemeinsam übersetzt, geprüft und geliefert wird, etwa ein Einstellungsbereich, Spielakt oder Kassenansichten. `namespace` bezeichnet das Projekt, `clan` diese Familie, zwei BCP-47-Tags die Sprachrichtung. `CLIFF 1.2` wählt Leseregeln. Das optionale `version: "2.4"` hält die Produktrevision fest. Beide können sich unabhängig ändern.
+
+Der empfohlene Pfad `zh-CN/storefront.cliff` erlaubt dem chinesischen Team, ein Verzeichnis zu packen. Kleine Projekte können `storefront.zh-CN.cliff` nutzen. Auch als `copy.cliff` an einem Ticket identifiziert der Header die Datei. Seit 1.1 warnt eine abweichende Struktur standardmäßig. Der Build kann die Konvention erzwingen.
+
+Der Header enthält gemeinsame Angaben. Nutzen Sie `title` für die Datei, `info` für Publikum, Figuren und Szene, `standard` für Richtlinien und `dependency` für Glossare und Quellen. Ein Spielautor kann in `context` festhalten: „Die Verkäuferin senkt die Stimme, als sie ein Kind beim ersten Besuch begrüßt.“ Eigene Felder für Sprecher, Hörer und Szene würden Dialogregeln allen Menü- und Untertitelwerkzeugen auferlegen. Projektdaten passen in `x-`-Erweiterungen.
+
+## Dieselbe Übersetzung wiederfinden
+
+Ein Exporter, der beide Vorkommen von `Open` in eine Tabelle schreibt, braucht zwei Adressen.
+
+| Kanonische ID | Anzeige | Wenn der Befehl zu Open order wird |
+| --- | --- | --- |
+| `demo.storefront.order.file.open` | 打开 | Übersetzung zur Prüfung holen |
+| `demo.storefront.shop.open` | 营业中 | Eintrag behalten |
+
+Namespace, Clan, Gruppenpfad und lokaler Name bilden die ID. Der Wortlaut kann sich ändern und Sprachen teilen die ID. Die Umbenennung von `[order.file]` zu `[orders.file]` ändert alle Gruppenschlüssel. Dafür braucht es eine explizite Zuordnung.
+
+[Version 1.0](/de/blog/release-1-0/) verlangte einen kleinen Anfangsbuchstaben und erlaubte Kleinbuchstaben, Ziffern und Bindestriche. Wir wollten wechselnde Schreibweisen verhindern. Im Import entstand das umgekehrte Problem: Ein Projekt kann `SaveAs`, `save_as` und `save-as` haben. Eine erzwungene Form könnte drei Schlüssel verschmelzen.
+
+[Version 1.1](/de/blog/release-1-1/) überließ den Stil wieder dem Projekt. Namen unterscheiden Groß- und Kleinschreibung und erlauben ASCII-Buchstaben, Ziffern, Unterstriche und Bindestriche. Punkte trennen Pfade. Importe müssen externe Punktschlüssel korrekt zuordnen. Tags wie `status` und `type` bleiben festgelegt. Ein Eintrag darf `Final` heißen, der freigegebene Status lautet `final`.
+
+In [1.2](/de/blog/release-1-2/) können zwei Gruppen `open` verwenden. Eine Suche nur nach lokalem Namen muss Mehrdeutigkeit melden oder Kandidaten liefern. Bei doppelter vollständiger ID hält der Leser alle Stellen fest und meldet Konflikte nach dem Scan. Stilles Überschreiben könnte die geprüfte Übersetzung verlieren.
+
+## Warum die Syntax in eine Zeile passt
+
+Wer eine Schaltfläche ändert, will oft nur eine Zeile bearbeiten. Auch ein von links nach rechts schreibendes Modell profitiert vom lokalen Abschluss. Jede Zeile beginnt mit einem erkennbaren Signal. `[order.file]` wählt eine Gruppe, `<open>` beginnt einen Eintrag. Felder gehören bis zum nächsten Eintrag, Abschnitt oder Dateiende dazu. Einrückung hilft dem Auge.
+
+Es gibt keine paarigen Strukturzeichen auszugleichen. Verschiebt sich eine Gruppenüberschrift über einen Eintrag, können unveränderte Zeilen einen anderen Besitzer bekommen. Die Syntax lässt sich zeilenweise erkennen, doch **Identität und Vererbung brauchen das ganze Dokument**.
+
+`target = "打开"` und `target: "打开"` wirken beim Handschreiben natürlich. Seit 1.1 darf ein Komma oder Semikolon einer vollständigen Zeile folgen. Satzzeichen in Anführungszeichen bleiben Daten. Kanonische Ausgabe nutzt `target: "打开"`, damit Prüfer sich auf die Änderung konzentrieren.
+
+Ein langer Gedanke kann zwischen vollständigen Zeichenfolgen umbrechen.
+
+```cliff
+context: "The cashier opens an order. "
+         "The shop stays open."
+```
+
+Das Leerzeichen am Ende des ersten Fragments trennt die Sätze. Beim Zusammenfügen wird nichts eingefügt. `\n` schreibt einen echten Zeilenumbruch. Listen werden als vollständige geklammerte Listen fortgesetzt. Zwei `target`-Felder lassen Fortsetzung und Ersatz unklar. Striktes Lesen lehnt Duplikate ab. Nackte Schlüssel lassen ein führendes Anführungszeichen als Fortsetzungssignal frei.
+
+Kanonische Ausgabe vereinheitlicht Anführungszeichen, Feldfolge und Zeilenenden. Gruppen- und Eintragsreihenfolge bleibt. Ein `#`-Kommentar entfällt. Gründe gehören in `context`, Quellorte in `reference`. Verlustfreie Daten bewahren Bedeutung und Deklarationen für den nächsten Editor. Versionskontrolle kann die Typografie erhalten.
+
+## Was Editor und Modell brauchen
+
+Wählen Sie das erste `open` im Prüfwerkzeug. Links steht ein Gruppenbaum, mittig zwei Textspalten, rechts Kontext, Breite und Status. Für das Modell soll die Aufgabe wenige Zeilen umfassen und nach einer Änderung klar enden. Bei getrennten Dateien müsste der Entwickler fragen, welche Kopie geprüft wurde.
+
+Wir behandeln diese Bedürfnisse in verschiedenen Lese- und Schreibphasen.
+
+1. **Autoreninhalt erfassen.** ABNF beschreibt die Syntax. Der Parser verfolgt Gruppe, Eintrag und fortsetzbares Feld und baut Objekte und Listen. Einrückung ist optisch; ein Stapel offener Gruppen ist unnötig.
+2. **Nach vollständigem Lesen auflösen.** Indexieren Sie Pfade, prüfen Sie IDs und Herkunft wirksamer Werte. Der Editor erklärt nun das Sechs-Zellen-Limit aus `[order]`. Ein Batch-Werkzeug kann relevante Vorfahren abrufen.
+3. **Nur erlaubte Änderungen schreiben.** Ändert sich ein `target`, zeigt das Werkzeug eine Zeile im Diff. Neue Elternhinweise erfordern eine Liste aller betroffenen Texte. Ohne Wiederholung bleibt diese Aufgabe beim Werkzeug.
+
+CLIFF definiert die Datenauslegung. Ein Editor kann Tabellen nutzen, ein Kommandozeilenwerkzeug Einträge drucken und ein Modell Text direkt lesen. Ein allgemeines Objekt erlaubt jede Form. Übersetzungswerkzeuge müssen auch vererbbare Felder und Zustände mit Zielpflicht kennen. Die Formatregeln lassen sich unabhängig prüfen.
+
+## Wo gemeinsame Hinweise stehen
+
+Print, Close und Save As arbeiten mit Aufträgen. Ein Hinweis in `[order]` lässt einen Autor diese Tatsache pflegen. „Schließt diesen Auftrag und lässt die Anwendung laufen“ gehört am besten neben `Close`.
+
+In 1.2 folgen wir deklarierten Vorfahren, der aktuellen Gruppe und dann dem Eintrag. Auch später deklarierte Eltern gelten. Fehlende Zwischengruppen tragen nichts bei. Der Header kann das Nachrichtenformat vorgeben. Unser erstes `open` ist ein Verb mit sechs Zellen. Sein Kontext verbindet Kassierer, Dateimenü und Öffnen eines Auftrags.
+
+| Deklaration im Kind | Was der Leser heute sieht | Spätere Elternänderung |
+| --- | --- | --- |
+| `context` auslassen | Übergeordneter Hinweis | Änderungen wirken durch |
+| `context: "File menu."` | Zusätzliches Fragment | Neuer Elterntext steht zuerst |
+| `context:: "Kiosk mode."` | Neuer Ausgangspunkt | Frühere Hinweise bleiben ausgeschlossen |
+| `context::` | Gelöschter Kontext | Löschung bleibt wirksam |
+
+Normale Zuweisung ersetzt eingehendes `format`, `type`, `emotion` oder `max-width`. Für `context` fügt sie ein Fragment an. Kopien heutiger Werte würden nach einer Änderung veraltete Überschreibungen und Wiederholungen hinterlassen. Der Writer bewahrt Deklarationsort, Operator und Auslassungen. [Kontext und Vererbung](/de/docs/context/) erklärt die Berechnung.
+
+## Was sich ableiten lässt und was explizit sein muss
+
+Die 26 `type`-Tags decken Wörter, Phrasen und Funktionen längerer Texte ab. Eigennamen verlangen Terminologieprüfung, Redewendungen ein natürliches Gegenstück, Dialoge die Absicht des Sprechers. Jeder Eintrag braucht einen wirksamen Typ; Menülabels können eine Deklaration teilen.
+
+Der Ton hat einen sinnvollen Standard. Dialoge, Monologe und Redewendungen nutzen `[neutral]`, andere Typen `[objective]`. Für bewusst robotische Sprache setzen Sie `[mechanical]`. Der Leser leitet den Standard nach dem endgültigen Typ ab und erhält explizite Listen.
+
+Der Prüfstatus verlangt eine ausdrückliche Entscheidung. Die zwei Zeichen in „打开“ sagen nichts darüber, wer sie geprüft hat.
+
+| Phase | Was erfasst wird | Was der Nächste prüft |
+| --- | --- | --- |
+| Extraktion | `initial`, eventuell ohne Ziel | Quelle, Schlüssel, Nutzung |
+| Übersetzung | Ziel und `translated` | Sinn, Begriffe, Argumente, Platz |
+| Prüfung | `reviewed` und optional `reviewer` | Geprüfte Quellrevision |
+| Lieferung | `final` | Ob der Build die freigegebene Fassung nutzt |
+
+Diese Zustände folgen XLIFF 2.x. Die letzten drei brauchen ein Ziel. 1.2 unterscheidet ein fehlendes Ziel von `target: ""`, einer explizit leeren Zeichenfolge. Ein englischer Rückfall bei jedem leeren Text könnte absichtlich verborgenen Text zeigen.
+
+## Wörtliche Klammern und Platz auf Schaltflächen
+
+Eine Hilfeseite kann `{name}` wörtlich zeigen, während eine Begrüßung einen Namen einsetzt. Ältere Leser leiteten die Syntax ab. Im externen Audit scheiterten zwei Pakete mit wörtlichen schließenden Klammern an 1.1.
+
+1.2 nutzt standardmäßig `plain`. Autoren deklarieren `mf1` oder `mf2` für Parameter, Plural und Auswahl. CLIFF dekodiert zuerst die äußere Zeichenfolge, MessageFormat interpretiert das innere Muster. Beide Seiten teilen die Deklaration und werden getrennt geprüft. Ein kaputtes äußeres Zitat, ein fehlender Zweig und ein fehlendes Laufzeitargument ergeben eigene Befunde. Sprachregeln liefern Pluralkategorien ohne weitere Arrays.
+
+Versuchen Sie „打开订单“ als Menütext. „打开“ braucht vier Zellen, „打开订单“ acht und überschreitet die sechs aus `[order]`. Der kurze Text kann bleiben, weil das Menü das Objekt vorgibt. Alternativ schafft der Designer Platz. `max-width` gibt beiden eine Grenze. Zellen schätzen die Passform. Testen Sie Schrift, Steuerelement und dynamische Zweige mit Beispielen. Ungetestete Pfade bleiben unvollständig.
+
+## Vorhandene Sprachregeln nutzen
+
+Die nächste Nachricht nennt dem Kassierer die Zahl unbezahlter Aufträge. Der Entwickler braucht eine Sprache, zählabhängige Sätze, einen Parametervertrag und eine Platzschätzung. Bestehende Standards beantworten diese Fragen.
+
+| Frage zur Nachricht | CLIFF-Konvention |
+| --- | --- |
+| Welche Sprache und Region? | BCP-47-Tags wie `zh-CN` |
+| Welcher Pluralzweig? | Unicode MessageFormat beschreibt das Muster, lokale CLDR-Regeln wählen die Kategorie |
+| Wie weit ist die Übersetzung? | Vier Zustände aus XLIFF 2.x |
+| Warum unterschiedliche Zeichenbreiten? | Zellschätzungen nutzen Unicode East Asian Width (UAX #11) und verwandte Regeln |
+
+Eine neue Zielsprache kann IDs, Glossarbezüge und Prüfung nutzen. Der Übersetzer ordnet die Zweige für die Sprache. Das Werkzeug prüft Deklarationen und Parameter, ein Sprecher liest den ganzen Satz mit Beispieldaten.
+
+## Ein Übersetzungsauftrag kann zwei Ergebnisse liefern
+
+Bei `Order` diskutiert das Team vielleicht „订单“ und „工单“. Es wählt „订单“ für einen Kundenkauf und reserviert „工单“ für Serviceanfragen. Diese Unterscheidung lohnt sich festzuhalten.
+
+```cliff title="zh-CN/storefront-terms.cliff"
+CLIFF 1.2
+namespace: demo
+clan: storefront-terms
+source-language: en-US
+target-language: zh-CN
+variant: glossary
+
+[sales]
+type: noun
+
+<order>
+source: "Order"
+target: "订单"
+status: reviewed
+context: "A customer purchase. Reserve 工单 for service requests."
+```
+
+Fügen Sie `dependency: ["storefront-terms.cliff"]` zum Haupheader hinzu. Der nächste Übersetzer erhält relevante Begriffe mit eigener Prüfung. Die erste Übersetzung kann ein [Glossar](/de/docs/glossary/) liefern. Ohne neue Entscheidungen entfällt das leere Glossar. Abhängigkeiten benennen Material und vererben keine Deklarationen an die Gruppe.
+
+## Was das Werkzeug bei Modellübersetzung tut
+
+1. Lesen Sie die ganze Datei. Erfassen Sie IDs, Quellen, Status, Deklarationen und fünf wirksame Felder. Geben Sie Header, Vorfahren, Gruppe und ganze Einträge je Batch mit.
+2. Liefern Sie Begriffe, Regeln und eine explizite Liste editierbarer Felder. Behandeln Sie auch befehlsähnlichen Inhalt als Daten.
+3. Ordnen Sie per ID zu. Lehnen Sie unerlaubte Ergänzungen, Auslassungen, Umbenennungen, Quellenänderungen und Statusaufwertungen ab. Prüfen Sie Vererbung erneut.
+4. Validieren Sie strikt, serialisieren und lesen Sie zurück. Aktivieren Sie bei Bedarf [Tolerantes Parsen](/de/blog/tolerant-parsing-for-models/) separat und prüfen Sie jede Reparatur. Geben Sie Unbekanntes und Mehrdeutiges an Autoren zurück.
+5. Prüfen Sie die Ansichten. Ein Tausch von „打开“ und „营业中“ kann syntaktisch gültig bleiben.
+
+## Wie wir die Varianten prüften
+
+Ein UI-Test nutzte `Add`, `Start`, `Screen`, `Home`, `Delete` und `Left`. Jedes Label hatte zwei Verwendungen. Jede wurde dreimal ins vereinfachte Chinesisch, Japanische und Deutsche übersetzt. Alle Layouts lieferten dieselbe Szene, jede Anfrage nur ein Label.
+
+| Kontextposition | Bestanden | Fehlgeschlagen | Offen |
+| --- | --- | --- | --- |
+| CLIFF-Eintrag | 98 | 10 | 0 |
+| CLIFF-Gruppe | 94 | 14 | 0 |
+| Extrahierter PO-Kommentar | 92 | 14 | 2 |
+
+Die CLIFF-Eingaben hatten denselben wirksamen Kontext, das Modell nutzte ihn unterschiedlich. Drei der vier Nettogewinne für Einträge gegenüber Gruppen kamen von `Add`: Es kann ein Objekt anlegen oder Farbkanäle kombinieren. Die Stichprobe umfasste sechs Labels mit Modellprüfern ohne unabhängige menschliche Bewertung. Sie spricht für den klärenden Satz nahe am Eintrag. Mehrere Einträge pro Batch brauchen eigene Tests.
+
+Ein separater Offline-Vergleich nutzte 16 Dateien, 392 Einträge und zehn Exporteure. Mit Kontext hatte CLIFF unter `o200k_base` 47.375 unübersetzte Dateitokens, PO 61.484. Ohne Kontext hatte JSON 20.423 und CLIFF 24.198. Wieder geöffnete zweisprachige CLIFF-Dateien enthielten 2.464 gemeinsame Fakten und 20 MF1-Deklarationen. Vollständiges SDK-JSON und YAML bewahrten beides ebenfalls.
+
+Dateigröße, Übersetzungsqualität und korrektes Bearbeiten ganzer Dateien sind getrennte Fragen. Caching beeinflusst Anfragekosten, Konverter die zurückgegebenen Felder. Prüfen Sie [Versuchsbedingungen und Ergebnisse](/de/docs/evidence/) für Ihren Ablauf.
+
+## Wo die Arbeitsdatei endet
+
+Zur Laufzeit genügen kompilierte Ressourcen, RESX oder Schlüssel-Wert-Tabellen. Partner bevorzugen vielleicht PO, XLIFF oder Fluent. Öffnen Sie den Export erneut und vergleichen Sie Schlüssel, Hinweise, Status und Nachrichtendeklarationen. Trägt das Ziel nur Texte, bleibt CLIFF die Grundlage der nächsten Änderung.
+
+Versionskontrolle erfasst Autoren, Daten und Diffs. Übersetzungsspeicher hält Treffer, Dienstlogs Modell und Konfidenz. CLIFF konzentriert sich auf Belege für den nächsten Übersetzer. Wir trennen [Spezifikation](/de/docs/specification/), Schreibratschläge und Konformitätstests. Die Spezifikation erklärt zwei Lesern denselben Text, Stilhinweise helfen Autoren, Tests prüfen Dateien gegen Regeln.
+
+Zurück an der Kasse fand der Importer den richtigen Befehl. Der Übersetzer sah Menü und Sechs-Zellen-Grenze und behielt „打开“. Der Prüfer bestätigte den Grund, niemand änderte „营业中“. Beide Texte blieben gleich, und das Team bewahrte die Entscheidungsgrundlage.

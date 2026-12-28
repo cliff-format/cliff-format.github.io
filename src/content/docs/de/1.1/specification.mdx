@@ -1,0 +1,59 @@
+---
+title: "Überblick über die Spezifikation"
+description: "Schauen Sie sich die Anforderungen von CLIFF 1.1 und die normative Grammatik an."
+section: reference
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Version und Kodierung
+
+Verwendung UTF-8Leser ignorieren eine anfängliche Stückliste und normalisieren CRLF zu LF. Ein bloßer CR ist ungültig. Die erste nicht leere Zeile außerhalb der Kommentare erklärt `CLIFF 1.1`A 1.1 Der Leser akzeptiert auch 1.0.
+
+## Struktur
+
+Anmeldung `namespace`, `clan`, `source-language` und `target-language` Vor allen Abschnitten oder Einträgen: Übereinstimmung der Kennungen `[A-Za-z0-9_-]+`. Ein Punkt trennt die Pfadkomponenten. Die Eingabe-IDs sind in der gesamten Datei eindeutig zu halten und der Fall zu bewahren. `x-` für Erweiterungsfelder.
+
+## Eingangsfelder
+
+| Feld | Anforderungen | Vererbung |
+| --- | --- | --- |
+| `source` | Erforderlicher Text | Keine |
+| `target` | Erforderlich nach der ersten | Keine |
+| `type` | Erforderlicher Tag | Entry Overrides (Einstiegsüberschreibungen) |
+| `emotion` | Fakultative Liste | Eintrag ersetzt die Liste |
+| `context` | Fakultativer Text | Verbinden Sie sich mit einem Raum |
+| `max-width` | Positive ganze Zahl | Entry Overrides (Einstiegsüberschreibungen) |
+| `status` | Erforderlicher Tag | Keine |
+| `reference` | Fakultative Liste der Strings | Keine |
+| `reviewer` | Fakultativer Text | Keine |
+
+## Lexikonregeln
+
+Kommentare bleiben außerhalb des Datenmodells, Übersetzungsanweisungen in Metadaten, benachbarte Zeichenketten oder Listen setzen einen Wert fort, Listen erfordern Klammern, auch wenn sie ein Element enthalten.
+
+## Normative Quellen
+
+- [CLIFF 1.1.0 Spezifikation](https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.1.0.md)
+- [ABNF-Grammatik](https://github.com/cliff-format/cliff/blob/main/spec/abnf/cliff-1.1.abnf)
+- [Entwurfsentscheidungen](/de/blog/context-is-the-format/)
+- [Style Guide](https://github.com/cliff-format/cliff/blob/main/style/README.md)
+- [Konformitätsprüfungen](https://github.com/cliff-format/cliff-test)
+
+Wenn diese Zusammenfassung mehrdeutig ist, konsultieren Sie den normativen Text.
+
+## Was jede Stufe überprüft
+
+| Phase | Betrieb | Nachweise für die Beibehaltung des Ausfalls |
+| --- | --- | --- |
+| Autorisierung | Wähle eine Familie, ein Sprachpaar und stabile Namen aus. Erkläre mehrdeutige Strings. | Originalschlüssel und Bildschirm |
+| Lesung | Codierung, Version, Rechtschreibung und Platzierung im Feld prüfen | Ursprüngliche Linie und umgebender Anwendungsbereich |
+| Validierung | Überprüfen Sie Duplikate, effektive Typen, Vokabular, Nachrichten und Zustände | Canonical IDs, Standorte und Kategorien |
+| Schreiben | Normalisieren Sie die Syntax bei gleichzeitiger Beibehaltung sinnvoller Inhalte, Erweiterungen und authored order | Modell- und kanonische Textunterschiede |
+| Lieferung | Überprüfe Abdeckung, Übersetzung und gemessene Größe | Fehlende Schlüssel, Beispielargumente, Überläufe und ungetestete Fälle |
+
+## Auswahl des Projektstils
+
+Neue Projekte können Kleinbuchstaben mit Bindestrichen verwenden. Fall und Unterstriche beim Importieren gültiger Schlüssel bewahren. Pfaden eine funktionale Bedeutung geben. In `[video.advanced]` identifiziert der lokale Name `<contrast>` bereits das Steuerelement. Das Wiederholen des Pfades in jedem Namen erschwert zukünftige Bewegungen. Lassen Sie leere Zeilen vor Gruppen und Einträgen und verwenden Sie `key: value` konsistent bei der Ausgabe.
+
+Um das kanonische Schreiben zu überprüfen, wiederholen Sie den Lese-, Validierungs- und Schreibzyklus. Erwarten Sie beim zweiten Durchlauf die identische Ausgabe. Vergleichen Sie auch kanonische IDs und Kontext unabhängig voneinander. Eine verlustbehaftete Konvertierung kann immer noch stabil sein. [Validierungsworkflow](/de/docs/1.1/validation/) und [Gestaltungsgrundsätze](/de/blog/context-is-the-format/).

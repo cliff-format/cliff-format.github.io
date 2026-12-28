@@ -1,0 +1,121 @@
+---
+title: "Contexto y herencia"
+description: "Dar a los traductores la información que necesitan a nivel de archivo, grupo y entrada."
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+«Open» puede indicar un estado o una orden. Usa el contexto para explicar a quien traduce qué sentido tiene en pantalla.
+
+## Tres capas
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+El encabezado establece el público y la terminología. El grupo describe una pantalla. La entrada describe un control específico.
+
+## Herencia
+
+Comience con el encabezado opcional `format`. Caminan ancestros declarados desde el camino más corto hasta el más largo, luego el grupo actual y la entrada. Un antepasado declarado más tarde todavía se aplica. Una sección intermedia faltante no contribuye nada.
+
+```cliff
+[video.advanced]
+context: "Advanced controls."
+
+<preview>
+source: "Play"
+context:: "Music player"
+target: "播放"
+status: translated
+```
+
+Apéndice esta sección al primer archivo. La entrada hereda `type: label` y el límite de 14 celdas de `[video]`. Su doble colon reemplaza ambos fragmentos de contexto con “jugador musico”. Un desnudo `context::` aclara el texto heredado.
+
+Un ordinario `context` se une a fragmentos no vacíos con un espacio. La declaración más cercana gana para `type`, `emotion`, `max-width` y `format`. Limpiar un campo elimina los valores de la corriente superior. Cada entrada todavía necesita un tipo eficaz. [formatos de mensaje](/es/docs/icu/).
+
+<Callout title="Orden sobre el terreno">
+Poner campos compartidos antes de la primera entrada. Después de un marcador de entrada, los campos pertenecen a esa entrada.
+</Callout>
+
+## Describa la decisión
+
+Di lo que el usuario puede hacer, no sólo lo que el control parece.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## Referencias y dependencias
+
+Uso `reference` en una entrada para una captura de pantalla o ubicación de código. `dependency` en el encabezado para un compartido [glosario](/es/docs/glossary/)Resolver caminos relativos bajo control de proyectos.
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## Resolver un botón de pago paso a paso
+
+Manténganse. [cabeza de inicio rápido](/es/docs/getting-started/) y añadir los siguientes grupos. Los primeros suministran las declaraciones solamente.
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+| Ámbito | Contexto efectivo | Tipo | Width |
+| --- | --- | --- | --- |
+| `checkout` | Checkout. | etiqueta | 12 |
+| `checkout.payment` | Pago de tarjeta. | etiqueta | 8 |
+| `confirm` | Checkout. Pago de tarjeta. Cargue la tarjeta seleccionada. | etiqueta | 8 |
+
+Move `[checkout]` y sus declaraciones al final. El resultado debe permanecer el mismo. `[checkout2]` no contribuye nada. El emparejamiento utiliza segmentos completos y sensibles a casos. Omitir el ancho del niño da 12. La escritura `max-width::` elimina el límite. Con `context:: "Refund."` el botón ahora lee `Refund. Charge the selected card.`. Un revisor debe notar las instrucciones contradictorias.
+
+## Identificar las entradas afectadas antes de editar un padre
+
+Compare `format`, `context`, `type`, `emotion` y `max-width` por ID canónico antes y después de mover un grupo. Preserve asignaciones explícitas y se aclara incluso cuando los valores están de acuerdo. Grabar un 12 heredado como una constante infantil bloquearía la siguiente actualización de los padres. Pruebe esto en el [Corrientes de trabajo de examen](/es/docs/translation-workflow/).

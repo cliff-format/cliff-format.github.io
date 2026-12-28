@@ -1,0 +1,761 @@
+/* Use one refracting surface per group. Inset content uses tonal contrast. */
+:root {
+  --space: clamp(1rem, 2.5vw, 2rem);
+  --inset-button-edge: 0.25rem;
+  --trailing-icon-button-size: 2.4rem;
+  --rim: inset 0 1px 0 var(--edge-light), inset 0 -1px 0 #05261b1f, inset 0 0 0 1px var(--glass-line);
+  --raised: linear-gradient(155deg, var(--glass-high), transparent 60%, var(--glass-low)), var(--glass-low);
+  --control-edge: light-dark(#717a7d, #929da2);
+}
+.validation-status:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--accent-text);
+  font-family: var(--font-ui);
+  white-space: nowrap;
+}
+.validation-status .ico {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* A finish changes the face of an existing pane without adding a filter. */
+[data-surface] {
+  corner-shape: var(--corner);
+}
+.player-label[data-surface="solid"] {
+  --key-face: var(--m3-secondary-container);
+  background: var(--key-face);
+  color: var(--secondary-text);
+  /* An opaque key has a solid lower edge, with no lens or reflective rim. */
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--key-face) 58%, #05150b),
+    0 5px 6px -3px #001b0d66;
+}
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 53% 42%,
+    color-mix(in srgb, var(--bg) 80%, transparent),
+    transparent 75%
+  );
+}
+.lg-btn .btn:disabled { color: var(--disabled-ink); }
+.lg-btn,
+.glass-card {
+  transform-origin: center;
+  transition: scale 360ms var(--ease-spring), translate 360ms var(--ease-out), box-shadow var(--dur-2);
+}
+.btn .ico,
+.release .ico,
+.ui-dropdown .tool-ico {
+  transition: translate var(--dur-2) var(--ease-spring), rotate var(--dur-2) var(--ease-spring);
+}
+.head-tools, .docs-head-tools {
+  gap: clamp(0.65rem, 1vw, 0.9rem);
+}
+.tool-glass {
+  flex: none;
+  transition: translate var(--dur-2) var(--ease-spring), scale var(--dur-2) var(--ease-spring), box-shadow var(--dur-1);
+}
+.tool-glass :is(button, a):focus-visible {
+  outline: none;
+}
+.brand-glass { justify-self: start; }
+.theme-toggle {
+  padding: 0;
+  color: var(--text);
+}
+.tool-ico,
+.ts-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.copy-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  padding-block: 0.85rem;
+  border-radius: var(--radius-compact);
+  corner-shape: var(--corner);
+}
+.copy-tile:hover { background: var(--selection); }
+.copy-tile .ico { width: 1.5rem; height: 1.5rem; }
+.copy-done, [data-copy][data-copied] .copy-idle { display: none; }
+[data-copy][data-copied] .copy-done { display: block; color: var(--accent-text); }
+.foot-pane {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-tint);
+  border-radius: var(--radius-card);
+  corner-shape: var(--corner);
+}
+.foot-pane .foot-backdrop {
+  --lg-tint: transparent;
+  background: transparent;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.foot-pane .foot-surface { z-index: 1; }
+.foot-install {
+  height: auto;
+  max-width: 100%;
+  padding-block: 0.3rem;
+  padding-inline: 0.9rem var(--inset-button-edge);
+}
+.command-glass { max-width: 100%; }
+.copy-glass,
+.select-glass,
+.search-clear-glass,
+.search-close-glass {
+  flex: none;
+  inline-size: var(--trailing-icon-button-size);
+  block-size: var(--trailing-icon-button-size);
+}
+.foot-install code {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.copy-btn,
+.select-glass,
+.foot-social a {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius-copy);
+}
+.copy-btn { width: 100%; height: 100%; }
+.foot-social a { width: 2.4rem; height: 2.4rem; }
+.foot-social a, .copy-btn {
+  color: var(--well-action-ink, var(--text-2));
+  transition: color var(--dur-1);
+}
+.foot-brand { min-width: 0; }
+.foot-social { gap: 0.65rem; }
+.foot-legal { flex-wrap: wrap; }
+@media (hover: hover) and (pointer: fine) {
+  .glass-card:hover {
+    translate: 0 -3px;
+  }
+  .tool-glass:hover {
+    translate: 0 -2px;
+  }
+  :is(.btn:not(:disabled), .release):hover [data-icon="arrowRight"] {
+    translate: 3px 0;
+  }
+}
+:is(.lens-glass.lg-btn:not(:has(.btn:disabled)), .glass-card, .tool-glass):active {
+  translate: 0 1px;
+  transition-duration: 90ms;
+}
+.glass-card:active {
+  scale: 0.985;
+}
+.ui-fields,
+.ui-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: var(--space);
+}
+.ui-fields { align-items: start; }
+@media (min-width: 721px) {
+  .ui-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ui-field { display: grid; position: relative; gap: 0.4rem; min-width: 0; }
+.ui-field > span, .ui-fields legend { color: var(--muted); }
+.ui-choice {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: var(--control);
+  cursor: var(--cursor-pointer, pointer);
+}
+.ui-fields .ui-choice { margin-inline-end: 1rem; }
+.ui-field:has(:disabled) { color: var(--muted); }
+.ui-field :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 1rem;
+  min-height: var(--control);
+  color: var(--text);
+  corner-shape: var(--corner);
+}
+.ui-field textarea { resize: vertical; padding-right: 1.8rem; }
+.ui-field :is(input, select, textarea):focus-visible { outline-color: var(--accent-text); }
+.ui-field-glass { min-width: 0; }
+.ui-field-glass > .lg-content { display: block; text-align: start; }
+.ui-field .select-glass {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: var(--inset-button-edge);
+  inset-block-end: calc((2.875rem - var(--trailing-icon-button-size)) / 2);
+  pointer-events: none;
+}
+.select-glass > .lg-content { color: var(--well-action-ink, var(--text-2)); }
+.ui-field-glass :is(input, select, textarea) {
+  display: block;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root { --field-focus-strength: 10%; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.ui-field-glass, .search-field-glass),
+    :is(.ui-field-glass, .search-field-glass) > .lg-overlay-bg,
+    .ui-field > :is(input, textarea, select),
+    .search-field[data-surface] {
+      transition: background-color var(--dur-2) var(--ease-out);
+    }
+  }
+
+  .ui-field-glass:has(> .lg-content > :is(input, textarea):focus),
+  .search-field-glass:has(input:focus) {
+    --lg-tint: color-mix(in srgb, var(--glass-tint), var(--accent-text) var(--field-focus-strength));
+    @media (prefers-reduced-transparency: reduce) {
+      background-color: color-mix(in srgb, var(--m3-surface-container), var(--accent-text) var(--field-focus-strength));
+    }
+  }
+  .search-field:has(input:focus) .search-field-icon { color: var(--accent-text); }
+  .ui-field-glass :is(input, textarea, select):focus { outline: none; }
+  .ui-field > :is(input, textarea, select):focus,
+  .search-field[data-surface]:has(input:focus) {
+    background-color: color-mix(in srgb, var(--well), var(--accent-text) var(--field-focus-strength));
+  }
+}
+:is(.ui-field, .search-field) :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+:is(.ui-field, .search-field) :is(input, textarea):focus::placeholder {
+  color: var(--text-2);
+}
+:is(.ui-field-glass, .search-field-glass, .search-field[data-surface]):has(:focus-visible),
+.ui-field > :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root[data-pointer-focus] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus,
+  :root[data-pointer-focus] :is(.ui-field-glass, .search-field-glass, .search-field[data-surface]):has(:is(input, textarea, select):focus) {
+    outline: 0;
+  }
+}
+.ui-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.card-pane > .lg-content {
+  min-height: 100%;
+}
+.ui-heading[data-size="display"] {
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+}
+.ui-heading[data-size="heading"] {
+  font-size: var(--fs-heading);
+  line-height: var(--lh-heading);
+}
+.ui-heading[data-size="title"] {
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+}
+.tool,
+.nav-tab,
+.lang-list a {
+  min-height: var(--control);
+}
+.tool {
+  min-width: var(--control);
+}
+.ui-dropdown[aria-expanded="true"] { color: var(--accent-text); }
+.ui-dropdown[aria-expanded="true"].lang-btn .tool-ico { rotate: 24deg; }
+.ui-dropdown:active .tool-ico { scale: 0.9; }
+
+.lang-list [data-icon="check"] {
+  margin-inline-start: auto;
+}
+.lang-list .ico { width: 1.1rem; height: 1.1rem; }
+.select-option-check { display: none; }
+.lang-list[data-menu-recess]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 var(--menu-option-inset, 0px) auto;
+  height: var(--menu-recess-height, 0px);
+  translate: 0 var(--menu-recess-y, 0px);
+  border-radius: var(--radius-compact);
+  corner-shape: var(--corner);
+  opacity: 0;
+  pointer-events: none;
+  transition: translate var(--menu-motion), height var(--menu-motion), opacity var(--dur-1);
+}
+.lang-list[data-recess-visible]::before { opacity: 1; }
+@media (forced-colors: active) {
+  .lang-list[data-recess-visible]::before { border: 1px solid Highlight; }
+}
+.lang-list :is(a, option):focus-visible {
+  outline-offset: -2px;
+}
+.ui-dropdown[aria-expanded="true"] [data-icon="chevronDown"] {
+  rotate: 180deg;
+}
+.foot-col-title { color: var(--accent-text); }
+.chapter-tabs {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 1.2rem;
+}
+.ui-tabs {
+  display: flex;
+  gap: 0.75rem 0.25rem;
+}
+.ui-tabs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control);
+  flex-grow: 1;
+  padding-inline: var(--tab-padding, 1.45rem);
+  font-size: var(--fs-ui);
+  border-radius: var(--radius-tool);
+  color: var(--text-2);
+}
+.head-nav,
+.ui-tabs {
+  padding: 0 0.25rem;
+}
+/* Satin acrylic under the lens. Inset edges preserve the slider geometry. */
+:where([data-track]:not([data-surface="inset"])),
+:where(.ui-slide:not([data-recessed])) > .slide-rail {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(155deg, light-dark(#ffffff70, #ffffff0e), transparent 45%),
+    linear-gradient(to bottom, light-dark(#e9ebebf5, #27292bf7), light-dark(#d5d8d7f5, #1b1d1ff7));
+  box-shadow:
+    inset 0 1px 0 light-dark(#fff, #ffffff52),
+    inset 1px 0 0 light-dark(#ffffffb3, #ffffff1f),
+    inset -1px -1px 0 light-dark(#ffffff70, #ffffff0c),
+    inset 0 -3px 4px -3px light-dark(#65706b47, #000a),
+    0 1px 1px light-dark(#313a3633, #0009),
+    0 9px 17px -7px light-dark(#26332d38, #000b);
+  border-radius: var(--radius-inset);
+  corner-shape: var(--corner);
+}
+:is([data-track], .version-rail, .ui-slide) { --lens-settle: 420ms cubic-bezier(.2, 1.32, .31, 1); }
+/* Recessed glass must stop at the end of the track without spring overshoot. */
+.kit-segments[data-surface="inset"], .ui-slide[data-recessed] { --lens-settle: var(--menu-motion); }
+[data-track] [data-lens-handle] {
+  cursor: var(--cursor-grab, grab);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.vertical-track [data-lens-handle], [data-track="grid"] [data-lens-handle] {
+  touch-action: pinch-zoom;
+}
+[data-track][data-dragging], [data-track][data-dragging] :is(a, label) {
+  cursor: var(--cursor-grabbing, grabbing);
+  user-select: none;
+}
+[data-track] a {
+  gap: 0.48rem;
+  transition: color var(--dur-1);
+}
+[data-track] .ico {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+}
+[data-track] a:focus-visible {
+  outline-offset: -2px;
+}
+[data-track] a:is(:hover, :focus-visible) {
+  color: var(--text);
+}
+[data-track] a[aria-current] {
+  color: var(--accent-text);
+}
+[data-track] a[aria-current] .ico { stroke-width: 2.2; }
+[data-track] {
+  --selected-face: var(--glass-tint);
+  --selected-edge: var(--lift);
+}
+/* The active link supplies its own geometry before drag handling starts. */
+[data-track]:not([data-ready]) a[aria-current] {
+  position: relative;
+}
+[data-track]:not([data-ready]) a[aria-current]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -10px -2px;
+  border-radius: var(--radius-lens);
+  corner-shape: var(--corner);
+  background: var(--glass-reflection), var(--selected-face);
+  box-shadow: var(--selected-edge);
+}
+:is(.vertical-track, [data-track="grid"]):not([data-ready]) a[aria-current]::before { inset: 0; }
+[data-track]:not([data-ready]) .track-lens,
+[data-track]:not([data-ready]) .track-lens::before,
+[data-track]:not([data-ready]) .track-lens > * { transition: none; }
+.track-lens {
+  --lip: 10px;
+  --slide: 330ms cubic-bezier(.24, .91, .32, 1);
+  position: absolute;
+  z-index: 2;
+  inset-block: calc(-1 * var(--lip));
+  left: -2px;
+  width: var(--tab-w, 0px);
+  pointer-events: none;
+  translate: var(--tab-x, 0px) var(--tab-y, 0px);
+  transition: box-shadow var(--dur-1);
+}
+.vertical-track > .track-lens { --slide: 420ms cubic-bezier(.25, .5, .3, 1); }
+[data-slide] .track-lens {
+  transition: translate var(--slide), width var(--slide), height var(--slide), box-shadow var(--dur-1);
+}
+[data-track=""] .track-lens { transform-origin: left center; }
+[data-track=""][data-slide] .track-lens {
+  transition: translate var(--slide), box-shadow var(--dur-1);
+}
+[data-track=""][data-slide] .track-lens[data-stretch] {
+  transition: translate var(--slide), scale var(--slide), box-shadow var(--dur-1);
+}
+[data-track][data-settling] .track-lens { --slide: var(--lens-settle); }
+[data-track][data-dragging] .track-lens { transition: none !important; }
+/* Opacity on a filter ancestor isolates its backdrop until the last frame.
+   Fade each painted layer directly so the rail refracts throughout. */
+.track-lens::before,
+.track-lens :is(.lg-overlay-bg, .lg-frost) {
+  opacity: var(--lens-opacity, 1);
+  transition: opacity var(--dur-1);
+}
+[data-track]:not([data-lit]) .track-lens {
+  --lens-opacity: 0;
+  box-shadow: none;
+}
+/* Position the real lens before the first ResizeObserver delivery. */
+@supports (anchor-scope: --selection) and (width: anchor-size(width)) {
+  [data-track]:not([data-ready]) {
+    anchor-scope: --selection;
+    :is(a[aria-current], label:has(:checked)) { anchor-name: --selection; }
+    a[aria-current]::before { content: none; }
+    &:where(:has(a[aria-current], label :checked)) > .track-lens {
+      position-anchor: --selection;
+      --lens-opacity: 1;
+      box-shadow: var(--lift);
+      left: calc(anchor(left) - 2px);
+      width: calc(anchor-size(width) + 4px);
+    }
+    &[data-track="grid"]:has(a[aria-current]) > .track-lens { top: calc(anchor(top) - var(--lip)); }
+    &.vertical-track:has(a[aria-current]) > .track-lens {
+      top: anchor(top);
+      left: anchor(left);
+      width: anchor-size(width);
+      height: anchor-size(height);
+    }
+  }
+}
+.ui-mobile-drawer-trigger { display: none; }
+@media (max-width: 900px) {
+  .ui-mobile-drawer-trigger { display: block; }
+}
+.docs-head .search-glass {
+  min-width: 0;
+}
+@media (width > 900px) {
+  .docs-mode .backdrop { background: var(--bg); }
+  /* Fade the moving rows into the solid canvas with a static overlay.
+     This avoids masking a full-resolution animated layer on every frame. */
+  .docs-mode .backdrop::after {
+    --fade-start: 16%;
+    /* Both halves cover the center pixel at odd widths. */
+    --fade-width: round(up, 50%, 1px);
+    background:
+      linear-gradient(to left, var(--surface-fade)) left / var(--fade-width) 100% no-repeat,
+      linear-gradient(to right, var(--surface-fade)) right / var(--fade-width) 100% no-repeat,
+      var(--fade-dither);
+  }
+}
+.docs-landing-section {
+  scroll-margin-top: calc(var(--docs-head-height) + 1rem);
+  margin-top: 1rem;
+  padding-block: 1.75rem;
+}
+.docs-landing-section:last-child {
+  padding-bottom: var(--docs-end-space);
+}
+.docs-landing-section .ui-heading[data-size="heading"] {
+  font-size: var(--fs-prose-h2);
+}
+.sdk-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 1.25rem;
+  gap: 1rem;
+}
+.sdk-grid .docs-quick-card-anchor {
+  padding: 1.3rem;
+}
+.docs-landing-section-head .chapter-tabs {
+  margin-top: 0;
+}
+.doc-list {
+  margin-block-start: 2.3rem;
+  scroll-margin-top: calc(var(--docs-head-height) + 1rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .docs-mobile[open] .docs-nav-pane,
+  .docs-mobile details[open] .article-toc,
+  .search-dialog[open] {
+    animation: reveal-panel var(--dur-2) var(--ease-out);
+  }
+  @keyframes reveal-panel {
+    from { translate: 0 -0.45rem; }
+  }
+}
+.prose :is(details:not(:where(.file-tree *)), select, input:not([type="checkbox"], [type="radio"]), textarea, button:not(.code-copy, .scroll-direction, :where(.lg-btn *))) {
+  max-width: 100%;
+  min-height: var(--control);
+  padding-inline: 1rem;
+  border-radius: var(--radius-inset);
+  corner-shape: var(--corner);
+  background: var(--raised);
+  box-shadow: var(--rim), var(--lift);
+  color: var(--text);
+}
+.prose details:not(:where(.file-tree *)) {
+  margin-block: 1rem;
+  padding-block: 0.35rem;
+  color: inherit;
+}
+.prose summary {
+  cursor: var(--cursor-pointer, pointer);
+  min-height: var(--control);
+  padding-block: 0.45rem;
+  color: var(--text);
+}
+.prose summary::marker { color: var(--accent-text); }
+.prose :is(summary, button, a):focus-visible {
+  outline-offset: 2px;
+}
+:is(.prose, .ui-field, .ui-choice) input {
+  accent-color: var(--accent-text);
+}
+.prose :is(summary, button):hover:where(:not(.lg-btn.lg-inset *)) {
+  color: var(--accent-text);
+}
+:is(.prose, .ui-field) :is(input, textarea, select, button):disabled {
+  opacity: 0.6;
+}
+.ui-field :is(input, textarea, select):disabled {
+  color: var(--disabled-ink);
+  opacity: 1;
+}
+.ui-field > :is(input, textarea, select):disabled {
+  background: transparent;
+  box-shadow: none;
+  border-color: var(--disabled-etch);
+  border-block-end-color: var(--disabled-etch-bottom);
+}
+.prose :is(input[type="checkbox"], input[type="radio"]) {
+  width: 1.1rem;
+  height: 1.1rem;
+  vertical-align: middle;
+}
+@media (forced-colors: none) {
+  .ui-field [data-select-field] {
+    appearance: none;
+    cursor: var(--cursor-pointer, pointer);
+    padding-right: 3.25rem;
+    height: 2.875rem;
+  }
+  .ui-field select + .select-glass { display: grid; }
+  .ui-field select:open + .select-glass .tool-ico { rotate: 180deg; }
+  .ui-field select:active + .select-glass:not(.lg-btn) { scale: 0.92; }
+  @supports (appearance: base-select) {
+    .ui-field [data-select-field], [data-select-field]::picker(select) { appearance: base-select; }
+    [data-select-field]::picker-icon { display: none; }
+    [data-select-field]::picker(select) {
+      position-area: self-end span-self-end;
+      position-try-order: normal;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+      margin-block: 0.4rem;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-inset);
+      corner-shape: var(--corner);
+      color: var(--text);
+    }
+    .select-picker-options {
+      height: auto;
+      max-block-size: min(24rem, 50dvh);
+    }
+    .select-picker-options option {
+      position: relative;
+      z-index: 3;
+      background: transparent;
+      cursor: var(--cursor-pointer, pointer);
+    }
+    .select-picker-options[data-menu-recess] option:is(:hover, :focus-visible) { background: transparent; }
+    .select-picker-options option::checkmark { display: none; }
+    .select-picker-options option:checked > .select-option-check { display: block; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .select-glass:not(.lg-btn), .select-glass .tool-ico {
+    transition: translate var(--dur-2) var(--ease-spring), scale var(--dur-1), rotate var(--dur-2);
+  }
+}
+.prose :is(a, summary, button):active:where(:not(.lg-btn.lg-inset *)) {
+  color: var(--secondary-text);
+}
+.prose :is(h2, h3, h4):target {
+  color: var(--accent-text);
+}
+.prose :is(h5, h6) {
+  margin-block: 1.2rem 0.5rem;
+  font-size: var(--fs-body);
+  color: var(--text);
+}
+.prose-code pre:has(.line) {
+  padding-inline: 0 var(--reading-inset);
+  counter-reset: code-line;
+}
+.code-toolbar {
+  position: relative;
+  background-color: var(--panel-head);
+  min-height: 3.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 1.25rem 0.65rem;
+  border-bottom: 1px solid var(--glass-rule);
+  border-image: var(--brand-ramp) 1;
+}
+.code-language {
+  color: var(--secondary-text);
+  font: var(--fs-ui) var(--font-mono);
+  text-transform: uppercase;
+  white-space: pre;
+}
+.prose-code pre .line::before {
+  counter-increment: code-line;
+  content: counter(code-line);
+  content: counter(code-line) / "";
+  display: inline-block;
+  min-width: calc(3ch + var(--reading-inset) + 0.7rem);
+  padding-inline: var(--reading-inset) 0.7rem;
+  text-align: end;
+  color: var(--muted);
+  user-select: none;
+}
+@media (min-width: 821px) and (max-width: 980px) {
+  .head-row { grid-template-columns: auto 1fr auto; }
+}
+@media (max-width: 900px) {
+  .docs-mode .backdrop::after {
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+  }
+  .docs-mode .bd-text {
+    color: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+  .sdk-grid {
+    gap: 0.75rem;
+  }
+}
+@media (max-width: 720px) {
+  .brand { padding-inline: 0.75rem; }
+  .sdk-grid {
+    grid-template-columns: 1fr;
+  }
+  .chapter-tabs {
+    --tab-padding: 0.8rem;
+    width: 100%;
+  }
+  .docs-landing-actions .btn {
+    padding-inline: 1rem;
+  }
+}
+@media (max-width: 480px) {
+  .head-tools, .docs-head-tools, .docs-head-row { gap: 0.5rem; }
+  .brand { height: 2.5rem; padding-inline: 0.58rem; }
+  .track-lens { --lip: 8px; }
+  .ui-tabs { column-gap: 0; }
+  .ui-tabs .ico { display: none; }
+  .chapter-tabs { --tab-padding: 0.35rem; }
+  .docs-landing-section-head .chapter-tabs a {
+    font-size: clamp(0.875rem, 4.25vw, var(--fs-ui));
+  }
+  .ui-tabs a {
+    white-space: nowrap;
+  }
+  :is(.site-head, .docs-head, .drawer-heading) .tool, .docs-head .docs-search-trigger {
+    min-height: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    width: 2.5rem;
+    min-width: 2.5rem;
+  }
+}
+@media (max-width: 360px) {
+  .foot-brand .foot-install { gap: 0.25rem; padding-inline-start: 0.625rem; }
+  :is(.site-head, .docs-head, .drawer-heading) .tool, .docs-head .docs-search-trigger {
+    min-width: 2.25rem;
+    width: 2.25rem;
+    min-height: 2.25rem;
+    height: 2.25rem;
+  }
+  .brand { height: 2.25rem; padding-inline: 0.45rem; }
+  .brand img { height: 1.25rem; }
+  .head-tools, .docs-head-tools, .docs-head-row { gap: 0.35rem; }
+  .chapter-tabs { --tab-padding: 0.2rem; }
+  .nav-tab { gap: 0.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.lg-btn, .glass-card, .tool-glass, .copy-btn,
+    [data-track] a, .foot-social a, .btn .ico, .release .ico) {
+    translate: none !important;
+    scale: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .lens-glass:is(.lg-btn, .ui-field-glass):has(> .lg-content > :disabled) { background: light-dark(#d7d7d7, #444); }
+  .lg-inset.lg-btn:has(.btn:disabled) { background: transparent; }
+  .ui-field select::picker(select) {
+    background: var(--m3-surface-container);
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .foot-pane { background: var(--m3-surface-container); }
+  .foot-pane .foot-backdrop { background: transparent; }
+  [data-track] {
+    background: light-dark(#f7f8f6, #1a1c1d);
+    box-shadow: none;
+    outline: 1px solid var(--line-strong);
+  }
+  .track-lens { display: none; }
+  [data-track] [data-lens-handle] {
+    cursor: var(--cursor-pointer, pointer);
+    touch-action: auto;
+  }
+  .version-rail a[data-preview] {
+    background: var(--m3-surface-container-high);
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+  }
+  [data-track] a[aria-current] {
+    background: var(--m3-surface-container-high);
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+  }
+}

@@ -1,54 +1,17 @@
 ---
-import Icon from "../Icon.astro";
-import LiquidGlass from "../../lib/liquid-glass/LiquidGlass.astro";
-import { t, type Locale } from "../../i18n";
-
-interface Props {
-  locale: Locale;
-}
-
+import FeatureContext from "./FeatureContext.astro";
+import FeatureLines from "./FeatureLines.astro";
+import Anatomy from "@/components/sections/Anatomy.astro";
+import Inbox from "@/components/sections/Inbox.astro";
+import Checks from "@/components/sections/Checks.astro";
+import Compare from "@/components/sections/Compare.astro";
+import type { Locale } from "../../i18n";
+interface Props { locale: Locale }
 const { locale } = Astro.props;
-
-const cards = [
-  { icon: "layers", id: "context" },
-  { icon: "lines", id: "line" },
-  { icon: "tag", id: "typed" },
-  { icon: "sparkle", id: "model" },
-  { icon: "database", id: "tokens" },
-  { icon: "code", id: "icu" },
-] as const;
 ---
-
-<section class="section features" id="why">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>{t(locale, "features-heading-1")}<br /><em>{t(locale, "features-heading-2")}</em></h2>
-      <p class="section-lede">{t(locale, "features-lede")}</p>
-    </div>
-    <div class="feature-grid">
-      {
-        cards.map((card) => (
-          <LiquidGlass class="feature pane" radius={40} depth={10} blur={3}>
-            <article class="feature-surface pane-surface">
-              <span class="f-icon" aria-hidden="true">
-                <Icon name={card.icon} />
-              </span>
-              <h3>{t(locale, `features-${card.id}-title`)}</h3>
-              {card.id === "typed" ? (
-                <p
-                  set:html={t(locale, "features-typed-body", {
-                    type: '<code lang="en">type</code>',
-                    status: '<code lang="en">status</code>',
-                  })}
-                />
-              ) : (
-                <p>{t(locale, `features-${card.id}-body`)}</p>
-              )}
-              <span class="f-tag">{t(locale, `features-${card.id}-tag`)}</span>
-            </article>
-          </LiquidGlass>
-        ))
-      }
-    </div>
-  </div>
-</section>
+<FeatureContext {locale} />
+<Anatomy {locale} />
+<FeatureLines {locale} />
+<Inbox {locale} />
+<Checks {locale} />
+<Compare {locale} />

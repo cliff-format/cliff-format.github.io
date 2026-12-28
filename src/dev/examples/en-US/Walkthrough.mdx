@@ -1,0 +1,25 @@
+1. **Install the SDK.** Choose a package manager to see the command.
+
+   ```bash group="Package manager" tab="pnpm"
+   pnpm add @cliff-format/core
+   ```
+
+   ```bash group="Package manager" tab="npm"
+   npm install @cliff-format/core
+   ```
+
+   ```bash group="Package manager" tab="Yarn"
+   yarn add @cliff-format/core
+   ```
+
+2. **Load the translations.** Read `player.cliff` from the project directory.
+
+   ```js title="player.mjs"
+   import { readFileSync } from "node:fs";
+   import { parse } from "@cliff-format/core";
+
+   const player = parse(readFileSync("player.cliff", "utf8"));
+   console.log(player.groups[0].entries[0].target);
+   ```
+
+3. **Check the output.** Run `node player.mjs` to print the first translation.

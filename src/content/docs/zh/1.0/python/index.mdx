@@ -1,0 +1,81 @@
+---
+title: "Python SDK"
+description: "读取旧版文件并保留 CLIFF 1.0 版本行。"
+section: python
+order: 11
+updatedAt: 2026-12-28
+---
+
+[Python 0.2.1 API 参考](/docs/1.0/python/api/) · [格式转换与命令行](/docs/1.0/python/conversion/)
+
+## 安装
+
+```bash
+python -m pip install cliff-python==0.2.1
+```
+
+## 读取与序列化
+
+先保存[基础格式示例](/docs/1.0/specification/)，然后从项目根目录运行以下代码。
+
+```python
+import cliff_format
+doc = cliff_format.load("zh-CN/settings.cliff")
+print(cliff_format.serialize(doc))
+```
+
+输出的首行仍为 `CLIFF 1.0` · [升级指南](/docs/1.0/migration/)
+
+## 在构建中保护旧版文件
+
+接着上面的示例，检查路径与版本。这个 SDK 也支持 1.1，风格提示需要人工核对。对 1.0 文件，只使用小写字母开头的名称，其余字符限小写字母、数字和连字符。
+
+```python
+text = cliff_format.serialize(doc)
+issues = cliff_format.validate(text, path=doc.path, check_layout=True, style=True)
+for issue in issues:
+    print(issue.line, issue.message)
+assert all(i.category in cliff_format.ADVISORY_CATEGORIES for i in issues)
+assert cliff_format.parse(text).spec_version == "1.0"
+```
+
+## 一次检查一个语言目录
+
+把[示例文件](/docs/1.0/specification/)放进 `zh-CN`，用 `python audit.py` 运行下列脚本。它按文件名顺序检查目录，报告所有能读取的文件中的问题。项目在发布前要求每一项都已填写译文并且离开 `initial`。
+
+```python title="audit.py"
+from pathlib import Path
+import cliff_format as cf
+
+files = sorted(Path("zh-CN").glob("*.cliff"))
+if not files:
+    raise SystemExit("No CLIFF files in zh-CN")
+
+failed = False
+for file in files:
+    text = file.read_bytes().decode("utf-8")
+    issues = cf.validate(text, path=str(file), check_layout=True)
+    for issue in issues:
+        print(file, issue.line, issue.category, issue.message)
+    if any(i.category not in cf.ADVISORY_CATEGORIES for i in issues):
+        failed = True
+        continue
+
+    doc = cf.parse(text, path=str(file))
+    if doc.spec_version != "1.0":
+        print(file, "Unexpected version", doc.spec_version)
+        failed = True
+        continue
+    for group, item in doc.entries():
+        key = doc.canonical_id(group, item)
+        print(key, item.status, item.target)
+        if item.target is None or item.status == "initial":
+            failed = True
+
+if failed:
+    raise SystemExit(1)
+```
+
+在样例中查找 `demo.settings.video.resolution final 分辨率`。删除这项的译文、退回 `initial` 后，文档仍可编辑，脚本却会以 1 退出。判断缺译时使用 `is None`，这样可以保留“值不存在”和“提供空字符串”之间的区别。
+
+加载文件失败时先检查路径与 UTF-8。需要递归遍历子目录时用 `rglob`，按目标语言隔离输入和生成物。大目录可以先把诊断写入报告，再依据[异常和资源上限](/docs/1.0/python/api/)定位失败的文件。

@@ -10,13 +10,7 @@
 // The numbers are headless Edge on this machine, so use them for before/after
 // comparisons rather than as absolute budgets.
 
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
-const playwrightPath =
-  process.env.PLAYWRIGHT_PATH ??
-  "D:/Projects/cliff-format/cliff-js/node_modules/.pnpm/playwright@1.64.1/node_modules/playwright";
-const { chromium } = require(playwrightPath);
+import { chromium } from "./browser.mjs";
 
 const port = process.env.PORT ?? "4174";
 const route = process.env.ROUTE ?? "/?t=dark";
@@ -43,7 +37,7 @@ await page.addInitScript(() => {
 });
 
 await page.goto("http://127.0.0.1:" + port + route, { waitUntil: "load", timeout: 120000 });
-// Fonts and the chunked filter mount settle before the sample window.
+// Allow the initial animations and fonts to settle.
 await page.waitForTimeout(2500);
 
 const readProcesses = async () => (await browserCdp.send("SystemInfo.getProcessInfo")).processInfo;
@@ -73,7 +67,7 @@ const pageInfo = await page.evaluate(() => {
   const nav = performance.getEntriesByType("navigation")[0];
   return {
     nodes: document.getElementsByTagName("*").length,
-    filters: document.querySelectorAll("filter[id^='lg-filter']").length,
+    filters: document.querySelectorAll("filter[id^='cliff-lens-']").length,
     dcl: Math.round(nav.domContentLoadedEventEnd),
     load: Math.round(nav.loadEventEnd),
     lcp: window.__lcp,

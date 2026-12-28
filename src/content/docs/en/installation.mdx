@@ -1,0 +1,84 @@
+---
+title: "Installation and tools"
+description: "Choose an SDK and organize your language resources."
+section: start
+order: 2
+updatedAt: 2026-12-28
+---
+
+## Choose an implementation
+
+| SDK | Install | Best for |
+| --- | --- | --- |
+| [JavaScript](/en/docs/javascript/) | `pnpm add @cliff-format/core@0.3.0` | Apps, Vite and validation |
+| [Python](/en/docs/python/) | `python -m pip install cliff-python==0.3.0` | Build scripts and converters |
+| [.NET](/en/docs/dotnet/) | `dotnet add package CliffFormat --version 1.3.0` | C#, RESX and MSBuild |
+
+## JavaScript packages
+
+Choose your package manager and run the command in the project directory.
+
+```bash group="Package manager" tab="pnpm"
+pnpm add @cliff-format/core@0.3.0
+```
+
+```bash group="Package manager" tab="npm"
+npm install @cliff-format/core@0.3.0
+```
+
+```bash group="Package manager" tab="Yarn"
+yarn add @cliff-format/core@0.3.0
+```
+
+Core provides the parser, validator and serializer. Add `@cliff-format/i18n` for runtime messages and ICU, `@cliff-format/json` for JSON conversion, or `@cliff-format/translate` for server-side translation. The build tools require Node.js 22.12 or later.
+
+## Project layout
+
+```filetree title="Language resources"
+locales/
+  zh-CN/  # Simplified Chinese
+    settings.cliff
+    terms.cliff
+  en-US/  # US English
+    settings.cliff
+    terms.cliff
+```
+
+Use one folder per target language and one file per clan. Smaller projects can use `settings.zh-CN.cliff`. Both layouts require explicit language declarations inside the file.
+
+## Import resources with Vite
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+The plugin collects documents in `virtual:cliff` and generates types for entry IDs. This site uses those resources for its controls. See the [specification](/en/docs/specification/) for file requirements.
+
+## Browse by language
+
+| Tutorial | Integration guides | API reference |
+| --- | --- | --- |
+| [JavaScript](/en/docs/javascript/) | [Browsers, Vite and React](/en/docs/javascript/web/) · [JSON and batch translation](/en/docs/javascript/tools/) | [JavaScript 0.3.0](/en/docs/javascript/api/) |
+| [Python](/en/docs/python/) | [Converters and CLI](/en/docs/python/conversion/) | [Python 0.3.0](/en/docs/python/api/) |
+| [.NET](/en/docs/dotnet/) | [Runtime and catalogs](/en/docs/dotnet/runtime/) · [RESX and converters](/en/docs/dotnet/conversion/) · [Builds and code generation](/en/docs/dotnet/build/) | [.NET 1.3.0](/en/docs/dotnet/api/) |
+
+## Verify the same file across tools
+
+Save the [quick start](/en/docs/getting-started/) file at `zh-CN/settings.cliff`. Read it in the terminal with your SDK, then load the same file through the app or build plugin. Both should resolve `demo.settings.video.resolution` to “分辨率”.
+
+| Symptom | First checks |
+| --- | --- |
+| File missing in the terminal | Check working directory, case and `.cliff` extension. Paths in the sample start at the working directory |
+| Vite cannot find `virtual:cliff` | Confirm the active config includes `cliff()`, restart Vite and check which root `dirs` uses |
+| Editor offers no keys | Run the dev server or build once. Ensure the generated `.d.ts` belongs to the TypeScript project |
+| Unexpected `cliff-format` arguments | Python and .NET both provide this command. Check `cliff-format --help` and the active environment |
+| Unsupported declaration | Check the package and file versions separately. Upgrade the reader first and preserve the original declaration |
+
+## Make builds reproducible
+
+Record dependency versions and lockfiles in version control. Group inputs by locale. Validate the originals before generating resources and place generated files outside the input tree. When upgrading a package, compare canonical output, IDs and selected translations before deploying.

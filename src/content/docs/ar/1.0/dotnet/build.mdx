@@ -1,0 +1,113 @@
+---
+title: "البناء وتوليد الشيفرة"
+description: "اضبط MSBuild وRoslyn وتعريفات المصدر لتوليد الموارد والمفاتيح محددة النوع وكتالوجات C# للإصدار CLIFF 1.0."
+section: dotnet
+order: 25
+updatedAt: 2026-12-28
+---
+
+تلقيت ذلك [1.0 مثال](/ar/docs/1.0/specification/) ملف `Localization/zh-CN/settings.cliff`(ب) فيما يتعلق بالوثائق الحالية CLIFF، تبدأ بموارد أو مفاتيح مطبوعة، وإذا كانت الوثيقة (C) تملك النص الأصلي، تبدأ بإعلانات المصدر الواردة أدناه.
+
+## إنشاء RESX باستخدام MSBuild
+
+تضاف هذه العناصر إلى `Project` في ملف المشروع وتدير `dotnet build`.
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.MSBuild" Version="1.2.0" PrivateAssets="all" />
+  <CliffResource Include="Localization/**/*.cliff" />
+</ItemGroup>
+<PropertyGroup>
+  <CliffResxOutputPath>$(IntermediateOutputPath)Resources</CliffResxOutputPath>
+  <CliffResxLogicalNamePrefix>$(RootNamespace).Resources</CliffResxLogicalNamePrefix>
+</PropertyGroup>
+```
+
+الملفات التي تتقاسم `BaseName` هي مجموعة ترجمة واحدة، و التخلف هو اسم العشيرة ابحث عن `settings.resx` و `settings.zh-CN.resx` في دليل النواتج، وكل مجموعة تحصل على ملف محايد واحد، فالصراعات والمفاتيح المفقودة وسحب المصدر تفشل في البناء.
+
+| الممتلكات | التقصيرات والسلوك |
+| --- | --- |
+| `CliffResxOutputPath` | العجز عن الدفع `Resources`المثال يكتب إلى الدليل الوسيط |
+| `CliffResxLogicalNamePrefix` | فرغ من التخلف عن الدفع، يُثبت أسماء البيانات عند الكتابة إلى `obj`. |
+| `CliffResxKeyStyle` | العجز عن الدفع `canonical`الاستخدام `entry` فقط للتعرفات القصيرة على الصعيد العالمي. |
+| `CliffResxIncludeComments` | القيمة الافتراضية `true` مع الاحتفاظ بتعليقات البيانات الوصفية. |
+| `CliffResxRemoveStale` | العجز عن الدفع `false`- تمكينها من إزالة RESX ملفات خارج نواتج هذا البناء - لا تستخدم إلا ملفا مخصصا. |
+
+## مفاتيح مطبوعة من نوع جينات مع روزلين
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.I18n" Version="1.2.0" />
+  <PackageReference Include="CliffFormat.I18n.Generators" Version="1.2.0" PrivateAssets="all" />
+</ItemGroup>
+```
+
+المُدخل الافتراضي هو `Localization/**/*.cliff`- لاستعمال شجرة أخرى `<CliffTranslation Include="Strings/**/*.cliff" />`بعد البناء `CliffKeys.g.cs` يُمْكِنُ أَنْ يُؤدّيَ ثابتاً ودروساً مُشَدَّرةَ. [مثال على ذلك](/ar/docs/1.0/dotnet/runtime/).
+
+```csharp
+string label = video[CliffFormat.Generated.CliffKeys.Settings.Video.Resolution].Render();
+```
+
+ويفيد المحلل أن `CLF1001` للمفاتيح الأدبية غير المعروفة، وإذا لم تظهر أي تشخيصات، فإن المجمّع يتلقى ملفات إضافية، ويثبت كل عقار دونه بـ `CliffI18n`.
+
+| الممتلكات | التقصير والاستخدام |
+| --- | --- |
+| `Namespace`, `ClassName` | `CliffFormat.Generated`, `CliffKeys` |
+| `NestedClass`, `Accessibility` | `true` أو `public` أو `internal` |
+| `DefaultTranslationPath` | `Localization/**/*.cliff` |
+| `AccessorStyle` | `keys` للثباتات أو `resources` لـ RESX من الوافدين. |
+| `ResourceBaseName` | فارغة من قِبل الغير مقصودة `$(RootNamespace).Resources.{clan}` |
+| `CultureProperty`, `ResourceKeyConstants` | `true`, `false` |
+
+## النص المصدري للديكور في C#
+
+```bash
+dotnet add package CliffFormat.Authoring --version 1.2.0
+```
+
+```csharp title="Strings.cs"
+using CliffFormat.Authoring;
+
+[CliffCatalog("demo", "settings", SourceLanguage = "en-US")]
+internal static class Strings
+{
+    [CliffGroup(Type = "label", Context = "Video settings")]
+    internal static class Video
+    {
+        [CliffMessage(MaxWidth = 24)]
+        public const string Resolution = "Resolution";
+    }
+}
+```
+
+اثبتوا [واجهة سطر الأوامر في .NET](/ar/docs/1.0/dotnet/)تمهيد المزامنة ثم توليد الوصلات SDK يخلق ملفات جديدة على أنها 1.1.
+
+```bash
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --dry-run
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --output obj/CliffStrings.g.cs --class-name CliffStrings
+```
+
+XML ملخص يمكن أن يورد السياق المفقود، ورقم 0 غير محدد `Title` و`Info` و`Standard` و`Dependencies` خريطة لميادين رئيسية، ورقم `--target-language` لكل بلد، ورقم `--prune` يزيل الإعلانات والمخالفات المتقاعدة ويدرج الملف المولد في `Compile` وينفذ مزامنة آلية قبل `CoreCompile`.
+
+## تولد كاتالون مستقل
+
+```bash
+cliff-format generate Localization/zh-CN/settings.cliff --generator csharp --namespace Demo.Localization --class-name AppStrings --output obj/AppStrings.g.cs
+cliff-format generate Localization/zh-CN/settings.cliff --generator json --output obj/catalog.json
+```
+
+تمرير ملفات متعددة من نفس العشيرة لمجموعة متعددة اللغات `generate` يستهلك الترجمة. `sync` تحديث المصادر من الإعلانات - فيما يتعلق ببناء الأعراف يجمع بين الوثائق وبينها `CliffTranslationSet.Create` واستخدام [مولدات كهربائية من طراز C# أو JSON](/ar/docs/1.0/dotnet/api/).
+
+## إشعال بناء نظيف
+
+ابدأ من نسخة عمل منفصلة تحتوي على `Localization/zh-CN/settings.cliff` تشغيل `dotnet build` والتحقق من اكتشاف المدخلات قبل تمكين CI.
+
+| الرمز | افحص | القرار |
+| --- | --- | --- |
+| مفقودة RESX | `CliffResource` ودليل النواتج | :: حل مسارات من ملف المشروع وإيجاد المدخلات في مجال بناء السجلات |
+| غير معروف `CliffKeys` | حزمة محلل و `CliffTranslation` | تحقق من صيغ المولدات الكهربائية ومجدها - يمكن أن يُمكن تجميع الملفات من فحص المصدر |
+| مكررة | تحويل المفاتيح إلى أسماء C# | فحص التصادمات بعد الحالة، والتأكيد على التحويل المغناطيسي والتبديد المتعمد |
+| إخفاقات مجموعة الترجمة التحريرية | الأفلام تتشارك العشيرة | قارن لغة المصدر والنص والمعرّفات القياسية والعناصر النائبة. تحقق من عدم خلط عائلات غير مرتبطة |
+| تحديثات غير متوقعة | `sync --dry-run` خلاف | إعادة النظر في الأسماء بمعزل عن محررات النصوص والحفاظ على النسخ المعتمدة |
+
+(د) يقرر من يحتفظ بكل قطعة أثرية، مع تحديد الرخصة أولاً، وتحرير المترجمين في الملفات المحلية، مع CLIFF كمصدر، يُعاد بناء ملفات C# وRESX.

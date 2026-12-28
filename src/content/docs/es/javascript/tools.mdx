@@ -1,0 +1,91 @@
+---
+title: "JSON y traducción por lotes"
+description: "Importar claves en CLIFF 1.2, conservar metadatos y fusionar traducciones de servidor por ID canónico."
+section: javascript
+order: 22
+updatedAt: 2026-12-28
+---
+
+Instala estos paquetes en un proyecto Node.js. Los pasos de conversión se ejecutan fuera de línea. Sólo el último ejemplo envía datos a un proveedor.
+
+```bash
+pnpm add @cliff-format/core@0.3.0 @cliff-format/json@0.3.0 @cliff-format/translate@0.3.0
+```
+
+## Convertir un mapa de cadena en un trabajo de traducción
+
+Dividir `video.resolution` en un grupo y una entrada. Set `valueRole: "source"` para importar texto fuente con estado `initial` y sin destino. El valor predeterminado, `"target"`, trata la clave como fuente y el valor como la traducción.
+
+```js title="import.mjs"
+import { writeFileSync } from "node:fs";
+import { serialize, validate, hasErrors } from "@cliff-format/core";
+import { fromFlatJson, toNestedJson } from "@cliff-format/json";
+
+const { document, warnings } = fromFlatJson(
+  { "video.resolution": "Resolution" },
+  {
+    namespace: "demo", clan: "settings",
+    sourceLanguage: "en-US", targetLanguage: "zh-CN",
+    entryType: "label", valueRole: "source",
+  },
+);
+const text = serialize(document);
+if (warnings.length || hasErrors(validate(text))) throw new Error("Check imported keys");
+writeFileSync("pending.cliff", text);
+console.log(toNestedJson(document, { value: "source" }).video.resolution);
+```
+
+Ejecutar `node import.mjs` y esperar `Resolution`. Revisar `warnings` para llaves y colisiones renombradas antes de combinar los recuerdos de la traducción. Usar `fromNestedJson` para objetos y `buildDocumentFromEntries` para arrays clave/valor. Chequee para duplicar IDs cortas antes de exportar llaves de entrada.
+
+## Metadatos editables de Preserve
+
+Plano y anidado JSON para los editores, use `toCliJson` y `fromCliJson` para objetos, o estos ayudantes de cadena para mantener la versión, encabezado, grupos, entradas y extensiones. Comentarios, números de línea y registros de reparación están fuera del modelo de cambio.
+
+```js
+import { toJsonString, fromJsonString } from "@cliff-format/json";
+
+const snapshot = toJsonString(document, 2);
+const restored = fromJsonString(snapshot);
+console.log(restored.specVersion); // 1.2
+```
+
+## Traducir e inspeccionar el resultado
+
+Ejecutar esto en un servidor o máquina de construcción. Establecer `DEEPSEEK_API_KEY` y verificar que el documento puede ser enviado al proveedor antes de ejecutar `node translate.mjs`. Escriba el resultado por separado para su revisión.
+
+```js title="translate.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { createDeepSeekTranslator } from "@cliff-format/translate";
+import { parse, validate, hasErrors } from "@cliff-format/core";
+
+const translator = createDeepSeekTranslator({ apiKey: process.env.DEEPSEEK_API_KEY });
+const result = await translator.translate(readFileSync("pending.cliff", "utf8"), {
+  overwrite: "initial",
+  batchSize: 50,
+  onProgress: ({ batch, totalBatches }) => console.log(batch, totalBatches),
+});
+console.log(result.usage, result.issues, result.corrections);
+if (result.untranslated.length || result.structuralChanges.length ||
+    hasErrors(validate(result.cliff)) || parse(result.cliff).specVersion !== "1.2") {
+  console.error(result.untranslated, result.structuralChanges);
+  process.exitCode = 1;
+} else {
+  writeFileSync("review.cliff", result.cliff);
+}
+```
+
+Cada lote coincide con los IDs canónicos y fusiona sólo el objetivo y el estado. `reviewed` y `final`. Uso `overwrite: "all"` sólo para reemplazarlos deliberadamente. Pase texto glosario a través de `glossary` explícitamente. Caminos en `dependency` nunca se recogen automáticamente. [API referencia](/es/docs/javascript/api/) distingue la configuración, HTTP, la parización de respuestas y fallas de validación.
+
+## Inspeccione la entrada y el resultado antes de fusionarse
+
+La importación produce `demo.settings.video.resolution` con la fuente `Resolution` y el estado `initial`. Encontrar la misma clave canónica y fuente en la respuesta con un objetivo propuesto y el estado `translated`. Una lista vacía `untranslated` también puede significar la selección no emparejado ninguna entrada.
+
+| Resultado | Medida |
+| --- | --- |
+| Renombres en `warnings` | Mantener el mapeo de las claves originales. |
+| Nonempty `structuralChanges` | Dejar de escribir y comparar grupos, entradas y fuentes |
+| Nonempty `corrections` | Inspeccione los números y valores de línea antes y después de cada reparación |
+| Nonempty `untranslated` | Retry sólo artículos perdidos con su encabezado, grupos y términos |
+| Timeout o respuesta inválida | Retener el ID de entrada y lote. Compruebe los límites, ajustes y formato de respuesta |
+
+Mantenga a cada candidato en su propio directorio. Registro de números de lotes, uso y claves afectadas. Mantenga las credenciales fuera de los registros. [`TranslationResult`](/es/docs/javascript/api/translate/TranslationResult/).

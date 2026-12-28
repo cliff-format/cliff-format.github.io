@@ -1,0 +1,10 @@
+---
+import Choice from "@/components/ui/Choice.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+---
+<div class="choice-group">
+  <Choice kind="switch" checked>{t(locale, "ui-autosave")}</Choice>
+  <Choice kind="switch">{t(locale, "ui-preview")}</Choice>
+  <Choice kind="switch" disabled>{t(locale, "ui-disabled")}</Choice>
+</div>

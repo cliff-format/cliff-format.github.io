@@ -1,0 +1,18 @@
+---
+import { t, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section class="features-intro" id="why">
+  <div class="wrap features-intro-inner">
+    <h2 class="section-title">
+      {t(locale, "features-heading-1")}<br /><span class="accent">{t(locale, "features-heading-2")}</span>
+    </h2>
+    <p class="section-lede">{t(locale, "features-lede")}</p>
+  </div>
+</section>

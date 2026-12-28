@@ -1,0 +1,19 @@
+---
+title: "CliffFormat.Generators"
+description: "Generar catálogos C# o JSON de traducciones paralelas, inspeccionar el resultado y escribir archivos."
+section: dotnet
+order: 34
+updatedAt: 2026-12-28
+---
+
+## Generadores y CLI
+
+`CliffTranslationSet.Create` idiomas de grupos para un clan. Pase a `CSharpCatalogGenerator.Generate` o `JsonCatalogGenerator.Generate` para obtener un `GeneratedFile`. El [guía de construcción](/es/docs/dotnet/build/) cubiertas `CliffFormat.Authoring` atributos, `CliffFormat.I18n.Generators` propiedades y `CliffFormat.MSBuild` opciones de tarea.
+
+| `cliff-format` | Opciones |
+| --- | --- |
+| `validate` | `--tolerant`, `--style`, `--check-layout`, `--check-width`, `--no-check-width` |
+| `export` | `--format`, `--output`, `--base-name`, `--key-style`, `--no-comments`, `--tolerant` |
+| `import` | `--format`, `--target`, `--output`, `--source-language`, `--target-language`, `--namespace`, `--clan`, `--group`, `--type`, `--status`, `--key-style` |
+| `generate` | `--generator`, `--output`, `--namespace`, `--class-name` |
+| `sync` | `--root`, `--target-language`, `--output`, `--catalog-namespace`, `--class-name`, `--dry-run`, `--prune` |

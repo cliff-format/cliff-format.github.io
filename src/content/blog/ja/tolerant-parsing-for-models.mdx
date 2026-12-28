@@ -1,0 +1,84 @@
+---
+title: "寛容なパーサー"
+description: "余分な引用符と未知の状態を同じファイルに置きます。読み手が正当化できる修正と作者が判断すべき修正を確認します。"
+publishedAt: "2026-12-08"
+updatedAt: "2026-12-28"
+author: "CLIFF チーム"
+tags: ["ai","tooling","practice"]
+---
+
+モデルが流暢な訳文を返しても、ファイルを開けません。最初の問題は `status: "translated"`、次は `status: approved` です。翻訳ツールの保守担当なら、どちらを修正しますか。
+
+## 修正を正当化できる条件
+
+CLIFF 1.1 では最初の行の引用符を外すと既知の状態になります。2 行目は「レビュー済み」か「公開可能」かもしれません。`reviewed` と `final` の選択で翻訳についての認識が変わります。
+
+修正には具体的な規則、元の値と置換値の記録、厳密な読み取りに通る結果が必要です。次を試してください。
+
+```text title="draft.cliff"
+CLIFF 1.1
+namespace: demo
+clan: editor
+source-language: en-US
+target-language: zh-CN
+[file]
+<save>
+source: "Save"
+target: "保存"
+type: verb
+status: "translated"
+```
+
+```js title="review.mjs"
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const input = readFileSync("draft.cliff", "utf8");
+const { document, corrections } = parseTolerant(input);
+for (const { line, category, before, after } of corrections) {
+  console.log(line, category, before, after);
+}
+const output = serialize(document);
+if (hasErrors(validate(output)) || serialize(parse(output)) !== output) {
+  throw new Error("Review the generated file");
+}
+```
+
+`@cliff-format/core@0.3.0` をインストールして `node review.mjs` を実行します。11 行目に `tag-quote` の記録が出ます。最終行を `status: approved` に変えて再実行すると例外が発生します。
+
+## 宣言を先に読む理由
+
+[1.1 の修正一覧](/ja/docs/1.1/validation/) は引用符なしのリスト項目、重複フィールド、引用付きタグと ID、不正な名前文字、バージョン表記、引用付きキーを扱います。その版でも `</terms>` は新項目になりません。作者はその項目を作っていません。
+
+[Version 1.2](/ja/blog/release-1-2/) は祖先からの継承を導入します。パスの編集でグループ全体の形式と文脈が変わります。1.2 は継承可能なフィールドと演算子を保護し、重複原文や訳文の結合、改名による競合解消を禁じます。JavaScript 0.3.0 は `cliff 1.2` と `CLIFF 1.2.0` も受理します。先頭行を `CLIFF 1.2` にすると引用付きタグは拒否されます。
+
+## 7 行目がマージを変える仕組み
+
+各実験で 1 つだけ変えるため、11 行目を `status: translated` にします。1.1 を維持し、7 行目だけを置換して各行で再実行します。
+
+| 7 行目 | 結果 | 理由 |
+| --- | --- | --- |
+| `<save>` | 修正なし | 名前は有効 |
+| `<"save">` | `"save"` から `save` への `name-quote` が 1 件 | 引用符は名前全体を囲む |
+| `<bad_id>` | 修正なし | アンダースコアは有効。ハイフンに変えるとキーが変わる |
+| `</terms>` | 解析エラー | スラッシュで名前は始められず、CLIFF に XML 終了タグはない |
+| `<.hidden>` | 解析エラー | 先頭のドットは不可 |
+
+最後の 2 例は自動修正の落とし穴です。モデルが用語集を XML とみなして `</terms>` を追加した場合、記号を除くともっともらしい `<terms>` になり得ます。後続フィールドは作者が作っていない項目に属してしまいます。1.1 仕様の付録 C.2 項目 5 は位置付きのエラーを要求します。
+
+目立たない失敗もあります。`<save>` を `<bad_id>` に変えても、項目数が同じまま解析、検証、シリアライズを通ることがあります。アプリは引き続き `demo.editor.file.save` を探します。受理前に欠落 ID と予期しない `demo.editor.file.bad_id` を報告します。翻訳に送った原本が必要です。
+
+## 再現できる報告
+
+7 行目を `<"save">` に変え、11 行目の `status: "translated"` を戻します。1 回の読み取りで 2 件記録されます。行番号は受信テキストの位置です。正規出力では行が変わる場合があります。
+
+| 行 | 分類 | 変更前 | 変更後 |
+| --- | --- | --- | --- |
+| 7 | `name-quote` | `"save"` | `save` |
+| 11 | `tag-quote` | `"translated"` | `translated` |
+
+次に `"approved"` に置換します。引用符を外しても状態は無効です。応答全体をレビュー待ちにし、ファイル名、元の行、許可値を提示して、最後の確認済みファイルを保持します。失敗時の部分結果が混入しないよう最初から再検証します。
+
+## レビュー用の証拠を残す
+
+入力、正規出力、修正ログを保持します。ID を比較して欠落項目を調べ、原文や承認済み訳文の変更を確認します。最後の 2 検査でファイルの安定性を確認できます。「Save」が文書かゲームかは文脈次第です。[検証と寛容な解析](/ja/docs/validation/) を参照してください。

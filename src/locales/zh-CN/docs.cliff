@@ -1,0 +1,167 @@
+CLIFF 1.2
+namespace: cliff
+clan: docs
+source-language: zh-CN
+target-language: zh-CN
+format: mf2
+title: "文档"
+
+[overview]
+type: label
+
+<docs-name>
+source: "CLIFF 文档"
+status: initial
+
+<docs-about>
+source: "从编写第一份 CLIFF 文件到接入应用。按开发语言查找教程、集成指南和 API 参考。"
+status: initial
+
+<docs-old>
+source: "查阅 1.0 语法、迁移步骤和兼容 1.0 的开发库教程与 API 参考。"
+status: initial
+
+<docs-version>
+source: "规范版本"
+status: initial
+
+<docs-current>
+source: "最新"
+status: initial
+
+<docs-archive>
+source: "历史版本"
+status: initial
+
+<docs-start>
+source: "开始"
+status: initial
+
+<docs-format>
+source: "格式"
+status: initial
+
+<docs-reference>
+source: "参考"
+status: initial
+
+<docs-all>
+source: "格式指南与参考"
+status: initial
+
+<docs-spec>
+source: "规范速览"
+status: initial
+
+<docs-short>
+source: "基础格式"
+status: initial
+
+<docs-migrate>
+source: "升级指南"
+status: initial
+
+<docs-heading>
+source: "CLIFF {$version} · {$section}"
+status: initial
+
+[navigation]
+type: label
+
+<docs-close>
+source: "关闭目录"
+status: initial
+
+<docs-nav>
+source: "文档目录"
+status: initial
+
+<docs-sections>
+source: "章节"
+status: initial
+
+<docs-toc>
+source: "本页目录"
+status: initial
+
+<docs-breadcrumb>
+source: "面包屑"
+status: initial
+
+<docs-pager>
+source: "文档翻页"
+status: initial
+
+<docs-prev>
+source: "上一篇"
+status: initial
+
+<docs-first>
+source: "已经是第一页了"
+status: initial
+
+<docs-last>
+source: "已经是最后一页了"
+status: initial
+
+<docs-next>
+source: "下一篇"
+status: initial
+
+<docs-version-label>
+source: "{$version} · {$state}"
+status: initial
+
+[article]
+type: label
+
+<docs-minutes>
+source: "{$minutes :number} 分钟阅读"
+status: initial
+
+<docs-updated>
+source: "更新于 {$date}"
+status: initial
+
+<docs-edit>
+source: "在 GitHub 上编辑本页"
+status: initial
+
+<docs-copy>
+source: "复制"
+status: initial
+
+<docs-copy-code>
+source: "复制代码"
+status: initial
+
+<docs-copied>
+source: "已复制"
+status: initial
+
+<docs-note>
+source: "说明"
+status: initial
+
+[sdk]
+type: label
+
+<docs-libraries>
+source: "开发库"
+status: initial
+
+<docs-switch-sdk>
+source: "切换开发库"
+status: initial
+
+<docs-javascript>
+source: "JavaScript"
+status: initial
+
+<docs-python>
+source: "Python"
+status: initial
+
+<docs-dotnet>
+source: "{{.NET}}"
+status: initial

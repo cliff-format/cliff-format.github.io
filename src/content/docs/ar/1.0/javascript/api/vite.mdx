@@ -1,0 +1,11 @@
+---
+title: "@cliff-format/vite"
+description: "اضبط اكتشاف الموارد والوحدات الافتراضية وتصريحات الأنواع وإعادة التحميل أثناء التطوير."
+section: javascript
+order: 36
+updatedAt: 2026-12-28
+---
+
+## خيارات الإضافة
+
+تعيد `cliff(options?)` إضافة Vite. تُحل المسارات النسبية انطلاقًا من `root`. تتقدم `dirs` على `dir` وتستخدم `src/locales` افتراضيًا. تطابق `include` اللاحقة `.cliff` وتتجاوز `exclude` مجلد `node_modules`. القيمة الافتراضية لـ `virtualModule` هي `virtual:cliff` ولـ `dts` هي `src/cliff-entry-ids.d.ts`. تكون `typegen` و`reloadOnChange` مفعّلتين افتراضيًا. اضبط `dts: false` لتجاوز التصريحات. افحص `CliffPluginError` عند فشل الفحص أو التحويل.

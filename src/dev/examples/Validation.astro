@@ -1,0 +1,9 @@
+---
+import ValidationStatus from "@/components/ui/ValidationStatus.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="actions" role="group" aria-label={tr("feedback")}>
+  {(["success","warning","error","pending"] as const).map(state=><ValidationStatus {locale} {state} />)}
+</div>

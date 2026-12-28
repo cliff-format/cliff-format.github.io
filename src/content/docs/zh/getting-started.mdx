@@ -1,0 +1,123 @@
+---
+title: 快速开始
+description: 用十分钟写出第一份有效的 CLIFF 1.2 文档，并理解它为什么比键值表更适合翻译。
+section: start
+order: 1
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+CLIFF（Contextual Localization Integrated File Format）是一种面向翻译工作流的逐行文件格式。它把**这段文字在哪里出现、说给谁听、应该保持什么语气**和源文、译文写在同一份文件里，而不是留给另一个表格或口头约定。
+
+这一页带你从零写出一份能通过校验的 CLIFF 1.2 文件。
+
+## 第一份文件
+
+新建 `zh-CN/settings.cliff`，写入下面的内容：
+
+```cliff title="zh-CN/settings.cliff"
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+title: "Demo settings"
+
+[video]
+context: "Video settings screen."
+type: label
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<Fullscreen>
+source: "Fullscreen"
+target: "全屏"
+status: reviewed
+context: "Toggle label on the video settings screen."
+```
+
+这份文件的阅读方式和 Markdown 很像：
+
+- 第一行固定是 `CLIFF 1.2`。
+- `namespace`、`clan`、`source-language` 和 `target-language` 四个 header 字段必填。
+- `[video]` 是一个 **group**，下面声明整组共享的 `context` 和 `type`。
+- `<resolution>` 是一个 **entry**，一个 entry 对应一个可翻译单元。
+
+> `Fullscreen` 继承 `[video]` 的 `type`。读取它的 `context` 时，CLIFF 会把组说明和条目说明用一个空格连接起来。
+
+## 三条必须记住的规则
+
+1. **文字要加引号，标签不加。** `status: final` 和 `type: label` 是固定词表里的 tag；`source`、`target`、`context` 是 text。
+2. **列表始终使用方括号。** `emotion: [objective]` 和 `reference: ["src/settings.ts:42"]` 即使只有一个元素也要保留 `[ ]`。
+3. **每个 entry 必须有 `source`、有效的 `type` 和 `status`。** `target` 可以暂时省略，但状态为 `translated`、`reviewed` 或 `final` 时必须存在译文。
+
+<Callout title="没有行尾标点" tone="note">
+CLIFF 通过换行和 `<entry>` 标记判断边界，不使用逗号或分号作为分隔符。序列化器不会输出行尾的 `,` 或 `;`，手写时也不必添加。
+</Callout>
+
+## 用 JavaScript 验证它
+
+1. **安装解析器。** 在项目根目录中，选择你使用的包管理器并运行命令。
+
+   ```bash group="包管理器" tab="pnpm"
+   pnpm add @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="包管理器" tab="npm"
+   npm install @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="包管理器" tab="Yarn"
+   yarn add @cliff-format/core@0.3.0
+   ```
+
+2. **读取并校验文件。** 在 `zh-CN` 目录旁新建 `check.mjs`，写入以下脚本。
+
+   ```js title="check.mjs"
+   import { readFileSync } from "node:fs";
+   import { parse, validate } from "@cliff-format/core";
+
+   const text = readFileSync("zh-CN/settings.cliff", "utf8");
+   const issues = validate(text);
+   const optional = ["warning", "style", "extension", "correction"];
+   const errors = issues.filter(issue => !optional.includes(issue.category));
+
+   if (errors.length === 0) {
+     const document = parse(text);
+     console.log(document.groups[0]?.entries[0]?.target);
+   } else {
+     console.error(errors);
+   }
+   ```
+
+3. **核对结果。** 在项目根目录运行 `node check.mjs`。校验通过后，终端会显示第一个条目的译文 `分辨率`。
+
+`parse()` 检查语法与结构；`validate()` 还会检查必填字段、封闭词表、声明的消息格式、重复 ID 和可选的宽度及风格建议。两份 API 的边界详见[校验与修复](/docs/validation/)。
+
+## 接下来读什么
+
+- [文档结构与语法](/docs/syntax/)：header、group、entry 和字段的完整写法。
+- [上下文与继承](/docs/context/)：把哪些信息放在 header、group 或 entry 上。
+- [JavaScript SDK](/docs/javascript/)：在应用或构建流程中读取、渲染和校验 CLIFF。
+
+## 实际修改一个条目
+
+在 `[video]` 末尾加一项。让工具先检查尚未翻译的文件，再填写译文。
+
+```cliff
+<brightness>
+source: "Brightness"
+status: initial
+context: "Label next to a slider that adjusts screen brightness."
+```
+
+1. 重新运行 `node check.mjs`。文件应当通过，控制台仍打印第一项“分辨率”。新条目继承组的 `type: label`，完整 ID 为 `demo.settings.video.brightness`。
+2. 只把新状态改成 `translated`，再运行一次。此时缺少译文，检查应报错。补上 `target: "亮度"` 后再试。
+3. 将示例中的第一项索引 `entries[0]` 改成 `entries[2]`，应看到“亮度”。按位置取值只适合这个固定示例，生产程序按完整 ID 匹配。
+4. 如果第一步就失败，先确认从含有 `zh-CN` 目录的项目根目录启动脚本，文件使用 UTF-8，第一行确实是 `CLIFF 1.2`。检查首条诊断所指的行以及前一个组或条目标记。
+
+要让自动构建在出错时停止，可在报告错误的分支设置 `process.exitCode = 1`。需要根据语言接入时，转到[安装与工具链](/docs/installation/)。

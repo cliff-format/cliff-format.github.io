@@ -1,0 +1,114 @@
+---
+import { fields, sampleMatrices, sharedMaps } from "./optics";
+
+// The reference page uses the same optical paths with a single sample for A.
+interface Props { raw?: boolean; shared?: boolean }
+const { raw = false, shared } = Astro.props;
+const mapUrl = (data?: string) => shared && data ? "/optics/" + sharedMaps.get(data) + ".svg" : data;
+const filters = fields.flatMap(field => {
+  const { name, density, paths } = field;
+  const panel = name === "panel" || name === "panel-background";
+  if (raw) return name === "panel" || name === "button" ? [{ ...field, panel, mode: "raw" }] : [];
+
+  const modes = density === 1 ? ["lens", "motion"] : [];
+  // A drifting backdrop repaints every frame. Reuse the first optical path
+  // and keep the two opposite samples on panels. Small controls already use one path.
+  if (name !== "small") modes.push("live");
+  return modes.map(mode => ({ ...field, panel, mode, paths: mode === "live" ? paths.slice(0, 1) : paths }));
+});
+---
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    {filters.map(({ name, paths, density, pairWeight, panel, mode }) => (
+      <filter id={`cliff-${mode}-${name}`} x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        {/* The default subregion follows the filter box. Explicit percentages resolve against the viewport. */}
+        {paths.map(({ url }, path) => (
+          <feImage href={mode === "lens" || density < 1 ? mapUrl(url) : undefined} preserveAspectRatio="none" result={`field${path}`} />
+        ))}
+        {mode === "lens" && <feImage href={mapUrl(pairWeight)} preserveAspectRatio="none" result="ewa" />}
+        {paths.map(({ scale: distance }, path) => mode === "raw" || (mode !== "lens" && !panel) ? (
+          <feDisplacementMap in="SourceGraphic" in2={`field${path}`} xChannelSelector="R" yChannelSelector="G"
+            scale={distance} result={`ray${path}`} />
+        ) : (
+          <>
+            {sampleMatrices(distance / density, path, panel, mode !== "lens").map((values, i) => (
+              <>
+                <feColorMatrix in={`field${path}`} result="offset" values={values} />
+                <feDisplacementMap in="SourceGraphic" in2="offset" xChannelSelector="R" yChannelSelector="G"
+                  scale={distance} result={`sample${i}`} />
+              </>
+            ))}
+            {mode !== "lens" ? (
+              <feComposite in="sample0" in2="sample1" operator="arithmetic" k2=".5" k3=".5" result={`ray${path}`} />
+            ) : (
+              <>
+                <feComposite in="sample0" in2="sample2" operator="arithmetic" k2=".5" k3=".5" result="pair0" />
+                <feComposite in="sample1" in2="sample3" operator="arithmetic" k2=".5" k3=".5" result="pair1" />
+                <feColorMatrix in="ewa" result="pairShare"
+                  values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${1 - path} ${path} 0 0 0`} />
+                <feComposite in="pair0" in2="pairShare" operator="in" result="weighted" />
+                <feComposite in="weighted" in2="pair1" operator="over" result={`ray${path}`} />
+              </>
+            )}
+          </>
+        ))}
+        {/* The blue component travels slightly farther through the curved edge. */}
+        {paths.length > 1 && <>
+          <feColorMatrix in="ray1" result="blue" values="0 0 0 0 0  0 .33 0 0 0  0 0 .78 0 0  0 0 0 1 0" />
+          <feColorMatrix in="ray0" values="1 0 0 0 0  0 .67 0 0 0  0 0 .22 0 0  0 0 0 1 0" />
+          <feComposite in2="blue" operator="arithmetic" k2="1" k3="1" />
+        </>}
+      </filter>
+    ))}
+    {/* Chain after the lens so both branches read the same reconstructed image. */}
+    {!raw && fields.map(({ name, curvature, density }) => (
+      <filter id={`cliff-aa-${name}`} x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation={0.72 * density} edgeMode="duplicate" result="soft" />
+        <feImage href={mapUrl(curvature)} preserveAspectRatio="none" result="curvature" />
+        <feColorMatrix in="curvature" type="luminanceToAlpha" result="coverage" />
+        <feComposite in="soft" in2="coverage" operator="in" result="rim" />
+        <feComposite in="rim" in2="SourceGraphic" operator="over" />
+      </filter>
+    ))}
+  </defs>
+</svg>
+<script is:inline data-filter={raw ? "cliff-raw-panel" : "cliff-aa-panel"}>
+  // The background lens can be visible before any deferred modules run.
+  (() => {
+    // Packed pages load this script after the shared layout replaces the body.
+    const svg = document.getElementById(document.currentScript.dataset.filter)?.ownerSVGElement;
+    if (!svg || !document.documentElement.hasAttribute("data-refraction")) return;
+    for (const image of svg.querySelectorAll('feImage[result^="field"]:not([href])')) {
+      const id = image.parentElement.id.replace(/^cliff-(live|motion|raw)-/, "cliff-lens-");
+      const source = document.getElementById(id).querySelector(`feImage[result="${image.getAttribute("result")}"]`);
+      image.setAttribute("href", source.href.baseVal);
+    }
+    // Fit the grid and blur in device pixels before the first pane paints.
+    if (svg.querySelector("#cliff-aa-panel")) {
+      const blurs = [...svg.querySelectorAll("feGaussianBlur")].map(node =>
+        [node, node.stdDeviationX.baseVal]);
+      const offsets = [...svg.querySelectorAll('feColorMatrix[result="offset"]')].map(node =>
+        [node, node.getAttribute("values").split(" ").map(Number)]);
+      let last = 1;
+      function fitSamples() {
+        const ratio = window.devicePixelRatio;
+        if (ratio !== last) {
+          for (const [node, sigma] of blurs) node.setStdDeviation(sigma / ratio, sigma / ratio);
+          for (const [node, values] of offsets) {
+            const next = values.slice();
+            next[2] /= ratio;
+            next[7] /= ratio;
+            node.setAttribute("values", next.join(" "));
+          }
+          last = ratio;
+        }
+        matchMedia("(resolution: " + ratio + "dppx)").addEventListener("change", fitSamples, { once: true });
+      }
+      fitSamples();
+    }
+  })();
+</script>
+<script>
+  import { initGlassMotion } from "./motion";
+  if (document.documentElement.hasAttribute("data-refraction")) initGlassMotion();
+</script>

@@ -1,0 +1,107 @@
+---
+title: "Estrutura e sintaxe do documento"
+description: "Leia as quatro partes de um arquivo CLIFF e reconheça limites de campo."
+section: format
+order: 10
+updatedAt: 2026-12-28
+---
+
+## Ordem do documento
+
+```text
+CLIFF 1.1
+header fields…
+
+[group.path]
+group metadata…
+
+<entryId>
+entry fields…
+```
+
+A linha de versão é a primeira linha não vazia que não é um comentário. Um leitor 1.1 aceita tanto `CLIFF 1.0` e `CLIFF 1.1`.
+
+## Cabeçalho
+
+| Campo | Necessário | Objecto |
+| --- | --- | --- |
+| `namespace` | Sim. | Identidade do projecto |
+| `clan` | Sim. | Família de textos neste ficheiro |
+| `source-language` | Sim. | Fonte BCP 47 tag |
+| `target-language` | Sim. | Marca BCP 47 alvo |
+| `version` | Não | Versão do produto |
+| `variant` | Não | `standard` ou `glossary` |
+| `title`, `info`, `standard` | Não | Título, contexto e orientações de tradução |
+| `dependency` | Não | Lista dos caminhos relativos dos recursos |
+
+## Grupos e entradas
+
+```cliff
+[video.advanced]
+context: "Advanced video settings overlay."
+type: label
+
+<contrast>
+source: "Contrast"
+target: "对比度"
+status: translated
+```
+
+Uma seção começa com um caminho em parênteses. Coloque os campos compartilhados acima do primeiro item. Cada item continua até o próximo item, seção ou fim do arquivo.
+
+Use um caminho de grupo único e mantenha os nomes de itens únicos em todo o arquivo. Um ponto separa segmentos de caminho. Ele não cria herança entre grupos em 1.1. Cada grupo pode fornecer `context`, `type`, `emotion` e `max-width` para seus próprios itens. Use letras, dígitos, sublinhados e hífens ASCII em cada segmento de caminho ou nome de entrada. Caso importa. Separe grupos e entradas com uma linha em branco para legibilidade.
+
+## Valores
+
+Texto de citação com aspas simples ou duplas. Escreva etiquetas e identificadores vazios. Rodeie listas com parênteses. Textos adjacentes ou fragmentos de lista continuam um campo sem adicionar um separador.
+
+```cliff
+info: "A long family description "
+      "continued on the next line."
+```
+
+| Gentil | Exemplo | Restrição |
+| --- | --- | --- |
+| Texto | `target: "分辨率"` | Fechar o texto citado na mesma linha física |
+| Marca | `status: final` | Use um membro não citado do vocabulário do campo |
+| Lista | `emotion: [calm, polite]` | O último item pode ter uma vírgula que se segue |
+| Inteiro | `max-width: 12` | Escreva o número sem aspas |
+| Nome ou língua | `clan: settings`, `source-language: en-US` | Manter a caixa e omitir aspas |
+
+## Campos e restrições necessários
+
+Forneça `source`, um `type` eficaz e um `status` explícito para cada entrada. Apenas `initial` permite um `target` ausente. Verifique valores herdados antes de relatar um tipo em falta.
+
+Use cada campo uma vez por cabeçalho, grupo ou entrada. Combine várias referências, dependências ou emoções em uma lista. Prefixe as teclas de extensão com `x-`, como em `x-engine-key: "video.contrast"`. As extensões permanecem onde declaradas.
+
+Use `:` ou `=` entre a chave e seu valor. O escritor canônico emite `key: value`, preserva a ordem de entrada e grupo e remove terminadores de linha opcionais.
+
+## Resultado canônico
+
+A serialização utiliza aspas duplas e combina as continuações. Mantenha as instruções do tradutor em `context`, `info` ou `standard` porque os comentários desaparecem do modelo de dados.
+
+## Rastreia as continuações e fugas
+
+Anexar este fragmento a `[video]` na [início rápido](/pt/docs/1.1/getting-started/). Cordas consecutivas formam um valor e listas consecutivas formam uma lista ordenada.
+
+```cliff
+<warning>
+source: "Click \"Apply\". "
+        "Changes take effect immediately."
+target: "点击“应用”。\n更改立即生效。"
+type: prompt
+status: translated
+reference: ["src/video.ts:41"]
+           ["design/video.md"]
+```
+
+- A fonte decodifica para uma linha, `Click "Apply". Changes take effect immediately.`. Seu espaço vem do fim do primeiro fragmento.
+- O alvo tem uma quebra de linha real após a primeira frase. Escreva `\\n` para mostrar uma reta final literal e n.
+- Os dois locais de referência mantêm a sua ordem. A segunda linha fornece outra lista. Repetir o nome do campo criaria uma duplicata.
+- Uma linha em branco ou `#` interrompe a continuação. Coloque comentários antes ou depois de todo o valor.
+
+## Localizar um erro de sintaxe
+
+Encontre os marcadores de grupo e entrada mais próximos. Antes do primeiro item, um campo `context` descreve o grupo. Depois de um marcador de entrada, ele pertence a esse registro. A alteração da indentação não pode retornar ao escopo do grupo.
+
+Verifique primeiro aspas externas, parênteses, fuga e colocação do campo. Assim que o modelo estiver legível, verifique [vocabulários](/pt/docs/1.1/vocabularies/) e [mensagens](/pt/docs/1.1/icu/). Colete números de linha na entrada original antes de campos de movimento canonicalização.

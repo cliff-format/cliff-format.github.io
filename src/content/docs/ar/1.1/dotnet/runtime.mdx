@@ -1,0 +1,103 @@
+---
+title: "بيئة التشغيل والكتالوجات"
+description: "استخدم CliffFormat.I18n 1.2.0 لاختيار اللغة البديلة وعرض رسائل ICU وإنشاء كتالوجات CLIFF 1.1 متعددة اللغات."
+section: dotnet
+order: 23
+updatedAt: 2026-12-28
+---
+
+ضعي حزمة التفرغ ووضعي `zh-CN/settings.cliff` من [ابدأوا](/ar/docs/1.1/getting-started/) في دليل العمل
+
+```bash
+dotnet add package CliffFormat.I18n --version 1.2.0
+```
+
+## النطاق والتراجع
+
+```csharp title="Program.cs"
+using System;
+using System.Collections.Generic;
+using CliffFormat.I18n;
+
+var i18n = new CliffI18n(new CliffI18nOptions
+{
+    Locale = "zh-CN",
+    FallbackLocale = "en-US",
+    Missing = CliffMissingBehavior.Throw,
+    EnforceMaxWidth = true,
+    OnDiagnostic = issue => Console.WriteLine(issue.Code),
+});
+i18n.AddFile("zh-CN/settings.cliff");
+var video = i18n.Scope("demo", "settings", "video");
+Console.WriteLine(video["resolution"].Render());
+Console.WriteLine(video["resolution"].Meta().Context);
+```
+
+“分辨率” - لتحميل شجرة، واستخدام `AddDirectory("Localization")` - الاتصال رقم `SetLocale`، وتصدر مرة أخرى بعد تغيير اللغات، وتحاول التطلعات الحصول على التعليم المحلي النشط، و `FallbackLocale` لغة المصدر، قبل تطبيق المادة `Missing`، ويعود هدف الإرث الفارغ إلى مصدره.
+
+`Scope` يتطلب اسم الفضاء و العشيرة والمجموعة اختيارية. `resolution`, `video.resolution` و `demo.settings.video.resolution` تحديد نفس الدخول. `StrictEntryIds` ويرفض الاختناق الغامض بالفشل، وتتجاهل البطاقات المحلية القضية، والهوية حساسة من حيث الحالة.
+
+## البلوريات والتشكيل
+
+أرسل الرسالة إلى `[video]` وأعيد تشغيل البرنامج، وكشف الجانبان عن ICU بشكل مستقل، وأعطوا مجال الشكل.
+
+```cliff
+<items>
+source: "{count, plural, one {# item} other {# items}}"
+target: "{count, plural, other {# 项}}"
+status: translated
+```
+
+```csharp
+var values = new Dictionary<string, object?> { ["count"] = 2 };
+Console.WriteLine(video["items"].Render(values)); // 2 项
+```
+
+وفيما يتعلق بالرسائل القائمة بذاتها، يعود `Format` خطا و `FormatToParts` من قائمة القيم الـ `MessagePart`. MF1 يدعم التعددية ويختار MF2 من الوظائف ويؤهل الفروع، ويعين `IcuFunctionRegistry.CreateDefault()` إلى `IcuFunctions` قبل تسجيل مهام المشاريع، ويضع `BidiIsolation` من أجل عزل القيم المترابطة في النص الثنائي الاتجاه.
+
+## التدقيق في التقدم المحرز في الترجمة
+
+```csharp
+var missing = i18n.Query(new CliffEntryQuery
+{
+    Namespace = "demo",
+    Clan = "settings",
+    Locale = "zh-CN",
+    Target = CliffTargetPresence.Missing,
+});
+Console.WriteLine(missing.Count);
+Console.WriteLine(i18n.ByStatus("final", video).Count);
+Console.WriteLine(i18n.Untranslated(video).Count);
+```
+
+استخدام `StatusCounts(video)` في عد الولايات و `Diagnostics()` لاستعراض النتائج المفاجئة والمفقودة والمتذبذبة
+
+## الكتيبات المؤلفة والمدمجة
+
+```csharp
+var catalog = new CliffCatalogSetBuilder("demo", "settings", "en-US");
+catalog.Group("video", group => group
+    .Type("label")
+    .Entry("resolution")
+        .Source("Resolution")
+        .Target("zh-CN", "分辨率")
+        .Target("ja-JP", "解像度"));
+catalog.WriteTo("Localization");
+```
+
+هذا مكتوب `settings.cliff` في ثلاث مجلدات محلية تحت `Localization`الاستخدام `CliffCatalogBuilder` فالتدمير يُغفل عن الدخول ويحمي الأهداف التي يُستعرض ويُستعرضها في نهاية المطاف، ويستعرض النزاعات قبل تمكينها. `OverwriteReviewed`- بالنسبة للإعلانات المصدرية، انظر [بناء التكامل](/ar/docs/1.1/dotnet/build/).
+
+## تعقّب سقوط غير متوقع
+
+(ج) أن تُقدّم هذه الشيكات إلى `Program.cs` أعلاه، وتُظهر الحلقة الأولى المفاتيح المرئية في النطاق الحالي، أما الثانية فتطبع التشخيصات التي تنتجها هذه الحالة.
+
+```csharp
+foreach (var id in i18n.EntryIds(video))
+    Console.WriteLine(id);
+foreach (var finding in i18n.Diagnostics())
+    Console.WriteLine($"{finding.Code} {finding.Locale} {finding.EntryId}");
+```
+
+إذا كان المفتاح مفقوداً، فتفتيش المسارات، والرؤساء، والمجموعة، والتهجئة، وإذا كان المفتاح موجوداً لكن مصدره، فتفتيش السجل المحلي الحالي، وسجلات التداعيات، والحجج، واتصال `Render` مرة أخرى بعد تغيير اللغة، وحافظت الخيوط السابقة على قيمها.
+
+ويمكن أن تتقاسم خدمة الإنترنت مصدراً للموارد فقط في شكل قراءتها، وأن تعزل الطين المحلي، والتخلف، وعمليات التشخيص لكل طلب، وأن تلغي الملزمات بعد إجراء تغييرات في اللغات المكتبية، وأن تتحقق، قبل أن تستمر قيمة التراجع، من أن مترجماً قدم فعلاً له، ولا يشكل التراجع حالة مترجمة.

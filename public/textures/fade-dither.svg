@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">
+  <filter id="dither" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".84" stitchTiles="stitch"/>
+    <!-- Keep the grain monochrome and limit its opacity to 2/255. -->
+    <feColorMatrix values="3 0 0 0 -1
+                           3 0 0 0 -1
+                           3 0 0 0 -1
+                           0 0 0 0 .008"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#dither)"/>
+</svg>

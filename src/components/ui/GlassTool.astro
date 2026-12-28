@@ -1,0 +1,11 @@
+---
+import LensGlass from "../../lib/lens-glass/LensGlass.astro";
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+<LensGlass control inline class:list={["tool-glass", className]} radius="tool">
+  <slot />
+</LensGlass>

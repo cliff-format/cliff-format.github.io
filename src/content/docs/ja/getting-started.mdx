@@ -1,0 +1,117 @@
+---
+title: "クイックスタート"
+description: "CLIFF 1.2 ファイルを作成して検証し、翻訳に文脈が付随する仕組みを確認します。"
+section: start
+order: 1
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+CLIFF は Contextual Localization Integrated File Format の略です。各翻訳に、文言の表示場所、読み手、適切な語調を記録できます。
+
+## 最初のファイル
+
+次の内容で `zh-CN/settings.cliff` を作成します。
+
+```cliff title="zh-CN/settings.cliff"
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+title: "Demo settings"
+
+[video]
+context: "Video settings screen."
+type: label
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<Fullscreen>
+source: "Fullscreen"
+target: "全屏"
+status: reviewed
+context: "Toggle label on the video settings screen."
+```
+
+- 最初の行は CLIFF のバージョンを宣言します。
+- 必須のヘッダー 4 項目は、プロジェクト、文字列のファミリー、言語ペアを識別します。
+- グループ `[video]` は型と文脈を共有します。
+- `<resolution>` などの各マーカーは新しい翻訳単位を開始します。
+
+> `Fullscreen` は `[video]` から型を継承します。CLIFF はグループと項目の説明を空白で結合して完全な文脈を作ります。
+
+## 3 つのルール
+
+1. `source` や `target` などのテキストは引用符で囲みます。`type: label` などのタグには引用符を使いません。
+2. 値が 1 つでも `emotion: [objective]` のように角括弧を残します。
+3. 各項目に原文、有効な型、明示的な状態を指定します。訳文を省略できるのは `initial` だけです。
+
+<Callout title="行の区切り" tone="note">
+各フィールドは独立した行で始まります。末尾のコンマやセミコロンは省略可能で、正規のシリアライズ時に削除されます。
+</Callout>
+
+## JavaScript で検証
+
+1. **パーサーをインストールします。** プロジェクトのディレクトリでパッケージマネージャーのコマンドを実行します。
+
+   ```bash group="Package manager" tab="pnpm"
+   pnpm add @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="npm"
+   npm install @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="Yarn"
+   yarn add @cliff-format/core@0.3.0
+   ```
+
+2. **ファイルを読み込み検証します。** このスクリプトを `zh-CN` フォルダーの隣に `check.mjs` として保存します。
+
+   ```js title="check.mjs"
+   import { readFileSync } from "node:fs";
+   import { parse, validate } from "@cliff-format/core";
+
+   const text = readFileSync("zh-CN/settings.cliff", "utf8");
+   const issues = validate(text);
+   const optional = ["warning", "style", "extension", "correction"];
+   const errors = issues.filter(issue => !optional.includes(issue.category));
+
+   if (errors.length === 0) {
+     const document = parse(text);
+     console.log(document.groups[0]?.entries[0]?.target);
+   } else {
+     console.error(errors);
+   }
+   ```
+
+3. **結果を確認します。** `node check.mjs` を実行します。最初の項目の訳文 `分辨率` が表示されます。
+
+`parse` は構造を読み取ります。`validate` は必須フィールド、語彙、ID、ICU 構文も確認します。
+
+## 次の手順
+
+[構文](/ja/docs/syntax/)、[文脈](/ja/docs/context/)、[JavaScript SDK](/ja/docs/javascript/) を確認してください。
+
+## 実際に編集する
+
+`[video]` の中にこの項目を追加します。訳文を入力する前後で検証します。
+
+```cliff
+<brightness>
+source: "Brightness"
+status: initial
+context: "Label next to a slider that adjusts screen brightness."
+```
+
+1. `node check.mjs` を再実行します。最初の結果は「分辨率」のままです。新しい項目は `type: label` を継承し、完全なキーは `demo.settings.video.brightness` です。
+2. 状態だけを `translated` に変更して再実行します。訳文がないという診断が出ます。`target: "亮度"` を追加して再検証します。
+3. 例の `entries[0]` を `entries[2]` に変えると「亮度」が表示されます。位置によるアクセスはこの固定例に適しています。実運用では正規 ID で照合します。
+4. 最初の検証が失敗したら、`zh-CN` の親ディレクトリからスクリプトを実行し、UTF-8 と `CLIFF 1.2` 宣言を確認します。最初に報告された行と、その前のグループまたは項目マーカーを調べます。
+
+エラー分岐で `process.exitCode = 1` を設定すると、失敗時に自動ビルドを停止できます。次は [インストールとツール](/ja/docs/installation/) を参照してください。

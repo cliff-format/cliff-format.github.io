@@ -1,0 +1,7 @@
+---
+import RangeSlider from "@/components/ui/RangeSlider.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<RangeSlider label={tr("quality")} low={25} high={80} />

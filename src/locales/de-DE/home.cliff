@@ -1,0 +1,687 @@
+CLIFF 1.2
+namespace: cliff
+clan: home
+source-language: zh-CN
+target-language: de-DE
+format: mf2
+title: "Startseite"
+
+[cta]
+type: label
+
+<cta-heading-1>
+source: "留住上下文。"
+target: "Kontext behalten."
+status: translated
+
+<cta-heading-2>
+source: "交付好翻译。"
+target: "Gute Übersetzungen liefern."
+status: translated
+
+<cta-body>
+source: "阅读 {$version} 规范，选择一个实现，把真实的 CLIFF 文件送进校验器。"
+target: "Lies die Spezifikation {$version}, wähle eine Implementierung und schicke eine echte CLIFF-Datei durch den Validator."
+type: description
+status: translated
+
+<cta-action-spec>
+source: "阅读规范"
+target: "Spezifikation lesen"
+status: translated
+
+<cta-action-repos>
+source: "浏览仓库"
+target: "Repositories ansehen"
+status: translated
+
+[features]
+type: label
+
+<features-heading-1>
+source: "一个工作格式，"
+target: "Ein Arbeitsformat,"
+status: translated
+
+<features-heading-2>
+source: "而非交换容器。"
+target: "kein Austauschbehälter."
+status: translated
+
+<features-lede>
+source: "下面每个决定都有实测或规范支撑。格式本身携带上下文，翻译不必猜。"
+target: "Jede Entscheidung unten stützt sich auf eine Messung oder die Spezifikation. Das Format trägt den Kontext, Übersetzung muss nicht raten."
+type: description
+status: translated
+
+<features-context-title>
+source: "一个 Play，三种译法。"
+target: "Ein Wort, drei Übersetzungen."
+status: translated
+
+<features-context-body>
+source: "换个场景，看看 Play 的意思怎么变。三个分组都能用同一个短键 play，组路径区分它们，语境和词性告诉译者该怎么译。"
+target: "Wechsle die Szene. Alle Gruppen verwenden den Schlüssel play. Der Pfad unterscheidet sie, Kontext und Typ helfen bei der Übersetzung."
+type: description
+status: translated
+
+<features-context-tag>
+source: "家族 → 分组 → 条目"
+target: "Clan → Gruppe → Eintrag"
+status: translated
+
+<features-line-title>
+source: "一行一个结构"
+target: "Eine Zeile, eine Struktur"
+status: translated
+
+<features-line-body>
+source: "没有跨行开合标签。插入、移动或删除一行，都不会让文档留下未闭合的结构——人和模型都依赖这一点。"
+target: "Keine über mehrere Zeilen reichenden öffnenden und schließenden Tags. Eine Zeile einfügen, verschieben oder löschen hinterlässt nie eine offene Struktur — Menschen und Modelle verlassen sich darauf."
+type: description
+status: translated
+
+<features-line-tag>
+source: "单遍解析"
+target: "Parsen in einem Durchlauf"
+status: translated
+
+<features-typed-title>
+source: "该有类型的地方有类型"
+target: "Typen, wo Typen hingehören"
+status: translated
+
+<features-typed-body>
+source: "{$type} 与 {$status} 必填，封闭词表把含糊输入变成校验器能检查、工具链能信任的数据。"
+target: "{$type} und {$status} sind Pflicht; geschlossene Vokabulare machen aus mehrdeutiger Eingabe Daten, die ein Validator prüfen und eine Toolchain vertrauen kann."
+type: description
+status: translated
+
+<features-typed-tag>
+source: "封闭词表"
+target: "geschlossene Vokabulare"
+status: translated
+
+<features-model-title>
+source: "为模型编辑而生"
+target: "Für Modell-Bearbeitung gebaut"
+status: translated
+
+<features-model-body>
+source: "宽容模式会修复模型真正会犯的错误，并逐条报告修复，而不是猜测。严格模式仍然拒绝语法拒绝的一切。"
+target: "Der tolerante Modus repariert die Fehler, die Modelle tatsächlich machen, und meldet jede Reparatur, statt zu raten. Der strenge Modus lehnt weiterhin alles ab, was die Grammatik ablehnt."
+type: description
+status: translated
+
+<features-model-tag>
+source: "严格 + 宽容"
+target: "streng + tolerant"
+status: translated
+
+<features-tokens-title>
+source: "同样的语境，更少的文档 Token。"
+target: "Die niedrigste Token-Rechnung"
+status: translated
+
+<features-tokens-body>
+source: "在同一组 16 份文档上，CLIFF 比第二名 YAML-CLIFF 少用 {$saving :number} 个 Token。这里统计文件内容，不含提示词和格式说明。"
+target: "Bei denselben 16 Dokumenten benötigte CLIFF {$saving :number} Token weniger als das zweitplatzierte YAML-CLIFF. Prompts und Formatanweisungen sind nicht mitgezählt."
+type: description
+status: translated
+
+<features-tokens-tag>
+source: "{$tokens :number} Token"
+target: "{$tokens :number} Token"
+status: translated
+
+<features-icu-title>
+source: "ICU，原样保留"
+target: "ICU, unverändert erhalten"
+status: translated
+
+<features-icu-body>
+source: "在文件、分组或条目中声明 format。CLIFF 1.2 会按同一种格式校验原文和译文。"
+target: "Gib format für eine Datei, Gruppe oder einen Eintrag an. CLIFF 1.2 prüft Original und Übersetzung im selben Format."
+type: description
+status: translated
+
+<features-icu-tag>
+source: "MF1 + MF2"
+target: "MF1 + MF2"
+status: translated
+
+[hero]
+type: label
+
+<hero-announce>
+source: "CLIFF {$version} 已发布"
+target: "CLIFF {$version} ist da"
+status: translated
+
+<hero-announce-link>
+source: "阅读更新日志"
+target: "Änderungsprotokoll lesen"
+status: translated
+
+<hero-title-1>
+source: "*上下文*，"
+target: "Kontext,"
+status: translated
+
+<hero-title-2>
+source: "就是*格式*。"
+target: "ist das Format."
+status: translated
+
+<hero-lede>
+source: "一个面向完整本地化生命周期的逐行工作文件。家族、分组与条目的上下文随字符串流动——译者读得懂，模型改得动，校验一次通过。"
+target: "Eine zeilenweise Arbeitsdatei für den gesamten Lokalisierungszyklus. Kontext von Clan, Gruppe und Eintrag reist mit jedem String — lesbar für Übersetzer, bearbeitbar für Modelle, in einem Durchlauf validiert."
+type: description
+status: translated
+
+<hero-action-spec>
+source: "阅读规范"
+target: "Spezifikation lesen"
+status: translated
+
+<hero-action-github>
+source: "在 GitHub 查看"
+target: "Auf GitHub ansehen"
+status: translated
+
+<hero-proof-version>
+source: "v{$version} 稳定版"
+target: "v{$version} stabil"
+status: translated
+
+<hero-proof-license>
+source: "MIT 许可"
+target: "MIT-Lizenz"
+status: translated
+
+<hero-proof-tested>
+source: "与 10 种格式同场实测"
+target: "Mit 10 Formaten verglichen"
+status: translated
+
+<hero-figure-context>
+source: "上下文保留"
+target: "Kontext erhalten"
+status: translated
+
+<hero-figure-tokens>
+source: "更少 Token"
+target: "weniger Token"
+status: translated
+
+<hero-validated>
+source: "校验通过"
+target: "validiert"
+status: translated
+
+<hero-fixes>
+source: "0 处修复"
+target: "0 Korrekturen"
+status: translated
+
+[lifecycle]
+type: label
+
+<lifecycle-heading-1>
+source: "从提取，"
+target: "Vom Extrahieren,"
+status: translated
+
+<lifecycle-heading-2>
+source: "到交付。"
+target: "bis zur Auslieferung."
+status: translated
+
+<lifecycle-lede>
+source: "CLIFF 不是一次性的交接物。同一个文件经历提取、翻译、审校与交付，上下文在每一步都保留下来，而不是被重建。"
+target: "Eine CLIFF-Datei ist keine einmalige Übergabe. Dieselbe Datei durchläuft Extraktion, Übersetzung, Review und Auslieferung, und der Kontext überlebt jeden Schritt, statt neu aufgebaut zu werden."
+type: description
+status: translated
+
+<lifecycle-extract-title>
+source: "提取"
+target: "Extrahieren"
+status: translated
+
+<lifecycle-extract-body>
+source: "导入器把既有键折叠成分组路径，并保留源拼写作为匹配键。"
+target: "Der Importer faltet vorhandene Schlüssel zu Gruppenpfaden und behält die Quellschreibweise als Abgleichschlüssel."
+type: description
+status: translated
+
+<lifecycle-translate-title>
+source: "翻译"
+target: "Übersetzen"
+status: translated
+
+<lifecycle-translate-body>
+source: "译者能在同一个文件里看到家族、分组与条目上下文；模型拿到的是一份安全、低 Token 的文档。"
+target: "Übersetzer sehen Kontext von Clan, Gruppe und Eintrag in einer Datei; Modelle bekommen ein sicheres, tokenarmes Dokument."
+type: description
+status: translated
+
+<lifecycle-review-title>
+source: "审校"
+target: "Prüfen"
+status: translated
+
+<lifecycle-review-body>
+source: "必填标签与封闭词表让审校变得可机械检查。每处修复都会被报告，绝不会静默编造。"
+target: "Pflichtfelder und geschlossene Vokabulare machen das Review maschinell prüfbar. Jede Reparatur wird gemeldet, nichts stillschweigend erfunden."
+type: description
+status: translated
+
+<lifecycle-deliver-title>
+source: "交付"
+target: "Ausliefern"
+status: translated
+
+<lifecycle-deliver-body>
+source: "导出到运行时、引擎清单或翻译记忆，不必重建最初的上下文。"
+target: "Exportiere in eine Runtime, ein Engine-Manifest oder ein Translation Memory, ohne den ursprünglichen Kontext neu aufzubauen."
+type: description
+status: translated
+
+[metrics]
+type: label
+
+<metrics-caption>
+source: "实测结果"
+target: "Gemessene Ergebnisse"
+status: translated
+
+<metrics-source>
+source: "cliff-test：960 次翻译调用，16 份文档"
+target: "cliff-test: 960 Übersetzungsaufrufe, 16 Dokumente"
+type: description
+status: translated
+
+<metrics-token-key>
+source: "Token"
+target: "Token"
+status: translated
+
+<metrics-token-detail>
+source: "十种格式中最低"
+target: "Niedrigster von zehn Formaten"
+type: description
+status: translated
+
+<metrics-context-key>
+source: "上下文"
+target: "Kontext"
+status: translated
+
+<metrics-context-detail>
+source: "往返后完整保留"
+target: "Nach dem Roundtrip vollständig"
+type: description
+status: translated
+
+<metrics-fixes-key>
+source: "修复"
+target: "Korrekturen"
+status: translated
+
+<metrics-fixes-detail>
+source: "每次往返"
+target: "Pro Roundtrip"
+type: description
+status: translated
+
+<metrics-rewrite-key>
+source: "单次重写"
+target: "Eine Umschreibung"
+status: translated
+
+<metrics-rewrite-detail>
+source: "重写有效率"
+target: "Erfolgsquote"
+type: description
+status: translated
+
+<metrics-compare>
+source: "保留语境时，CLIFF 在 {$files :number} 份文件、{$entries :number} 个条目中共用 {$cliff :number} 个 Token，比 PO 的 {$po :number} 个少 22.9%，在这组测试中最少。"
+target: "Mit Kontext in {$files :number} Dateien und {$entries :number} Einträgen brauchte CLIFF mit {$cliff :number} Tokens am wenigsten, 22,9 % weniger als PO mit {$po :number}."
+type: description
+status: translated
+
+<metrics-proof>
+source: "导出再读回，CLIFF 保留了全部 {$facts :number} 项共享信息和 {$declarations :number} 条 MF1 声明。SDK 的 JSON 与 YAML 表示也完整保留了两者。"
+target: "CLIFF erhielt alle {$facts :number} Datenpunkte und {$declarations :number} MF1-Deklarationen. Das gelang auch den JSON- und YAML-Varianten des SDK."
+type: description
+status: translated
+
+<metrics-view-context>
+source: "含语境"
+target: "Kontext"
+status: translated
+
+<metrics-unit-context>
+source: "含语境的输入 Token"
+target: "Eingabetokens mit Kontext"
+status: translated
+
+<metrics-view-stripped>
+source: "去语境"
+target: "Ohne"
+status: translated
+
+<metrics-unit-stripped>
+source: "去除语境的输入 Token"
+target: "Eingabetokens ohne Kontext"
+status: translated
+
+<metrics-view-facts>
+source: "信息保留"
+target: "Daten"
+status: translated
+
+<metrics-unit-facts>
+source: "读回的信息项"
+target: "Erhaltene Daten"
+status: translated
+
+<metrics-view-mf1>
+source: "MF1"
+target: "MF1"
+status: translated
+
+<metrics-unit-mf1>
+source: "读回的 MF1 声明"
+target: "Erhaltene MF1-Deklarationen"
+status: translated
+
+[overview]
+type: label
+
+<play-preview>
+source: "实时预览"
+target: "Live-Vorschau"
+status: translated
+
+<play-download>
+source: "下载示例"
+target: "Beispiel herunterladen"
+status: translated
+
+<play-description>
+source: "CLIFF 是一种逐行书写的本地化格式。把原文、译文、使用场景和审校状态放在一起，让译者和 AI 知道每句话用在哪里。"
+target: "CLIFF ist ein zeilenbasiertes Lokalisierungsformat. Original, Übersetzung, Kontext und Prüfstatus zeigen Übersetzern und KI, wo jeder Text verwendet wird."
+status: translated
+
+<play-chapters>
+source: "探索 CLIFF"
+target: "CLIFF entdecken"
+status: translated
+
+<play-structure>
+source: "结构"
+target: "Aufbau"
+status: translated
+
+<play-context>
+source: "语境"
+target: "Kontext"
+status: translated
+
+<play-workflow>
+source: "交付"
+target: "Ausgabe"
+status: translated
+
+<play-music>
+source: "音乐播放器"
+target: "Musikplayer"
+status: translated
+
+<play-format-title>
+source: "花括号里，文字还是变量？"
+target: "Text oder Variable?"
+status: translated
+
+<play-format-help>
+source: "默认保留花括号。切换到 MF1 或 MF2，看看名字怎样填进问候语。文件、分组或条目都能声明格式，原文和译文共用同一条规则。"
+target: "Klammern bleiben standardmäßig stehen. Mit MF1 oder MF2 wird ein Name eingesetzt. Das Format für beide Texte lässt sich pro Datei, Gruppe oder Eintrag festlegen."
+type: description
+status: translated
+
+<play-scene-player>
+source: "唱片机"
+target: "Plattenspieler"
+status: translated
+
+<play-scene-console>
+source: "掌上游戏机"
+target: "Konsole"
+status: translated
+
+<play-scene-theater>
+source: "剧场"
+target: "Theater"
+status: translated
+
+<play-check>
+source: "校验"
+target: "Prüfung"
+status: translated
+
+<play-compare>
+source: "对比"
+target: "Vergleich"
+status: translated
+
+<anatomy-title>
+source: "一组按钮，规则只写一次。"
+target: "Eine Leiste, gemeinsame Regeln."
+status: translated
+
+<anatomy-header>
+source: "文件头"
+target: "Dateikopf"
+status: translated
+
+<anatomy-group>
+source: "分组"
+target: "Gruppe"
+status: translated
+
+<anatomy-entry>
+source: "条目"
+target: "Eintrag"
+status: translated
+
+<anatomy-header-body>
+source: "版本行之后，写明项目、文本家族和语言方向。整份文件的背景与翻译原则可以写进 info 和 standard。"
+target: "Nach der Version folgen Projekt, Textfamilie und Sprachpaar. Hintergründe stehen in info, Übersetzungsregeln in standard."
+status: translated
+
+<anatomy-group-body>
+source: "mail 和 toolbar 两层语境合成 Inbox Toolbar。发送和回复都继承动词类型与四格宽度限制。条目可以追加、替换或清除语境。"
+target: "Zusammen ergibt sich Inbox Toolbar. Senden und Antworten erben den Typ verb und die Grenze von vier Zellen. Einträge können Kontext ergänzen, ersetzen oder löschen."
+status: translated
+
+<anatomy-entry-body>
+source: "原文、译文和状态各占一行，改动在 Git 里一目了然。完整 ID 由项目、家族、组路径和局部键组成，改译文不改 ID。"
+target: "Original, Übersetzung und Status stehen in Git auf eigenen Zeilen. Projekt, Familie, Pfad und Schlüssel bilden eine ID, die bei Textänderungen gleich bleibt."
+status: translated
+
+<mail-title>
+source: "零封邮件，也有自己的说法。"
+target: "Eine eigene Nachricht für null E-Mails."
+status: translated
+
+<mail-body>
+source: "改一改邮件数量。MF2 根据参数选出对应的译文分支，零封时显示空状态，有新邮件时再填入数字。"
+target: "Ändere die Anzahl. MF2 zeigt bei null den leeren Posteingang an und fügt bei neuen E-Mails die Anzahl ein."
+status: translated
+
+<width-title>
+source: "按钮放得下吗？"
+target: "Passt das auf die Taste?"
+status: translated
+
+<width-body>
+source: "工具栏只留了四格，一个汉字占两格。切换两种译法，看哪一个符合限制。格数能提前提示风险，最终效果还要在真实界面上确认。"
+target: "Vier Zellen stehen bereit. Jedes chinesische Zeichen belegt zwei. Probiere beide Varianten aus und prüfe das Ergebnis in der App."
+status: translated
+
+<width-fail>
+source: "超出宽度"
+target: "Zu breit"
+status: translated
+
+<width-pass>
+source: "宽度合适"
+target: "Passt"
+status: translated
+
+<review-title>
+source: "交稿前，再看一遍。"
+target: "Vor der Freigabe."
+status: translated
+
+<review-body>
+source: "人和 AI 交回的译稿都能先做结构校验。再对照原稿检查 ID 和字段变化，把词义、语气与术语留给审校者。"
+target: "Prüfe Dateien von Menschen oder KI. Vergleiche IDs und Felder mit dem Original und kontrolliere dann Bedeutung, Ton und Begriffe."
+status: translated
+
+<review-validation>
+source: "漏了一个右括号？"
+target: "Fehlt eine Klammer?"
+status: translated
+
+<review-validation-body>
+source: "删掉译文末尾的右花括号，严格校验就会报告消息语法错误。JS SDK 对 1.2 的宽容读取只会修正部分版本行写法，并记录改动。"
+target: "Fehlt der Übersetzung die schließende Klammer, meldet die Prüfung einen Syntaxfehler. Bei 1.2 korrigiert und protokolliert der tolerante JS-Parser nur bestimmte Fehler der Versionszeile."
+status: translated
+
+<review-vocabularies>
+source: "角色用什么语气说话？"
+target: "Wie klingt die Figur?"
+status: translated
+
+<review-vocabularies-body>
+source: "用 type 区分对白、提示和字幕，配合 emotion 标注语气。两者都有固定词表，拼错的标签在交付前就能查出来。"
+target: "type unterscheidet Dialoge, Hinweise und Untertitel. emotion beschreibt den Ton. Feste Wertelisten machen Tippfehler erkennbar."
+status: translated
+
+<review-glossary>
+source: "下次还用哪个译名？"
+target: "Welchen Begriff übernehmen?"
+status: translated
+
+<review-glossary-body>
+source: "用 glossary 文件保存已定稿的术语。其他文件通过 dependency 列出相对路径，由翻译工具加载对应的术语表。"
+target: "Speichere freigegebene Begriffe in einer glossary-Datei. Gib in dependency den relativen Pfad an, damit dein Werkzeug sie laden kann."
+status: translated
+
+<review-syntax>
+source: "这句出自哪里，谁审过？"
+target: "Wo steht der Text? Wer hat ihn geprüft?"
+status: translated
+
+<review-syntax-body>
+source: "reference 记录出处，reviewer 标记审校者。项目专用数据用 x- 扩展字段保存，例如截图名。扩展字段不会被子级继承。"
+target: "reference enthält Fundstellen, reviewer den Prüfer. Eigene x-Felder wie ein Screenshot-Dateiname werden nicht vererbt."
+status: translated
+
+<compare-title>
+source: "同一句回复，四种写法。"
+target: "Eine Antwort, vier Formate."
+status: translated
+
+<compare-body>
+source: "切换格式，看一条工具栏译文怎样保存。这里展示常用片段，实际保留哪些字段取决于导出方式。"
+target: "Vergleiche denselben Schaltflächentext in vier Formaten. Die Ausschnitte sind Beispiele. Welche Felder erhalten bleiben, hängt vom Export ab."
+status: translated
+
+<compare-cliff>
+source: "CLIFF 把语境、词性和宽度放在组里。每个按钮只需写自己的原文、译文和状态。"
+target: "In CLIFF teilt die Gruppe Kontext, Typ und Breite. Jede Taste hat Original, Übersetzung und Status."
+status: translated
+
+<compare-json>
+source: "扁平 JSON 用一个键取到译文，适合直接交给应用。要带上原文、语境和状态，团队可以另定对象结构。"
+target: "Flaches JSON liefert die Übersetzung per Schlüssel. Ein erweitertes Schema kann Original, Kontext und Status aufnehmen."
+status: translated
+
+<compare-po>
+source: "PO 用 msgid 和 msgstr 配对原文与译文。这里用 msgctxt 区分同名按钮，用提取注释说明位置。"
+target: "PO verbindet msgid und msgstr. Hier trennt msgctxt gleiche Texte und ein extrahierter Kommentar beschreibt den Einsatzort."
+status: translated
+
+<compare-xlf>
+source: "XLIFF 2.1 把双语文本放在同一个片段里。这里用 note 传递场景，用 state 传递定稿状态，便于工具间交接。"
+target: "XLIFF 2.1 enthält beide Texte in einem Segment. note übermittelt hier die Szene, state den Freigabestatus."
+status: translated
+
+<metrics-title>
+source: "十种导出，能带回多少？"
+target: "Zehn Exporte. Was bleibt?"
+status: translated
+
+<metrics-plain>
+source: "去掉语境后，普通 JSON 最小，用了 20,423 个 Token。CLIFF 用了 24,198 个。只需要交付键值对时，普通 JSON 更紧凑。"
+target: "Ohne Kontext war einfaches JSON mit 20.423 Tokens am kleinsten. CLIFF brauchte 24.198. Für Schlüssel-Wert-Paare ist JSON kompakt."
+status: translated
+
+<metrics-declarations>
+source: "只有 CLIFF、JSON-CLIFF 和 YAML-CLIFF 读回了全部 20 条声明。零表示本次没读回声明，消息里的花括号仍可能保留。"
+target: "Nur CLIFF, JSON-CLIFF und YAML-CLIFF erhielten alle 20 Deklarationen. Auch bei null können die Klammern erhalten bleiben."
+status: translated
+
+<metrics-method>
+source: "16 份文件，392 个条目。Token 只统计未译文件，不含提示词。信息和声明按双语文件往返结果统计。"
+target: "16 Dateien, 392 Einträge. Tokens vor der Übersetzung ohne Prompts. Datenerhalt nach erneutem Einlesen zweisprachiger Dateien."
+status: translated
+
+<quality-title>
+source: "语境写在哪儿，也有影响。"
+target: "Wo der Kontext steht, zählt."
+status: translated
+
+<quality-body>
+source: "六个多义界面词，三种目标语言，每种写法各测 108 次。上方是模型评审的翻译通过率。三组都有语境，PO 有两次未决。样本较小，未经独立人工评审。"
+target: "Anteil akzeptierter Übersetzungen für sechs mehrdeutige UI-Texte in drei Sprachen. Je 108 Versuche mit Kontext, zwei offene PO-Fälle. Kleine Stichprobe mit Modellbewertung ohne unabhängige menschliche Prüfung."
+status: translated
+
+<flow-intro>
+source: "跟着“回复”走完四个阶段。译文和状态会变，同一个 ID 让每次回稿都能对上原文。"
+target: "Vier Schritte für Antworten. Übersetzung und Status ändern sich, die ID verbindet jede Fassung mit dem Original."
+status: translated
+
+<flow-extract>
+source: "把 Reply 放进工具栏分组，保留原文和类型。此时可以省略译文。"
+target: "Reply kommt mit Original und Typ in die Gruppe. Die Übersetzung kann warten."
+status: translated
+
+<flow-translate>
+source: "译者或 AI 参考组语境和术语表，把“回复”填进 target。"
+target: "Mensch oder KI füllt target anhand von Kontext und Glossar aus."
+status: translated
+
+<flow-review>
+source: "核对含义和显示宽度。审校者确认后，将状态改为 reviewed。"
+target: "Bedeutung und Breite prüfen, nach Freigabe reviewed setzen."
+status: translated
+
+<flow-deliver>
+source: "按完整 ID 合并，保护已定稿的译文。严格校验后，再导出应用资源。"
+target: "Nach voller ID zusammenführen, finale Texte schützen und vor dem Export prüfen."
+status: translated
+
+<sdk-title>
+source: "一份文件，三套 SDK。"
+target: "Eine Datei, drei SDKs."
+status: translated
+
+<sdk-body>
+source: "下载刚才的收件箱示例，选一套 SDK，试着解析、校验，再把它写回文件。"
+target: "Lade das Postfachbeispiel herunter und wähle ein SDK zum Einlesen, Prüfen und Speichern."
+status: translated

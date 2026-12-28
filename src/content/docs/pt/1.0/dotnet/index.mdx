@@ -1,0 +1,81 @@
+---
+title: ".NET e NuGet"
+description: "Leia arquivos legados e preservar a linha de versão CLIFF 1.0."
+section: dotnet
+order: 12
+updatedAt: 2026-12-28
+---
+
+[Navegue no .NET 1.2.0 API](/pt/docs/1.0/dotnet/api/) · [Tempo de execução e catálogos](/pt/docs/1.0/dotnet/runtime/) · [RESX e conversores](/pt/docs/1.0/dotnet/conversion/) · [Compila e gera código](/pt/docs/1.0/dotnet/build/)
+
+## Instalar
+
+```bash
+dotnet add package CliffFormat --version 1.2.0
+```
+
+## Ler e serializar
+
+Salvar o [Exemplo 1.0](/pt/docs/1.0/specification/) primeiro. Execute isto da raiz do projeto.
+
+```csharp
+using System;
+using CliffFormat;
+var doc = Cliff.Load("zh-CN/settings.cliff");
+Console.WriteLine(Cliff.Serialize(doc));
+```
+
+A primeira linha permanece `CLIFF 1.0` · [Guia de migração](/pt/docs/1.0/migration/)
+
+## Proteger 1.0 ficheiros durante as compilações
+
+Continue o exemplo acima para verificar caminhos e declarações. Este SDK também lê 1.1. Reveja as descobertas de estilo e mantenha 1.0 nomes para uma letra inicial minúscula seguida de letras minúsculas, dígitos ou hífens.
+
+```csharp
+var issues = Cliff.Validate(doc, new CliffValidateOptions { CheckLayout = true, CheckStyle = true });
+foreach (var issue in issues) Console.WriteLine(issue);
+if (issues.HasErrors() || doc.SpecVersion != CliffVersion.V1_0) return 1;
+return 0;
+```
+
+## Instalar o CLI
+
+Usa o .NET 10.
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.2.0
+cliff-format validate zh-CN/settings.cliff --check-layout --style
+```
+
+## Verificar uma pasta durante a compilação
+
+Em um projeto de console separado, substitua `Program.cs` com este exemplo e copiar o [arquivo de exemplo](/pt/docs/1.0/specification/) na pasta do projecto. Executar `dotnet run`. Verifique cada documento e, em seguida, verifique se há IDs conflitantes entre arquivos no mesmo idioma de destino.
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+Só com a amostra, a última linha deverá ser `1` e o código de saída 0. A entrada vazia devolve 1 para que um directório vazio não possa passar despercebido. Os erros de codificação, estruturais e de ficheiros podem interromper o carregamento. Para recolher erros por ficheiro, enumere os caminhos e chame o `Cliff.Load` individualmente. Mantenha as falhas no relatório e verifique os documentos carregados com sucesso.
+
+Para traduções paralelas, passe diferentes locais no mesmo espaço de nomes e clã para `Cliff.ValidateTranslationSet`. Verifique as chaves em falta, a deriva de origem e os espaços de placeholders. É esperado um ID compartilhado entre os idiomas. Veja [sobrecargas de validação](/pt/docs/1.0/dotnet/api/cliffformat/Cliff/).

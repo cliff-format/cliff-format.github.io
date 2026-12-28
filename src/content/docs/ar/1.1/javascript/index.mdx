@@ -1,0 +1,118 @@
+---
+title: "JavaScript SDK"
+description: "حلّل الترجمات وتحقّق منها واعرضها باستخدام cliff-js 0.2.1."
+section: javascript
+order: 20
+updatedAt: 2026-12-28
+---
+
+import Callout from "@/components/content/Callout.astro";
+
+[تصفّح JavaScript 0.2.1 API](/ar/docs/1.1/javascript/api/) · [المتصفحات وVite وReact](/ar/docs/1.1/javascript/web/) · [JSON وترجمة دفعة](/ar/docs/1.1/javascript/tools/)
+
+## التثبيت
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/i18n@0.2.1
+pnpm add -D @cliff-format/vite@0.2.1
+```
+
+## اقرأ ملف في Node.js
+
+استخدام [بدء ملف سريع](/ar/docs/1.1/getting-started/) في دليل العمل
+
+```ts
+import { parse, serialize, validate } from "@cliff-format/core";
+
+import { readFileSync } from "node:fs";
+const sourceText = readFileSync("zh-CN/settings.cliff", "utf8");
+const document = parse(sourceText);
+const issues = validate(sourceText);
+const canonical = serialize(document);
+
+console.log(document.header.clan);
+console.log(document.groups[0]?.entries[0]?.target);
+```
+
+`parse` رمية `CliffParseError` مع رقم خط لـ (سينتاكس) المُشوّه `validate` أولاً إذا كنت بحاجة لقائمة من التشخيصات `syntax`, `semantic`, `vocabulary`, `icu` و `id` كعرقلة القضايا.
+
+## الرنّد في وقت غير مناسب
+
+أعد استخدام `sourceText` من المثال السابق.
+
+```ts
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({
+  locale: "zh-CN",
+  fallbackLocale: "en-US",
+  resources: [sourceText],
+});
+
+const { t } = i18n.scope({ namespace: "demo", clan: "settings", group: "video" });
+const label = t("resolution").render();
+```
+
+يمكن للمجموعة أن تضيّق النظرة، وترمي بطاقات الهوية القصيرة المتعثرة عن طريق التقصير، وإذا كان الهدف غائباً أو كان الدخول مبدئياً، فإن المفهرس يحاول لغة التداعيات ثم المصدر.
+
+<Callout title="حزم صغيرة" tone="tip">
+نقطة الدخول الرئيسية تدعم كلاً من الـ ICU لهجة، استخدم `@cliff-format/i18n/lite` لذوي الأماكن البسيطة فقط.
+</Callout>
+
+## التقدم المحرز في الترجمة التحريرية
+
+```ts
+const pending = i18n.untranslated({ namespace: "demo", clan: "settings" });
+const reviewed = i18n.byStatus("reviewed", { namespace: "demo", clan: "settings" });
+const counts = i18n.statusCounts({ namespace: "demo", clan: "settings" });
+```
+
+استخدام `query` لمرشحات المركبات - إمداد محلية بالحد من النتائج إلى لغة واحدة.
+
+## Vite التكامل
+
+```ts
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+استيراد `./locales/zh-CN/settings.cliff?raw` لملف واحد أو استخدام قائمة الموارد من `virtual:cliff`.
+
+## البوابة ستطلق سراحها في Node.js
+
+ابدأوا [`settings.cliff` مثال](/ar/docs/1.1/getting-started/)- حفظ هذا الملف في جذور المشروع والهرب `node check-release.mjs`- يقبل مشروع العينة بيانات مستعرضة وقيدات نهائية للإفراج.
+
+```js title="check-release.mjs"
+import { readFileSync as readText } from "node:fs";
+import * as cli from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const raw = readText(path, "utf8");
+const findings = cli.validate(raw, { path, checkLayout: true, style: true });
+for (const issue of findings) {
+  console.log(path, issue.line, issue.category, issue.message);
+}
+if (cli.hasErrors(findings)) throw new Error("Invalid catalog");
+
+const catalog = cli.parse(raw);
+if (catalog.specVersion !== "1.1") throw new Error("Unexpected edition");
+for (const section of catalog.groups) {
+  for (const item of section.entries) {
+    const key = cli.canonicalId(
+      catalog.header.namespace, catalog.header.clan, section.path, item.id,
+    );
+    console.log(key, item.status, item.target);
+    if (item.status !== "final" && item.status !== "reviewed") {
+      process.exitCode = 1;
+    }
+  }
+}
+```
+
+`demo.settings.video.resolution final 分辨率`- تغيير مركزها إلى `translated` - لا يزال الشكل صالحاً، ولكن العملية تخرج الآن من القانون 1، وهذا يفصل بين وثيقة مضللة من العمل الذي ينتظر الاستعراض.
+
+وللاطلاع على الإخفاقات، تحقق من دليل العمل والتوزيع، وفيما يتعلق بالأخطاء الهيكلية، تفتش المجموعة وتتجاوز الحدود المبلغ عنها، وتحافظ على هوية قائمة صحيحة عند ظهور اقتراح نمطي. [ميادين التشخيص](/ar/docs/1.1/javascript/api/core/ValidationIssue/).

@@ -1,0 +1,107 @@
+---
+title: "コンバーターと CLI"
+description: "JSON、YAML、CSV、PO、XLIFF、Fluent、Android、iOS リソースを崖の Python 0.2.1 で変換します。"
+section: python
+order: 22
+updatedAt: 2026-12-28
+---
+
+インストール [Python SDK](/ja/docs/1.0/python/) そして保存します [1.0 例](/ja/docs/1.0/specification/) として `zh-CN/settings.cliff`. これらのコマンドは Python's を使用します。 `cliff-format`. 同じ名前の .NET 用具が取付けられているら仮想環境を使用して下さい。
+
+## 端末からファイルをチェックする
+
+```bash
+cliff-format parse zh-CN/settings.cliff
+cliff-format validate zh-CN/settings.cliff --check-width --check-layout --style
+cliff-format serialize zh-CN/settings.cliff --spec-version 1.0
+cliff-format convert zh-CN/settings.cliff --format po -o settings.po
+cliff-format convert settings.po --from po --format cliff -o imported.cliff
+```
+
+`parse` は JSON モデルをプリントします。 `validate` は 1 個のエラーと 0 で終了します。 `serialize` は、canonical テキストを stdout に書きます。 `--style` オプションは、マッチングキーを変更できます。 `convert` は CLIFF 入力と JSON 出力にデフォルトで変更できます。 出力形式は `-f` で、 `-o` はファイルとして使用できます。
+
+PO と同様のフォーマットはバージョンラインが欠けています。インポート後に ID、パス、バージョンを確認してください。 新しいモデルのデフォルトは 1.1 です。 配信前に 1.0 制約を確認します。
+
+## 変換パスを選択する
+
+| フォーマットと関数 | データとトレードオフ |
+| --- | --- |
+| `to_dict` / `from_dict`, `to_json` / `from_json` | ヘッダー、グループ、エントリを含む構造モデルを交換します。 |
+| `to_yaml` / `from_yaml` | ミラー構造 JSON. インストール `cliff-python[converters]`. |
+| `to_csv` / `from_csv` | 行を編集します。メタデータ列を保持し、グループ化と空の値を確認します。 |
+| `to_po` / `from_po` | `msgctxt` はキーを運びます, 抽出されたコメントは文脈を運びます, `#:` 参照を運びます. |
+| `to_xliff` / `from_xliff` | 2.0, 2.1, 2.2に対応。デフォルトは2.1です。用語集モジュールは2.2を使用してください。 |
+| `to_fluent` / `from_fluent` | メタデータにメッセージコメントを使用します。 ICU を Fluent ロジックにコンパイルしません。 |
+| `to_android_strings` / `from_android_strings` | XMLコメントの文脈で`strings.xml`を読み書きします。 |
+| `to_ios_strings` / `from_ios_strings` | キー/値のペアの上のブロックコメントで `Localizable.strings` を読み、書きます。 |
+
+PO、Fluent、Mobile は、継承されたフィールドをエントリにエクスポートします。 ヘッダーの説明とグループ構造の元を保持します。
+
+## 往復確認
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+snapshot = cf.from_json(cf.to_json(doc))
+assert cf.to_dict(snapshot) == cf.to_dict(doc)
+
+for name, export, restore in [
+    ("csv", cf.to_csv, cf.from_csv),
+    ("po", cf.to_po, cf.from_po),
+    ("xlf", lambda d: cf.to_xliff(d, version="2.2"), cf.from_xliff),
+]:
+    text = export(doc)
+    Path("settings." + name).write_text(text, encoding="utf-8")
+    copy = restore(text)
+    print(name, copy.spec_version, len(copy.entries()))
+    print([i.message for i in cf.validate_document(copy)])
+```
+
+ソース、ターゲット、ステータスをcanonical IDで比較します。 交換フォーマットがこれらのフィールドを失うときにマージするための元のCLIFFファイルを保持します。
+
+## インポートプレーン JSON または YAML
+
+```python
+import cliff_format as cf
+
+doc = cf.from_plain_json(
+    '{"video": {"resolution": "分辨率"}}',
+    clan="settings", source_language="en-US", target_language="zh-CN",
+    entry_type="label",
+)
+doc.spec_version = "1.0"
+group, entry = doc.entries()[0]
+print(doc.canonical_id(group, entry), entry.source, entry.target)
+```
+
+エクスプレックス `json.settings.video.resolution video.resolution 分辨率`. 明白なJSONのキーは源のひもになります。非ひもの葉はスキップされます。輸入の後で実質の源のテキストおよびコンテキストを供給して下さい。 `from_plain_yaml` 同じキーワード引数を受け付けます。 参照してください [Python API リファレンス](/ja/docs/1.0/python/api/) シグネチャ用。
+
+## 往復損失を識別する
+
+PO を元のものと比較します。 完全な ID によるインデックスエントリ、追加と削除をチェックし、値を比較します。 プレーン JSON の例の `doc` が比較に影響を及ぼすことができないように、ソースをリロードします。
+
+```python
+import cliff_format as cf
+
+def catalog_rows(document):
+    return {
+        document.canonical_id(group, entry):
+            (entry.source, entry.target, entry.status)
+        for group, entry in document.entries()
+    }
+
+original = cf.load("zh-CN/settings.cliff")
+before = catalog_rows(original)
+after = catalog_rows(cf.from_po(cf.to_po(original)))
+print("removed", sorted(before.keys() - after.keys()))
+print("added", sorted(after.keys() - before.keys()))
+for key in sorted(before.keys() & after.keys()):
+    if before[key] != after[key]:
+        print(key, before[key], "->", after[key])
+```
+
+辞書を作成する前に、一意性を検証します。 一致セットは、アイデンティティのみを確立します。 `final`が`translated`に戻ってくると、元のレビュー履歴を保持し、実際のターゲットの変更を評価するために査読者に尋ねます。 条件、参照、メッセージパターンを別々にチェックしてください。
+
+このサンプルでは、 `removed` コンテンツ `demo.settings.video.resolution` とりあえず `added` コンテンツ `po.imported.video.resolution`. [`from_po`](/ja/docs/1.0/python/api/converter/from_po/) デフォルトは名前空間に `po` とクラン `imported`. パス `clan="settings"` クランを選択します。プロジェクトオリジナルのマッピングを使用して、カナニカルキーを復元する前に、名前空間、グループ、エントリを検証します。 等列は、マッチを確立することはできません。

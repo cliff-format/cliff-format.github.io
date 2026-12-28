@@ -1,0 +1,115 @@
+---
+title: "浏览器、Vite 与 React"
+description: "把 CLIFF 1.0 资源打包进应用，切换语言，渲染消息并记录缺译项。"
+section: javascript
+order: 21
+updatedAt: 2026-12-28
+---
+
+在 Vite 项目中安装下面的包。把[基础格式示例](/docs/1.0/specification/)的文件放到 `src/locales/zh-CN/settings.cliff`。这里使用 `@cliff-format/i18n` 的完整入口。只用简单占位符时可以从 `@cliff-format/i18n/lite` 导入。
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/i18n@0.2.1
+pnpm add -D @cliff-format/vite@0.2.1
+```
+
+## 导入一份或全部资源
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+启动开发服务器生成类型。单文件的默认导出是原始文本，命名导出有 `filePath`、`namespace`、`clan`、`locale` 和 `entryIds`。下面用虚拟模块一次加载整个目录。
+
+```ts title="src/i18n.ts"
+import { createI18n } from "@cliff-format/i18n";
+import { resources, files, type CliffCanonicalId } from "virtual:cliff";
+
+export const i18n = createI18n<CliffCanonicalId>({
+  locale: "zh-CN",
+  fallbackLocale: "en-US",
+  resources,
+  onDiagnostic: issue => console.warn(issue.code, issue.entryId),
+});
+export const video = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(video);
+console.log(files[0].entryIds, t("resolution").render());
+```
+
+控制台会列出完整 ID 并输出“分辨率”。`t` 来自 `scope`。`t("resolution")` 返回构建器，`t("resolution", {})` 直接返回字符串。短 ID 匹配多条记录时，改用 `demo.settings.video.resolution`。
+
+## 带参数的消息
+
+把下列条目追加到 `[video]` 末尾。CLIFF 1.0 按内容识别每一侧的 ICU 语法。不要加入 `format` 字段。
+
+```cliff
+<file-count>
+source: "{count, plural, one {# file} other {# files}}"
+target: "{count, plural, other {# 个文件}}"
+status: translated
+```
+
+```ts
+console.log(t("file-count", { count: 2 })); // 2 个文件
+const parts = t("file-count").renderToParts({ count: 2 });
+const off = i18n.subscribe(() => console.log(i18n.getLocale()));
+i18n.setLocale("en-US");
+off();
+```
+
+语言切换后重新调用 `t`。找不到当前语言的译文时，会沿回退链寻找可用译文，最后使用原文。`renderToParts` 让组件分开处理字面量、表达式和标记。
+
+## React
+
+在已有 React 项目中，把 Provider 放在使用翻译的组件上方。`useTranslation` 订阅语言变化。只需要运行时对象时调用 `useI18n()`。
+
+```tsx title="src/App.tsx"
+import { I18nProvider, useTranslation } from "@cliff-format/i18n/react";
+import { i18n, video } from "./i18n";
+
+function Resolution() {
+  const { t, i18n } = useTranslation(video);
+  return <button onClick={() => i18n.setLocale("zh-CN")}>
+    {t("resolution").render()}
+  </button>;
+}
+
+export default function App() {
+  return <I18nProvider i18n={i18n}><Resolution /></I18nProvider>;
+}
+```
+
+## 在浏览器中检查用户文件
+
+文件选择器和模块 Worker 都可以传入 UTF-8 字节。先列出问题，只在没有错误时读取文档。
+
+```ts
+import { hasErrors, parse, validate } from "@cliff-format/core";
+
+export async function readCatalog(file: File) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const issues = validate(bytes, { path: file.name });
+  if (hasErrors(issues)) return { issues };
+  return { issues, document: parse(bytes, { path: file.name }) };
+}
+```
+
+需要支持没有 `Intl.Segmenter` 的浏览器时，请用实际字体复核 emoji 的宽度。构建报错时，先按插件给出的文件路径修正原文件，再检查[插件选项和运行时诊断](/docs/1.0/javascript/api/)。
+
+## 排查回退、缺键和热更新
+
+在 `src/i18n.ts` 内保留一份共享实例。只打包示例中的中文文件时，先将语言切回 `zh-CN`，再观察以下结果。
+
+| 操作 | 预期观察 | 不符合时检查 |
+| --- | --- | --- |
+| 从 `video` 查询 `resolution` | 得到“分辨率” | `files` 里是否有正确的语言、家族和 ID |
+| 传入完整键 `demo.settings.video.resolution` | 和短名指向同一记录 | 命名空间、家族或组是否与作用域冲突 |
+| 将目标语言切换到 `en-US` | 检查回退到的实际记录和原文 | 英文资源是否已加载，回退链是否符合预期 |
+| 编辑 `target` 并保存 | 重新渲染后出现新值 | 插件监听目录、页面持有的实例和更新订阅 |
+
+给缺项调试设置 `missing: "throw"`，或在 `onDiagnostic` 中记录键、语言和诊断代码。组件卸载时取消自己建立的订阅。服务端渲染时按请求隔离语言状态，避免一个请求调用 `setLocale` 后影响另一个请求。查阅[运行时选项](/docs/1.0/javascript/api/i18n/I18nOptions/)。

@@ -1,0 +1,20 @@
+---
+title: "@cliff-format/i18n/lite"
+description: "일반 텍스트와 간단한 변수 치환을 위한 경량 런타임을 만듭니다."
+section: javascript
+order: 32
+updatedAt: 2026-12-28
+---
+
+## 서식 지원
+
+경량 진입점은 기본적으로 `createLiteIcu()`을 사용합니다. 일반 텍스트와 `{name}` 같은 자리표시자에 사용하세요. 복수형, 선택, 숫자 또는 날짜는 `icu-unsupported`을 확인하고 필요하면 [전체 엔진](/ko/docs/javascript/api/i18n/createFullIcu/)로 전환하세요.
+
+이 API들은 기본 진입점과 구현을 공유합니다.
+
+- [`createLiteIcu`](/ko/docs/javascript/api/i18n/createLiteIcu/)
+- [`analyzePlain`](/ko/docs/javascript/api/i18n/analyzePlain/)
+- [`argumentNames`](/ko/docs/javascript/api/i18n/argumentNames/)
+- [`detectDialect`](/ko/docs/javascript/api/i18n/detectDialect/)
+- [`I18nOptions`](/ko/docs/javascript/api/i18n/I18nOptions/)
+- [`I18n`](/ko/docs/javascript/api/i18n/I18n/)

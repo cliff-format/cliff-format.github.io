@@ -1,0 +1,19 @@
+---
+import Icon from "../Icon.astro";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+interface Props { removeLabel?:string }
+---
+<span class="kit-tag">
+  <LensGlass inline control class="kit-inline" radius="compact">
+    <slot />
+    {Astro.props.removeLabel && <button type="button" aria-label={Astro.props.removeLabel}><Icon name="x" /></button>}
+  </LensGlass>
+</span>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".kit-tag button")) {
+    button.addEventListener("click",()=>{
+      const tag=button.closest<HTMLElement>(".kit-tag")!;
+      if (tag.dispatchEvent(new CustomEvent("tag-remove",{bubbles:true,cancelable:true}))) tag.hidden=true;
+    });
+  }
+</script>

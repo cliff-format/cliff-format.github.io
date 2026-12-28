@@ -1,0 +1,455 @@
+---
+import Icon from "@/components/Icon.astro";
+import CopyButton from "@/components/ui/CopyButton.astro";
+import Heading from "@/components/ui/Heading.astro";
+import Action from "@/components/ui/Action.astro";
+import SearchTrigger from "@/components/ui/SearchTrigger.astro";
+import DocsDrawer from "@/components/ui/DocsDrawer.astro";
+import Cursors from "@/dev/Cursors.astro";
+import { icons } from "@/lib/icons";
+import { pageLocale, t } from "@/i18n";
+import Example from "./Example.astro";
+import ProseCode from "@/components/content/ProseCode.astro";
+import Shell from "./examples/Shell.astro";
+import Comparison from "./Comparison.astro";
+import Outline from "./examples/Outline.astro";
+import Actions from "./examples/Actions.astro";
+import Tools from "./examples/Tools.astro";
+import Menu from "./examples/Menu.astro";
+import Tabs from "./examples/Tabs.astro";
+import Docs from "./examples/Docs.astro";
+import Pager from "./examples/Pager.astro";
+import BlogTools from "./examples/BlogTools.astro";
+import Command from "./examples/Command.astro";
+import Glass from "./examples/Glass.astro";
+import Form from "./examples/Form.astro";
+import Select from "./examples/Select.astro";
+import Choices from "./examples/Choices.astro";
+import Checkboxes from "./examples/Checkboxes.astro";
+import Switches from "./examples/Switches.astro";
+import Sliders from "./examples/Sliders.astro";
+import Breadcrumbs from "./examples/Breadcrumbs.astro";
+import Trigger from "./examples/Trigger.astro";
+import Panel from "./examples/Panel.astro";
+import Status from "./examples/Status.astro";
+import Tooltip from "./examples/Tooltip.astro";
+import Toast from "./examples/Toast.astro";
+import Dialog from "./examples/Dialog.astro";
+import Spinner from "./examples/Spinner.astro";
+import Progress from "./examples/Progress.astro";
+import Segments from "./examples/Segments.astro";
+import Numbers from "./examples/Numbers.astro";
+import Password from "./examples/Password.astro";
+import Upload from "./examples/Upload.astro";
+import Combos from "./examples/Combos.astro";
+import Range from "./examples/Range.astro";
+import Stars from "./examples/Stars.astro";
+import DateTime from "./examples/DateTime.astro";
+import Calendar from "./examples/Calendar.astro";
+import Colors from "./examples/Colors.astro";
+import Pages from "./examples/Pages.astro";
+import Workflow from "./examples/Workflow.astro";
+import Tree from "./examples/Tree.astro";
+import Disclosure from "./examples/Disclosure.astro";
+import Dividers from "./examples/Dividers.astro";
+import Columns from "./examples/Columns.astro";
+import Bubble from "./examples/Bubble.astro";
+import Context from "./examples/Context.astro";
+import Drawers from "./examples/Drawers.astro";
+import TextMenu from "./examples/TextMenu.astro";
+import People from "./examples/People.astro";
+import Keys from "./examples/Keys.astro";
+import Placeholder from "./examples/Placeholder.astro";
+import Empty from "./examples/Empty.astro";
+import ButtonSets from "./examples/ButtonSets.astro";
+import ButtonStates from "./examples/ButtonStates.astro";
+import FieldsExtra from "./examples/FieldsExtra.astro";
+import ChoiceStates from "./examples/ChoiceStates.astro";
+import SliderStates from "./examples/SliderStates.astro";
+import Validation from "./examples/Validation.astro";
+import TypeScale from "./examples/TypeScale.astro";
+import StandaloneTools from "./examples/StandaloneTools.astro";
+import LinkedCard from "./examples/LinkedCard.astro";
+import ScrollTools from "./examples/ScrollTools.astro";
+import Paging from "./examples/Paging.astro";
+import Copy from "./examples/Copy.astro";
+import Search from "./examples/Search.astro";
+import Card from "./examples/Card.astro";
+import Sdk from "./examples/Sdk.astro";
+import Post from "./examples/Post.astro";
+import Prose from "./examples/Prose.astro";
+import Notes from "./examples/Notes.astro";
+import ExampleFile from "./examples/ExampleFile.astro";
+import Cta from "./examples/Cta.astro";
+import "./reference.css";
+
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+const sections = [
+  "actions", "navigation", "forms", "cards", "reading", "notifications",
+  "inputs", "pickers", "structure", "overlays", "display-kit", "variants",
+  "patterns", "tokens", "type", "cursors", "optics",
+];
+const headings = sections.map((slug, i) => ({
+  depth: 2, slug, text: String(i + 1).padStart(2, "0") + "　" + tr(slug),
+}));
+const colorTokens = ["brand", "accent-text", "secondary-text", "tertiary-text", "error", "text", "muted", "bg"];
+const radii = ["copy", "compact", "tool", "inset", "lens", "action", "link", "card", "dialog"];
+const sizes = ["display", "heading", "stat", "prose-h2", "title", "lead", "prose-h3", "nav", "body", "ui", "toc", "meta"];
+const names = Object.keys(icons) as (keyof typeof icons)[];
+---
+<Shell title={tr("title") + " · CLIFF"}>
+  <div class="reference wrap" data-pagefind-ignore>
+    <script is:inline>
+      (() => {
+        // A restored scroll offset needs the exact heights above it.
+        let wasScrolled = !!history.state?.catalogScrolled;
+        addEventListener("scroll", () => {
+          const scrolled = scrollY > 0;
+          if (scrolled === wasScrolled) return;
+          wasScrolled = scrolled;
+          history.replaceState({ ...history.state, catalogScrolled: scrolled }, "");
+        }, { passive: true });
+        if (location.hash || wasScrolled) return;
+
+        const catalog = document.currentScript.parentElement;
+        catalog.setAttribute("data-defer-layout", "");
+        // Settle geometry before the browser follows a fragment. A :has()
+        // query over the entire catalog is expensive on every scroll.
+        const events = new AbortController();
+        const finish = () => {
+          catalog.removeAttribute("data-defer-layout");
+          events.abort();
+        };
+        document.addEventListener("click", event => {
+          if (event.target.closest('a[href^="#"]')) finish();
+        }, { capture: true, signal: events.signal });
+        addEventListener("hashchange", finish, { signal: events.signal });
+
+        // Restore one section per idle period after the first paint.
+        function schedule() {
+          if (events.signal.aborted) return;
+          const group = catalog.querySelector("[data-pending-layout]");
+          if (!group) return finish();
+          const reveal = () => {
+            group.removeAttribute("data-pending-layout");
+            schedule();
+          };
+          if (window.requestIdleCallback) requestIdleCallback(reveal, { timeout: 120 });
+          else requestAnimationFrame(reveal);
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+          requestAnimationFrame(() => requestAnimationFrame(schedule));
+        }, { once: true });
+      })();
+    </script>
+    <template id="source-pane">
+      <div class="prose"><ProseCode data-language="astro"><code></code></ProseCode></div>
+    </template>
+    <div class="ref-hero">
+      <div>
+        <p class="ref-overline">CLIFF / DESIGN SYSTEM</p>
+        <Heading as="h1" size="display">{tr("title")}</Heading>
+        <p>{tr("intro")}</p>
+      </div>
+      <div class="ref-optics">
+        <svg aria-hidden="true" viewBox="0 0 600 240" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="spectrum">
+              <stop stop-color="var(--brand)" stop-opacity="0" />
+              <stop offset=".22" stop-color="var(--brand)" />
+              <stop offset=".5" stop-color="var(--m3-secondary)" />
+              <stop offset=".78" stop-color="var(--m3-tertiary)" />
+              <stop offset="1" stop-color="var(--m3-tertiary)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <g stroke="url(#spectrum)" fill="none" stroke-width="1.3">
+            {Array.from({ length: 32 }, (_, i) => (
+              <path d={`M0 ${75 + i * 3} C135 ${-55 + i * 7} 194 ${266 - i * 2} 310 ${142 - i * 1.5}
+                S468 ${10 + i * 7} 600 ${120 + i * 2}`} />
+            ))}
+          </g>
+        </svg>
+        <SearchTrigger {locale} />
+      </div>
+    </div>
+    <div class="ref-columns">
+      <aside class="ref-index">
+        <Outline {headings} />
+      </aside>
+      <div class="ref-content">
+        {headings.map(({ slug }, index) => (
+          <section id={slug} class="ref-group" data-pending-layout={index > 0 ? "" : undefined}>
+            <div class="ref-title">
+              <code>{String(index + 1).padStart(2, "0")}</code>
+              <Heading>{tr(slug)}</Heading>
+              {slug !== "patterns" && <span>{tr(index < sections.indexOf("patterns") ? "primitives" : "foundations")}</span>}
+            </div>
+            {slug === "actions" && (
+              <>
+                <Example placement="both" name="Actions" label="buttons" spec={`Button · ${tr("button-spec")}`}><Actions /></Example>
+                <Example placement="both" name="Tools" label="tools" spec="Button · MD"><Tools /></Example>
+              </>
+            )}
+            {slug === "navigation" && (
+              <>
+                <Example placement="standalone" name="Tabs" label="tabs" spec={`Tabs · ${tr("tab-spec")}`}><Tabs /></Example>
+                <Example placement="standalone" name="Menu" label="menu" spec="Dropdown"><Menu /></Example>
+                <Example placement="standalone" name="Breadcrumbs" label="breadcrumb" spec="Breadcrumbs"><Breadcrumbs /></Example>
+                <Example placement="standalone" name="Pager" label="pager" spec="Pager"><Pager /></Example>
+                <Example placement="standalone" name="Trigger" label="trigger" spec="SearchTrigger"><Trigger /></Example>
+              </>
+            )}
+            {slug === "forms" && (
+              <>
+                <Example placement="both" name="Form" label="fields" spec="Field · R22"><Form /></Example>
+                <Example placement="both" name="Select" label="select" spec="SelectField"><Select /></Example>
+                <Example id="radio" placement="both" name="Choices" label="choices" spec="Choice · Radio"><Choices /></Example>
+                <Example id="checkbox" placement="both" name="Checkboxes" label="checkboxes" spec="Choice · Checkbox"><Checkboxes /></Example>
+                <Example id="switch" placement="both" name="Switches" label="switches" spec="Choice · Switch"><Switches /></Example>
+                <Example id="slider" placement="both" name="Sliders" label="sliders" spec="Slider"><Sliders /></Example>
+                <Example placement="both" name="Search" label="search-field" spec="SearchField"><Search /></Example>
+              </>
+            )}
+            {slug === "cards" && (
+              <>
+                <Example placement="standalone" name="Panel" label="panel" spec="Card · R34"><Panel /></Example>
+                <Example placement="both" name="Card" label="surfaces" spec="FieldChip"><Card /></Example>
+                <Example placement="both" name="Status" label="feedback" spec="ValidationStatus"><Status /></Example>
+              </>
+            )}
+            {slug === "reading" && (
+              <>
+                <Example name="Walkthrough" label="walkthrough" spec="Markdown · CodeGroup" />
+                <div class="ref-pair">
+                  <Example name="Descriptions" label="descriptions" spec="Markdown · Blockquote" />
+                  <Example name="FileTree" label="file-tree" spec="Markdown · FileTree" />
+                </div>
+                <div class="ref-pair">
+                  <Example name="Prose" label="prose" spec="ProseCode · ProseTable · R24"><Prose /></Example>
+                  <Example name="Notes" label="notes" spec="Callout"><Notes /></Example>
+                </div>
+              </>
+            )}
+            {slug === "notifications" && (
+              <>
+                <Example name="Tooltip" label="tooltip" spec="Tooltip"><Tooltip /></Example>
+                <Example name="Toast" label="toast" spec="Toast"><Toast /></Example>
+                <Example name="Dialog" label="dialogs" spec="Dialog"><Dialog /></Example>
+                <Example placement="both" name="Spinner" label="spinner" spec="Spinner · SM / MD / LG"><Spinner /></Example>
+                <Example placement="both" name="Progress" label="progress" spec="Progress"><Progress /></Example>
+              </>
+            )}
+            {slug === "inputs" && (
+              <>
+                <Example placement="both" name="Segments" label="segments" spec="Segmented"><Segments /></Example>
+                <Example placement="both" name="Numbers" label="number" spec="NumberField"><Numbers /></Example>
+                <Example placement="both" name="Password" label="password" spec="PasswordField"><Password /></Example>
+                <Example id="upload-sample" name="Upload" label="upload" spec="FileUpload"><Upload /></Example>
+                <Example name="Combos" label="combo" spec="ComboBox"><Combos /></Example>
+                <Example placement="both" name="Range" label="range" spec="RangeSlider"><Range /></Example>
+                <Example placement="both" name="Stars" label="rating" spec="Rating"><Stars /></Example>
+              </>
+            )}
+            {slug === "pickers" && (
+              <>
+                <Example name="DateTime" label="date-time" spec="DatePicker · TimePicker"><DateTime /></Example>
+                <div class="ref-pair">
+                  <Example name="Calendar" label="calendar" spec="Calendar"><Calendar /></Example>
+                  <Example name="Colors" label="picker" spec="ColorPicker"><Colors /></Example>
+                </div>
+              </>
+            )}
+            {slug === "structure" && (
+              <>
+                <Example name="Pages" label="pagination" spec="Pagination"><Pages /></Example>
+                <Example name="Workflow" label="steps" spec="Steps"><Workflow /></Example>
+                <div class="ref-pair">
+                  <Example id="tree" name="Tree" label="tree" spec="TreeMenu"><Tree /></Example>
+                  <Example name="Disclosure" label="accordion" spec="Accordion"><Disclosure /></Example>
+                </div>
+                <Example name="Dividers" label="divider" spec="Divider"><Dividers /></Example>
+                <Example name="Columns" label="split" spec="SplitPane"><Columns /></Example>
+              </>
+            )}
+            {slug === "overlays" && (
+              <>
+                <Example name="Bubble" label="popover" spec="Popover · Button"><Bubble /></Example>
+                <Example name="Context" label="context-menu" spec="ContextMenu"><Context /></Example>
+                <Example name="Drawers" label="drawer" spec="Drawer · Button"><Drawers /></Example>
+                <Example name="TextMenu" label="text-menu" spec="Dropdown · SearchTrigger"><TextMenu /></Example>
+              </>
+            )}
+            {slug === "display-kit" && (
+              <>
+                <Example placement="both" name="People" label="identity" spec="Avatar · Badge · Tag"><People /></Example>
+                <Example placement="both" name="Keys" label="shortcut" spec="Keycap"><Keys /></Example>
+                <Example placement="both" name="Placeholder" label="skeleton" spec="Skeleton"><Placeholder /></Example>
+                <Example name="Empty" label="empty" spec="EmptyState · Button"><Empty /></Example>
+              </>
+            )}
+            {slug === "variants" && (
+              <>
+                <Example name="ButtonSets" label="button-group" spec="ButtonGroup · ToggleButton · SplitButton"><ButtonSets /></Example>
+                <Example name="ButtonStates" label="button-states" spec="Button · Spinner · Action"><ButtonStates /></Example>
+                <Example name="FieldsExtra" label="input-states" spec="Field · Textarea"><FieldsExtra /></Example>
+                <Example name="ChoiceStates" label="selection-states" spec="Choice · SelectField"><ChoiceStates /></Example>
+                <Example name="SliderStates" label="slider-steps" spec="Slider"><SliderStates /></Example>
+                <Example name="Validation" label="feedback" spec="ValidationStatus"><Validation /></Example>
+                <Example name="TypeScale" label="headings" spec="Heading"><TypeScale /></Example>
+                <Example name="StandaloneTools" label="tools-theme" spec="GlassTool · ThemeToggle"><StandaloneTools /></Example>
+                <Example name="LinkedCard" label="glass-link" spec="GlassCardLink"><LinkedCard /></Example>
+                <Example name="ScrollTools" label="reading-tools" spec="ReadingProgress · ScrollButtons · ProseScrollbar"><ScrollTools /></Example>
+                <Example name="Paging" label="paging" spec="Pager"><Paging /></Example>
+              </>
+            )}
+            {slug === "patterns" && (
+              <>
+                <Example placement="standalone" name="BlogTools" label="filter" spec="Tabs · SearchTrigger"><BlogTools /></Example>
+                <Example placement="standalone" name="Docs" label="docs" spec="Tabs · DocsNavigation"><Docs /></Example>
+                <Example placement="both" name="Copy" label="copy" spec="Button · CopyLink"><Copy /></Example>
+                <Example placement="both" name="Command" label="command" spec="Command"><Command /></Example>
+                <Example name="Post" label="article" spec="PostCard"><Post /></Example>
+                <Example placement="standalone" name="Sdk" label="sdk" spec="SdkCard · R28"><Sdk /></Example>
+                <Example name="Cta" label="promo" spec="Cta"><Cta /></Example>
+                <Example name="ExampleFile" label="example" spec="CodeCard"><ExampleFile /></Example>
+                <div class="ref-pair" id="toolbar">
+                  <Example name="Shell" label="shell" spec="SiteLayout">
+                    <Action data-search-open>{tr("dialog")}</Action>
+                  </Example>
+                  <Example name="Outline" label="outline" spec="TableOfContents · Tabs">
+                    <a class="download-sample" href="#main"><Icon name="arrowUp" />{tr("title")}</a>
+                  </Example>
+                </div>
+              </>
+            )}
+            {slug === "optics" && <Comparison />}
+            {slug === "cursors" && <Cursors />}
+            {slug === "tokens" && (
+              <>
+                <Example name="Glass" label="glass" spec="LensGlass">
+                  <div class="ref-glass">
+                    <div class="ref-stripes"><Glass /></div>
+                    <div>
+                      {["lens", "blur"].map(name => (
+                        <div><code>--lg-{name}</code> <output data-optic={name}></output></div>
+                      ))}
+                    </div>
+                  </div>
+                </Example>
+                <h3>{tr("palette")}</h3>
+                <div class="ref-swatches">
+                  {colorTokens.map(token => (
+                    <div><i style={{ background: `var(--${token})` }}></i><code>--{token}</code></div>
+                  ))}
+                </div>
+                <h3>{tr("shape")}</h3>
+                <div class="ref-radii">
+                  {radii.map(token => (
+                    <div>
+                      <i style={{ borderTopLeftRadius: `var(--radius-${token})` }}></i>
+                      <code>--radius-{token}</code><output data-radius></output>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            {slug === "type" && (
+              <>
+                <h3>{tr("text-layers")}</h3>
+                <dl class="ref-layers">
+                  {["engraved", "embedded"].map(layer => (
+                    <div>
+                      <dt>{tr(layer)}</dt>
+                      <dd>{tr(layer + "-note")}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <h3>{tr("font")}</h3>
+                {sizes.map(size => (
+                  <div class="ref-size">
+                    <div><code>--fs-{size}</code><small></small></div>
+                    <output data-size={size}></output>
+                    <span style={{ fontSize: `var(--fs-${size})` }}>CLIFF 1.2</span>
+                  </div>
+                ))}
+                <h3>{tr("icons")}</h3>
+                <div class="ref-icons">
+                  {names.map(name => (
+                    <CopyButton icon={name} value={`<Icon name="${name}" />`} label={t(locale, "ui-copy-icon", { icon: name })}><code>{name}</code></CopyButton>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+        ))}
+      </div>
+    </div>
+    <DocsDrawer {locale} side="left" />
+    <div class="ref-mobile ref-mobile-index">
+      <Action class="floating-glass" commandfor="docs-outline" command="show-modal"><Icon name="lines" />{tr("outline")}</Action>
+    </div>
+  </div>
+</Shell>
+
+<script>
+  import { initCodeCopy } from "@/scripts/code-copy";
+  import { initScrollEdges } from "@/scripts/scroll-edges";
+
+  // Keep each source readable without scripting. Share the toolbar and
+  // scrollbar markup until a reader opens a sample for the first time.
+  const template = document.querySelector<HTMLTemplateElement>("#source-pane")!;
+  for (const source of document.querySelectorAll<HTMLElement>(".ref-source")) {
+    const details = source.closest("details")!;
+    const expand = () => {
+      if (!details.open) return;
+      details.removeEventListener("toggle", expand);
+      const pane = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      const language = source.dataset.language!;
+      pane.querySelector(".code-language")!.textContent = language;
+      const pre = pane.querySelector("pre")!;
+      pre.dataset.language = language;
+      pre.replaceChildren(...source.childNodes);
+      source.replaceWith(pane);
+      initCodeCopy(pane);
+      initScrollEdges(pane);
+    };
+    details.addEventListener("toggle", expand);
+    expand();
+  }
+
+  // Decorative loops only need to run while their specimens are visible.
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.toggleAttribute("data-paused", !entry.isIntersecting);
+  }, { rootMargin: "200px" });
+  document.querySelectorAll(".ui-spinner, .progress-rail, .skeleton-bar").forEach(el => visibility.observe(el));
+
+  // Font samples can resize during a stylesheet update without a viewport resize.
+  const sizes = new ResizeObserver(entries => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    for (const { target } of entries) {
+      const output = target.previousElementSibling as HTMLOutputElement;
+      const style = getComputedStyle(target);
+      output.value = parseFloat(style.fontSize).toFixed(2) + "px";
+      const rule = style.getPropertyValue("--fs-" + output.dataset.size);
+      const bounds = rule.match(/clamp\(\s*([\d.]+)rem\s*,[^,]+,\s*([\d.]+)rem\s*\)/);
+      const range = output.parentElement!.querySelector("small")!;
+      const px = (value: string) => Number((parseFloat(value) * rem).toFixed(2));
+      range.textContent = bounds ? px(bounds[1]) + "–" + px(bounds[2]) + "px" : "";
+    }
+  });
+  document.querySelectorAll(".ref-size span").forEach(sample => sizes.observe(sample));
+
+  function measureRadii() {
+    for (const out of document.querySelectorAll<HTMLOutputElement>(".ref-radii output")) {
+      out.value = getComputedStyle(out.parentElement!.querySelector("i")!).borderTopLeftRadius;
+    }
+  }
+  const lens = document.querySelector(".ref-stripes .lens-glass")!;
+  const style = getComputedStyle(lens);
+  for (const out of document.querySelectorAll<HTMLOutputElement>("[data-optic]")) {
+    out.value = style.getPropertyValue("--lg-" + out.dataset.optic).trim();
+  }
+  measureRadii();
+  addEventListener("resize", measureRadii);
+</script>

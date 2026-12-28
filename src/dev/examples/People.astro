@@ -1,0 +1,25 @@
+---
+import Avatar from "@/components/ui/Avatar.astro";
+import Badge from "@/components/ui/Badge.astro";
+import Tag from "@/components/ui/Tag.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="kit-stack">
+  <div class="actions">
+    <Avatar size="sm" name="Alex Chen" />
+    <Avatar name="CLIFF">
+      <img class="brand-light" src="/logos/cliff-wordmark-light.svg" alt="" />
+      <img class="brand-dark" src="/logos/cliff-wordmark-dark.svg" alt="" />
+    </Avatar>
+    <Avatar size="lg" name="林 明" />
+  </div>
+  <div class="actions"><Badge>12</Badge><Badge tone="success">{tr("success")}</Badge><Badge tone="info">1.2</Badge><Badge tone="error">3</Badge></div>
+  <div class="actions"><Tag>UTF-8</Tag><Tag removeLabel={tr("remove-tag")}>CLIFF</Tag><button type="button" class="restore-tag">{tr("restore")}</button></div>
+</div>
+<script>
+  for (const reset of document.querySelectorAll(".restore-tag")) {
+    reset.addEventListener("click",()=>{reset.previousElementSibling?.removeAttribute("hidden");});
+  }
+</script>

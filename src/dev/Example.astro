@@ -1,0 +1,48 @@
+---
+import Icon from "@/components/Icon.astro";
+import Card from "@/components/ui/Card.astro";
+import { proseComponents } from "@/components/content/prose";
+import type { MDXInstance } from "astro";
+import { pageLocale, t } from "@/i18n";
+
+interface Props { id?: string; name: string; label: string; spec?: string; placement?: "both" | "standalone" }
+const { name, label, spec, placement } = Astro.props;
+const locale = pageLocale(Astro.url);
+const sources = import.meta.glob<string>(["./examples/*.astro", "./examples/*/*.mdx"], { query: "?raw", import: "default", eager: true });
+const markdown = import.meta.glob<MDXInstance<{}>>("./examples/*/*.mdx", { eager: true });
+const path = `./examples/${locale}/${name}.mdx`;
+const Content = path in markdown ? markdown[path].Content : undefined;
+const source = sources[Content ? path : `./examples/${name}.astro`];
+if (!source) throw new Error("Missing UI example " + name);
+---
+<div id={Astro.props.id} class="ref-example" data-example-source={name} data-markdown={Content ? locale : undefined}>
+  <div class="ref-caption">
+    <h3>{t(locale, "ui-" + label)}</h3>
+    {spec && <code>{spec}</code>}
+  </div>
+  <div class="ref-demo">
+    {Content ? <div class="prose"><Content components={proseComponents} /></div> : placement ? (
+      <div class={placement === "both" ? "ref-placements" : "ref-standalone"}>
+        <div data-placement="standalone" role="group" aria-labelledby={name + "-standalone"}>
+          <p class="ref-placement" id={name + "-standalone"}>
+            {t(locale, "ui-standalone")}
+            {placement === "standalone" && (
+              <span class="ref-restriction"><Icon name="warning" />{t(locale, "ui-no-nesting")}</span>
+            )}
+          </p>
+          <div class="ref-sample"><slot /></div>
+        </div>
+        {placement === "both" && (
+          <div data-placement="inset" role="group" aria-labelledby={name + "-inset"}>
+            <p class="ref-placement" id={name + "-inset"}>{t(locale, "ui-inset")}</p>
+            <Card><div class="ref-sample"><slot /></div></Card>
+          </div>
+        )}
+      </div>
+    ) : <slot />}
+  </div>
+  <details>
+    <summary><Icon name="code" />{t(locale, "ui-code")}</summary>
+    <pre class="ref-source" data-language={Content ? "markdown" : "astro"}><code>{source.trim()}</code></pre>
+  </details>
+</div>

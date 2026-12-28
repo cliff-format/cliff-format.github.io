@@ -1,0 +1,104 @@
+---
+title: "맥락과 상속"
+description: "번역가에게 파일, 그룹 및 항목 수준에 필요한 정보를 제공합니다."
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+“Open”은 열린 상태를 나타내거나 열기 명령을 뜻할 수 있습니다. 화면에서 어느 의미로 쓰이는지 번역가에게 맥락을 알려 주세요.
+
+## 3개의 층
+
+```cliff
+CLIFF 1.1
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+헤더는 관객과 용어를 설정합니다. 그룹은 화면을 설명합니다. 항목은 특정 제어를 설명합니다.
+
+## 관련 기사
+
+- `context`은 그룹과 입장 텍스트를 하나의 공간으로 결합합니다.
+- `type`은 두 가지 수준 중 하나에 필요합니다. 항목 승리.
+- `emotion`은 전체 그룹 목록을 대체합니다.
+- `max-width`은 그룹 제한을 대체합니다.
+
+다른 필드는 입국에 현지 체류.
+
+<Callout title="현장 주문">
+첫 번째 항목 전에 공유 필드를 넣어. 항목 마커 후, 필드는 그 항목에 속한다.
+</Callout>
+
+## 결정 설명
+
+사용자가 할 수있는 것을 말하면 통제가 좋아 보인다.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## 참고 및 의존성
+
+사용 `reference` 스크린 샷 또는 코드 위치에 대한 항목에. 사용 `dependency` 공유를 위한 헤더 [글 탐색](/ko/docs/1.1/glossary/). 프로젝트 통제의 밑에 상대적인 경로 해결.
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## 어떤 점은 지불 단추를 위해 의미합니다
+
+헤더 후에이 그룹을 넣으십시오. 반복된 유형 선언을 공지하십시오.
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+type: label
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+1.1에서 `checkout.payment`는 독립적 인 메타 데이터를 공급합니다. 버튼은 `Card payment. Charge the selected card.`과 8 셀 제한을받습니다. 어린이 유형과 `confirm`은 효과적인 유형이 부족합니다. 아이 너비를 제거하고 한계가 사라집니다. `checkout`의 값은 길을 통해 흐릅니다.
+
+각 번역 배치로 현재 그룹과 선언을 유지하십시오. 필요한 공유 지도를 반복하거나 헤더 `info`의 프로젝트 배경을 제공하십시오. 독자는 입력 컨텍스트에서 `info`를 분리합니다. 1.2 마이그레이션 동안 모든 항목을 다시 입력하여 새로 상속 된 조각을 시청하십시오.

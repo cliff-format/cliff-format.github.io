@@ -1,0 +1,78 @@
+---
+title: "Publicado CLIFF 1.0"
+description: "La primera versión reúne original, traducción, contexto y estado en un archivo. Sigue un comando desde la extracción hasta la revisión."
+publishedAt: "2026-09-03"
+updatedAt: "2026-12-28"
+author: "Equipo de CLIFF"
+tags: ["release","spec"]
+---
+
+La primera versión empieza con una pequeña entrega. Un desarrollador envía «Save» y recibe «保存». ¿Cómo saben ambos qué acción significa?
+
+## La primera entrega
+
+Este es el menú de archivos de un editor. Guarda lo siguiente como `zh-CN/menu.cliff`. El original se ha extraído y espera traducción.
+
+```cliff
+CLIFF 1.0
+namespace: demo
+clan: menu
+source-language: en-US
+target-language: zh-CN
+
+[file]
+context: "Commands for the current document."
+type: verb
+
+<save>
+source: "Save"
+status: initial
+```
+
+El traductor sabe que se guarda el documento actual. Sustituye `status: initial` tras el original por estas dos líneas.
+
+```cliff
+target: "保存"
+status: translated
+```
+
+Tras revisar, pasa a `reviewed`. Usa `final` cuando esté listo. Los tres estados requieren traducción. El revisor puede ver las líneas cambiadas en el control de versiones.
+
+## Una clave en ambas entregas
+
+La cabecera `demo` y `menu`, el grupo `file` y la entrada `save` forman `demo.menu.file.save`. Si el original cambia a «Save document», las herramientas hallan el mismo registro. Un nombre 1.0 empieza por minúscula y sigue con minúsculas, dígitos o guiones. Las rutas deben coincidir con la cabecera.
+
+## ¿Qué más puede llevar un registro?
+
+Pon el segundo comando en el mismo grupo `[file]`.
+
+```cliff
+<save-as>
+source: "Save As"
+target: "另存为"
+status: translated
+context: "Choose a new location and leave the existing file intact."
+max-width: 8
+reference: ["src/menu.ts:52"]
+```
+
+El grupo aporta contexto de archivos y tipo verbal. La entrada añade la distinción importante: guardar una copia deja intacto el original. El revisor puede seguir la referencia y el diseñador comprobar que «另存为» cabe en ocho celdas. Una explicación solo en el script podría perderse al cambiar de herramienta.
+
+La cabecera divide el trabajo igual. `info` describe el público, `standard` fija convenciones y `dependency` apunta a términos. Tras acordar un nombre recurrente, el equipo puede entregar un archivo `variant: glossary` con las mismas herramientas al siguiente traductor.
+
+## Restricciones de la primera versión
+
+1. **Estructura por líneas.** Un marcador elige grupo o entrada. Los campos siguientes le pertenecen. Se puede sustituir un destino y dividir párrafos con cadenas completas.
+2. **Nombres comprobables.** 1.0 exige nombres únicos en el archivo. Otro comando de guardado necesita su nombre. Una ruta como `[file.export]` aporta tipo o permite declararlo por entrada.
+3. **Progreso explícito.** Cada original necesita tipo y estado. El tipo da tono predeterminado. Los parámetros van en cadenas y 1.0 reconoce la sintaxis por contenido.
+4. **Rutas coincidentes.** `zh-CN/menu.cliff` y `menu.zh-CN.cliff` identifican el archivo. Revisa nombres y mapas de claves al moverlo.
+
+## Aceptar la primera entrega
+
+Registra ambas claves al extraer. Lee el archivo traducido y comprueba originales, claves y estados. Compila recursos y prueba los comandos. Save escribe en el archivo actual; Save As abre el selector de ubicación. Ambas etiquetas pueden ser válidas y dirigir a la acción incorrecta.
+
+Al migrar a 1.0, conserva archivos originales y mapas de nombres con mayúsculas o guiones bajos. El coste del mapa nos hizo reconsiderar las convenciones.
+
+## Trabajar con archivos 1.0
+
+La especificación 1.0 salió como CLIF. El proyecto adoptó CLIFF el 14 de septiembre. El ejemplo conserva la grafía archivada. Consulta [Formato 1.0](/es/docs/1.0/specification/) y las guías de [JavaScript](/es/docs/1.0/javascript/), [Python](/es/docs/1.0/python/) o [.NET](/es/docs/1.0/dotnet/). Las [Notas de la versión 1.1](/es/blog/release-1-1/) explican los cambios de nombres.

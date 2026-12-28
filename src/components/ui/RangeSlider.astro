@@ -1,0 +1,46 @@
+---
+import GlassButton from "../GlassButton.astro";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import { insideGlass } from "@/lib/lens-glass/context";
+import { t, pageLocale } from "@/i18n";
+interface Props { label: string; name?: string; min?: number; max?: number; step?: number; low: number; high: number }
+const { label, name, min = 0, max = 100, step, low, high } = Astro.props;
+const inset = insideGlass.getStore();
+const locale = pageLocale(Astro.url);
+const position = (value: number) => max > min ? (value - min) / (max - min) : 0;
+---
+<div class="kit-range" style={{ "--low": position(low) * 100 + "%", "--high": position(high) * 100 + "%" }} role="group" aria-label={label}>
+  <div class="progress-caption"><span>{label}</span><output>{low} – {high}</output></div>
+  <div class="kit-rail ui-slide" data-recessed={inset || undefined}>
+    {inset && <GlassButton inline radius="tool" class="slide-well" />}
+    <span class="slide-rail" aria-hidden="true"></span>
+    {[low, high].map((value, i) => (
+      <div class="kit-handle ui-slide" style={{ "--position": position(value) }} data-slide-kind="range" data-recessed={inset || undefined}>
+        <input type="range" {min} {max} {step} {value} {name} aria-label={t(locale, i ? "ui-maximum" : "ui-minimum")} />
+        <LensGlass inline control radius="tool" class="slide-thumb kit-thumb" />
+      </div>
+    ))}
+  </div>
+</div>
+<script>
+  for (const group of document.querySelectorAll<HTMLElement>(".kit-range")) {
+    const [low, high] = group.querySelectorAll("input");
+    const bounds = [Number(low.min), Number(low.max)];
+    const sync = (event?: Event) => {
+      if (low.valueAsNumber > high.valueAsNumber) {
+        if (event?.target === high) high.value = low.value;
+        else low.value = high.value;
+      }
+      group.querySelector("output")!.value = low.value + " – " + high.value;
+      for (const [i, input] of [low, high].entries()) {
+        const ratio = (input.valueAsNumber - bounds[0]) / (bounds[1] - bounds[0]);
+        group.style.setProperty(i ? "--high" : "--low", ratio * 100 + "%");
+        input.parentElement!.style.setProperty("--position", String(ratio));
+      }
+      low.parentElement!.style.zIndex = high.valueAsNumber === bounds[1] && low.value === high.value ? "2" : "";
+    };
+    group.addEventListener("input", sync);
+    low.form?.addEventListener("reset", () => requestAnimationFrame(() => sync()));
+    sync();
+  }
+</script>

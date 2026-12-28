@@ -1,0 +1,25 @@
+---
+import LensGlass, { type GlassRadius } from "../lib/lens-glass/LensGlass.astro";
+
+interface Props {
+  href: string;
+  class?: string;
+  anchorClass?: string;
+  rel?: string;
+  target?: string;
+  ariaLabel?: string;
+  radius?: GlassRadius;
+}
+
+const { href, class: className, anchorClass, rel, target, ariaLabel, radius = "link" } = Astro.props;
+---
+
+<LensGlass
+  control
+  class:list={["glass-card", className]}
+  radius={radius}
+>
+  <a class:list={["glass-card-anchor", anchorClass]} href={href} rel={rel} target={target} aria-label={ariaLabel}>
+    <slot />
+  </a>
+</LensGlass>

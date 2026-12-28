@@ -1,0 +1,84 @@
+---
+title: "インストールとツール"
+description: "SDKを選択し、言語リソースを整理します。"
+section: start
+order: 2
+updatedAt: 2026-12-28
+---
+
+## 実装を選択
+
+| SDK | インストール | ベスト・フォー・フォー・ベスト |
+| --- | --- | --- |
+|[JavaScript](/ja/docs/1.1/javascript/)| `pnpm add @cliff-format/core@0.2.1` | アプリ、Vite、検証 |
+|[Python](/ja/docs/1.1/python/)| `python -m pip install cliff-python==0.2.1` | スクリプトとコンバーターのビルド |
+|[.NET](/ja/docs/1.1/dotnet/)| `dotnet add package CliffFormat --version 1.2.0` | C#、RESXおよびMSBuild |
+
+## JavaScript パッケージ
+
+パッケージマネージャを選択し、プロジェクトディレクトリでコマンドを実行します。
+
+```bash group="Package manager" tab="pnpm"
+pnpm add @cliff-format/core@0.2.1
+```
+
+```bash group="Package manager" tab="npm"
+npm install @cliff-format/core@0.2.1
+```
+
+```bash group="Package manager" tab="Yarn"
+yarn add @cliff-format/core@0.2.1
+```
+
+コアは、パーサ、バリデータ、およびシリアライザーを提供します。 `@cliff-format/i18n` はランタイムメッセージと ICU、`@cliff-format/json` は JSON 変換、または `@cliff-format/translate` はサーバー側の翻訳に使用されます。 ビルドツールは Node.js 22 以降が必要です。
+
+## プロジェクトレイアウト
+
+```filetree title="Language resources"
+locales/
+  zh-CN/  # Simplified Chinese
+    settings.cliff
+    terms.cliff
+  en-US/  # US English
+    settings.cliff
+    terms.cliff
+```
+
+対象言語とクランごとの1つのファイルで1つのフォルダを使用します。小規模なプロジェクトは`settings.zh-CN.cliff`を使うことができます。どちらのレイアウトでも、ファイル内の明示的な言語宣言が必要です。
+
+## Viteでリソースをインポートする
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+プラグインはドキュメントを収集します。 `virtual:cliff` エントリ ID の型を生成します。このサイトでは、それらのリソースを制御に使用します。参照してください。 [仕様書](/ja/docs/1.1/specification/) ファイル要件のため。
+
+## 言語で見る
+
+| チュートリアル | 統合ガイド | API リファレンス |
+| --- | --- | --- |
+|[JavaScript](/ja/docs/1.1/javascript/)|[ブラウザ、Vite、React](/ja/docs/1.1/javascript/web/) · [JSON、バッチ翻訳](/ja/docs/1.1/javascript/tools/)|[JavaScript 0.2.1](/ja/docs/1.1/javascript/api/)|
+|[Python](/ja/docs/1.1/python/)|[コンバーターとCLI](/ja/docs/1.1/python/conversion/)|[Python 0.2.1](/ja/docs/1.1/python/api/)|
+|[.NET](/ja/docs/1.1/dotnet/)|[実行時間とカタログ](/ja/docs/1.1/dotnet/runtime/) · [RESX コンバーター](/ja/docs/1.1/dotnet/conversion/) · [ビルドとコード生成](/ja/docs/1.1/dotnet/build/)|[.NET 1.2.0](/ja/docs/1.1/dotnet/api/)|
+
+## ツール間で同じファイルを検証する
+
+保存する [クイックスタート](/ja/docs/1.1/getting-started/) ファイル `zh-CN/settings.cliff`. 端末でSDKで読み、アプリから同じファイルを読み込み、プラグインをビルドします。どちらも解決します。 `demo.settings.video.resolution` “分辨率” に。
+
+| シンプトム | ファーストチェック |
+| --- | --- |
+| ターミナルで欠落したファイル | 作業ディレクトリ、ケース、および `.cliff` 拡張子を確認します。 作業ディレクトリでサンプルの開始のパス |
+| Vite が見つかりません `virtual:cliff` | アクティブなコンフィグが `cliff()` を含んでいて、Vite を再起動し、`dirs` が使用するルートをチェックします。 |
+| エディタはキーを提供していません | dev サーバを実行するか、一度ビルドします。 生成された `.d.ts` が TypeScript プロジェクトに属していることを確認してください。 |
+| 拡張されていない `cliff-format` 引数 | Python と .NET の両方がこのコマンドを提供します。`cliff-format --help` とアクティブな環境をチェックしてください。 |
+| サポートされていない宣言 | パッケージとファイルのバージョンを別々にチェックします。 読者を最初にアップグレードし、元の宣言を保存します。 |
+
+## ビルドを再現可能にする
+
+バージョン管理の依存関係バージョンとロックファイルを記録します。グループが locale で入力します。リソースを生成し、生成されたファイルを入力ツリーの外に配置する前に、元の値を検証します。パッケージをアップグレードするときは、デプロイ前にcanonical output、ID、および選択した翻訳を比較します。

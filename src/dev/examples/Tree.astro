@@ -1,0 +1,14 @@
+---
+import TreeMenu from "@/components/ui/TreeMenu.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+const items = [
+  { label:"CLIFF", children:[
+    { label:tr("forms"), open:true, children:[{label:tr("fields"),href:"#forms"},{label:tr("segments"),href:"#inputs"}] },
+    { label:tr("pickers"), href:"#pickers" },
+    { label:tr("notifications"), href:"#notifications" },
+  ]},
+];
+---
+<TreeMenu label={tr("tree")} {items} />

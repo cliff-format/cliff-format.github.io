@@ -1,0 +1,117 @@
+---
+title: "Démarrage rapide"
+description: "Créez et validez un fichier CLIFF 1.2. Découvrez comment le contexte accompagne la traduction."
+section: start
+order: 1
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+CLIFF signifie Contextual Localization Integrated File Format. Chaque traduction peut indiquer où le texte apparaît, qui le lit et quel ton employer.
+
+## Votre premier fichier
+
+Créez `zh-CN/settings.cliff` avec ce contenu.
+
+```cliff title="zh-CN/settings.cliff"
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+title: "Demo settings"
+
+[video]
+context: "Video settings screen."
+type: label
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<Fullscreen>
+source: "Fullscreen"
+target: "全屏"
+status: reviewed
+context: "Toggle label on the video settings screen."
+```
+
+- La première ligne indique la version de CLIFF.
+- Les quatre champs obligatoires de l’en-tête identifient le projet, la famille de textes et la paire de langues.
+- Le groupe `[video]` définit un type et un contexte communs.
+- Chaque marqueur comme `<resolution>` commence une unité de traduction.
+
+> `Fullscreen` hérite son type de `[video]`. CLIFF joint les descriptions du groupe et de l’entrée par une espace pour former le contexte complet.
+
+## Trois règles
+
+1. Mettez les textes comme `source` et `target` entre guillemets. Écrivez les tags comme `type: label` sans guillemets.
+2. Gardez les crochets même pour une seule valeur, comme dans `emotion: [objective]`.
+3. Donnez à chaque entrée un texte source, un type effectif et un état explicite. Seul `initial` autorise l’absence de traduction.
+
+<Callout title="Limites de ligne" tone="note">
+Chaque champ commence sur sa propre ligne. Une virgule ou un point-virgule final est facultatif et disparaît à la sérialisation canonique.
+</Callout>
+
+## Valider avec JavaScript
+
+1. **Installez l’analyseur.** Exécutez la commande de votre gestionnaire de paquets dans le dossier du projet.
+
+   ```bash group="Package manager" tab="pnpm"
+   pnpm add @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="npm"
+   npm install @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="Yarn"
+   yarn add @cliff-format/core@0.3.0
+   ```
+
+2. **Lisez et validez le fichier.** Enregistrez ce script sous `check.mjs` à côté du dossier `zh-CN`.
+
+   ```js title="check.mjs"
+   import { readFileSync } from "node:fs";
+   import { parse, validate } from "@cliff-format/core";
+
+   const text = readFileSync("zh-CN/settings.cliff", "utf8");
+   const issues = validate(text);
+   const optional = ["warning", "style", "extension", "correction"];
+   const errors = issues.filter(issue => !optional.includes(issue.category));
+
+   if (errors.length === 0) {
+     const document = parse(text);
+     console.log(document.groups[0]?.entries[0]?.target);
+   } else {
+     console.error(errors);
+   }
+   ```
+
+3. **Vérifiez le résultat.** Exécutez `node check.mjs`. Vous devriez voir `分辨率`, la traduction de la première entrée.
+
+`parse` lit la structure. `validate` vérifie aussi les champs obligatoires, le vocabulaire, les identifiants et la syntaxe ICU.
+
+## Étapes suivantes
+
+Explorez [syntaxe](/fr/docs/syntax/), [contexte](/fr/docs/context/) ou [SDK JavaScript](/fr/docs/javascript/).
+
+## Effectuez une vraie modification
+
+Ajoutez cette entrée dans `[video]`. Lancez la vérification avant et après l’ajout de sa traduction.
+
+```cliff
+<brightness>
+source: "Brightness"
+status: initial
+context: "Label next to a slider that adjusts screen brightness."
+```
+
+1. Relancez `node check.mjs`. Le premier résultat reste « 分辨率 ». La nouvelle entrée hérite de `type: label` et sa clé complète est `demo.settings.video.brightness`.
+2. Changez seulement l’état en `translated` et relancez. Un diagnostic doit signaler la traduction manquante. Ajoutez `target: "亮度"` et vérifiez à nouveau.
+3. Remplacez `entries[0]` par `entries[2]` dans l’exemple pour voir « 亮度 ». L’accès par position convient à cet exercice fixe. Associez les enregistrements de production par identifiant canonique.
+4. Si la première vérification échoue, lancez le script depuis le parent de `zh-CN`. Confirmez UTF-8 et la déclaration `CLIFF 1.2`. Examinez la première ligne signalée et le marqueur de groupe ou d’entrée précédent.
+
+Définissez `process.exitCode = 1` dans la branche d’erreur pour arrêter la compilation automatique en cas d’échec. Continuez avec [installation et outils](/fr/docs/installation/).

@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n.Generators"
+description: "Gere chaves de mensagem tipadas com Roslyn e informe chaves desconhecidas na compilação."
+section: dotnet
+order: 35
+updatedAt: 2026-12-28
+---
+
+## Verificações na compilação
+
+[`CliffKeyGenerator`](/pt/docs/1.1/dotnet/api/cliffformat-i18n-generators/CliffKeyGenerator/) gera `CliffKeys.g.cs` a partir dos recursos. [`CliffKeyAnalyzer`](/pt/docs/1.1/dotnet/api/cliffformat-i18n-generators/CliffKeyAnalyzer/) informa chaves literais desconhecidas com `CLF1001`. Se a saída estiver ausente, confira quais arquivos correspondem a `CliffTranslation`.
+
+Consulte [Compilação e geração de código](/pt/docs/1.1/dotnet/build/) para configurar o projeto e ver exemplos completos.

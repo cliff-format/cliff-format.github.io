@@ -1,0 +1,118 @@
+---
+title: "JavaScript SDK"
+description: "Parse, validate and render translations using cliff-js 0.2.1."
+section: javascript
+order: 20
+updatedAt: 2026-12-28
+---
+
+import Callout from "@/components/content/Callout.astro";
+
+[Browse the JavaScript 0.2.1 API](/en/docs/1.1/javascript/api/) · [Browsers, Vite and React](/en/docs/1.1/javascript/web/) · [JSON and batch translation](/en/docs/1.1/javascript/tools/)
+
+## Install
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/i18n@0.2.1
+pnpm add -D @cliff-format/vite@0.2.1
+```
+
+## Read a file in Node.js
+
+Use the [quick start file](/en/docs/1.1/getting-started/) in the working directory.
+
+```ts
+import { parse, serialize, validate } from "@cliff-format/core";
+
+import { readFileSync } from "node:fs";
+const sourceText = readFileSync("zh-CN/settings.cliff", "utf8");
+const document = parse(sourceText);
+const issues = validate(sourceText);
+const canonical = serialize(document);
+
+console.log(document.header.clan);
+console.log(document.groups[0]?.entries[0]?.target);
+```
+
+`parse` throws a `CliffParseError` with a line number for malformed syntax. Use `validate` first if you need a list of diagnostics. Treat `syntax`, `semantic`, `vocabulary`, `icu` and `id` as blocking issues.
+
+## Render at runtime
+
+Reuse `sourceText` from the previous example.
+
+```ts
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({
+  locale: "zh-CN",
+  fallbackLocale: "en-US",
+  resources: [sourceText],
+});
+
+const { t } = i18n.scope({ namespace: "demo", clan: "settings", group: "video" });
+const label = t("resolution").render();
+```
+
+Supply the namespace and clan when defining a scope. A group can narrow the lookup. Ambiguous short IDs throw by default. If the target is absent or the entry is initial, the catalog tries the fallback language and then the source.
+
+<Callout title="Smaller bundles" tone="tip">
+The main entry point supports both ICU dialects. Use `@cliff-format/i18n/lite` for simple placeholders only.
+</Callout>
+
+## Check translation progress
+
+```ts
+const pending = i18n.untranslated({ namespace: "demo", clan: "settings" });
+const reviewed = i18n.byStatus("reviewed", { namespace: "demo", clan: "settings" });
+const counts = i18n.statusCounts({ namespace: "demo", clan: "settings" });
+```
+
+Use `query` for compound filters. Supply a locale to limit the results to one language.
+
+## Vite integration
+
+```ts
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+Import `./locales/zh-CN/settings.cliff?raw` for one file or use the resource list from `virtual:cliff`.
+
+## Gate a release in Node.js
+
+Start with the [`settings.cliff` example](/en/docs/1.1/getting-started/). Save this file in the project root and run `node check-release.mjs`. The sample project accepts reviewed and final entries for release.
+
+```js title="check-release.mjs"
+import { readFileSync as readText } from "node:fs";
+import * as cli from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const raw = readText(path, "utf8");
+const findings = cli.validate(raw, { path, checkLayout: true, style: true });
+for (const issue of findings) {
+  console.log(path, issue.line, issue.category, issue.message);
+}
+if (cli.hasErrors(findings)) throw new Error("Invalid catalog");
+
+const catalog = cli.parse(raw);
+if (catalog.specVersion !== "1.1") throw new Error("Unexpected edition");
+for (const section of catalog.groups) {
+  for (const item of section.entries) {
+    const key = cli.canonicalId(
+      catalog.header.namespace, catalog.header.clan, section.path, item.id,
+    );
+    console.log(key, item.status, item.target);
+    if (item.status !== "final" && item.status !== "reviewed") {
+      process.exitCode = 1;
+    }
+  }
+}
+```
+
+Look for `demo.settings.video.resolution final 分辨率`. Change its status to `translated`. The format is still valid, but the process now exits with code 1. This separates a malformed document from work awaiting review.
+
+For read failures, check the working directory and encoding. For structural errors, inspect the group and entry above the reported line. Preserve valid existing IDs when a style suggestion appears. See [diagnostic fields](/en/docs/1.1/javascript/api/core/ValidationIssue/).

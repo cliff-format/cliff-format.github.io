@@ -1,0 +1,22 @@
+---
+title: "@cliff-format/translate"
+description: "Créer des clients de traduction, traiter les messages en lots et inspecter les changements retournés et les diagnostics."
+section: javascript
+order: 35
+updatedAt: 2026-12-28
+---
+
+## Options client et lot
+
+`createDeepSeekClient` fournit `complete(messages, options)`. `createDeepSeekTranslator` ajoute `translate` et `translateDocument` qui retournent `Promise<TranslationResult>`. Prévisualiser les messages avec `buildTranslationMessages` ou passer un client existant à `translateWithClient`.
+
+| Options | Par défaut |
+| --- | --- |
+| `baseUrl`, `endpointPath` | `https://api.deepseek.com`, `/chat/completions` |
+| `model`, `thinking` | `deepseek-flash`, `"off"` |
+| `temperature`, `topP`, `maxTokens` | 1.3, 1, 8192 |
+| `timeoutMs`, `maxRetries`, `retryDelayMs` | 180000, 2, 1000 |
+| `overwrite`, `status` | `"initial"`, `"translated"` |
+| `batchSize`, `maxRepairAttempts` | 100, 1 |
+
+Passer une `apiKey` ou en-tête d'autorisation au client serveur. `overwrite: "none"` ne sélectionne aucune entrée. `instructions`, `glossary`, `targetLanguage`, `signal` et `onProgress` vérifier si nécessaire. `untranslated`, `structuralChanges`, `issues` et `corrections` avant d'enregistrer `cliff`. Les défaillances de configuration et HTTP soulèvent `DeepSeekConfigError` et `DeepSeekHttpError`. Les réponses non valides augmentent `TranslationParseError` ou `TranslationValidationError`.

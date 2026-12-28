@@ -1,0 +1,80 @@
+---
+title: "cliff_format"
+description: "Leer y serializar archivos, comprobar sintaxis y semántica, y editar entradas con clases de datos."
+section: python
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Lectura y escritura
+
+| Call | Comportamiento |
+| --- | --- |
+| `load(path, **limits)` | Lea un archivo UTF-8 y retiene la ruta en `CliffDocument.path`. |
+| `parse(text, *, path=None, ...)` | Construye un modelo de texto. Defaults a lectura estricta. Compruebe semántica con `validate_document`. |
+| `parse_tolerant(text, *, path=None, **limits)` | Devoluciones `(document, corrections)`. Revisa semántica después de las reparaciones por defecto. |
+| `serialize(document, *, style=False)` | Devuelve el texto canónico. Preserva la versión y los nombres por defecto. `style` reescribe nombres. |
+
+Este SDK establece `CANONICAL_VERSION` a `"1.1"`. Utilice `CliffDocument(spec_version="1.0")` para nuevos archivos 1.0 y haga cumplir las reglas de nombramiento y diseño. Considere la lectura tolerante como una característica de importación SDK. Validar la salida 1.0 estrictamente.
+
+### Límites de recursos
+
+Estas palabras clave se aplican en ambos modos. `max_bytes` cuenta UTF-8 bytes. Longitudes de línea y cadena cuentan caracteres.
+
+| Palabra clave | Default |
+| --- | --- |
+| `max_bytes` | 16 MiB |
+| `max_lines`, `max_entries` | 1,000,000 |
+| `max_line_length`, `max_string_length` | 1,048,576 |
+| `max_group_segments` | 64 |
+| `max_list_items` | 10,000 |
+
+## Diagnósticos y excepciones
+
+`validate(text, path=...)` y `validate_document(doc)` devuelven `list[ValidationIssue]`. Ambos aceptan `check_width`, `check_layout` y `style`, todo falso por defecto. Comprobación de diseño promueve desajustes a errores. La validación de texto también acepta `tolerant=True`.
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+text = Path("zh-CN/settings.cliff").read_text(encoding="utf-8")
+try:
+    doc, repairs = cf.parse_tolerant(text, on_id_collision="error")
+except cf.CliffValidationError as exc:
+    for issue in exc.issues:
+        print(issue.line, issue.category, issue.message)
+    raise
+except cf.CliffParseError as exc:
+    print(exc.line, exc.text)
+    raise
+
+for repair in repairs:
+    print(repair.line, repair.category, repair.before, repair.after)
+output = cf.serialize(doc)
+issues = cf.validate(output)
+assert all(i.category in cf.ADVISORY_CATEGORIES for i in issues)
+assert cf.serialize(cf.parse(output)) == output
+```
+
+`CliffError` es la excepción base. `UnsupportedSpecVersion` y `CliffValidationError` derivan de `CliffParseError`. Fallos de validación llevan `issues` y `corrections`. `parse(..., tolerant=True, corrections=log)` apéndices a su lista. `on_id_collision` defaults a `"disambiguate"` y añade sufijos numéricos. Si usted establece `check_semantics=False`, valide el modelo reparado por separado.
+
+`ValidationIssue` expone `line`, `text`, `category` y `message`. `ADVISORY_CATEGORIES` contiene sólo `warning`, `extension`, `correction` y `style`. Tratar otras categorías como errores.
+
+## Modelos y herencia
+
+`Header` almacena el par de idiomas, espacio de nombres y clan. `Group.path` mantiene el camino del grupo. `Entry.target is None` denota una traducción ausente. `doc.entries()` devuelve `(Group, Entry)` pares en orden de documento.
+
+```python
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+for group, entry in doc.entries():
+    key = doc.canonical_id(group, entry)
+    print(key, cf.effective_type(entry, group), cf.effective_context(entry, group))
+```
+
+`effective_type`, `effective_emotion`, `effective_context` y `effective_max_width` combinan el grupo actual con una entrada. Verifica la clave completa antes de fusionar traducciones.
+
+## Identificadores y conversión
+
+Uso `is_name` y `is_tag` para la sintaxis, `is_style_identifier` para nombrar estilo y `TYPE_TAGS`, `STATUS_TAGS`, `EMOTION_TAGS` y `GLOSSARY_TYPES` para la membresía. `normalize_identifier` y `unique_identifier`. `strip_line_terminator` separa la perforación de la perforación. Elija la derecha `to_*` y `from_*` par en [convertidores y CLI](/es/docs/1.0/python/conversion/).

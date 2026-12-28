@@ -1,0 +1,77 @@
+---
+title: "CLIFF 1.2 released"
+description: "Declare message syntax, inherit context through group paths and check identity across a document. Review three changes before migrating."
+publishedAt: "2026-12-25"
+updatedAt: "2026-12-28"
+author: "CLIFF Team"
+tags: ["release","spec","icu"]
+---
+
+One setting tells a user to type `{name}`. A greeting on the same screen substitutes a real name for `{name}`. How can a formatter tell which is which? In 1.2 the author declares the difference.
+
+## Make braces unambiguous
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[profile]
+context: "Account profile."
+type: prompt
+
+<example>
+source: "Type {name} here."
+target: "在这里输入 {name}。"
+status: reviewed
+
+[profile.preview]
+context: "Preview after signing in."
+
+<greeting>
+format: mf1
+source: "Hello, {name}!"
+target: "你好，{name}！"
+status: translated
+```
+
+`example` uses the default `plain`, so the user sees `{name}`. `greeting` declares `mf1` and renders “你好，小林！” for the name 小林. Source and target share one format and are checked separately. Use `mf2` for MessageFormat 2.
+
+## Inherit context along the path
+
+`profile.preview` inherits `type: prompt` from `profile`. The two notes combine into “Account profile. Preview after signing in.” The result is the same if the ancestor is declared later.
+
+For a self-contained preview, write `context:: "Public preview."` to replace inherited notes. A bare `context::` clears them. Only declared ancestors contribute defaults.
+
+## Canonical IDs and empty targets
+
+Different groups may each define `<title>`. Repeating a canonical ID requires a diagnostic with the conflicting locations. A tool cannot rename the second occurrence. Likewise `target: ""` explicitly requests an empty string. An omitted target is missing.
+
+## Migrate one screen twice
+
+Suppose the old `[profile]` guidance was specific to the account form. Visitors can open the preview, so “Account profile.” could lead a translator to address the wrong audience. Version 1.1 treated these groups independently. Write down the purpose of each group before checking what now flows to the child.
+
+| Behavior to preserve | After changing just the version line | How to express the intent in 1.2 |
+| --- | --- | --- |
+| Show `{name}` literally in a tutorial | The default displays plain text | Keep `plain`. Set `format: plain` on this entry if an ancestor declares a pattern |
+| Insert a name in the greeting | The default displays the literal `{name}` | Set `format: mf1` on the greeting and render a short and a long name |
+| Give the public preview its own instructions | The account form guidance reaches visitors too | Set `context:: "Public preview."` on the preview group |
+| Limit only the form to 12 cells | A limit added to the parent also applies to the preview | Clear it with `max-width::` on the preview or move the limit to the form entries |
+
+Now change the parent limit from 12 to 10. The form should follow the change and the preview should stay unrestricted. A converter that copied today's 12 into each form entry would block the next update. The second edit exposes that mistake.
+
+Each entry has one effective format. If the source greets someone by name and the translation teaches the reader to type a literal placeholder, check the screen first. If the product needs both uses, give them separate stable IDs and update the call sites together. Keep the working legacy file until you can resolve the discrepancy.
+
+## What the extra line buys
+
+In an external text audit, two packets contained literal closing braces that 1.1 rejected. Version 1.2 accepted the same text as `plain`. We also measured the cost. Across the same 16 files and 392 entries, declaring 20 MF1 patterns added a total of 100 tokens over 1.1 with `o200k_base`.
+
+Python, JavaScript and .NET each processed 7,313 inputs, counting source and reference versions separately. All three agreed on resolved fields and canonical output, both before and after the same scripted edit. That checks how tools read, edit and write the files. The team still needs to judge the wording and try a long name on the actual screen. See [Format comparisons and test methods](/en/docs/evidence/).
+
+## Migration checklist
+
+1. Read the original declaration with [JavaScript 0.3.0](/en/docs/javascript/), [Python 0.3.0](/en/docs/python/) or [.NET 1.3.0](/en/docs/dotnet/).
+2. Inventory strings containing braces. Check [message formats and arguments](/en/docs/icu/) on both sides. Compare [effective metadata](/en/docs/context/) for each child group.
+3. Check collisions and empty targets by canonical ID. Render representative values in each locale and verify widths before adopting 1.2.

@@ -1,0 +1,369 @@
+CLIFF 1.2
+namespace: cliff
+clan: api
+source-language: zh-CN
+target-language: ar
+format: mf2
+title: "مرجع SDK"
+
+[filter]
+type: label
+
+<docs-signatures>
+source: "浏览 API 参考"
+target: "تصفح مرجع API"
+status: translated
+
+<docs-find-api>
+source: "按名称、参数或返回类型筛选"
+target: "صفِّ حسب الاسم أو المعلمات أو نوع الإرجاع"
+status: translated
+
+<docs-no-api>
+source: "没有匹配的接口。请尝试更短的名称或参数。"
+target: "لا توجد واجهات مطابقة. جرّب اسمًا أو معلمة أقصر."
+status: translated
+
+<api-total>
+source: "{$total :number} 项"
+target: ".input {$total :number}\n.match $total\nzero {{{$total} لا عناصر}}\none {{{$total} عنصر واحد}}\ntwo {{{$total} عنصران}}\nfew {{{$total} عناصر}}\nmany {{{$total} عنصرًا}}\n* {{{$total} عنصر}}"
+status: translated
+
+<api-filter-name>
+source: "名称"
+target: "الاسم"
+status: translated
+
+<api-filter-page>
+source: "在本页查找"
+target: "البحث في هذه الصفحة"
+status: translated
+
+<api-filter-sdk>
+source: "在此 SDK 中查找 API、参数或类型"
+target: "ابحث عن واجهات API أو المعلمات أو الأنواع في SDK هذا"
+status: translated
+
+<api-filter-clear>
+source: "清空 API 搜索"
+target: "مسح بحث API"
+status: translated
+
+<api-filter-try>
+source: "试试"
+target: "جرّب"
+status: translated
+
+<api-filter-result>
+source: "选择搜索结果直接查看用法。"
+target: "اختر نتيجة لعرض طريقة الاستخدام."
+status: translated
+
+<api-filter-help>
+source: "选择名称查看说明、参数和示例。"
+target: "اختر اسمًا لعرض التفاصيل والمعلمات والأمثلة."
+status: translated
+
+<api-filter-tree>
+source: "筛选 API 名称"
+target: "تصفية أسماء API"
+status: translated
+
+<api-filter-tree-clear>
+source: "清空 API 目录筛选"
+target: "مسح مرشح أسماء API"
+status: translated
+
+<api-filter-tree-empty>
+source: "没有匹配的名称"
+target: "لا توجد أسماء مطابقة"
+status: translated
+
+[examples]
+type: label
+
+<api-snippet>
+source: "代码片段"
+target: "مقتطف الشيفرة"
+status: translated
+
+<api-project>
+source: "项目配置"
+target: "إعداد المشروع"
+status: translated
+
+<api-setup>
+source: "含准备代码"
+target: "مع شيفرة الإعداد"
+status: translated
+
+<api-build-guide>
+source: "将项目配置中的 ItemGroup 加入项目文件后运行 dotnet build。任务片段仅用于自定义 Target。"
+target: "أضف ItemGroup من إعداد المشروع إلى ملف المشروع ثم شغّل dotnet build. استخدم مقطع المهمة فقط في Target مخصص."
+type: description
+status: translated
+
+<api-generator-guide>
+source: "把项目配置中的 ItemGroup 加入项目文件后运行 dotnet build。片段中的配置行只需添加一次。"
+target: "أضف ItemGroup من الإعداد إلى ملف المشروع ثم شغّل dotnet build. أضف كل سطر إعداد في المقطع مرة واحدة فقط."
+type: description
+status: translated
+
+<api-mock-guide>
+source: "准备代码使用本地模拟回复，不向外发送资源。"
+target: "تستخدم شيفرة الإعداد ردودًا محلية محاكية ولا ترسل الموارد إلى الخارج."
+type: description
+status: translated
+
+<api-react-guide>
+source: "在 TSX 中运行，使用提供者包裹调用 Hook 的组件。"
+target: "شغّل في TSX وغلّف المكونات التي تستدعي Hook بالمزوّد."
+type: description
+status: translated
+
+[details]
+type: label
+
+<api-namespace>
+source: "命名空间"
+target: "مساحة الأسماء"
+status: translated
+
+<api-module>
+source: "模块"
+target: "الوحدة"
+status: translated
+
+<api-package>
+source: "包"
+target: "الحزمة"
+status: translated
+
+<api-type>
+source: "所属类型"
+target: "النوع المرتبط"
+status: translated
+
+<api-no-args>
+source: "此调用无需传入参数。"
+target: "لا تتطلب هذه الدالة أي معلمات."
+status: translated
+
+<api-field>
+source: "字段"
+target: "الحقل"
+status: translated
+
+<api-parameter>
+source: "参数"
+target: "المعلمات"
+status: translated
+
+<api-description>
+source: "说明"
+target: "الوصف"
+status: translated
+
+<api-link>
+source: "定位到 {$name}"
+target: "الانتقال إلى {$name}"
+status: translated
+
+<api-method>
+source: "方法"
+target: "الطرق"
+status: translated
+
+<api-index>
+source: "API 索引"
+target: "فهرس API"
+status: translated
+
+<api-title>
+source: "{$symbol} {$kind}"
+target: "{$symbol} {$kind}"
+status: translated
+
+[sections]
+type: label
+
+<api-section-namespaces>
+source: "命名空间"
+target: "مساحات الأسماء"
+status: translated
+
+<api-section-packages>
+source: "包 · {$scope}"
+target: "حزم · {$scope}"
+status: translated
+
+<api-section-modules>
+source: "模块"
+target: "الوحدات"
+status: translated
+
+<api-section-definition>
+source: "定义"
+target: "التعريف"
+status: translated
+
+<api-section-parameters>
+source: "参数"
+target: "المعلمات"
+status: translated
+
+<api-section-returns>
+source: "返回值"
+target: "القيم المرجعة"
+status: translated
+
+<api-section-data-fields>
+source: "构造参数与字段"
+target: "معلمات الإنشاء والحقول"
+status: translated
+
+<api-section-fields>
+source: "字段与属性"
+target: "الحقول والخصائص"
+status: translated
+
+<api-section-methods>
+source: "方法"
+target: "طرق"
+status: translated
+
+<api-section-example>
+source: "使用示例"
+target: "مثال"
+status: translated
+
+<api-section-overloads>
+source: "其他重载"
+target: "التحميلات الزائدة الأخرى"
+status: translated
+
+<api-section-see-also>
+source: "另请参阅"
+target: "انظر أيضًا"
+status: translated
+
+[kinds]
+type: label
+
+<api-kind-fn>
+source: "函数"
+target: "دالة"
+status: translated
+
+<api-kind-method>
+source: "方法"
+target: "طريقة"
+status: translated
+
+<api-kind-class>
+source: "类"
+target: "فئة"
+status: translated
+
+<api-kind-dataclass>
+source: "数据类"
+target: "فئة بيانات"
+status: translated
+
+<api-kind-exception>
+source: "异常"
+target: "استثناء"
+status: translated
+
+<api-kind-struct>
+source: "结构体"
+target: "بنية"
+status: translated
+
+<api-kind-record>
+source: "记录"
+target: "سجل"
+status: translated
+
+<api-kind-interface>
+source: "接口"
+target: "واجهة"
+status: translated
+
+<api-kind-alias>
+source: "类型别名"
+target: "اسم نوع مستعار"
+status: translated
+
+<api-kind-enum>
+source: "枚举"
+target: "تعداد"
+status: translated
+
+<api-kind-delegate>
+source: "委托"
+target: "مفوّض"
+status: translated
+
+<api-kind-value>
+source: "常量"
+target: "ثابت"
+status: translated
+
+[categories]
+type: label
+
+<api-category-fn>
+source: "函数"
+target: "دوال"
+status: translated
+
+<api-category-class>
+source: "类"
+target: "فئات"
+status: translated
+
+<api-category-dataclass>
+source: "数据类"
+target: "فئات بيانات"
+status: translated
+
+<api-category-exception>
+source: "异常"
+target: "استثناءات"
+status: translated
+
+<api-category-struct>
+source: "结构体"
+target: "بنى"
+status: translated
+
+<api-category-record>
+source: "记录"
+target: "سجلات"
+status: translated
+
+<api-category-interface>
+source: "接口"
+target: "واجهات"
+status: translated
+
+<api-category-alias>
+source: "类型别名"
+target: "أسماء أنواع مستعارة"
+status: translated
+
+<api-category-enum>
+source: "枚举"
+target: "تعدادات"
+status: translated
+
+<api-category-delegate>
+source: "委托"
+target: "مفوّضون"
+status: translated
+
+<api-category-value>
+source: "常量"
+target: "ثوابت"
+status: translated

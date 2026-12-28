@@ -1,0 +1,10 @@
+---
+import { t,pageLocale } from "@/i18n";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+interface Props { lines?:number }
+const {lines=3}=Astro.props;
+---
+<div class="kit-skeleton" role="status">
+  <span class="sr-only">{t(pageLocale(Astro.url),"ui-loading")}</span>
+  {Array.from({length:lines},()=> <LensGlass control radius="copy" class="skeleton-bar" />)}
+</div>

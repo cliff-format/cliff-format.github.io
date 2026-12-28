@@ -1,0 +1,63 @@
+---
+title: Validation and tolerant parsing
+description: Check CLIFF 1.2 version spellings, identity conflicts, message formats and repair reports.
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+Validate original input before delivery so diagnostics match the source lines. For hand-written drafts and model output you can opt into tolerant reading. This table uses JavaScript names.
+
+## Choose an entry point
+
+| API | Result |
+| --- | --- |
+| `parse(text)` | Checks syntax and structure. Throws `CliffParseError` on failure. |
+| `validate(text)` | Returns diagnostics, including semantic errors. |
+| `validateDocument(doc)` | Checks the model after edits. |
+| `parseTolerant(text)` | Returns a document and its repair log. Unresolved errors still throw. |
+
+## Repair boundaries in 1.2
+
+The [seven 1.1 repair categories](/en/docs/1.1/validation/) have tighter limits in 1.2. For 1.2 documents, JavaScript 0.3.0 only corrects version spelling and then reads the body strictly.
+
+| Input | Outcome |
+| --- | --- |
+| `cliff 1.2`, `CLIFF 1.2.0` | Tolerant reading records a `version` correction to `CLIFF 1.2`. |
+| `cliff 1.2.0` | Rejected. The two spelling changes cannot be combined. |
+| `emotion: neutral`, `format: "mf1"` | Rejected. Inheritable declarations, operators and formats are protected. |
+| Repeated `target` or `source` | Rejected. Use adjacent string literals for continuation. |
+| Duplicate group or canonical ID | Report locations. Never silently rename either marker. |
+
+Literal `plain` text may include unmatched braces. With `mf1` or `mf2`, both source and target must pass their own syntax checks. A repair cannot guess required fields or edit message characters.
+
+## Review repairs and read back strictly
+
+```js
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const input = text.replace("CLIFF 1.2", "cliff 1.2");
+const { document, corrections } = parseTolerant(input);
+for (const fix of corrections) console.log(fix.line, fix.before, fix.after);
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+Use the [quick start](/en/docs/getting-started/) file. Expect one correction on line 1. Try an entry with two `target` fields to see a rejection. Retain the original input and log until review is complete.
+
+## Validation options and limits
+
+Use `checkWidth` and `style` for advice. With `path` set, `checkLayout` promotes layout findings to errors. Limits apply in both modes. See the defaults and exception types for [JavaScript](/en/docs/javascript/api/), [Python](/en/docs/python/api/) and [.NET](/en/docs/dotnet/api/).
+
+## Turn diagnostics into work items
+
+1. Keep the original file, path and declared version. Inspect the reported text and line. Distinguish a malformed field or marker from a broken pattern inside a string.
+2. After reading the structure, check semantics. A missing target becomes a problem in combination with `status: final`. Ask for the text or confirm whether the record belongs in extraction again.
+3. Collect all affected keys and locations. Find the import step that produced another occurrence. Keeping only the last match loses a record.
+4. Revalidate strictly and compare with the baseline. For a translation-only edit, check sources, canonical IDs, paths and unauthorized promotions.
+5. Report file validity, translation completeness and rendering coverage separately. A valid file can contain `initial` entries. Unchecked message branches still belong in a delivery report.
+
+JavaScript supplies `hasErrors`, Python exposes `ADVISORY_CATEGORIES` and .NET provides `HasErrors()`. Record advisories and decide in CI which checks to enforce.

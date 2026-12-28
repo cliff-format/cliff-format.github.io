@@ -1,0 +1,19 @@
+---
+import { insideGlass } from "@/lib/lens-glass/context";
+import RecessFilter from "./RecessFilter.astro";
+interface Props {
+  label: string;
+  size?: "sm" | "md" | "lg";
+  hideLabel?: boolean;
+}
+const { label, size = "md", hideLabel } = Astro.props;
+const recess = insideGlass.getStore() ? "spinner-" + crypto.randomUUID() : undefined;
+---
+<span class="ui-spinner" role="status" data-size={size}>
+  <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-width="3.5">
+    {recess && <defs><RecessFilter id={recess} /></defs>}
+    <circle class="spinner-rail" cx="16" cy="16" r="13" filter={recess && `url(#${recess})`} />
+    <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-linecap="round" stroke-dasharray="54 28" />
+  </svg>
+  <span class:list={{ "sr-only": hideLabel }}>{label}</span>
+</span>

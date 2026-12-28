@@ -1,0 +1,7 @@
+---
+import FileUpload from "@/components/ui/FileUpload.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<FileUpload label={tr("choose-file")} multiple />

@@ -1,0 +1,12 @@
+---
+import Callout from "@/components/content/Callout.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+---
+<div class="prose">
+  <Callout title={t(locale, "ui-note")}><p>{t(locale, "ui-neutral")}</p></Callout>
+  <Callout tone="tip"><p>{t(locale, "ui-focus")}</p></Callout>
+  <Callout tone="important"><p>{t(locale, "ui-contrast")}</p></Callout>
+  <Callout tone="warning"><p>{t(locale, "ui-avoid")}</p></Callout>
+  <Callout tone="caution"><p>{t(locale, "ui-data-loss")}</p></Callout>
+</div>

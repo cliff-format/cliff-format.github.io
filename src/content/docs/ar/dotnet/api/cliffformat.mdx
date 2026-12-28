@@ -1,0 +1,68 @@
+---
+title: "CliffFormat"
+description: ":: قراءة الملفات والتحقق منها، ومقارنة الترجمات، والعمل مع الميراث والمسردات والتشخيصات."
+section: dotnet
+order: 30
+updatedAt: 2026-12-28
+---
+
+## القراءة والتحقق
+
+| المنهجية | النتائج والاستخدام |
+| --- | --- |
+| `Cliff.Parse(text, options)`, `Cliff.Load(path, options)` | ارجع `CliffDocument` قرائة التعبئة UTF-8 وسجل مسار الملف |
+| `Cliff.LoadAll(paths)`, `Cliff.LoadDirectory(directory)` | ارجعي لقائمة القراءة فقط المديريات تتخلف عن البحث عن `*.cliff` |
+| `Cliff.ParseTolerant(text, options)` | وأفادت التقارير عن عمليات إصلاح وترمي `CliffFormatException` من أجل الأخطاء التي لم تحل. |
+| `Cliff.Validate(text)`, `Cliff.Validate(document)` | `IReadOnlyList<CliffDiagnostic>` - ويزيد النص على الحمولة أولا ويمكن أن يلقي على أخطاء النسيج. |
+| `Cliff.ValidateProject(documents)` | تحقق من الاصطدام بالهوية الكانتونية عبر الملفات في مشروع واحد |
+| `Cliff.ValidateTranslationSet(documents)` | يفحص المتغيرات اللغوية للمفاتيح المفقودة، ويكرر المحليات، وينحرف المصدر، واختلافات المسكن. |
+| `Cliff.Serialize(document, options)` | يعاد النص الكانوني `CliffSerializeOptions.PreserveDeclaredVersion` ناقصا إلى `true`. |
+
+`CliffVersion.Current` هو `V1_2`. `SpecVersion` هو النسخة الاستمارة `Header.Version` هي البيانات الفوقية للمحتوى الاختيارية، وتحتفظ الملفات القديمة بمجموعات مستقلة وكشف الرسائل من جانب واحد.
+
+### الخيارات والاستثناءات المتعلقة بالتخفيف
+
+```csharp
+using System;
+using CliffFormat;
+
+try
+{
+    var doc = Cliff.Load("zh-CN/settings.cliff", new CliffParseOptions
+    {
+        Tolerant = true,
+        CollisionBehavior = CliffCollisionBehavior.Reject,
+        MaxEntries = 5000,
+    });
+    foreach (var fix in doc.Repairs)
+        Console.WriteLine($"{fix.Line} {fix.Category} {fix.Before} -> {fix.After}");
+    var group = doc.Groups[0];
+    var entry = group.Entries[0];
+    Console.WriteLine(doc.Resolve(group, entry).Context);
+}
+catch (CliffFormatException error)
+{
+    Console.Error.WriteLine($"{error.Line} {error.Column} {error.Code} {error.Message}");
+    throw;
+}
+```
+
+`Tolerant` تخلف عن الزور. `CollisionBehavior` تخلف عن الدفع إلى `Disambiguate`، استخدام `Reject` للتوقف عن الاصطدامات، فالنسخة 1.2 تحظر إعادة تسمية النزاع التلقائي، والاستثناء يُحتفظ به قبل `Repairs`. `CliffLimits` يعرّف هذه التخلفات.
+
+| `CliffParseOptions` | التقصير |
+| --- | --- |
+| `MaxDocumentBytes` | 16 MiB |
+| `MaxLines` | 1,000,000 |
+| `MaxLineLength` | 65,536 |
+| `MaxStringLength` | 1,048,576 |
+| `MaxGroupPathSegments` | 32 |
+| `MaxListItems` | 1,024 |
+| `MaxEntries` | 100,000 |
+
+### التشخيص والميراث
+
+`CheckWidth`, `CheckStyle` و `CheckLayout` on `CliffValidateOptions` التحذيرات الأولى تضيف تحذيراً آخرها يُشجع على وضع أخطاء في الأخطاء `IcuArguments` تمد عينات من البارود. `HasErrors()` الكشف `CliffSeverity.Error`التلاعب `Code`, `Message`, `Line` و `Column` من أجل كل شيء
+
+`doc.Resolve(group, entry)` العائدات `Format`, `Context`, `Type`, `Emotion` و `MaxWidth`. `doc.InspectIdentity()` التقارير كاملة وصراعات. `Key` و `Positions` لكل حدث. `Cliff.CheckRenderedWidth(limit, outputs, covered, tabSize)` العائدات `Status` و `Cells`المجموعة `covered` فقط بعد اختبار كل الفروع.
+
+استخدم `CliffGlossaryMerger.Merge(existing, incoming)` للمسدسات، فتفتّش `HasConflicts` و`Diagnostics` قبل كتابة الـ `Document` المعادة.

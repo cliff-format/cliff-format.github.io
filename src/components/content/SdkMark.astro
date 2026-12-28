@@ -1,0 +1,13 @@
+---
+import Icon from "../Icon.astro";
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const hasLogo = ["javascript", "python", "dotnet"].includes(slug);
+---
+<span class="sdk-mark" data-sdk={slug} aria-hidden="true">
+  {hasLogo ? <img src={`/logos/${slug}.svg`} width="36" height="36" alt="" /> : <Icon name="package" />}
+</span>

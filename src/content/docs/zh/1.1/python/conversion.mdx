@@ -1,0 +1,106 @@
+---
+title: "格式转换与命令行"
+description: "用 Python 0.2.1 处理 JSON、YAML、CSV、PO、XLIFF、Fluent、Android 和 iOS 资源。"
+section: python
+order: 22
+updatedAt: 2026-12-28
+---
+
+按 [Python SDK](/docs/1.1/python/) 安装依赖并准备[快速开始](/docs/1.1/getting-started/)里的 `zh-CN/settings.cliff`。以下命令使用 Python 包安装的 `cliff-format`。如果还安装了同名 .NET 工具，请在 Python 虚拟环境中执行。
+
+## 在终端检查文件
+
+```bash
+cliff-format parse zh-CN/settings.cliff
+cliff-format validate zh-CN/settings.cliff --check-width --check-layout --style
+cliff-format serialize zh-CN/settings.cliff --spec-version 1.1
+cliff-format convert zh-CN/settings.cliff --format po -o settings.po
+cliff-format convert settings.po --from po --format cliff -o imported.cliff
+```
+
+`parse` 把模型写成 JSON。`validate` 遇到错误退出码为 1，只有建议时为 0。`serialize` 将规范文本写到标准输出，使用 `--style` 会规范化标识符，可能改变翻译匹配键。`convert` 默认从 CLIFF 转到 JSON，`-f` 和 `-o` 分别指定输出格式和文件。
+
+四条命令均支持 `--tolerant` 读取 CLIFF 输入。先核对标准错误中的修复记录，再对输出执行严格校验。
+
+## 选择转换通道
+
+| 格式和函数 | 传递的信息与限制 |
+| --- | --- |
+| `to_dict` / `from_dict`, `to_json` / `from_json` | 交换完整结构，包含头部、组和条目。 |
+| `to_yaml` / `from_yaml` | 与结构化 JSON 对应，需安装 `cliff-python[converters]`。 |
+| `to_csv` / `from_csv` | 按行编辑。保留原有列和引用字段，核对分组及空值。 |
+| `to_po` / `from_po` | `msgctxt` 保存键，提取注释携带语境，`#:` 携带引用。 |
+| `to_xliff` / `from_xliff` | 支持 2.0、2.1、2.2，默认 2.1。2.2 可导出术语模块。 |
+| `to_fluent` / `from_fluent` | 元数据写入消息注释。不会把 ICU 编译成 Fluent 逻辑。 |
+| `to_android_strings` / `from_android_strings` | 读写 `strings.xml`，借助资源上方的 XML 注释保留语境。 |
+| `to_ios_strings` / `from_ios_strings` | 读写 `Localizable.strings`，使用键值对上方的块注释。 |
+
+导出 PO、Fluent 和移动端资源会把继承的元数据写到条目上。不要靠这种文件重建头部说明或分组结构。
+
+## 验证往返结果
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+snapshot = cf.from_json(cf.to_json(doc))
+assert cf.to_dict(snapshot) == cf.to_dict(doc)
+
+for name, export, restore in [
+    ("csv", cf.to_csv, cf.from_csv),
+    ("po", cf.to_po, cf.from_po),
+    ("xlf", lambda d: cf.to_xliff(d, version="2.2"), cf.from_xliff),
+]:
+    text = export(doc)
+    Path("settings." + name).write_text(text, encoding="utf-8")
+    copy = restore(text)
+    print(name, copy.spec_version, len(copy.entries()))
+    print([i.message for i in cf.validate_document(copy)])
+```
+
+用完整 ID 核对原文、译文与状态。如果格式不能表示这些信息，保留原始 CLIFF 文件用于合并。
+
+## 导入普通 JSON 或 YAML
+
+```python
+import cliff_format as cf
+
+doc = cf.from_plain_json(
+    '{"video": {"resolution": "分辨率"}}',
+    clan="settings", source_language="en-US", target_language="zh-CN",
+    entry_type="label",
+)
+group, entry = doc.entries()[0]
+print(doc.canonical_id(group, entry), entry.source, entry.target)
+```
+
+输出为 `json.settings.video.resolution video.resolution 分辨率`。普通 JSON 的键变成原文，非字符串叶子会被跳过。导入后请补全真实源文和语境。`from_plain_yaml` 使用同样的关键字参数。完整签名见本站 [Python API 参考](/docs/1.1/python/api/)。
+
+## 查出往返时丢失的内容
+
+比较上例中导出的 PO 与原稿。循环分别建立键索引，先找增删，再找内容差异。这里重新读取原稿，避免和普通 JSON 导入的 `doc` 混淆。
+
+```python
+import cliff_format as cf
+
+def catalog_rows(document):
+    return {
+        document.canonical_id(group, entry):
+            (entry.source, entry.target, entry.status)
+        for group, entry in document.entries()
+    }
+
+original = cf.load("zh-CN/settings.cliff")
+before = catalog_rows(original)
+after = catalog_rows(cf.from_po(cf.to_po(original)))
+print("removed", sorted(before.keys() - after.keys()))
+print("added", sorted(after.keys() - before.keys()))
+for key in sorted(before.keys() & after.keys()):
+    if before[key] != after[key]:
+        print(key, before[key], "->", after[key])
+```
+
+先用校验器排除重复键，再建字典。两个键集合相同，只能证明匹配仍然成立。若 `final` 被还原成 `translated`，保留原稿的审校记录，再让审校者处理真正变动的译文。术语、引用和格式化消息也需要逐项检查。
+
+用本页样例运行时，`removed` 中会出现 `demo.settings.video.resolution`，`added` 中出现 `po.imported.video.resolution`。原因是 [`from_po`](/docs/1.1/python/api/converter/from_po/) 默认采用 `po` 命名空间和 `imported` 家族。传入 `clan="settings"` 可以指定家族。要恢复原始完整键，仍需使用可信的项目映射核对命名空间、组和条目。不要把相同的条目数当作匹配成功。

@@ -1,0 +1,67 @@
+---
+title: "Messages ICU"
+description: "Déclarez un format partagé pour les deux côtés d'un message et vérifiez les branches plurielles."
+section: format
+order: 13
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+## Plurelles
+
+```cliff
+<fileCount>
+format: mf1
+source: "{count, plural, one {# file} other {# files}}"
+target: "{count, plural, one {# 个文件} other {# 个文件}}"
+type: label
+status: translated
+```
+
+Gardez le nom de l'argument `count` dans les deux langues. Traduire les branches selon la localité cible.
+
+## Déclarer le format
+
+CLIFF 1.2 par défaut à `plain`. Les brassages en texte simple sont littéraux. Déclarez `format: mf1` ou `format: mf2` dans l'en-tête, le groupe ou l'entrée pour activer MessageFormat. Le même format efficace s'applique aux deux langues. Valider chaque côté indépendamment. Une erreur de syntaxe reste une erreur.
+
+Utilisez le `format::` pour effacer la déclaration d'un parent et retourner au texte simple. Lorsque vous migrez 1.1 fichiers, examinez les deux côtés avant de choisir un format.
+
+<Callout title="Citation">
+CLIFF évasions de chaîne sont traitées avant la syntaxe ICU. Échapper à une double citation dans un champ double-cité. Braces et le signe de nombre n'ont pas besoin d'une évasion CLIFF supplémentaire.
+</Callout>
+
+## Format à l'exécution
+
+Installez `@cliff-format/i18n@0.3.0` dans un projet Node.js. Cet exemple formate deux modèles traduits directement. L'option `dialect` appartient à la méthode JavaScript.
+
+```js title="format.mjs"
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({ locale: "zh-CN" });
+const pattern = "{count, plural, =0 {暂无文件} other {# 个文件}}";
+for (const count of [0, 1, 2]) {
+  console.log(i18n.format(pattern, { count }, { dialect: "mf1" }));
+}
+console.log(i18n.format("欢迎，{$name}！", { name: "小林" }, { dialect: "mf2" }));
+```
+
+Attendre “暂无文件”, “1 个文件”, “2 个文件” et “欢迎，小林！”. Le exact `=0` Le cas gagne pour zéro. `other` Dans le cas des autres intrants. MF2, `{$name}` lit `name` de l'objet de l'argument.
+
+Le point d'entrée principal prend en charge les deux dialectes ICU. Le point d'entrée lite gère des placeholders simples et rapporte des constructions non soutenues.
+
+## Vérifier la largeur
+
+Les grands caractères utilisent deux cellules et combinent des marques n'en ajoutent aucune. Une séquence emoji jointe à des menuisers de largeur zéro occupe deux cellules.
+
+## Cas d ' essai avant expédition
+
+| Entrée | Vérification |
+| --- | --- |
+| 0 | Le cas exact produit “暂无文件” sans unité orpheline |
+| 1 et 2 | Vérifier la substitution des numéros et les catégories requises par chaque langue |
+| 10000 | Mesurer le résultat localisé, y compris les séparateurs de regroupement |
+| Manque de `count` | Diagnostic de surface de la matière et fixer l'appelant avant la libération |
+| Un nom long | Vérifiez toute la phrase, y compris la ponctuation finale |
+
+Conserver le motif original dans le fichier. Paramètres d'alimentation lors du rendu. `target` Vérifie d'abord l'évasion externe, suivie de la syntaxe des messages, des noms d'arguments et des valeurs d'exécution. Pour l'intégration, voir [navigateurs et Vite](/fr/docs/javascript/web/) ou les [.NET temps d'exécution](/fr/docs/dotnet/runtime/).

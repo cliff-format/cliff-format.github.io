@@ -7,13 +7,7 @@
 //   node scripts/audit.mjs [url]
 //
 // Add ?t=light to audit the light theme, ?static=1 to disable motion.
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
-const playwrightPath =
-  process.env.PLAYWRIGHT_PATH ??
-  "D:/Projects/cliff-format/cliff-js/node_modules/.pnpm/playwright@1.64.1/node_modules/playwright";
-const { chromium } = require(playwrightPath);
+import { chromium } from "./browser.mjs";
 
 const url = process.argv[2] ?? `http://127.0.0.1:${process.env.PORT ?? 4321}/?t=dark&static=1`;
 
@@ -52,14 +46,14 @@ const report = await page.evaluate(() => {
 
   const roles = [
     ["h1", ".hero-title"],
-    ["h2", ".section-head h2"],
+    ["h2", ".section-title"],
     ["lede", ".lede"],
     ["section lede", ".section-lede"],
-    ["body copy", ".feature p"],
-    ["card title", ".feature h3"],
-    ["nav", ".site-nav a"],
+    ["body copy", ".story-body"],
+    ["card title", ".tile-title"],
+    ["nav", ".nav-tab"],
     ["button", ".btn"],
-    ["meta", ".proof"],
+    ["meta", ".eyebrow"],
     ["stat", ".m-v"],
     ["code", ".code-body code"],
     ["footer link", ".foot-col a"],
@@ -82,7 +76,7 @@ const report = await page.evaluate(() => {
     .map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join(".")} @ ${Math.round(el.getBoundingClientRect().left)}–${Math.round(el.getBoundingClientRect().right)}`);
 
   const landmarks = {};
-  for (const selector of [".site-head", ".hero", ".code-card", ".metrics", ".features", ".lifecycle", ".cta", ".site-foot"]) {
+  for (const selector of [".site-head", "#format", ".hero-stage", ".metrics", "#why", "#lifecycle", ".cta", ".site-foot"]) {
     const el = document.querySelector(selector);
     if (el) {
       const rect = el.getBoundingClientRect();

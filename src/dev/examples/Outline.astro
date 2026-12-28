@@ -1,0 +1,12 @@
+---
+import TableOfContents from "@/components/content/TableOfContents.astro";
+import DocsDrawer from "@/components/ui/DocsDrawer.astro";
+import { pageLocale } from "@/i18n";
+const locale = pageLocale(Astro.url);
+interface Props { headings: { depth: number; slug: string; text: string }[] }
+const { headings } = Astro.props;
+---
+<div class="docs-toc-sticky">
+  <TableOfContents {headings} />
+</div>
+<DocsDrawer {locale} side="right" />

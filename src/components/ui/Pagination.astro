@@ -1,0 +1,42 @@
+---
+import ControlSurface from "./ControlSurface.astro";
+import Button from "./Button.astro";
+import Icon from "../Icon.astro";
+import { t,pageLocale } from "@/i18n";
+interface Props { label:string; total:number; page?:number }
+const {label,total,page=1}=Astro.props;
+const locale = pageLocale(Astro.url);
+---
+<nav class="kit-pages" aria-label={label} data-total={total} data-page={page}>
+  <Button iconOnly aria-label={t(locale,"ui-previous")}><Icon name="arrowLeft" /></Button>
+  <ControlSurface compact>
+    <div class="kit-page-numbers">
+    {Array.from({length:Math.min(total,5)},()=> <button type="button"></button>)}
+    </div>
+  </ControlSurface>
+  <Button iconOnly aria-label={t(locale,"ui-next")}><Icon name="arrowRight" /></Button>
+</nav>
+<script>
+  for (const nav of document.querySelectorAll<HTMLElement>(".kit-pages")) {
+    const buttons = [...nav.querySelectorAll("button")];
+    const total = Number(nav.dataset.total);
+    const show = (number:number) => {
+      const page = Math.min(total,Math.max(1,number));
+      nav.dataset.page=String(page);
+      const start = Math.max(1,Math.min(page-2,total-4));
+      buttons[0].disabled = page===1;
+      buttons[buttons.length-1].disabled = page===total;
+      buttons.slice(1,-1).forEach((el,i)=>{
+        el.textContent=String(start+i);
+        el.ariaCurrent = start+i===page ? "page" : null;
+      });
+    };
+    buttons.forEach((button,i)=>button.addEventListener("click",()=>{
+      const current=Number(nav.dataset.page);
+      show(i===0?current-1:i===buttons.length-1?current+1:Number(button.textContent));
+      if (button.disabled || (i>0 && i<buttons.length-1)) nav.querySelector<HTMLButtonElement>("[aria-current]")!.focus({preventScroll:true});
+      nav.dispatchEvent(new CustomEvent("page-change",{bubbles:true,detail:Number(nav.dataset.page)}));
+    }));
+    show(Number(nav.dataset.page));
+  }
+</script>

@@ -1,0 +1,15 @@
+---
+title: "@cliff-format/json"
+description: "在 CLIFF 文档、结构化 JSON、扁平键值和嵌套对象之间转换。"
+section: javascript
+order: 34
+updatedAt: 2026-12-28
+---
+
+## 导入与导出
+
+[转换教程](/docs/1.0/javascript/tools/)展示了文档和普通 JSON 的区别。`toCliJson` 与 `fromCliJson` 保留模型，`toJsonString` 与 `fromJsonString` 处理字符串。`fromFlatJson`、`fromNestedJson` 返回 `{ document, warnings }`。
+
+- 导入必填 · `namespace`, `clan`, `sourceLanguage`, `targetLanguage`
+- 导入默认值 · `valueRole: "target"`, `entryType: "sentence"`, `keySeparator: "."`, `maxDepth: 64`, `maxEntries: 1000000`. 可用 `entryStatus` 覆盖自动状态。
+- 导出默认值 · `value: "target"`, `fallbackToSource: false`. `toFlatJson` 的 `keyStyle` 默认为 `canonical`，可选 `group-entry` 或 `entry`。`toNestedJson` 按组路径嵌套。

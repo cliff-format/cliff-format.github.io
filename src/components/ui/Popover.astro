@@ -1,0 +1,72 @@
+---
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import { requireStandalone } from "@/lib/lens-glass/context";
+interface Props { id: string; label: string; context?: boolean; wide?: boolean }
+requireStandalone("Popover");
+const { id, label, context, wide } = Astro.props;
+---
+<div class="kit-pop" data-context={context || undefined}>
+  <slot name="trigger" />
+  <div {id} popover="auto" class:list={["kit-float",wide && "kit-wide"]} aria-label={label} role="group">
+    <LensGlass class="feedback-pane" radius="link">
+      <div class="kit-pop-content"><slot /></div>
+    </LensGlass>
+  </div>
+</div>
+<script>
+  import { mountMenuRecess } from "@/scripts/language-menu";
+
+  for (const host of document.querySelectorAll<HTMLElement>(".kit-pop")) {
+    const panel = host.querySelector<HTMLElement>(".kit-float")!;
+    const list = panel.querySelector<HTMLElement>(".kit-options:not([aria-multiselectable])");
+    if (list) mountMenuRecess(panel, list);
+    const trigger = host.querySelector<HTMLElement>("[popovertarget], [role=combobox]")!;
+    let point: {x:number; y:number} | undefined;
+    const place = () => {
+      const rect = trigger.getBoundingClientRect();
+      const { width, height } = panel.getBoundingClientRect();
+      const x = point?.x ?? rect.left;
+      const y = point?.y ?? rect.bottom + 8;
+      const top = point?.y ?? rect.top - 8;
+      const above = y + height > innerHeight - 10 && top > innerHeight - y;
+      panel.style.left = Math.max(10, Math.min(innerWidth - width - 10, x)) + "px";
+      panel.style.top = Math.max(10, Math.min(innerHeight - height - 10, above ? top-height : y)) + "px";
+    };
+    panel.addEventListener("toggle", () => {
+      const open = panel.matches(":popover-open");
+      trigger.setAttribute("aria-expanded", String(open));
+      if (!open) { point = undefined; return; }
+      place();
+      const size = new ResizeObserver(place);
+      size.observe(panel);
+      const controller = new AbortController();
+      const signal = controller.signal;
+      window.addEventListener("resize", place, { signal });
+      window.addEventListener("scroll", event => {
+        if (panel.contains(event.target as Node)) return;
+        const rect = trigger.getBoundingClientRect();
+        if (point || rect.bottom < 0 || rect.top > innerHeight) panel.hidePopover();
+        else place();
+      }, { signal, capture:true });
+      panel.addEventListener("beforetoggle", () => {
+        size.disconnect();
+        controller.abort();
+      }, {once:true});
+      if (host.hasAttribute("data-context")) panel.querySelector("button")?.focus({preventScroll:true});
+    });
+    panel.addEventListener("click", event => {
+      if ((event.target as Element).closest("[data-dismiss]")) {
+        panel.hidePopover();
+        trigger.focus({preventScroll:true});
+      }
+    });
+    if (host.hasAttribute("data-context")) {
+      trigger.addEventListener("contextmenu", event => {
+        event.preventDefault();
+        point = event.clientX || event.clientY ? {x:event.clientX, y:event.clientY} : undefined;
+        panel.showPopover();
+        place();
+      });
+    }
+  }
+</script>

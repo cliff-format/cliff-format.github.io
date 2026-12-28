@@ -1,0 +1,76 @@
+---
+title: "JavaScript SDK"
+description: "اقرأ الملفات القديمة وحافظ على CLIFF 1.0 خط النسخ."
+section: javascript
+order: 10
+updatedAt: 2026-12-28
+---
+
+[تصفّح JavaScript 0.2.1 API](/ar/docs/1.0/javascript/api/) · [المتصفحات وVite وReact](/ar/docs/1.0/javascript/web/) · [JSON وترجمة دفعة](/ar/docs/1.0/javascript/tools/)
+
+## التثبيت
+
+```bash
+pnpm add @cliff-format/core@0.2.1
+```
+
+## القراءة والتسلسل
+
+أنقذوا [1.0 مثال](/ar/docs/1.0/specification/) أولاً، أديري هذا من جذور المشروع
+
+```js
+import { readFileSync } from "node:fs";
+import { parse, serialize } from "@cliff-format/core";
+const doc = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+console.log(serialize(doc));
+```
+
+يبقى الخط الأول `CLIFF 1.0` · [دليل الهجرة](/ar/docs/1.0/migration/)
+
+## حماية 1.0 ملفاً أثناء البناء
+
+مواصلة المثال الوارد أعلاه للتحقق من المسارات والإعلانات. SDK كما يلي: 1.1استعراض النتائج المتعلقة بالأسلوب والإبقاء 1.0 اسماء لرسالة أولية أسفل الحقيبة تليها حروف أو أرقام أو هيفينات.
+
+```js
+import { hasErrors, validate } from "@cliff-format/core";
+
+const text = serialize(doc);
+const issues = validate(text, { path: "zh-CN/settings.cliff", checkLayout: true, style: true });
+if (hasErrors(issues) || parse(text).specVersion !== "1.0") throw new Error("Check 1.0 output");
+console.log(issues);
+```
+
+## البوابة ستطلق سراحها في Node.js
+
+ابدأوا [`settings.cliff` مثال](/ar/docs/1.0/specification/)- حفظ هذا الملف في جذور المشروع والهرب `node check-release.mjs`- يقبل مشروع العينة بيانات مستعرضة وقيدات نهائية للإفراج.
+
+```js title="check-release.mjs"
+import { readFileSync as readText } from "node:fs";
+import * as cli from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const raw = readText(path, "utf8");
+const findings = cli.validate(raw, { path, checkLayout: true, style: true });
+for (const issue of findings) {
+  console.log(path, issue.line, issue.category, issue.message);
+}
+if (cli.hasErrors(findings)) throw new Error("Invalid catalog");
+
+const catalog = cli.parse(raw);
+if (catalog.specVersion !== "1.0") throw new Error("Unexpected edition");
+for (const section of catalog.groups) {
+  for (const item of section.entries) {
+    const key = cli.canonicalId(
+      catalog.header.namespace, catalog.header.clan, section.path, item.id,
+    );
+    console.log(key, item.status, item.target);
+    if (item.status !== "final" && item.status !== "reviewed") {
+      process.exitCode = 1;
+    }
+  }
+}
+```
+
+`demo.settings.video.resolution final 分辨率`- تغيير مركزها إلى `translated` - لا يزال الشكل صالحاً، ولكن العملية تخرج الآن من القانون 1، وهذا يفصل بين وثيقة مضللة من العمل الذي ينتظر الاستعراض.
+
+وللاطلاع على الإخفاقات، تحقق من دليل العمل والتوزيع، وفيما يتعلق بالأخطاء الهيكلية، تفتش المجموعة وتتجاوز الحدود المبلغ عنها، وتحافظ على هوية قائمة صحيحة عند ظهور اقتراح نمطي. [ميادين التشخيص](/ar/docs/1.0/javascript/api/core/ValidationIssue/).

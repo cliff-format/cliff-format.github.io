@@ -1,0 +1,13 @@
+---
+title: "cliff_format.converter"
+description: "Импортируйте и экспортируйте ресурсы JSON, YAML, CSV, PO, XLIFF, Fluent и мобильных платформ."
+section: python
+order: 31
+updatedAt: 2026-12-28
+---
+
+## Выберите пару преобразований
+
+Передайте декодированный текст в `from_*`, а документ в соответствующую функцию `to_*`. Для словарей в памяти используйте `from_dict` и `to_dict`. Выберите [`to_json`](/ru/docs/python/api/converter/to_json/) для сохранения заголовков и групп или [`from_plain_json`](/ru/docs/python/api/converter/from_plain_json/) для импорта простой карты ключей и значений.
+
+После обратного преобразования сравните канонические ID и пары языков, затем проверьте пропущенные переводы, заполнители и комментарии. См. [Конвертеры и CLI](/ru/docs/python/conversion/).

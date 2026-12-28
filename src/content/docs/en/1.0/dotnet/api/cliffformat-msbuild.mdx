@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.MSBuild"
+description: "Integrate CLIFF into the build and generate RESX files by resource name and locale."
+section: dotnet
+order: 36
+updatedAt: 2026-12-28
+---
+
+## When the task runs
+
+With `CliffResource` items in the project, the build target calls [`GenerateCliffResx`](/en/docs/1.0/dotnet/api/cliffformat-msbuild/GenerateCliffResx/) before `AssignTargetPaths`. Use a dedicated output folder and check that it contains only generated files before enabling stale file removal.
+
+See [Build and code generation](/en/docs/1.0/dotnet/build/) for project configuration and complete examples.

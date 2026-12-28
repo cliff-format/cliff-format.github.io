@@ -1,0 +1,245 @@
+---
+import { messageLanguage, t, type Locale } from "../i18n";
+import { benchmark, gameEntry, greeting, reviewStatus, scenes } from "../lib/scenes";
+import { inbox } from "../lib/film-inbox";
+import Icon from "./Icon.astro";
+import FilmLens from "../lib/lens-glass/FilmLens.astro";
+import LensGlass from "../lib/lens-glass/LensGlass.astro";
+import "../styles/film.css";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = (key: string) => t(locale, "film-" + key);
+const [cliff, po] = benchmark;
+const saving = ((1 - cliff[1] / po[1]) * 100).toFixed(1);
+const number = new Intl.NumberFormat("en-US");
+const sdks = [
+  ["javascript.svg", "JavaScript"],
+  ["film-python.webp", "Python"],
+  ["dotnet.svg", ".NET"],
+];
+---
+<FilmLens />
+<div class="film-sky" aria-hidden="true">
+  <div class="film-silk"><i><span></span></i><i><span></span></i><i><span></span></i></div>
+</div>
+<dialog id="intro-film" data-film dir="ltr" lang={messageLanguage(locale, "film-diff")}
+  aria-label="CLIFF" aria-describedby="film-summary" data-pagefind-ignore autofocus>
+  <p class="sr-only" id="film-summary" lang={messageLanguage(locale, "film-summary")} dir="auto">{copy("summary")}</p>
+  <audio preload="none" src="/audio/in-context.mp3?v=4"></audio>
+  <span class="brand film-brand" aria-hidden="true">
+    <img src="/logos/cliff-wordmark-dark.svg" width="75" height="24" alt="" />
+  </span>
+  <div class="film-frame" aria-hidden="true">
+    <div class="film-opening">
+      <div class="film-meaning">
+        <div class="film-key">{gameEntry.source}</div>
+        <Icon name="arrowRight" />
+        <div class="film-words" lang="zh-CN">
+          {scenes.slice(0,2).map(entry => (
+            <strong data-scene={entry.key}>{entry.target}
+              {entry.key === "console" && <span class="film-ink" data-word={entry.target}></span>}
+            </strong>
+          ))}
+        </div>
+      </div>
+      <div class="film-context">
+        {scenes.slice(0,2).map((entry,i) => (
+          <div data-scene={entry.key}>
+            <p dir="auto">{copy(i ? "in-game" : "in-player")}</p>
+            <code>context: <b>"{entry.context}"</b></code>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="film-note film-edit" dir="auto">
+      <h2>{copy("diff")}</h2>
+      <p>{copy("changed")}</p>
+    </div>
+    <div class="film-note film-validation" dir="auto">
+      <h2>{copy("check")}</h2>
+    </div>
+    {["branch","inherit","width","stages"].map(key => (
+      <div class="film-note film-aside" data-film-note={key} dir="auto">
+        <h2>{copy(key)}</h2>
+        <p>{copy(key+"-detail")}</p>
+      </div>
+    ))}
+    <div class="film-rig" style={{"--bar-x": (22 * cliff[1] / po[1] - 11) + "em"}}>
+      <i class="film-shadow"></i>
+      <LensGlass class="card-pane film-glass" radius="card">
+        <div class="film-bars">
+          {[po, cliff].map(([format,count]) => (
+            <div style={{"--extent": count / po[1] * 100 + "%"}}>
+              <i></i>
+              <div><b>{format}</b><span>{number.format(count)}</span></div>
+            </div>
+          ))}
+        </div>
+        <div class="film-diff">
+          <div class="film-bar"><Icon name="file" /><code><span class="film-command">git diff -- play.cliff</span></code><span>+1</span><span>−1</span></div>
+          <code class="film-lines" data-glass-code>
+            <span><em>[{gameEntry.key}]</em></span>
+            <span>context: <b>"{gameEntry.context}"</b></span>
+            <span>type: <i>{gameEntry.type}</i></span>
+            <span><em>&lt;play&gt;</em></span>
+            <span>source: <b>"{gameEntry.source}"</b></span>
+            <span class="film-target"><span>target: <b>"</b></span><b class="film-word" lang="zh-CN">{gameEntry.target}</b><span><b>"</b></span></span>
+            <del><span>−</span>status: {gameEntry.status}</del>
+            <ins><span>+</span>status: {reviewStatus}</ins>
+          </code>
+          <i class="film-pointer"></i>
+        </div>
+        <div class="film-metric">
+          <h2>
+            <span class="film-measure">{copy("measure")}</span>
+            <span class="film-saving" dir="auto">{copy("fewer")}<strong>{saving}<small>%</small></strong></span>
+          </h2>
+          <p>{copy("sample")}<small>o200k_base</small></p>
+        </div>
+        <div class="film-review">
+          <div class="film-bar"><Icon name="file" />welcome.cliff</div>
+          <code class="film-lines" data-glass-code>
+            <span><em>&lt;hello&gt;</em></span>
+            <span>format: <i>mf1</i></span>
+            <span>source: <b>"{greeting.source}"</b></span>
+            <span class="film-repair">target: <b lang="zh-CN">"{greeting.unfinished}<strong>{"}"}</strong>"</b></span>
+            <span>status: <i>{reviewStatus}</i></span>
+          </code>
+          <div class="film-report">
+            <p><Icon name="caution" />{copy("syntax")}</p>
+            <p><Icon name="check" />{copy("valid")}</p>
+          </div>
+          <i class="film-scan"></i>
+        </div>
+        <div class="film-match">
+          <div class="film-bar">
+            <Icon name="file" />inbox.cliff
+            <code>format: <b>mf2</b></code>
+          </div>
+          <code class="film-branches" data-glass-code>
+            <i></i>
+            {inbox.branches.map((line, i) => (
+              <span lang="zh-CN">{i < 2 ? <><em>{line.split(" ")[0]}</em>{line.slice(line.indexOf(" "))}</> : line}</span>
+            ))}
+          </code>
+          <div class="film-mail">
+            <svg viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <rect x="3" y="5" width="66" height="46" rx="6"/>
+              <path d="m5 8 31 24L67 8M5 48l21-21m20 0 21 21"/>
+            </svg>
+            {inbox.outputs.map(({n,text}) => (
+              <div data-mail={n}><code>$n = {n}</code><strong lang="zh-CN">{text}</strong></div>
+            ))}
+          </div>
+        </div>
+        <div class="film-tree">
+          <div class="film-bar"><Icon name="file" />inbox.cliff</div>
+          <code data-glass-code>
+            <span><em>[mail]</em> <span>context: <b>"Inbox"</b></span></span>
+            <span><em>[{inbox.group}]</em> <span>context: <b>"Toolbar"</b></span></span>
+            <span class="film-rules"><span>type: <b>{inbox.reply.type}</b></span><span>max-width: <b>{inbox.reply.maxWidth}</b></span></span>
+          </code>
+          <div class="film-fork"><i></i><i></i></div>
+          <div class="film-commands">
+            {inbox.commands.map(command => (
+              <div data-command={command.id}>
+                <code>&lt;{command.id}&gt;</code>
+                <span>{command.context}</span>
+                <code>{command.type} · {command.maxWidth}</code>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="film-entry">
+          <div class="film-identity">
+            <code>{inbox.id.slice(0, -inbox.reply.id.length)}<b>{inbox.reply.id}</b></code>
+          </div>
+          <div class="film-entry-body">
+            <div class="film-width">
+              <code>max-width: <b>{inbox.reply.maxWidth}</b></code>
+              <div class="film-ruler">
+                {Array.from({length:inbox.cells[0].cells}, (_, i) => <i>{i+1}</i>)}
+                <span></span>
+                {Array.from(inbox.cells[0].text, char => <b lang="zh-CN">{char}</b>)}
+              </div>
+              <div class="film-verdict">
+                {inbox.cells.map(({cells,status}) => (
+                  <p data-width={status}><Icon name={status==="pass" ? "check" : "caution"} />
+                    {copy(status==="pass" ? "fit" : "over")} <code>{cells} / {inbox.reply.maxWidth}</code>
+                  </p>
+                ))}
+              </div>
+            </div>
+            <div class="film-stages">
+              <div class="film-text">
+                <span>{inbox.reply.source}</span><Icon name="arrowRight" />
+                <strong lang="zh-CN">{inbox.reply.target}</strong>
+              </div>
+              <code>status: <b>{inbox.states.map(state => <span>{state}</span>)}</b></code>
+              <div class="film-rail">
+                <i></i>
+                {["extract","translate","review","deliver"].map((key, i) => (
+                  <span data-stage={inbox.states[i]}>{t(locale,"lifecycle-"+key+"-title")}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="film-delivery">
+          <h2 dir="auto">{copy("sdk")}</h2>
+          <div class="film-sdks">
+            {sdks.map(([file, name]) => (
+              <div>
+                <img decoding="async" fetchpriority="low" alt="" width="100" height="100" src={"/logos/" + file} />
+                <p>{name}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <i class="film-caret"></i>
+      </LensGlass>
+    </div>
+  </div>
+  <form method="dialog" class="film-controls">
+    <button type="button" data-sound aria-label={copy("sound-on")}
+      data-on-label={copy("sound-on")} data-off-label={copy("sound-off")}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+        <path class="film-muted" d="M16 10l5 5m0-5-5 5"/>
+        <path class="film-audible" d="M16 8q3 4 0 8m3-11q5 7 0 14"/>
+      </svg>
+    </button>
+    <button type="button" data-pause aria-label={copy("pause")}
+      data-pause-label={copy("pause")} data-resume-label={copy("resume")}>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path class="film-pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+        <path class="film-resume" d="M6 4L20 12L6 20Z"/>
+      </svg>
+    </button>
+    <button type="submit" data-skip aria-label={copy("skip")}>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M5 5l11 7-11 7zm12 0h2v14h-2z"/>
+      </svg>
+    </button>
+  </form>
+</dialog>
+<script is:inline>
+  // Escape and the native skip form work before the animation module loads.
+  (() => {
+    const root = document.documentElement;
+    const film = document.getElementById("intro-film");
+    film.addEventListener("close", () => {
+      root.classList.remove("in-film");
+      document.querySelector("[data-replay]")?.focus({ preventScroll: true });
+    });
+    if (!root.classList.contains("in-film")) return;
+    if (location.hash === "#intro") history.replaceState(history.state, "", location.pathname + location.search);
+    film.showModal();
+    try { localStorage.setItem("cliff-film-v1", "1"); }
+    catch { try { sessionStorage.setItem("cliff-film-v1", "1"); } catch {} }
+  })();
+</script>
+<script>
+  import "../scripts/film";
+</script>

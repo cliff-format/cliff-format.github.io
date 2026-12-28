@@ -1,0 +1,84 @@
+---
+title: "Установка и инструменты"
+description: "Выберите SDK и организуйте свои языковые ресурсы."
+section: start
+order: 2
+updatedAt: 2026-12-28
+---
+
+## Выберите реализацию
+
+| SDK | устанавливать | Лучшее для |
+| --- | --- | --- |
+|[JavaScript](/ru/docs/javascript/)| `pnpm add @cliff-format/core@0.3.0` | Приложения, Vite и проверка |
+|[Python](/ru/docs/python/)| `python -m pip install cliff-python==0.3.0` | Создавайте скрипты и конвертеры |
+|[.NET](/ru/docs/dotnet/)| `dotnet add package CliffFormat --version 1.3.0` | C#, RESX и MSBuild |
+
+## JavaScript пакет
+
+Выберите менеджер пакетов и запустите команду в директории проекта.
+
+```bash group="Package manager" tab="pnpm"
+pnpm add @cliff-format/core@0.3.0
+```
+
+```bash group="Package manager" tab="npm"
+npm install @cliff-format/core@0.3.0
+```
+
+```bash group="Package manager" tab="Yarn"
+yarn add @cliff-format/core@0.3.0
+```
+
+Core предоставляет парсер, валидатор и сериализатор. Добавить `@cliff-format/i18n` для сообщений во время выполнения и ICU, `@cliff-format/json` для преобразования JSON или `@cliff-format/translate` для перевода на стороне сервера. Инструменты сборки требуют Node.js 22.12 или более поздней версии.
+
+## Планировка проекта
+
+```filetree title="Language resources"
+locales/
+  zh-CN/  # Simplified Chinese
+    settings.cliff
+    terms.cliff
+  en-US/  # US English
+    settings.cliff
+    terms.cliff
+```
+
+Используйте одну папку на целевой язык и один файл на клан. Меньшие проекты могут использовать `settings.zh-CN.cliff`. Оба макета требуют явных языковых деклараций внутри файла.
+
+## Импортные ресурсы Vite
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+Плагин собирает документы в `virtual:cliff` и генерирует типы для входных идентификаторов. Этот сайт использует эти ресурсы для контроля. [спецификация](/ru/docs/specification/) Для файловых требований.
+
+## Просмотр по языку
+
+| учебный | Интеграционные путеводители | API ссылка |
+| --- | --- | --- |
+|[JavaScript](/ru/docs/javascript/)|[Браузеры Vite и React](/ru/docs/javascript/web/) · [JSON и пакетный перевод](/ru/docs/javascript/tools/)|[JavaScript 0.3.0](/ru/docs/javascript/api/)|
+|[Python](/ru/docs/python/)|[Преобразователи и CLI](/ru/docs/python/conversion/)|[Python 0.3.0](/ru/docs/python/api/)|
+|[.NET](/ru/docs/dotnet/)|[Время выполнения и каталоги](/ru/docs/dotnet/runtime/) · [RESX и преобразователи](/ru/docs/dotnet/conversion/) · [Создание и генерация кода](/ru/docs/dotnet/build/)|[.NET 1.3.0](/ru/docs/dotnet/api/)|
+
+## Проверка одного и того же файла с помощью инструментов
+
+Спасти [Быстрый старт](/ru/docs/getting-started/) файл в `zh-CN/settings.cliff`Прочитайте его в терминале с помощью SDK, затем загрузите тот же файл через приложение или создайте плагин. `demo.settings.video.resolution` до “分辨率”.
+
+| симптом | Первые проверки |
+| --- | --- |
+| Отсутствующий файл в терминале | Проверьте рабочий каталог, корпус и расширение `.cliff`. Пути в образце начинаются в рабочем каталоге |
+| Vite не может найти `virtual:cliff` | Подтвердите, что активный конфигуратор включает в себя `cliff()`, перезагрузите Vite и проверьте, какой корень `dirs` использует. |
+| Редактор не предлагает ключи | Запустите сервер разработчика или создайте один раз. Убедитесь, что сгенерированный `.d.ts` принадлежит проекту TypeScript |
+| Неожиданные `cliff-format` аргумент | Python и .NET оба обеспечивают эту команду. Проверьте `cliff-format --help` и активную среду |
+| Неподдерживаемое заявление | Отдельно проверьте версии пакетов и файлов. Сначала обновите считыватель и сохраните оригинал декларации |
+
+## Сделать сборки воспроизводимыми
+
+Запись зависимостей версий и блок-файлов в управлении версиями. Групповые вводы по местоположению. Проверка оригиналов перед генерацией ресурсов и размещение сгенерированных файлов за пределами дерева ввода. При обновлении пакета сравните канонический вывод, идентификаторы и выбранные переводы перед развертыванием.

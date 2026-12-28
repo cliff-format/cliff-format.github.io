@@ -1,0 +1,68 @@
+---
+title: "CliffFormat"
+description: "Leer y validar archivos, comparar traducciones y trabajar con herencia, glosarios y diagnósticos."
+section: dotnet
+order: 30
+updatedAt: 2026-12-28
+---
+
+## lectura y validación
+
+| Método | Resultado y uso |
+| --- | --- |
+| `Cliff.Parse(text, options)`, `Cliff.Load(path, options)` | Devuelve un `CliffDocument`. Carga lee UTF-8 y registra la ruta del archivo. |
+| `Cliff.LoadAll(paths)`, `Cliff.LoadDirectory(directory)` | Devuelve una lista de sólo lectura. Los directorios predeterminados a una búsqueda de `*.cliff` recursiva. |
+| `Cliff.ParseTolerant(text, options)` | Aplica reparaciones notificadas y lanza `CliffFormatException` para errores no resueltos. |
+| `Cliff.Validate(text)`, `Cliff.Validate(document)` | Devolución `IReadOnlyList<CliffDiagnostic>`. El texto sobrecarga se analiza primero y puede lanzar errores de sintaxis. |
+| `Cliff.ValidateProject(documents)` | Cheques para colisiones de identificación canónicas a través de archivos en un proyecto. |
+| `Cliff.ValidateTranslationSet(documents)` | Comprueba las variantes de lenguaje para las claves desaparecidas, los locales duplicados, la deriva de origen y las diferencias de los propietarios de lugares. |
+| `Cliff.Serialize(document, options)` | Devuelve el texto canónico. `CliffSerializeOptions.PreserveDeclaredVersion` predeterminado a `true`. |
+
+`CliffVersion.Current` es `V1_1`. `SpecVersion` tiene la versión de archivo. `Header.Version` es metadatos de contenido opcional. Preserve el caso de los IDs existentes.
+
+### Opciones y excepciones de pares
+
+```csharp
+using System;
+using CliffFormat;
+
+try
+{
+    var doc = Cliff.Load("zh-CN/settings.cliff", new CliffParseOptions
+    {
+        Tolerant = true,
+        CollisionBehavior = CliffCollisionBehavior.Reject,
+        MaxEntries = 5000,
+    });
+    foreach (var fix in doc.Repairs)
+        Console.WriteLine($"{fix.Line} {fix.Category} {fix.Before} -> {fix.After}");
+    var group = doc.Groups[0];
+    var entry = group.Entries[0];
+    Console.WriteLine(group.GetEffectiveContext(entry));
+}
+catch (CliffFormatException error)
+{
+    Console.Error.WriteLine($"{error.Line} {error.Column} {error.Code} {error.Message}");
+    throw;
+}
+```
+
+`Tolerant` defaults to false. `CollisionBehavior` defaults to `Disambiguate`. Use `Reject` to stop on collisions. La excepción retiene antes `Repairs`. `CliffLimits` define estos defaults.
+
+| `CliffParseOptions` | Default |
+| --- | --- |
+| `MaxDocumentBytes` | 16 MiB |
+| `MaxLines` | 1,000,000 |
+| `MaxLineLength` | 65,536 |
+| `MaxStringLength` | 1,048,576 |
+| `MaxGroupPathSegments` | 32 |
+| `MaxListItems` | 1,024 |
+| `MaxEntries` | 100,000 |
+
+### Diagnósticos y herencia
+
+`CheckWidth`, `CheckStyle` y `CheckLayout` en `CliffValidateOptions` predeterminado a falso. Los dos primeros añaden advertencias. El último promueve discordancias de diseño a errores. `IcuArguments` suministra muestras de ancho. `HasErrors()` detecta `CliffSeverity.Error`. Mostrar `Code`, `Message`, `Line` y `Column` para cada hallazgo.
+
+`CliffGroup.GetEffectiveType`, `GetEffectiveContext`, `GetEffectiveEmotions` y `GetEffectiveMaxWidth` aceptan una entrada. Nombres marcados sendas expresas. Cada grupo proporciona sus propios defectos.
+
+Use `CliffGlossaryMerger.Merge(existing, incoming)` para glosarios. Inspeccione `HasConflicts` y `Diagnostics` antes de escribir el `Document` devuelto.

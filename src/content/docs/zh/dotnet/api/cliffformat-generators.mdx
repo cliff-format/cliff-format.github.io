@@ -1,0 +1,19 @@
+---
+title: "CliffFormat.Generators"
+description: "根据平行译本生成 C# 或 JSON 目录，检查生成结果并写入文件。"
+section: dotnet
+order: 34
+updatedAt: 2026-12-28
+---
+
+## 生成器与 CLI
+
+`CliffTranslationSet.Create` 合并同一家族的不同语言。将结果传入 `CSharpCatalogGenerator.Generate` 或 `JsonCatalogGenerator.Generate` 得到 `GeneratedFile`。[构建教程](/docs/dotnet/build/)列出了 `CliffFormat.Authoring` 特性、`CliffFormat.I18n.Generators` 属性和 `CliffFormat.MSBuild` 任务选项。
+
+| `cliff-format` | 参数 |
+| --- | --- |
+| `validate` | `--tolerant`, `--style`, `--check-layout`, `--check-width`, `--no-check-width` |
+| `export` | `--format`, `--output`, `--base-name`, `--key-style`, `--no-comments`, `--tolerant` |
+| `import` | `--format`, `--target`, `--output`, `--source-language`, `--target-language`, `--namespace`, `--clan`, `--group`, `--type`, `--status`, `--key-style` |
+| `generate` | `--generator`, `--output`, `--namespace`, `--class-name` |
+| `sync` | `--root`, `--target-language`, `--output`, `--catalog-namespace`, `--class-name`, `--dry-run`, `--prune` |

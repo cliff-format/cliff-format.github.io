@@ -1,0 +1,58 @@
+---
+import Card from "../ui/Card.astro";
+import ScrollStage from "./ScrollStage.astro";
+import Segmented from "../ui/Segmented.astro";
+import Icon from "../Icon.astro";
+import { inbox } from "../../lib/film-inbox";
+import { greeting } from "../../lib/scenes";
+import { localize, t, type Locale } from "../../i18n";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const notes = [
+  ["validation", 'format: mf1\nsource: "' + greeting.source + '"'],
+  ["vocabularies", 'type: dialogue\nemotion: [curious, polite]'],
+  ["glossary", 'variant: glossary\n\n[mail]\n<inbox>\nsource: "Inbox"\ntarget: "收件箱"\ntype: noun\nstatus: final'],
+  ["syntax", 'reference: ["src/mail.ts:42"]\nreviewer: "Lin"\nx-screen: "inbox.png"'],
+];
+---
+<ScrollStage id="checks" class="product-row measure-story" steps={inbox.cells.length}>
+    <div class="product-copy" data-reveal>
+      <p class="section-index">{t(locale,"play-check")} · max-width</p>
+      <h2>{t(locale,"width-title")}</h2>
+      <p>{t(locale,"width-body")}</p>
+      <a href={localize(locale,"/docs/validation/")}>{t(locale,"features-model-tag")} <Icon name="arrowRight" /></a>
+    </div>
+    <div class="width-lab" dir="ltr">
+      <Segmented name="play-width" label={t(locale,"width-title")} options={inbox.cells.map(({text})=>text)} />
+      <Card class="width-pane">
+        <div class="width-sample" aria-live="polite">
+          <code>max-width: {inbox.reply.maxWidth}</code>
+          <div class="cell-scale" aria-hidden="true">
+            {Array.from({length:inbox.cells[0].cells}, (_,i) => <span>{i+1}</span>)}
+          </div>
+          {inbox.cells.map(({text,status,cells},i) => (
+            <div data-panel={status} hidden={i!==0}>
+              <div class="cell-text" lang="zh-CN">{Array.from(text, char => <span>{char}</span>)}</div>
+              <p><Icon name={status==="pass" ? "check" : "caution"}/>{t(locale,"width-"+status)} <code>{cells} / {inbox.reply.maxWidth}</code></p>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+</ScrollStage>
+<ScrollStage id="review" class="review-notes" steps={notes.length}>
+    <div class="tour-title" data-reveal>
+      <h2>{t(locale,"review-title")}</h2>
+      <p>{t(locale,"review-body")}</p>
+    </div>
+    <div class="field-notes">
+      {notes.map(([key,code],i) => (
+        <details name="review" open={i===0}>
+          <summary>{t(locale,"review-"+key)}<Icon name="chevronDown" /></summary>
+          <p>{t(locale,"review-"+key+"-body")}</p>
+          <pre dir="ltr"><code>{code}{key==="validation" && <><span class="brace-error">{'\n− target: "'+greeting.unfinished+'"'}</span><span class="c-final">{'\n+ target: "'+greeting.unfinished+'}"'}</span></>}</code></pre>
+          <a href={localize(locale,"/docs/"+key+"/")}>{t(locale,"site-nav-docs")} <Icon name="arrowRight" /></a>
+        </details>
+      ))}
+    </div>
+</ScrollStage>

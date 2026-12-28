@@ -1,0 +1,64 @@
+---
+title: "ICU メッセージ"
+description: "複数行を保存し、引用された CLIFF 文字列内のブランチを選択します。"
+section: format
+order: 13
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+## Plurals(農村)
+
+```cliff
+<fileCount>
+source: "{count, plural, one {# file} other {# files}}"
+target: "{count, plural, one {# 个文件} other {# 个文件}}"
+type: label
+status: translated
+```
+
+引数名 `count` を言語で保持します。 対象のロケールに従ってブランチを翻訳します。
+
+## ダイアレクトを検知
+
+ツールは、`{{`、`}}`、`.match`、`.input`、`.local`などのMessageFormat 2マーカーを認識します。 シンプルな`{name}`パターンは、MessageFormat 1.プレーン文字列はフォーマットを必要としません。 別の`format`フィールドはありません。
+
+<Callout title="キュート">
+CLIFF 文字列エスケープは ICU 構文の前に処理されます。ダブルクォートフィールド内のダブルクォートをエスケープします。ブレースと番号の記号は、追加の CLIFF エスケープを必要としません。
+</Callout>
+
+## ランタイムのフォーマット
+
+Node.jsプロジェクトに`@cliff-format/i18n@0.2.1`をインストールします。この例では、2つの翻訳パターンを直接フォーマットします。`dialect`オプションはJavaScriptメソッドに属します。
+
+```js title="format.mjs"
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({ locale: "zh-CN" });
+const pattern = "{count, plural, =0 {暂无文件} other {# 个文件}}";
+for (const count of [0, 1, 2]) {
+  console.log(i18n.format(pattern, { count }, { dialect: "mf1" }));
+}
+console.log(i18n.format("欢迎，{$name}！", { name: "小林" }, { dialect: "mf2" }));
+```
+
+期待 “暂无文件”, “1 个文件”, “2 个文件”, “欢迎，小林！”. 正確な `=0` ケースはゼロで勝ちます. `other` ケースは残りの入力をカバーします. で MF2, `{$name}` 引数オブジェクトから `name` を読みます.
+
+メインエントリーポイントは、ICUの両方に対応しています。ライトエントリーポイントは、シンプルなプレースホルダーを扱い、サポートされていないコンストラスを報告します。
+
+## チェックの幅
+
+レンダーされた表示セルをブランチ全体に代表的な引数で測定します。ワイド文字は2つのセルを使用し、マークを組み合わせることはどれも追加しません。 emoji シーケンスは、ゼロ幅の結合者と2つのセルを占めています。
+
+## 出荷前のテストケース
+
+| 導入事例 | チェックイン |
+| --- | --- |
+| 0 | 正確なケースは、オーファリングユニットなしで“暂无文件”を生成します。 |
+| 1 と 2 | それぞれの言語で必要な数の置換とカテゴリを検証する |
+| 10000 | 分別者をグループ化を含む局所的な結果を測定する |
+| ミス `count` | 表面フォーマッタの診断は解放の前に、発信者を修理し、 |
+| ロングネーム | 最終句読点を含む全文をチェックする |
+
+元のパターンをファイルに保存します。 レンダリング時にパラメータを供給します。 単一のレンダリングされたサンプルをそのまま保存します。 `target` 他のパスを失う。 最初にエスケープする外をチェックし、メッセージの構文、引数名、ランタイム値でチェックします。 統合については、参照してください。 [ブラウザとVite](/ja/docs/1.1/javascript/web/) または [.NET ランタイム](/ja/docs/1.1/dotnet/runtime/).

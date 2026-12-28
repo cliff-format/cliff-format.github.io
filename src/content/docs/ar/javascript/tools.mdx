@@ -1,0 +1,91 @@
+---
+title: "JSON والترجمة على دفعات"
+description: "وتحتفظ مفاتيح الاستيراد إلى CLIFF 1.2 بنسخ البيانات الفوقية وترجمات الخواديم المدمجة بالهوية الكانتونية."
+section: javascript
+order: 22
+updatedAt: 2026-12-28
+---
+
+وضع هذه الطرود في مشروع Node.js، وخط التحويل غير مباشر، والمثال الأخير فقط هو إرسال البيانات إلى مقدِّم.
+
+```bash
+pnpm add @cliff-format/core@0.3.0 @cliff-format/json@0.3.0 @cliff-format/translate@0.3.0
+```
+
+## تحويل خريطة الخيط إلى وظيفة الترجمة
+
+`video.resolution` إلى مجموعة ودخول، المجموعة `valueRole: "source"` إلى نص المصدر المستورد الذي يبلغ `initial` حالة ولا هدف له، ويعامل التخلف عن السداد، `"target"`، المفتاح بوصفه المصدر، والقيمة التي تُعتبرها الترجمة.
+
+```js title="import.mjs"
+import { writeFileSync } from "node:fs";
+import { serialize, validate, hasErrors } from "@cliff-format/core";
+import { fromFlatJson, toNestedJson } from "@cliff-format/json";
+
+const { document, warnings } = fromFlatJson(
+  { "video.resolution": "Resolution" },
+  {
+    namespace: "demo", clan: "settings",
+    sourceLanguage: "en-US", targetLanguage: "zh-CN",
+    entryType: "label", valueRole: "source",
+  },
+);
+const text = serialize(document);
+if (warnings.length || hasErrors(validate(text))) throw new Error("Check imported keys");
+writeFileSync("pending.cliff", text);
+console.log(toNestedJson(document, { value: "source" }).video.resolution);
+```
+
+اركض `node import.mjs` وتوقع `Resolution` تحقق من `warnings` مفاتيح واصطدامات مُعاد تسميتها قبل مطابقة ذكريات الترجمة، استخدم `fromNestedJson` أشياء و `buildDocumentFromEntries` للصفائف الرئيسية/القيمة، وتحقق من تكرار الهويات القصيرة قبل تصدير مفاتيح الدخول فقط
+
+## بيانات قابلة للتقسيم
+
+لا يحمل سوى JSON مفتاحاً وقيماً، أما بالنسبة للمحررين، فيستخدمون `toCliJson` و`fromCliJson` للأشياء، أو هؤلاء المساعدون الخيطون لإبقاء النسخ والرؤس والمجموعات والقيدات والتمديدات، فالتعليقات وأرقام الخط وسجلات التصليح خارج نموذج الصرف.
+
+```js
+import { toJsonString, fromJsonString } from "@cliff-format/json";
+
+const snapshot = toJsonString(document, 2);
+const restored = fromJsonString(snapshot);
+console.log(restored.specVersion); // 1.2
+```
+
+## ترجمة وفحص النتيجة
+
+تشغيل هذا على خادم أو آلة بناء، وضبط `DEEPSEEK_API_KEY` والتحقق من إمكانية إرسال الوثيقة إلى مقدمها قبل تشغيلها `node translate.mjs`.
+
+```js title="translate.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { createDeepSeekTranslator } from "@cliff-format/translate";
+import { parse, validate, hasErrors } from "@cliff-format/core";
+
+const translator = createDeepSeekTranslator({ apiKey: process.env.DEEPSEEK_API_KEY });
+const result = await translator.translate(readFileSync("pending.cliff", "utf8"), {
+  overwrite: "initial",
+  batchSize: 50,
+  onProgress: ({ batch, totalBatches }) => console.log(batch, totalBatches),
+});
+console.log(result.usage, result.issues, result.corrections);
+if (result.untranslated.length || result.structuralChanges.length ||
+    hasErrors(validate(result.cliff)) || parse(result.cliff).specVersion !== "1.2") {
+  console.error(result.untranslated, result.structuralChanges);
+  process.exitCode = 1;
+} else {
+  writeFileSync("review.cliff", result.cliff);
+}
+```
+
+كل دفعة تطابق الهويات الخفية و تدمج فقط الهدف والوضع `reviewed` و `final`الاستخدام `overwrite: "all"` فقط لتحل محلهم عمداً `glossary` بوضوح. `dependency` لا يجلب تلقائياً أبداً [API مرجعا](/ar/docs/javascript/api/) ويميز التشكيلة، وحزب العمل الديمقراطي، وفرز الاستجابة، وإخفاقات التصديق.
+
+## فحص المدخلات والنتيجة قبل الاندماج
+
+منتجات الاستيراد `demo.settings.video.resolution` مع المصدر `Resolution` والحالة `initial`- أن يجد نفس المفتاح الكانتوني والمصدر في الرد مع هدف مقترح ومقترح. `translated` حالة فارغة `untranslated` يمكن للقائمة أيضاً أن تعني أن الاختيار لم يطابق أيّ قيود، تحقق من الدفعة المختارة.
+
+| النتيجة | الإجراء |
+| --- | --- |
+| الأسماء في `warnings` | أحتفظ برسم الخرائط من المفاتيح الأصلية |
+| عدم التقيد `structuralChanges` | وقف الكتابة ومقارنة المجموعات والداخلات والمصادر |
+| عدم التقيد `corrections` | فحص أرقام وقيم خط التفتيش قبل كل إصلاح وبعده |
+| عدم التقيد `untranslated` | إعادة الأشياء المفقودة فقط مع رأسها ومجموعاتها ومصطلحاتها |
+| الوقت أو الرد غير الصحيح | الاحتفاظ بالمدخلات وبطاقات الهوية. |
+
+أبقوا كل مرشح في دليلهم الخاص، أرقام التسجيل، الإستخدام والمفاتيح المُتضرّرة، حافظوا على وثائق التفويض، تفقدوا الحقول المُعادّة [`TranslationResult`](/ar/docs/javascript/api/translate/TranslationResult/).

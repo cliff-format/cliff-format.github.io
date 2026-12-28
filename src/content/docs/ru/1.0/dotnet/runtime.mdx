@@ -1,0 +1,103 @@
+---
+title: "Среда выполнения и каталоги"
+description: "Используйте CliffFormat.I18n 1.2.0 для локального резервного копирования, ICU рендеринга и создания многоязычных каталогов CLIFF 1.0."
+section: dotnet
+order: 23
+updatedAt: 2026-12-28
+---
+
+Установите пакет Runtime и поставьте `zh-CN/settings.cliff` из которого [Пример 1.0](/ru/docs/1.0/specification/) в рабочей директории.
+
+```bash
+dotnet add package CliffFormat.I18n --version 1.2.0
+```
+
+## Сфера охвата и откат
+
+```csharp title="Program.cs"
+using System;
+using System.Collections.Generic;
+using CliffFormat.I18n;
+
+var i18n = new CliffI18n(new CliffI18nOptions
+{
+    Locale = "zh-CN",
+    FallbackLocale = "en-US",
+    Missing = CliffMissingBehavior.Throw,
+    EnforceMaxWidth = true,
+    OnDiagnostic = issue => Console.WriteLine(issue.Code),
+});
+i18n.AddFile("zh-CN/settings.cliff");
+var video = i18n.Scope("demo", "settings", "video");
+Console.WriteLine(video["resolution"].Render());
+Console.WriteLine(video["resolution"].Meta().Context);
+```
+
+Первая строка печатает “分辨率”. Чтобы загрузить дерево, используйте `AddDirectory("Localization")`. Позвоните `SetLocale` и сделайте визуализацию снова после смены языков. Поиск пробует активную локализацию, `FallbackLocale` и исходный язык перед применением `Missing`. Пустая цель наследия возвращается к своему источнику.
+
+`Scope` требует пространства имен и клана. Группа необязательна. В этой области `resolution`, `video.resolution` и `demo.settings.video.resolution` идентифицируют одну и ту же запись. `StrictEntryIds` по умолчанию отвергает двусмысленные суффиксы. Локальные теги игнорируют случай. Идентификаторы чувствительны к случаю.
+
+## Плюралы и форматирование
+
+Приложите сообщение к `[video]` и повторите программу. Обе стороны обнаруживают ICU независимо. Опустите поле формата.
+
+```cliff
+<items>
+source: "{count, plural, one {# item} other {# items}}"
+target: "{count, plural, other {# 项}}"
+status: translated
+```
+
+```csharp
+var values = new Dictionary<string, object?> { ["count"] = 2 };
+Console.WriteLine(video["items"].Render(values)); // 2 项
+```
+
+Для автономных сообщений `Format` возвращает строку и `FormatToParts` список из `MessagePart` значений. MF1 поддерживает множественное число и выбор. MF2 поддерживает функции и ветви соответствия. Назначают `IcuFunctionRegistry.CreateDefault()` на `IcuFunctions` перед регистрацией функций проекта. Набор `BidiIsolation` для выделения интерполированных значений в двунаправленном тексте.
+
+## Проверка прогресса в переводе
+
+```csharp
+var missing = i18n.Query(new CliffEntryQuery
+{
+    Namespace = "demo",
+    Clan = "settings",
+    Locale = "zh-CN",
+    Target = CliffTargetPresence.Missing,
+});
+Console.WriteLine(missing.Count);
+Console.WriteLine(i18n.ByStatus("final", video).Count);
+Console.WriteLine(i18n.Untranslated(video).Count);
+```
+
+Используйте `StatusCounts(video)` для подсчета состояний и `Diagnostics()` для обзора резервных копий, отсутствующих ключей и результатов по ширине. Изолируйте записи в многопоточных службах или создайте экземпляры на одну нить.
+
+## Автор и объединение каталогов
+
+```csharp
+var catalog = new CliffCatalogSetBuilder("demo", "settings", "en-US");
+catalog.Group("video", group => group
+    .Type("label")
+    .Entry("resolution")
+        .Source("Resolution")
+        .Target("zh-CN", "分辨率")
+        .Target("ja-JP", "解像度"));
+catalog.WriteTo("Localization");
+```
+
+Об этом пишет `settings.cliff` в трех локальных папках под `Localization`Этот конструктор создает 1.1 файл по умолчанию. Для доставки 1.0 редактировать существующие 1.0 модели, сохранять их линии версий и проверять каждый вывод. `CliffCatalogBuilder` Слияние сохраняет опущенные записи и защищает пересмотренные и окончательные цели по умолчанию. `OverwriteReviewed`Заявления об источниках см. [Интеграция](/ru/docs/1.0/dotnet/build/).
+
+## Отследить неожиданный откат
+
+Приложите эти чеки к `Program.cs` выше. Первый цикл показывает ключи, видимые в текущем диапазоне. Второй печатает диагностику, произведенную этим примером.
+
+```csharp
+foreach (var id in i18n.EntryIds(video))
+    Console.WriteLine(id);
+foreach (var finding in i18n.Diagnostics())
+    Console.WriteLine($"{finding.Code} {finding.Locale} {finding.EntryId}");
+```
+
+Если ключ отсутствует, проверьте пути, заголовки, группу и орфографию. Если ключ существует, но отображает его источник, проверьте текущую локальную запись, резервные записи и аргументы. Позвоните `Render` снова после смены языка. Ранее возвращенные строки сохраняют свои значения.
+
+Веб-служба может совместно использовать источник только для чтения. Изолировать изменяемую локализацию, по умолчанию и диагностику по запросу. Обновить привязки после изменения языка рабочего стола. Перед сохранением значения резервного копирования проверить, действительно ли его предоставил переводчик. Оформление резервного копирования не устанавливает переведенное состояние.

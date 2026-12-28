@@ -1,0 +1,27 @@
+---
+title: ".NET API 参考"
+description: "查阅 CliffFormat 1.3.0 的类型、重载、选项、诊断、构建任务与命令行参数。"
+section: dotnet
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+按命名空间查找类型、方法和重载。参阅 [.NET 与 NuGet](/docs/dotnet/) 安装所需的包。
+
+## API 索引
+
+<ApiOverview />
+
+## 依据异常或诊断选择处理方式
+
+| 调用阶段 | 应检查的对象 | 调用方的动作 |
+| --- | --- | --- |
+| 读取文件 | 文件系统异常、[`CliffFormatException`](/docs/dotnet/api/cliffformat/CliffFormatException/) | 保留路径和位置。不要把无法读取的文件当作空目录 |
+| 宽容导入 | `Repairs` 及异常中附带的修复 | 比较原值与新值，重新执行严格校验 |
+| 文档或项目校验 | [`CliffDiagnostic`](/docs/dotnet/api/cliffformat/CliffDiagnostic/) 的严重级别、代码和位置 | 用 `HasErrors()` 决定是否阻断，保留警告供审查 |
+| 运行时渲染 | `CliffI18nDiagnostic`、缺项和歧义异常 | 记录语言与键，核对作用域、资源和参数 |
+| 生成与转换 | 导入结果、资源名称、生成文件列表 | 核对命名冲突，确保所有诊断已处理再交付 |
+
+对同一项诊断，程序按 `Code` 分类，界面显示 `Message`。构造的模型可以没有可用的源位置，因此报告应同时记录文件名、家族和完整键。将结构异常与校验返回值分别处理，才能给出完整的构建报告。

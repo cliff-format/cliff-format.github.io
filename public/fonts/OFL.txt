@@ -1,5 +1,8 @@
 Copyright (c) 2014-2025 Adobe and Google (Noto Sans, Noto Sans KR, Noto Sans SC, Noto Sans Arabic)
-Copyright (c) 2022-2024 atelierAnchor (Smiley Sans)
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source' (Noto Sans JP)
+Copyright © 2022–2023 atelierAnchor. All rights reserved. (Smiley Sans Extend, Hangul additions by Usagixineist)
+Copyright (c) 2022--2024, atelierAnchor <https://atelier-anchor.com>,
+with Reserved Font Name <Smiley> and <得意黑>.
 Copyright (c) 2020 The JetBrains Mono Project Authors (JetBrains Mono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

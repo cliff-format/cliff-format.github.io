@@ -1,0 +1,34 @@
+---
+import { requireStandalone } from "@/lib/lens-glass/context";
+import GlassCardLink from "../GlassCardLink.astro";
+import Icon from "../Icon.astro";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import { pageLocale, t } from "@/i18n";
+
+type Destination = { href: string; label: string; title: string };
+interface Props {
+  label: string;
+  previous?: Destination;
+  next?: Destination;
+  article?: boolean;
+}
+requireStandalone("Pager");
+const { label, previous, next, article } = Astro.props;
+const base = article ? "article-pager" : "doc-pager";
+const locale = pageLocale(Astro.url);
+---
+<nav class={base} aria-label={label}>
+  {[previous, next].map((item, index) => item ? (
+    <GlassCardLink class:list={["doc-pager-card", base + (index ? "-next" : "-prev")]}
+      anchorClass="doc-pager-anchor" href={item.href} rel={index ? "next" : "prev"}>
+      <span class={base + "-label"}>
+        {!index && <Icon name="arrowLeft" />}{item.label}{!!index && <Icon name="arrowRight" />}
+      </span>
+      <span class={base + "-title"}>{item.title}</span>
+    </GlassCardLink>
+  ) : (
+    <LensGlass control class="doc-pager-card pager-limit" radius="link">
+      <span aria-disabled="true">{t(locale, index ? "docs-last" : "docs-first")}</span>
+    </LensGlass>
+  ))}
+</nav>

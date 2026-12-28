@@ -1,0 +1,73 @@
+---
+title: "CLIFF 1.1 veröffentlicht"
+description: "Behalten Sie vorhandene Schlüssel bei, wählen Sie die Projektstruktur und prüfen Sie Reparaturen beim Import."
+publishedAt: "2026-09-18"
+updatedAt: "2026-12-28"
+author: "CLIFF-Team"
+tags: ["release","spec"]
+---
+
+Bei der Migration zu 1.0 müssten Sie eventuell `SaveAs`, `save_as` und `save-as` umbenennen. Werden alle zu `save-as`, welcher Übersetzungsspeichereintrag gehört wohin? Version 1.1 erhält die ursprünglichen Schreibweisen.
+
+## Originalnamen beibehalten
+
+```cliff
+CLIFF 1.1
+namespace: Studio
+clan: Editor_UI
+source-language: en-US
+target-language: zh-CN
+
+[FileMenu]
+type: label
+
+<SaveAs>
+source: "Save As"
+target: "另存为"
+status: reviewed
+
+<3D_View>
+source: "3D View"
+target: "三维视图"
+status: translated
+```
+
+Namen entsprechen nun `[A-Za-z0-9_-]+`. Sie dürfen mit Ziffern beginnen und beachten Groß- und Kleinschreibung. Punkte trennen Pfadsegmente. Jeder Teil von `Studio.Editor_UI.FileMenu.SaveAs` bleibt unverändert.
+
+Tags gehören weiterhin zu festen Vokabularen. `type: Label` bleibt ungültig. Neue Projekte können Kleinbuchstaben mit Bindestrichen verwenden, bestehende ihre Konventionen behalten. Ein abschließendes Komma oder Semikolon ist zulässig und entfällt bei kanonischer Ausgabe.
+
+## Drei Arten, einen Namen zu „bereinigen“
+
+Ein Importer schreibt drei alte Schlüssel klein, ersetzt Trennzeichen durch Bindestriche und behält die letzte Zeile. Die Anwendung kompiliert weiterhin und findet einen Text. Erst beim Öffnen des betroffenen Bereichs fällt möglicherweise auf, dass es der falsche ist.
+
+| Original | Behandlung in 1.1 | Grund |
+| --- | --- | --- |
+| `SaveAs`, `save_as`, `save-as` | Alle drei unverändert lassen | Drei gültige, verschiedene Schlüssel |
+| `FileMenu.SaveAs` | Gruppe und lokalen Namen zuordnen, Zuordnung festhalten | Punkte haben strukturelle Bedeutung |
+| `Save As` | Gültigen Namen vorschlagen, Umbenennung und Kollisionen prüfen | Namen dürfen keine Leerzeichen enthalten |
+
+Einheitliche Schreibweise hilft bei der Wartung. Stilprüfungen können Kleinbuchstaben und Bindestriche für neue Schlüssel empfehlen und importierte Namen erhalten. So bleiben Leser und Linter klar getrennt.
+
+## Interpunktion in einer handbearbeiteten Datei
+
+Die drei Zeilen zeigen einen zulässigen Abschluss, Interpunktion in Daten und einen zitierten Tag, der tolerantes Lesen erfordert.
+
+```text
+type = label,
+source: "Save, then close;"
+status: "translated"
+```
+
+Die erste Zeile wird zu `type: label`. Komma und Semikolon in der zweiten gehören zum Quelltext und bleiben erhalten. In der dritten verändern Anführungszeichen die Wertform. Striktes Lesen lehnt sie ab. Tolerantes Lesen erfordert eine ausdrückliche Auswahl und einen Reparaturbericht. Nach dem Entfernen der Anführungszeichen bleibt die Übersetzung Pflicht. Zwei aufeinanderfolgende Zeilenabschlüsse bleiben ungültig.
+
+Stilprüfungen geben Hinweise. Kanonisches Schreiben wählt eine Form für gleichwertige Varianten. Tolerantes Lesen muss jede Änderung erfassen.
+
+## Projektstruktur selbst wählen lassen
+
+Ein Pfad wie `zh-CN/Editor_UI.cliff` bleibt empfohlen. Bei Abweichungen zwischen Pfad und Header erhalten Anwendungen mit eigenem Baum standardmäßig eine Warnung. Teams können eine feste Struktur beim Build erzwingen.
+
+## Reparaturen beim Einlesen erfassen
+
+Bei ausdrücklich aktiviertem tolerantem Lesen kann ein Werkzeug die Anführungszeichen in `status: "reviewed"` entfernen und Zeile, Original und Ersatz erfassen. Den Wert `approved` muss es ablehnen. Ein Prüfer muss entscheiden, was dieser Status bedeutet.
+
+Alle konformen 1.0-Dateien bleiben in 1.1 lesbar. Aktualisieren Sie Leser, schreiben Sie Dateien mit ihren Deklarationen zurück und aktivieren Sie 1.1 für die neue Syntax. Siehe [Archivierte SDK-Anleitungen](/de/docs/1.1/), [Reparaturliste](/de/docs/1.1/validation/) und [Entwurf des toleranten Parsers](/de/blog/tolerant-parsing-for-models/).

@@ -1,0 +1,106 @@
+---
+title: "변환기 및 CLI"
+description: "JSON, YAML, CSV, PO, XLIFF, Fluent, Android 및 iOS 리소스를 cliff-python 0.3.0로 변환합니다."
+section: python
+order: 22
+updatedAt: 2026-12-28
+---
+
+설치하기 [Python SDK](/ko/docs/python/) 그리고 저장 [빠른 시작](/ko/docs/getting-started/) 으로 `zh-CN/settings.cliff`. 이 명령은 Python의 명령을 사용합니다. `cliff-format`. 같은 이름과 .NET 도구가 설치되면 가상 환경을 사용합니다.
+
+## 터미널에서 파일 확인
+
+```bash
+cliff-format parse zh-CN/settings.cliff
+cliff-format validate zh-CN/settings.cliff --check-width --check-layout --style
+cliff-format serialize zh-CN/settings.cliff --spec-version 1.2
+cliff-format convert zh-CN/settings.cliff --format po -o settings.po
+cliff-format convert settings.po --from po --format cliff -o imported.cliff
+```
+
+`parse`은 JSON 모델을 인쇄합니다. `validate`은 오류 1과 0으로 종료됩니다. `serialize`는 치열한 텍스트를 작성합니다. 그것의 `--style` 옵션은 일치 키를 변경할 수 있습니다. `convert` 기본값은 CLIFF 입력 및 JSON 출력입니다. 출력 형식과 `-o` 파일을 위해 `-f`을 사용하십시오.
+
+CLIFF를 읽을 때 모든 4개의 명령 지원 `--tolerant`. stderr에 대한 수리를 검토하고 출력에 엄격한 검증을 실행합니다.
+
+## 변환 경로 선택
+
+| 체재와 기능 | 데이터 및 거래 |
+| --- | --- |
+| `to_dict` / `from_dict`, `to_json` / `from_json` | 헤더, 그룹 및 항목 등 구조형 모델을 교환합니다. |
+| `to_yaml` / `from_yaml` | 미러 구조 JSON. `cliff-python[converters]` 설치. |
+| `to_csv` / `from_csv` | 편집 행. 메타데이터 열을 유지하고 그룹화 및 빈 값 확인. |
+| `to_po` / `from_po` | `msgctxt`은 키, 추출 된 코멘트는 컨텍스트를 수행하고 `#:`는 참조를 운반합니다. |
+| `to_xliff` / `from_xliff` | 2.0, 2.1 및 2.2을 지원합니다. 2.1에 기본. 광택 모듈에 대한 2.2을 사용합니다. |
+| `to_fluent` / `from_fluent` | metadata에 대한 메시지 주석을 사용합니다. ICU을 Fluent 로직으로 컴파일하지 않습니다. |
+| `to_android_strings` / `from_android_strings` | 읽기 및 쓰기 `strings.xml` 맥락에서 XML 댓글. |
+| `to_ios_strings` / `from_ios_strings` | 읽기 및 쓰기 `Localizable.strings` 키 / 값 쌍 위의 블록 의견. |
+
+기본적으로 `to_fluent(doc)`은 붕대와 신라인을 리터럴로 보존합니다. 기존의 유효한 단선 플런트 패턴에서만 `preserve_patterns=True`를 통과하십시오. 플랫 수출 전에 중복된 짧은 ID를 확인하십시오.
+
+## 여행 일정
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+snapshot = cf.from_json(cf.to_json(doc))
+assert cf.to_dict(snapshot) == cf.to_dict(doc)
+
+for name, export, restore in [
+    ("csv", cf.to_csv, cf.from_csv),
+    ("po", cf.to_po, cf.from_po),
+    ("xlf", lambda d: cf.to_xliff(d, version="2.2"), cf.from_xliff),
+]:
+    text = export(doc)
+    Path("settings." + name).write_text(text, encoding="utf-8")
+    copy = restore(text)
+    print(name, copy.spec_version, len(copy.entries()))
+    print([i.message for i in cf.validate_document(copy)])
+```
+
+소스, 대상 및 상태 비교할 수 있습니다. 교환 형식이 그 필드를 잃을 때 merging에 대한 원래 CLIFF 파일을 유지합니다.
+
+## 수입 일반 JSON 또는 YAML
+
+```python
+import cliff_format as cf
+
+doc = cf.from_plain_json(
+    '{"video": {"resolution": "分辨率"}}',
+    clan="settings", source_language="en-US", target_language="zh-CN",
+    entry_type="label",
+)
+group, entry = doc.entries()[0]
+print(doc.canonical_id(group, entry), entry.source, entry.target)
+```
+
+을 읽다 `json.settings.video.resolution video.resolution 分辨率`. 일반 JSON 키는 소스 문자열이됩니다. Non-string 잎은 건너 뛸 수 있습니다. 가져 오기 후 실제 소스 텍스트 및 컨텍스트를 공급하십시오. `from_plain_yaml` 동일한 키워드 인수를 허용합니다. 참조 [Python API 참조](/ko/docs/python/api/) 서명하기.
+
+## 둥근 지구 손실 식별
+
+원본 PO과 비교합니다. 전체 ID에 의한 인덱스 항목, 추가 및 제거를 확인하고, 값을 비교하십시오. JSON 예의 `doc`이 비교에 영향을 미치지 않도록 소스를 다시로드하십시오.
+
+```python
+import cliff_format as cf
+
+def catalog_rows(document):
+    return {
+        document.canonical_id(group, entry):
+            (entry.source, entry.target, entry.status)
+        for group, entry in document.entries()
+    }
+
+original = cf.load("zh-CN/settings.cliff")
+before = catalog_rows(original)
+after = catalog_rows(cf.from_po(cf.to_po(original)))
+print("removed", sorted(before.keys() - after.keys()))
+print("added", sorted(after.keys() - before.keys()))
+for key in sorted(before.keys() & after.keys()):
+    if before[key] != after[key]:
+        print(key, before[key], "->", after[key])
+```
+
+사전을 구축하기 전에 고유성을 검증합니다. 일치 세트는 정체성을 만 설정합니다. `final`이 `translated`로 돌아온 경우, 원본 검토 역사를 유지하고 실제 목표 변경 사항을 평가하기 위해 검토자를 요청하십시오. 조건, 참조 및 메시지 패턴을 별도로 확인하십시오.
+
+이 표본에서, `removed` 의 특징 `demo.settings.video.resolution` 으로 `added` 의 특징 `po.imported.video.resolution`. [`from_po`](/ko/docs/python/api/converter/from_po/) namespace에 기본값 `po` 그리고 家 `imported`. 패스 `clan="settings"` 을 선택해 주세요. 프로젝트의 오리지널 매핑을 사용하여 네임스페이스, 그룹 및 엔트리를 확인하기 위해 원뿔 키를 복원합니다. Equal row counts alone는 일치를 설정할 수 없습니다.

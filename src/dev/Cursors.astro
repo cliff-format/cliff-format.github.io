@@ -1,0 +1,77 @@
+---
+import { pageLocale, t } from "@/i18n";
+import Textarea from "@/components/ui/Textarea.astro";
+import Slider from "@/components/ui/Slider.astro";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-cursor-" + key);
+const groups = [
+  { label: "general", states: ["auto", "default", "pointer", "context-menu", "help", "none"] },
+  { label: "selection", states: ["cell", "crosshair", "text", "vertical-text"] },
+  { label: "dragging", states: ["grab", "grabbing", "move", "all-scroll", "alias", "copy", "no-drop", "not-allowed"] },
+  {
+    label: "resizing",
+    states: [
+      "ns-resize", "ew-resize", "nwse-resize", "nesw-resize", "row-resize", "col-resize",
+      "n-resize", "s-resize", "e-resize", "w-resize", "ne-resize", "sw-resize", "nw-resize", "se-resize",
+    ],
+  },
+  { label: "status", states: ["wait", "progress", "zoom-in", "zoom-out"] },
+] as const;
+type Cursor = typeof groups[number]["states"][number];
+const named: Partial<Record<Cursor, string>> = {
+  default: "arrow", pointer: "pointer", text: "text", grab: "grab", grabbing: "grabbing",
+  "ns-resize": "resize", wait: "wait",
+};
+---
+{groups.map(({ label, states }) => (
+  <div class="ref-cursor-group">
+    <h3>{tr("group-" + label)}</h3>
+    <div class="ref-cursors">
+      {states.map(state => {
+        const name = named[state];
+        const id = `cursor-${name ?? state}`;
+        const file = state === "auto" ? "arrow" : name ?? state;
+        const asset = state === "none" ? null : `/cursors/${file}.svg`;
+        return (
+          <div class="ref-cursor" data-cursor={state} style={asset && {
+            "--cursor-image": `var(--${state === "auto" ? "default" : state}-image, url("${asset}"))`,
+          }}>
+            <LensGlass class="ref-cursor-pane" radius="inset">
+              {asset ? <img src={asset} width="40" height="40" alt="" /> : <span class="ref-cursor-empty" aria-hidden="true" />}
+              <h4 id={id}>{name && <>{tr(name)} </>}<code>{state}</code></h4>
+              {state === "pointer" ? (
+                <button type="button" data-surface="button" class="ref-cursor-target" aria-pressed="false" data-cursor-toggle>
+                  {tr("click")}
+                </button>
+              ) : state === "text" ? (
+                <input data-surface="inset" class="ref-cursor-target" type="text" value={tr("select")} readonly aria-labelledby={id} />
+              ) : state === "grab" || state === "grabbing" ? (
+                <div class="ref-cursor-target ref-cursor-range">
+                  <Slider aria-labelledby={id} aria-describedby={`${id}-hint`} />
+                  <span id={`${id}-hint`}>{tr(state === "grab" ? "hover-slider" : "drag")}</span>
+                </div>
+              ) : state === "ns-resize" ? (
+                <div class="ref-cursor-resize">
+                  <Textarea data-surface="inset" class="ref-cursor-target" rows={2} placeholder={tr("drag-corner")} aria-labelledby={id} />
+                </div>
+              ) : (
+                <div data-surface="inset" class="ref-cursor-target ref-cursor-preview"
+                  style={{ cursor: `var(--cursor-${state}, ${state})` }}>{tr("hover")}</div>
+              )}
+            </LensGlass>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+))}
+
+<script>
+  for (const button of document.querySelectorAll("[data-cursor-toggle]")) {
+    button.addEventListener("click", () => {
+      button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+    });
+  }
+</script>

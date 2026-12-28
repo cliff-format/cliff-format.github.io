@@ -1,0 +1,73 @@
+---
+title: "CLIFF 1.1 lançado"
+description: "Preserve nomes de chaves, escolha a estrutura e revise reparos ao importar arquivos."
+publishedAt: "2026-09-18"
+updatedAt: "2026-12-28"
+author: "Equipe CLIFF"
+tags: ["release","spec"]
+---
+
+Migrar para 1.0 podia exigir renomear `SaveAs`, `save_as` e `save-as`. Se todas virarem `save-as`, a qual entrada pertence cada tradução salva? A versão 1.1 preserva os nomes originais.
+
+## Manter os nomes originais
+
+```cliff
+CLIFF 1.1
+namespace: Studio
+clan: Editor_UI
+source-language: en-US
+target-language: zh-CN
+
+[FileMenu]
+type: label
+
+<SaveAs>
+source: "Save As"
+target: "另存为"
+status: reviewed
+
+<3D_View>
+source: "3D View"
+target: "三维视图"
+status: translated
+```
+
+Os nomes agora correspondem a `[A-Za-z0-9_-]+`. Podem começar com dígitos e diferenciam maiúsculas. Pontos separam segmentos. Cada parte de `Studio.Editor_UI.FileMenu.SaveAs` permanece igual.
+
+As tags continuam com vocabulários fechados. `type: Label` segue inválido. Projetos novos podem usar minúsculas com hífens e os existentes manter suas convenções. Uma vírgula ou ponto e vírgula final é permitido e some na saída canônica.
+
+## Três formas de “limpar” um nome
+
+Imagine que o importador converta três chaves para minúsculas, troque separadores por hífens e mantenha a última linha. O aplicativo compila e encontra um texto. O erro pode aparecer só ao abrir o painel afetado.
+
+| Original | Tratamento em 1.1 | Motivo |
+| --- | --- | --- |
+| `SaveAs`, `save_as`, `save-as` | Manter os três sem alterações | Três chaves válidas e distintas |
+| `FileMenu.SaveAs` | Mapear para grupo e nome local e registrar o mapa | Pontos têm significado estrutural |
+| `Save As` | Propor nome válido, registrar a mudança e verificar colisões | Nomes não aceitam espaços |
+
+A grafia consistente ajuda na manutenção. Verificações de estilo podem recomendar minúsculas e hífens para chaves novas e preservar as importadas. Assim, leitor e verificador mantêm responsabilidades distintas.
+
+## Pontuação em arquivo editado à mão
+
+As três linhas mostram um terminador válido, pontuação nos dados e uma tag entre aspas que exige leitura tolerante.
+
+```text
+type = label,
+source: "Save, then close;"
+status: "translated"
+```
+
+A primeira linha se normaliza para `type: label`. A vírgula e o ponto e vírgula da segunda fazem parte do original e devem permanecer. Na terceira, as aspas mudam a forma do valor. A leitura estrita rejeita. A tolerante exige seleção explícita e registro do reparo. A tradução continua obrigatória após remover as aspas. Dois terminadores seguidos são inválidos.
+
+Verificações de estilo aconselham. A escrita canônica escolhe uma forma para variantes equivalentes. A leitura tolerante deve registrar cada mudança.
+
+## Deixar o projeto escolher a estrutura
+
+Recomendamos um caminho como `zh-CN/Editor_UI.cliff`. Aplicações com árvore própria recebem um aviso se caminho e cabeçalho divergirem. A equipe pode exigir uma estrutura durante a compilação.
+
+## Registrar reparos na entrada
+
+Com a leitura tolerante ativada explicitamente, a ferramenta pode remover as aspas de `status: "reviewed"` e registrar linha, valor original e substituição. Deve rejeitar `approved`. Um revisor precisa decidir o significado desse status.
+
+Todos os arquivos 1.0 conformes continuam legíveis em 1.1. Atualize leitores, preserve declarações ao salvar e ative 1.1 onde precisar da sintaxe. Veja [Guias arquivados dos SDKs](/pt/docs/1.1/), [Lista de reparos](/pt/docs/1.1/validation/) e [Projeto do analisador tolerante](/pt/blog/tolerant-parsing-for-models/).

@@ -1,0 +1,112 @@
+---
+title: 上下文与继承
+description: CLIFF 把家族、分组和条目的语境放进同一份文件，并通过明确的继承规则让译者与模型都能看到完整背景。
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+同一句 “Open” 在菜单、警告框和角色台词里可能是三个完全不同的译文。CLIFF 的 `context` 不是在解释某条孤立的字符串，而是让每个 entry 都能回答：它出现在哪里，谁在说，为了什么。
+
+## 三层上下文
+
+```cliff
+CLIFF 1.1
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+| 层级 | 适合承载的信息 |
+| --- | --- |
+| header | 产品说明、受众、语气、项目术语和全局翻译原则 |
+| group | 一个界面区域、场景或角色群共享的语境与默认值 |
+| entry | 这句话特有的场景、歧义澄清和不可违反的约束 |
+
+## 哪些字段会继承
+
+group 可以声明四种元数据，它们对组内 entry 生效：
+
+- `context`：组上下文后接 entry 上下文，用一个空格连接。
+- `type`：entry 的值覆盖组的值；两者至少要有一个提供有效类型。
+- `emotion`：entry 覆盖组的值，列表不合并。
+- `max-width`：entry 覆盖组的值。
+
+其他 entry 字段都不会继承。例如 entry 的 `reference`、`reviewer` 和目标文本，只属于该 entry。
+
+<Callout title="组元数据必须在第一个 entry 之前" tone="note">
+在读到第一个 `<id>` 之前，字段属于 group；之后的字段都属于最近的 entry。需要增加组级语境时，请把它放到 section 行下方、第一个 entry 上方。
+</Callout>
+
+## 把语境写清楚
+
+好的 `context` 先说明用途或位置，再补充对翻译决定有用的信息。与其写「按钮」，不如写「视频设置面板顶部的分辨率下拉框」。如果 source 存在语法歧义，可以直接在 context 里指出词性：
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## reference 与 dependency
+
+`reference` 是 entry 级的字符串列表，用来指向设计稿、代码位置或截图；`dependency` 是 header 级的字符串列表，指向 glossary、风格指南或脚本文档。两者都是相对路径，地址只是线索，消费方必须自行安全解析，绝不能把它们当成自动抓取指令。
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+[类型、情感与状态](/docs/1.1/vocabularies/) 说明 tag 的封闭词表；[术语表](/docs/1.1/glossary/) 说明如何用 `variant: glossary` 把反复出现的术语决策保存下来。
+
+## 点号如何影响付款按钮
+
+把下列两组放到文件头之后。注意第二个组重新声明了类型。
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+type: label
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+在 1.1 中，`checkout.payment` 独立提供元数据。按钮得到的说明是 `Card payment. Charge the selected card.`，最大宽度是 8 格。删掉子组的 `type` 后，`confirm` 会缺少有效类型。删掉子组的宽度后，它没有限制。`checkout` 的 12 不会补进来。
+
+按路径分批时，要原样带上当前组及字段。要让同一句话对两个组都生效，可以在两个组分别写出，或在头部用 `info` 交代项目背景。`info` 供译者阅读，不会自动拼进条目语境。迁移到 1.2 时重新比较每个条目的结果，特别注意新增的祖先片段。

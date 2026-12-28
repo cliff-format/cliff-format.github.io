@@ -1,0 +1,92 @@
+---
+title: "Python SDK"
+description: "ビルドスクリプトで UTF-8 ファイルを cliff-python 0.2.1 で読み、検証します。"
+section: python
+order: 21
+updatedAt: 2026-12-28
+---
+
+[ブラウズ Python 0.2.1 API](/ja/docs/1.1/python/api/) · [コンバーターとCLI](/ja/docs/1.1/python/conversion/)
+
+## インストール
+
+Python 3.11以降を使用してください。 `cliff-python`をインストールし、`cliff_format`をインポートします。
+
+```bash
+python -m pip install cliff-python==0.2.1
+```
+
+## 検証と読み込み
+
+保存する [クイックスタートファイル](/ja/docs/1.1/getting-started/) として `zh-CN/settings.cliff`. プロジェクトのルートからこのスクリプトを実行します。元のテキストを最初に検証して、各診断ポイントを適切な行に検証します。
+
+```python
+from pathlib import Path
+import cliff_format
+
+path = Path("zh-CN/settings.cliff")
+text = path.read_text(encoding="utf-8")
+issues = list(cliff_format.validate(text))
+for issue in issues:
+    print(path, issue.line, issue.category, issue.message)
+if any(i.category not in cliff_format.ADVISORY_CATEGORIES for i in issues):
+    raise SystemExit(1)
+
+doc = cliff_format.parse(text)
+print(doc.spec_version, doc.header.clan)
+print(doc.groups[0].entries[0].target)
+print(cliff_format.serialize(doc))
+```
+
+最初の2行目は、`1.1 settings`と`分辨率`をプリントします。 シリアライズは、宣言されたバージョンを保存します。 バッチの場合、`Path("zh-CN").glob("*.cliff")`を超える反復。
+
+## インポートと変換
+
+厳密な解析はデフォルトです。 生成されたテキストでは、`cliff_format.parse(text, tolerant=True)`を試し、修理を見直し、厳密にシリアライズされた結果を検証します。
+
+YAMLにはオプションの依存性が必要です。
+
+```bash
+python -m pip install "cliff-python[converters]==0.2.1"
+```
+
+## locale ディレクトリを監査する
+
+置く [サンプルファイル](/ja/docs/1.1/getting-started/) でん `zh-CN` 実行する `python audit.py`. スクリプトは、ファイル名の順番でファイルを処理し、読みやすいファイル全体で問題を収集します。このプロジェクトでは、すべてのエントリが翻訳を持っている必要があります。 `initial` リリース前に。
+
+```python title="audit.py"
+from pathlib import Path
+import cliff_format as cf
+
+files = sorted(Path("zh-CN").glob("*.cliff"))
+if not files:
+    raise SystemExit("No CLIFF files in zh-CN")
+
+failed = False
+for file in files:
+    text = file.read_bytes().decode("utf-8")
+    issues = cf.validate(text, path=str(file), check_layout=True)
+    for issue in issues:
+        print(file, issue.line, issue.category, issue.message)
+    if any(i.category not in cf.ADVISORY_CATEGORIES for i in issues):
+        failed = True
+        continue
+
+    doc = cf.parse(text, path=str(file))
+    if doc.spec_version != "1.1":
+        print(file, "Unexpected version", doc.spec_version)
+        failed = True
+        continue
+    for group, item in doc.entries():
+        key = doc.canonical_id(group, item)
+        print(key, item.status, item.target)
+        if item.target is None or item.status == "initial":
+            failed = True
+
+if failed:
+    raise SystemExit(1)
+```
+
+`demo.settings.video.resolution final 分辨率`を探します。 そのターゲットを削除し、その状態を`initial`に設定します。 作業ファイルは編集可能ですが、このスクリプトはコード1で終了します。 `is None`のテストは、明示的に供給された空の文字列から不在な値を意味します。
+
+読み込まれたエラーについては、パスとUTF-8のエンコーディングを調べます。 `rglob` 再帰的なトラバースのために、入力と生成されたディレクトリを言語別に保持します。大規模なプロジェクトでは、失敗したファイルを調べる前に診断を収集します。 [例外と制限](/ja/docs/1.1/python/api/).

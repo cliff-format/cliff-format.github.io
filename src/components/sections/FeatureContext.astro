@@ -1,0 +1,44 @@
+---
+import SceneArt from "../SceneArt.astro";
+import ScrollStage from "./ScrollStage.astro";
+import Card from "../ui/Card.astro";
+import Segmented from "../ui/Segmented.astro";
+import Icon from "../Icon.astro";
+import ValidationStatus from "../ui/ValidationStatus.astro";
+import { scenes } from "../../lib/scenes";
+import { t, type Locale } from "../../i18n";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const labels = scenes.map(scene => t(locale, "play-scene-" + scene.key));
+---
+<ScrollStage class="tour tour-stage" id="context" steps={scenes.length}>
+    <div class="tour-title" data-reveal>
+      <h2>{t(locale,"features-context-title")}</h2>
+      <p>{t(locale,"features-context-body")}</p>
+    </div>
+    <Segmented name="play-context" label={t(locale,"play-context")} options={labels} />
+    <div class="scene-preview" dir="ltr" data-scene={scenes[0].key} aria-live="polite">
+      <Card class="snippet">
+        <div class="snippet-bar">
+          <a href="/examples/play.cliff" download title={t(locale,"play-download")}><Icon name="download" />play.cliff</a>
+          <ValidationStatus {locale} />
+        </div>
+        {scenes.map((item,i) => (
+          <pre hidden={i!==0} data-code-scene={i}><code><span class="c-section">[{item.key}]</span>{"\n"}<span class="c-key">context</span>: <span class="c-str">"{item.context}"</span>{"\n"}<span class="c-key">type</span>: {item.type}{"\n\n"}<span class="c-id">&lt;play&gt;</span>{"\n"}<span class="c-key">source</span>: <span class="c-str">"{item.source}"</span>{"\n"}<span class="c-key">target</span>: <span class="c-final" lang="zh-CN">"{item.target}"</span>{"\n"}<span class="c-key">status</span>: {item.status}</code></pre>
+        ))}
+      </Card>
+      <svg class="transfer" viewBox="0 0 240 80" fill="none" aria-hidden="true">
+        <path d="M0 40H240M0 10H50L80 40M0 70H50L80 40M160 40L190 10H240M160 40L190 70H240" stroke="currentColor" opacity=".38"/>
+        <path class="transfer-run" d="M0 40H240" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="12 240"/>
+        <path d="M112 30L122 40L112 50M124 30L134 40L124 50" stroke="currentColor" stroke-width="3"/>
+      </svg>
+      <div class="output">
+        {scenes.map((item,i) => (
+          <div class="is-on" data-output={item.key} hidden={i!==0}>
+            <SceneArt scene={item.key} prefix="tour" />
+            <p>{item.source} <Icon name="arrowRight" /> <strong lang="zh-CN">{item.target}</strong></p>
+          </div>
+        ))}
+      </div>
+    </div>
+</ScrollStage>

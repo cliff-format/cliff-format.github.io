@@ -1,0 +1,50 @@
+---
+title: "@cliff-format/i18n"
+description: "Carregar recursos, alterar locais, procurar chaves com escopo, construir mensagens e renderizar padrões ICU."
+section: javascript
+order: 31
+updatedAt: 2026-12-28
+---
+
+## Configuração do tempo de execução
+
+`createI18n(options)` retorna `I18n`. Apenas `locale` é necessário. Tente estas opções na [guia do navegador](/pt/docs/1.0/javascript/web/).
+
+| `I18nOptions` | Comportamento e padrões |
+| --- | --- |
+| `resources`, `parse` | Texto, bytes ou modelos. Por omissão, uma lista vazia. As opções de processamento aplicam- se ao texto e bytes. |
+| `fallbackLocale`, `sourceLanguage` | Uma lista de localização ou de pedidos. Os cabeçalhos carregados podem fornecer o idioma de origem. |
+| `defaultGroup`, `aliases` | Grupo padrão `general` e um mapa de apelidos vazio. |
+| `missing`, `strictEntryIds` | Faltam chaves padrão para `entryId`. Outras opções são `empty`, `throw` e `source`. A ambiguidade é rejeitada por padrão. |
+| `requireEmotion`, `enforceMaxWidth` | Emoção é opcional ou necessária para tipos selecionados. Largura padrão para `warn`, com `off` e `error` alternativas. |
+| `params`, `icu` | Parâmetros compartilhados e um `IcuRuntime`. A entrada principal fornece o formatador completo. |
+| `onDiagnostic`, `maxDiagnostics` | Receba descobertas. Leia até 1.000 itens retidos por padrão com `diagnostics()`. Reinicie com `clearDiagnostics()`. |
+
+### Carregar, pesquisar e escrever
+
+`add(resource, { sourcePath, tolerant, validate })` e `addDocument` retornam `documents`, `issues` e `corrections`. Leitura e validação padrão para strict. `resolve(id, scope)` retorna o ID canônico e `exists`. `has` verifica a presença. IDs ambíguos lançam `CliffAmbiguousEntryError`. IDs fora do escopo lançam `CliffScopeMismatchError`.
+
+```ts
+import { readFileSync } from "node:fs";
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({
+  locale: "zh-CN",
+  resources: [readFileSync("zh-CN/settings.cliff", "utf8")],
+});
+const scope = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(scope);
+t("contrast").source("Contrast").typeFromGroup().context("Slider").commit();
+const pending = i18n.query({ ...scope, locale: "zh-CN", target: "missing" });
+console.log(pending.map(record => record.canonical), i18n.statusCounts(scope));
+```
+
+`t(id).render()` lê uma mensagem existente. Depois de `source`, especifique `type` ou herde com `typeFromGroup`. `commit()` adiciona um rascunho. As edições alvo e fonte podem repor o estado para `translated`. Defina explicitamente `reviewed` e `final`. Use `meta()` para metadados e `width()` e `fits()` para largura renderizada.
+
+Filtrar `query` por escopo, locale, um ou mais status e presença do alvo. Todos os locais participam por padrão. `byStatus` seleciona um status. `untranslated` inclui alvos ausentes e registros iniciais. Use `toCliff()` para um documento. Para vários arquivos, ligue para `files({ layout: "folder" })` ou use `"flat"` e salve cada arquivo separadamente.
+
+### ICU e React
+
+`format` retorna texto e `formatToParts` retorna uma matriz de literais, expressões e marcação. `createFullIcu` manipula MF1 e MF2. A entrada `/lite` omite o adaptador completo e reporta `icu-unsupported` para padrões complexos. A entrada `/react` expõe `I18nProvider`, `useI18n` e `useTranslation(scope)`.
+
+Para uma interpolação simples, ver o [entrada de Lite](/pt/docs/1.0/javascript/api/i18n-lite/). Utilizar o [React ligações](/pt/docs/1.0/javascript/api/i18n-react/) dentro de uma árvore componente.

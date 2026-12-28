@@ -1,0 +1,25 @@
+1. **安装 SDK。** 选择项目使用的包管理器，复制对应的命令。
+
+   ```bash group="包管理器" tab="pnpm"
+   pnpm add @cliff-format/core
+   ```
+
+   ```bash group="包管理器" tab="npm"
+   npm install @cliff-format/core
+   ```
+
+   ```bash group="包管理器" tab="Yarn"
+   yarn add @cliff-format/core
+   ```
+
+2. **读取译文。** 从项目目录中读取 `player.cliff`，解析文件内容。
+
+   ```js title="player.mjs"
+   import { readFileSync } from "node:fs";
+   import { parse } from "@cliff-format/core";
+
+   const player = parse(readFileSync("player.cliff", "utf8"));
+   console.log(player.groups[0].entries[0].target);
+   ```
+
+3. **检查输出。** 运行 `node player.mjs`，终端会显示第一条译文。

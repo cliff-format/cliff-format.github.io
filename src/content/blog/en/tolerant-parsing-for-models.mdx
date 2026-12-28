@@ -1,0 +1,84 @@
+---
+title: "The tolerant parser"
+description: "Put an extra pair of quotes and an unknown state in the same file. See which edit a reader can justify and which one belongs to the author."
+publishedAt: "2026-12-08"
+updatedAt: "2026-12-28"
+author: "CLIFF Team"
+tags: ["ai","tooling","practice"]
+---
+
+A model returns fluent translations in a file that fails to open. The first problem is `status: "translated"`. The second is `status: approved`. If you maintain the translation tool, which edit would you make?
+
+## What justifies a repair?
+
+In CLIFF 1.1, removing the quotes from the first line yields a known state. The second line could mean “reviewed” or “ready for release”. Choosing `reviewed` or `final` changes what other people believe about that translation.
+
+A repair needs a specific rule, a record of the original and replacement, and a result that passes strict reading. Try this input.
+
+```text title="draft.cliff"
+CLIFF 1.1
+namespace: demo
+clan: editor
+source-language: en-US
+target-language: zh-CN
+[file]
+<save>
+source: "Save"
+target: "保存"
+type: verb
+status: "translated"
+```
+
+```js title="review.mjs"
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const input = readFileSync("draft.cliff", "utf8");
+const { document, corrections } = parseTolerant(input);
+for (const { line, category, before, after } of corrections) {
+  console.log(line, category, before, after);
+}
+const output = serialize(document);
+if (hasErrors(validate(output)) || serialize(parse(output)) !== output) {
+  throw new Error("Review the generated file");
+}
+```
+
+Install `@cliff-format/core@0.3.0` and run `node review.mjs`. Expect a `tag-quote` record on line 11. Change the last line to `status: approved` and rerun the script. This time you get an exception.
+
+## Why the declaration comes first
+
+The [1.1 repair list](/en/docs/1.1/validation/) covers bare list items, repeated text or list fields, quoted tags, quoted entry IDs, invalid name characters, version spelling and quoted keys. Even in that edition, `</terms>` cannot become a new entry. The author supplied no such entry.
+
+[Version 1.2](/en/blog/release-1-2/) introduces ancestor inheritance. Editing a path can change the format and context for an entire group. Version 1.2 protects inheritable fields and operators, forbids combining repeated source or target fields and disallows renaming conflicts away. JavaScript 0.3.0 accepts two extra version spellings for 1.2, `cliff 1.2` and `CLIFF 1.2.0`. Change the first line above to `CLIFF 1.2` and the quoted status is rejected.
+
+## How line 7 can change a merge
+
+Set line 11 to the valid `status: translated` so each experiment changes one thing. Keep version 1.1, replace only line 7 and run the script again for each row.
+
+| Line 7 | Result | Reason |
+| --- | --- | --- |
+| `<save>` | No corrections | The entry name is valid |
+| `<"save">` | One `name-quote` from `"save"` to `save` | The quotes enclose the complete name |
+| `<bad_id>` | No corrections | An underscore is legal. Replacing it with a hyphen would change the caller’s key |
+| `</terms>` | Parse error | A slash cannot start a name and CLIFF has no XML closing tags |
+| `<.hidden>` | Parse error | A leading dot cannot start an entry name |
+
+The last two cases are traps for an automatic fixer. Suppose a model treats a glossary like XML and adds `</terms>`. Stripping punctuation could produce a plausible `<terms>`. The following fields would then belong to a record the author never created. Appendix C.2, item 5 of the 1.1 specification requires a located error to prevent this.
+
+There is a quieter failure here too. Replace `<save>` with `<bad_id>` and the file can pass parsing, validation and serialization with exactly the same entry count. The application still looks up `demo.editor.file.save`. Report both the missing ID and the unexpected `demo.editor.file.bad_id` before accepting the edit. That check needs the original file sent for translation.
+
+## A report someone can reproduce
+
+Change line 7 to `<"save">` and restore `status: "translated"` on line 11. One read now yields two records. Their line numbers refer to the received text. Canonical output can put the fields on different lines.
+
+| Line | Category | Before | After |
+| ---: | --- | --- | --- |
+| 7 | `name-quote` | `"save"` | `save` |
+| 11 | `tag-quote` | `"translated"` | `translated` |
+
+Now substitute `"approved"`. Removing the quotes still leaves an invalid status. Hold the entire reply for review. Show the submitter the filename, original line and permitted values, and keep the last reviewed file in place. Recheck the corrected submission from the beginning so a partial result from the failed attempt cannot enter the working file.
+
+## Give reviewers the evidence
+
+Keep the input, canonical output and repair log. Compare canonical IDs for dropped entries and check whether any sources or approved targets changed. Passing the last two checks in the script establishes a stable file. Deciding whether “Save” refers to a document or a game still takes context. See [validation and tolerant parsing](/en/docs/validation/).

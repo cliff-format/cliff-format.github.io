@@ -1,0 +1,132 @@
+---
+title: "JavaScript SDK"
+description: "Парсировать, проверять и переводить с помощью cliff-js 0.3.0."
+section: javascript
+order: 20
+updatedAt: 2026-12-28
+---
+
+import Callout from "@/components/content/Callout.astro";
+
+[Просмотреть JavaScript 0.3.0 API](/ru/docs/javascript/api/) · [Браузеры Vite и React](/ru/docs/javascript/web/) · [JSON и пакетный перевод](/ru/docs/javascript/tools/)
+
+## устанавливать
+
+```bash
+pnpm add @cliff-format/core@0.3.0 @cliff-format/i18n@0.3.0
+pnpm add -D @cliff-format/vite@0.3.0
+```
+
+## Прочитайте файл в Node.js
+
+Используйте [Быстрый стартовый файл](/ru/docs/getting-started/) в рабочей директории.
+
+```ts
+import { parse, serialize, validate } from "@cliff-format/core";
+
+import { readFileSync } from "node:fs";
+const sourceText = readFileSync("zh-CN/settings.cliff", "utf8");
+const document = parse(sourceText);
+const issues = validate(sourceText);
+const canonical = serialize(document);
+
+console.log(document.header.clan);
+console.log(document.groups[0]?.entries[0]?.target);
+```
+
+`parse` бросает `CliffParseError` с номером строки для неправильно сформированного синтаксиса. Используйте `validate` первым, если вам нужен список диагностики. Используйте `hasErrors(issues)`, чтобы включить дубликаты идентификаторов, сбои синтаксиса сообщений и другие категории блокировки.
+
+## Прочитайте эффективный контекст
+
+Вторая запись в примере наследует тип группы и добавляет свой собственный контекст.Резолюция записи снова после редактирования предка.
+
+```ts
+import { resolveEntry } from "@cliff-format/core";
+
+const group = document.groups[0];
+const fields = resolveEntry(document, group, group.entries[1]);
+console.log(fields.type, fields.context, fields.format);
+```
+
+Эффективным форматом является `plain`Чтобы использовать MessageFormat, [Объявить формат](/ru/docs/icu/) Сохранение документа 1.0 или 1.1 сохраняет его оригинальную грамматику.
+
+## В режиме runtime
+
+Повторно использовать `sourceText` из предыдущего примера.
+
+```ts
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({
+  locale: "zh-CN",
+  fallbackLocale: "en-US",
+  resources: [sourceText],
+});
+
+const { t } = i18n.scope({ namespace: "demo", clan: "settings", group: "video" });
+const label = t("resolution").render();
+```
+
+Предоставьте пространство имен и клан при определении области. Группа может сузить поиск. Неоднозначные короткие идентификаторы бросают по умолчанию. Если цель отсутствует, каталог пробует запасной язык, а затем источник. Явный пустой перевод в 1.2 остается пустым.
+
+<Callout title="Меньшие пучки" tone="tip">
+Основная точка входа поддерживает оба ICU диалекта. Используйте `@cliff-format/i18n/lite` только для простых заполнителей.
+</Callout>
+
+## Проверить переводы
+
+```ts
+const pending = i18n.untranslated({ namespace: "demo", clan: "settings" });
+const reviewed = i18n.byStatus("reviewed", { namespace: "demo", clan: "settings" });
+const counts = i18n.statusCounts({ namespace: "demo", clan: "settings" });
+```
+
+Используйте `query` для составных фильтров. Подавайте локализацию, чтобы ограничить результаты одним языком.
+
+## Vite Интеграция
+
+```ts
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+Импорт `./locales/zh-CN/settings.cliff?raw` для одного файла или использование списка ресурсов из `virtual:cliff`.
+
+## Выход в Node.js году
+
+Начнем с того, что [Пример `settings.cliff`](/ru/docs/getting-started/)Сохраните этот файл в корне проекта и запустите `node check-release.mjs`Образцовый проект принимает пересмотренные и окончательные записи для выпуска.
+
+```js title="check-release.mjs"
+import { readFileSync as readText } from "node:fs";
+import * as cli from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const raw = readText(path, "utf8");
+const findings = cli.validate(raw, { path, checkLayout: true, style: true });
+for (const issue of findings) {
+  console.log(path, issue.line, issue.category, issue.message);
+}
+if (cli.hasErrors(findings)) throw new Error("Invalid catalog");
+
+const catalog = cli.parse(raw);
+if (catalog.specVersion !== "1.2") throw new Error("Unexpected edition");
+for (const section of catalog.groups) {
+  for (const item of section.entries) {
+    const key = cli.canonicalId(
+      catalog.header.namespace, catalog.header.clan, section.path, item.id,
+    );
+    console.log(key, item.status, item.target);
+    if (item.status !== "final" && item.status !== "reviewed") {
+      process.exitCode = 1;
+    }
+  }
+}
+```
+
+Ищите `demo.settings.video.resolution final 分辨率`. Измените его статус на `translated`. Формат по-прежнему действителен, но процесс теперь выходит с кодом 1. Это отделяет искаженный документ от работы, ожидающей рассмотрения.
+
+Для сбоев чтения проверьте рабочий каталог и кодировку. Для структурных ошибок проверьте группу и запись выше сообщенной строки. Сохраните действительные существующие идентификаторы при появлении предложения стиля. См. [Диагностические поля](/ru/docs/javascript/api/core/ValidationIssue/).

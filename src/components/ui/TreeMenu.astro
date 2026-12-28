@@ -1,0 +1,33 @@
+---
+import { requireStandalone } from "@/lib/lens-glass/context";
+import TreeGroups from "@/components/ui/TreeGroups.astro";
+import type { TreeNode } from "./TreeItem.astro";
+requireStandalone("TreeMenu");
+interface Props { label: string; items?: TreeNode[] }
+const { label, items } = Astro.props;
+---
+<nav class="kit-tree" aria-label={label}>
+  {items ? <TreeGroups nodes={items} expanded /> : <slot />}
+</nav>
+<script>
+  for (const tree of document.querySelectorAll<HTMLElement>(".kit-tree")) {
+    tree.addEventListener("keydown",e=>{
+      const item = e.target as HTMLElement;
+      // Ignore collapsed descendants even while the closing animation is visible.
+      const list = [...tree.querySelectorAll<HTMLElement>("summary,a")]
+        .filter(row => !row.closest("[hidden], details:not([open]) > .tree-children"));
+      const i = list.indexOf(item);
+      const branch = item.closest("summary")?.parentElement;
+      if (e.key==="ArrowDown") list[i+1]?.focus();
+      else if (e.key==="ArrowUp") list[i-1]?.focus();
+      else if (e.key==="ArrowRight" && branch instanceof HTMLDetailsElement) {
+        if (branch.open) branch.querySelector<HTMLElement>(":scope > .tree-children :is(summary,a):not([hidden], [hidden] *)")?.focus();
+        else branch.open=true;
+      } else if (e.key==="ArrowLeft") {
+        if (branch instanceof HTMLDetailsElement && branch.open) branch.open=false;
+        else item.closest(".tree-children")?.parentElement?.querySelector("summary")?.focus();
+      } else return;
+      e.preventDefault();
+    });
+  }
+</script>

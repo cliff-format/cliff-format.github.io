@@ -1,0 +1,95 @@
+---
+title: ".NET et NuGet"
+description: "Utilisez CliffFormat 1.3.0 avec C#, RESX et MSBuild."
+section: dotnet
+order: 22
+updatedAt: 2026-12-28
+---
+
+[Parcourez le .NET 1.3.0 API](/fr/docs/dotnet/api/) · [Durée et catalogues](/fr/docs/dotnet/runtime/) · [RESX et convertisseurs](/fr/docs/dotnet/conversion/) · [Construits et génération de code](/fr/docs/dotnet/build/)
+
+## Installer le paquet de base
+
+Exécutez ceci dans le répertoire du projet. NuGet paquet 1.3.0 prend en charge les CLIFF 1.0, 1.1 et 1.2 formats de fichiers. La bibliothèque centrale cible .NET Standard 2.0 et .NET 10.
+
+```bash
+dotnet add package CliffFormat --version 1.3.0
+```
+
+## Lire, valider et sérialiser
+
+Enregistrer la [fichier de démarrage rapide](/fr/docs/getting-started/) dans `zh-CN/settings.cliff` Utilisation de ce code dans le projet console `Program.cs`.
+
+```csharp
+using System;
+using CliffFormat;
+
+var document = Cliff.Load("zh-CN/settings.cliff");
+var diagnostics = Cliff.Validate(document, new CliffValidateOptions
+{
+    CheckWidth = true,
+    CheckLayout = true,
+    CheckStyle = true,
+});
+foreach (var issue in diagnostics)
+    Console.WriteLine(issue);
+
+if (diagnostics.HasErrors()) return 1;
+Console.WriteLine(document.Header.Clan);
+Console.WriteLine(Cliff.Serialize(document));
+return 0;
+```
+
+`Cliff.Load` lit UTF-8 et enregistre le chemin. Utilisez `Cliff.Parse(text)` pour les chaînes en mémoire. Syntaxe erreurs peuvent lancer pendant l'analyse. Après analyse, utilisez `HasErrors()` pour distinguer les erreurs des conseils de style. `Cliff.ValidateProject(documents)` vérifications pour les collisions ID à travers les fichiers.
+
+## Choisir une intégration
+
+| NuGet colis | Objet |
+| --- | --- |
+| `CliffFormat.I18n` | Messages de repli local et ICU |
+| `CliffFormat.Converters` | RESX, JSON, PO et XLIFF conversion |
+| `CliffFormat.MSBuild` | Générer un produit neutre et localisé RESX au moment de la construction |
+| `CliffFormat.I18n.Generators` | Accesseurs de ressources fortement dactylographiés |
+
+## Exportation RESX
+
+L'outil en ligne de commande nécessite .NET 10. Installez-le une fois, puis validez et exportez.
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.3.0
+cliff-format validate zh-CN/settings.cliff
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## Vérifiez un répertoire pendant la construction
+
+Dans un projet de console séparé, remplacer `Program.cs` avec cet exemple et copiez le [exemple de fichier](/fr/docs/getting-started/) dans le répertoire du projet. Exécutez `dotnet run`. Vérifiez chaque document, puis vérifiez les identifiants contradictoires entre les fichiers dans la même langue cible.
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+Avec l'échantillon seul, la dernière ligne doit être `1` et le code de sortie 0. Vide l'entrée retourne 1 afin qu'un répertoire vide ne puisse pas passer inaperçu. Encodage, erreurs structurelles et fichiers peuvent interrompre le chargement. Pour collecter les erreurs par fichier, énumérer les chemins et appeler `Cliff.Load` individuellement.
+
+Pour les traductions parallèles, passez différentes localités dans le même espace de nom et clan à `Cliff.ValidateTranslationSet`. Vérifiez les clés manquantes, la dérive des sources et les détenteurs de place. Un ID partagé entre les langues est attendu. Voir [surcharges de validation](/fr/docs/dotnet/api/cliffformat/Cliff/).

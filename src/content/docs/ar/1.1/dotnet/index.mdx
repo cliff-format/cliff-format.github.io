@@ -1,0 +1,95 @@
+---
+title: "‎.NET وNuGet"
+description: "استخدموا (كليف فورمات 1.2.0) مع (سي) و RESX و MSBuild."
+section: dotnet
+order: 22
+updatedAt: 2026-12-28
+---
+
+[تصفّح .NET 1.2.0 API](/ar/docs/1.1/dotnet/api/) · [وقت العمل والكتالوجات](/ar/docs/1.1/dotnet/runtime/) · [RESX ومحولات](/ar/docs/1.1/dotnet/conversion/) · [التشييد وتوليد الرموز](/ar/docs/1.1/dotnet/build/)
+
+## تركيب المجموعة الأساسية
+
+(أ) أن تجري هذه العملية في دليل المشروع. NuGet حزمة 1.2.0 تدعم صيغ الملفات 1.0 CLIFF و 1.1، وتستهدف المكتبة الأساسية .NET المعيار 2.0 و .NET 10.
+
+```bash
+dotnet add package CliffFormat --version 1.2.0
+```
+
+## القراءة والتحقق والتسلسل
+
+أنقذوا [بدء ملف سريع](/ar/docs/1.1/getting-started/) في `zh-CN/settings.cliff` بالنسبة لدليل العمل، استخدم هذا الرمز في مشروع (كونول) `Program.cs`.
+
+```csharp
+using System;
+using CliffFormat;
+
+var document = Cliff.Load("zh-CN/settings.cliff");
+var diagnostics = Cliff.Validate(document, new CliffValidateOptions
+{
+    CheckWidth = true,
+    CheckLayout = true,
+    CheckStyle = true,
+});
+foreach (var issue in diagnostics)
+    Console.WriteLine(issue);
+
+if (diagnostics.HasErrors()) return 1;
+Console.WriteLine(document.Header.Clan);
+Console.WriteLine(Cliff.Serialize(document));
+return 0;
+```
+
+`Cliff.Load` يقرأ UTF-8 وسجل الطريق `Cliff.Parse(text)` من أجل الخيوط الافتراضية، أخطاء الـ(سينتاكس) يمكن أن تُلقي أثناء الفرز، بعد الفرز، استخدم `HasErrors()` لتمييز الأخطاء عن النصائح النمطية `Cliff.ValidateProject(documents)` شيكات من أجل تصادم الهوية عبر الملفات
+
+## اختر التكامل
+
+| NuGet طرد | الغرض |
+| --- | --- |
+| `CliffFormat.I18n` | سقوط محلي و ICU رسالة |
+| `CliffFormat.Converters` | تحويل RESX و JSON و PO و XLIFF |
+| `CliffFormat.MSBuild` | إنتاجية محايدة ومحلية RESX في وقت البناء |
+| `CliffFormat.I18n.Generators` | المستفيدون من الموارد المطبعة بشدة |
+
+## تصدير RESX
+
+أداة خط القيادة تتطلب .NET 10 - تركيبها مرة واحدة، ثم التحقق من صحتها وتصديرها.
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.2.0
+cliff-format validate zh-CN/settings.cliff
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## تحقق من دليل أثناء البناء
+
+يستعاض عن عبارة " في مشروع منفصل " ، بعبارة " `Program.cs` مع هذا المثال ونسخ [ملف العينة](/ar/docs/1.1/getting-started/) إلى دليل المشروع، اركض `dotnet run`تحقق من كل وثيقة، ثم تحقق من الهويات المتضاربة عبر الملفات بنفس اللغة المستهدفة.
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+مع العينة وحدها ينبغي أن يكون الخط الأخير هو `1` ورقم المخرج 0. ويعود رقم 1 بحيث لا يمكن لدليل فارغ أن يمر دون ملاحظة، ويمكن أن يقطع الترميز والأخطاء الهيكلية والملفية التحميل، ويجمع الأخطاء ذات الجرعة الواحدة، ويعدد المسارات ويتصل بـ `Cliff.Load` فرديا، ويحافظ على الفشل في التقرير ويتحقق من الوثائق المحملة بنجاح.
+
+بالنسبة للترجمة الموازية، تمرير مختلف المحليات بنفس الإسم الفضائي والعشيرة إلى `Cliff.ValidateTranslationSet`(أ) التحقق من المفاتيح المفقودة، ومن انجراف المصدر، ومن المسكنات، ومن المتوقع أن يكون هناك هوية مشتركة بين اللغات. [الحمولات الزائدة المصدق عليها](/ar/docs/1.1/dotnet/api/cliffformat/Cliff/).

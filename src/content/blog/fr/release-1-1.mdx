@@ -1,0 +1,73 @@
+---
+title: "CLIFF 1.1 est disponible"
+description: "Conservez les noms de clés, choisissez la structure et examinez les corrections lors de l’import."
+publishedAt: "2026-09-18"
+updatedAt: "2026-12-28"
+author: "Équipe CLIFF"
+tags: ["release","spec"]
+---
+
+Migrer vers 1.0 pouvait imposer de renommer `SaveAs`, `save_as` et `save-as`. Si les trois deviennent `save-as`, à quelle entrée appartient chaque traduction mémorisée ? La version 1.1 conserve les noms d’origine.
+
+## Conserver les noms d’origine
+
+```cliff
+CLIFF 1.1
+namespace: Studio
+clan: Editor_UI
+source-language: en-US
+target-language: zh-CN
+
+[FileMenu]
+type: label
+
+<SaveAs>
+source: "Save As"
+target: "另存为"
+status: reviewed
+
+<3D_View>
+source: "3D View"
+target: "三维视图"
+status: translated
+```
+
+Les noms correspondent désormais à `[A-Za-z0-9_-]+`. Ils peuvent commencer par un chiffre et sont sensibles à la casse. Les points séparent les segments. Chaque partie de `Studio.Editor_UI.FileMenu.SaveAs` est conservée.
+
+Les tags restent limités à des vocabulaires fermés. `type: Label` demeure invalide. Les nouveaux projets peuvent utiliser des minuscules avec tirets et les anciens garder leurs conventions. Une virgule ou un point-virgule final est permis et disparaît à la sortie canonique.
+
+## Trois façons de « nettoyer » un nom
+
+Imaginez un importateur qui met trois anciennes clés en minuscules, remplace les séparateurs par des tirets et garde la dernière ligne. L’application compile et trouve un texte. Seule l’ouverture du panneau concerné peut révéler l’erreur.
+
+| Original | Traitement en 1.1 | Raison |
+| --- | --- | --- |
+| `SaveAs`, `save_as`, `save-as` | Conserver les trois à l’identique | Trois clés valides et distinctes |
+| `FileMenu.SaveAs` | Associer à un groupe et un nom local, consigner le lien | Les points ont un sens structurel |
+| `Save As` | Proposer un nom valide, consigner le renommage et vérifier les collisions | Un nom ne peut contenir d’espaces |
+
+Une écriture cohérente facilite la maintenance. Les contrôles de style peuvent conseiller des minuscules avec tirets pour les nouvelles clés tout en conservant les noms importés. Lecteur et vérificateur ont ainsi des rôles distincts.
+
+## Ponctuation dans un fichier modifié à la main
+
+Ces trois lignes montrent un terminateur valide, de la ponctuation dans les données et un tag entre guillemets nécessitant une lecture tolérante.
+
+```text
+type = label,
+source: "Save, then close;"
+status: "translated"
+```
+
+La première ligne devient `type: label`. La virgule et le point-virgule de la deuxième font partie du texte et doivent rester. Dans la troisième, les guillemets changent la forme de la valeur. La lecture stricte la rejette. La lecture tolérante exige une sélection explicite et un journal de correction. La traduction reste obligatoire après retrait des guillemets. Deux terminateurs successifs restent invalides.
+
+Les contrôles de style conseillent. L’écriture canonique choisit une forme pour les variantes équivalentes. La lecture tolérante doit consigner chaque changement.
+
+## Laisser le projet choisir sa structure
+
+Un chemin comme `zh-CN/Editor_UI.cliff` reste recommandé. Les applications à arborescence personnalisée reçoivent un avertissement si chemin et en-tête divergent. Une équipe peut imposer une structure à la compilation.
+
+## Consigner les corrections à la réception
+
+Avec la lecture tolérante explicitement activée, un outil peut retirer les guillemets de `status: "reviewed"` et consigner ligne, valeur d’origine et remplacement. Il doit rejeter `approved`. Un réviseur doit décider du sens de cet état.
+
+Tous les fichiers 1.0 conformes restent lisibles en 1.1. Mettez à jour les lecteurs, conservez les déclarations à la réécriture et activez 1.1 pour sa syntaxe. Consultez [Guides SDK archivés](/fr/docs/1.1/), [Liste des corrections](/fr/docs/1.1/validation/) et [Conception de l’analyseur tolérant](/fr/blog/tolerant-parsing-for-models/).

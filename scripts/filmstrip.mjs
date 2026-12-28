@@ -4,13 +4,7 @@
 // one frame per step so the choreography can be reviewed without re-recording.
 //
 //   node scripts/filmstrip.mjs shots/film
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
-const playwrightPath =
-  process.env.PLAYWRIGHT_PATH ??
-  "D:/Projects/cliff-format/cliff-js/node_modules/.pnpm/playwright@1.64.1/node_modules/playwright";
-const { chromium } = require(playwrightPath);
+import { chromium } from "./browser.mjs";
 
 const prefix = process.argv[2] ?? "shots/film";
 const theme = process.env.THEME ?? "dark";

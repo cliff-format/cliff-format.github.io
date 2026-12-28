@@ -1,0 +1,80 @@
+---
+title: "Types, emotions and status"
+description: "Use the closed vocabularies for grammatical roles, delivery and review."
+section: format
+order: 12
+updatedAt: 2026-12-28
+---
+
+Tags are unquoted, lowercase and case-sensitive. The validator rejects unknown tags.
+
+## Type
+
+Every entry supplies or inherits a type.
+
+| Level | Tags |
+| --- | --- |
+| Word | `noun` `verb` `adjective` `adverb` `pronoun` `numeral` `preposition` `conjunction` `particle` `interjection` `proper-noun` |
+| Phrase | `noun-phrase` `verb-phrase` `adjective-phrase` `adverb-phrase` `fixed-phrase` `idiom` |
+| Text or function | `sentence` `description` `narration` `dialogue` `monologue` `prompt` `label` `subtitle` `accessibility-cue` |
+
+Use `label` for short controls and `prompt` for instructions. Choose the role by meaning rather than length.
+
+## Emotion
+
+Always write the optional emotion list with brackets.
+
+```cliff
+emotion: [surprised, playful]
+```
+
+The vocabulary contains `neutral`, `objective`, `mechanical`, `joyful`, `sad`, `angry`, `fearful`, `surprised`, `curious`, `disgusted`, `anxious`, `calm`, `playful`, `serious`, `urgent`, `romantic`, `hopeful`, `grateful`, `formal`, `informal`, `polite`, `rude` and `nostalgic`.
+
+Dialogue, monologue and idiom default to `[neutral]`. Other types default to `[objective]`.
+
+## Status
+
+| Tag | Stage | Target required |
+| --- | --- | --- |
+| `initial` | Extracted | No |
+| `translated` | Translation supplied | Yes |
+| `reviewed` | Reviewed | Yes |
+| `final` | Approved for delivery | Yes |
+
+Each entry needs its own status. A successful format check does not constitute human review.
+
+Write `type: noun` and `status: final` without quotes, and keep the brackets in `emotion: [neutral]`. A runtime editor may set a new translation to `translated` or return an edited, reviewed translation to that stage. Require an explicit review decision to promote it to `reviewed` or `final`.
+
+## Match the type to its use
+
+| What the reader encounters | Suggested type |
+| --- | --- |
+| A control caption in settings | `label` |
+| An instruction or tooltip | `prompt` |
+| Explanatory copy about a feature | `description` |
+| Spoken words or internal thoughts | `dialogue` or `monologue` |
+| A narrator describing a scene | `narration` |
+| Subtitle text or an indication of a sound | `subtitle` or `accessibility-cue` |
+
+## Choose type and tone for the same words
+
+`Ready?` could be a device prompt or a host addressing a guest. Establish the use before choosing a tag.
+
+```cliff
+<ready>
+source: "Ready?"
+target: "准备好了吗？"
+type: dialogue
+emotion: [curious, polite]
+status: translated
+context: "The host asks the guest before starting the recording."
+```
+
+For a device prompt, change the type to `prompt` and remove the explicit emotions to get the default `[objective]` when the group supplies none. An explicit group list still applies when the entry omits the field. To override it, supply a complete new list. Use `[mechanical]` explicitly for a deliberately robotic delivery.
+
+## Review changes to a record
+
+1. If “Ready?” becomes “Start now?”, check whether the action changed. Retain the ID and reconsider the translation.
+2. Propose changes to approved text in a working copy and request a fresh review. The optional `reviewer` identifies the latest reviewer. Keep full history in version control.
+3. Check the `status` and `target` pair. Only `initial` allows an absent target. A note or tone cannot supply a missing state.
+4. Define a mapping for external labels like `approved`. Spelling alone cannot tell you whether it means `reviewed` or `final`.

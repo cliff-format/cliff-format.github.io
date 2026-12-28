@@ -3,26 +3,40 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.22.0",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist && node scripts/pack-pages.mjs",
+    "build:astro": "astro build",
+    "build:og": "node scripts/build-og.mjs",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro sync && tsc --noEmit --runExternalCode",
+    "test": "node scripts/check-locales.mjs && node scripts/check-content.mjs && node scripts/verify-site.mjs",
+    "test:locales": "node scripts/check-localized-pages.mjs",
+    "test:ui": "node scripts/check-optics.mjs && node scripts/check-ui.mjs && node scripts/check-controls.mjs && node scripts/check-contrast.mjs && node scripts/check-first-paint.mjs /ui/ /en/ui/",
+    "measure:film": "node scripts/measure-film.mjs",
+    "measure:ui": "node scripts/measure-ui.mjs",
+    "measure:scroll": "node scripts/measure-scroll.mjs",
+    "test:browser": "node scripts/check-overview.mjs && node scripts/check-scroll.mjs && node scripts/check-interactions.mjs && node scripts/check-first-paint.mjs"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.1.2",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.4",
-    "@cliff-format/core": "^0.2.0",
-    "@cliff-format/i18n": "^0.2.0",
-    "astro": "^7.4.5"
+    "@astrojs/markdown-satteri": "0.5.1",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@cliff-format/core": "^0.3.0",
+    "@cliff-format/i18n": "^0.3.0",
+    "astro": "^7.5.3",
+    "pagefind": "^1.6.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
-    "@cliff-format/vite": "^0.2.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "tailwindcss": "^4.3.3",
-    "typescript": "~5.9.3"
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@cliff-format/vite": "^0.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "playwright": "^1.66.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.1.2",
+    "typescript-compiler": "npm:typescript@^6.0.3"
   }
 }

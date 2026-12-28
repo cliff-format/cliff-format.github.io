@@ -1,0 +1,78 @@
+---
+title: "CLIFF 1.0 veröffentlicht"
+description: "Die erste Version vereint Quelle, Ziel, Kontext und Prüfstatus in einer Datei. Verfolgen Sie einen Menübefehl von der Extraktion bis zur Prüfung."
+publishedAt: "2026-09-03"
+updatedAt: "2026-12-28"
+author: "CLIFF-Team"
+tags: ["release","spec"]
+---
+
+Die erste Version beginnt mit einer kleinen Übergabe. Ein Entwickler sendet „Save“ an einen Übersetzer und erhält „保存“. Woher wissen beide, welche Aktion gemeint ist?
+
+## Die erste Übergabe
+
+Hier ist das Dateimenü eines Editors. Speichern Sie Folgendes als `zh-CN/menu.cliff`. Der Quelltext ist extrahiert und wartet auf Übersetzung.
+
+```cliff
+CLIFF 1.0
+namespace: demo
+clan: menu
+source-language: en-US
+target-language: zh-CN
+
+[file]
+context: "Commands for the current document."
+type: verb
+
+<save>
+source: "Save"
+status: initial
+```
+
+Der Übersetzer erkennt, dass die Aktion das aktuelle Dokument speichert. Ersetzen Sie `status: initial` nach dem Quelltext durch diese zwei Zeilen.
+
+```cliff
+target: "保存"
+status: translated
+```
+
+Nach der Prüfung erhält der Eintrag `reviewed`. Setzen Sie bei Auslieferungsbereitschaft `final`. Alle drei Zustände benötigen ein Ziel. Die Versionskontrolle zeigt die geänderten Zeilen.
+
+## Ein Schlüssel für beide Übergaben
+
+Header `demo` und `menu`, Gruppe `file` und Eintrag `save` bilden `demo.menu.file.save`. Ändert sich die Quelle zu „Save document“, finden Werkzeuge denselben Eintrag zur Prüfung. Ein 1.0-Name beginnt klein und enthält Kleinbuchstaben, Ziffern oder Bindestriche. Pfade müssen zum Header passen.
+
+## Was kann ein Eintrag noch enthalten?
+
+Setzen Sie den zweiten Befehl in dieselbe Gruppe `[file]`.
+
+```cliff
+<save-as>
+source: "Save As"
+target: "另存为"
+status: translated
+context: "Choose a new location and leave the existing file intact."
+max-width: 8
+reference: ["src/menu.ts:52"]
+```
+
+Die Gruppe liefert Dateikontext und Verbtyp. Der Eintrag ergänzt die wichtige Unterscheidung. Eine neue Kopie lässt das Original intakt. Prüfer können der Quelle folgen, Designer die acht Zellen für „另存为“ prüfen. Eine Erklärung nur im Extraktionsskript könnte beim nächsten Werkzeugwechsel verschwinden.
+
+Der Header teilt Aufgaben ähnlich auf. `info` beschreibt das Publikum, `standard` legt Menükonventionen fest und `dependency` verweist auf eine Begriffsliste. Nach Einigung auf einen wiederkehrenden Namen kann eine `variant: glossary`-Datei mit denselben Werkzeugen die Entscheidung weitergeben.
+
+## Vorgaben der ersten Version
+
+1. **Zeilenorientierte Struktur.** Ein Marker wählt Gruppe oder Eintrag. Folgende Felder gehören dazu. Übersetzer können ein Ziel ersetzen und Absätze mit vollständigen Zeichenfolgen umbrechen.
+2. **Prüfbare Namen.** 1.0 verlangt dateiweit eindeutige lokale Namen. Ein zweiter Speicherbefehl braucht einen eigenen Namen. Ein Pfad wie `[file.export]` liefert seinen Typ oder lässt ihn je Eintrag setzen.
+3. **Expliziter Fortschritt.** Jede Quelle braucht Typ und Status. Der Typ liefert den Standardton. Parameter stehen im Text; 1.0 erkennt die Syntax am Inhalt.
+4. **Passende Pfade.** `zh-CN/menu.cliff` und `menu.zh-CN.cliff` identifizieren die Datei. Prüfen Sie Projektnamen und Schlüsselzuordnung beim Wechsel der Anwendung.
+
+## Die erste Lieferung abnehmen
+
+Erfassen Sie beide Schlüssel bei der Extraktion. Lesen Sie die Übersetzung zurück. Prüfen Sie Quellen, Schlüssel und tatsächlichen Status. Kompilieren Sie die Laufzeitressourcen und testen Sie beide Befehle. Save schreibt in die aktuelle Datei, Save As öffnet die Ortsauswahl. Beide Namen könnten syntaktisch gültig sein und dennoch die falsche Aktion anzeigen.
+
+Bewahren Sie beim Umstieg auf 1.0 Originaldateien und die Zuordnung für Großbuchstaben oder Unterstriche auf. Die Kosten dieser Zuordnung ließen uns die Konventionen überdenken.
+
+## Mit 1.0-Dateien arbeiten
+
+Die ursprüngliche 1.0-Spezifikation erschien als CLIF. Am 14. September nahm das Projekt CLIFF an. Das Beispiel nutzt die archivierte Schreibweise. Siehe [Format 1.0](/de/docs/1.0/specification/) und die Anleitungen für [JavaScript](/de/docs/1.0/javascript/), [Python](/de/docs/1.0/python/) oder [.NET](/de/docs/1.0/dotnet/). Die [Versionshinweise zu 1.1](/de/blog/release-1-1/) erklären die Namensänderungen.

@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.MSBuild"
+description: "Integra CLIFF en la compilación y genera archivos RESX por nombre de recurso e idioma."
+section: dotnet
+order: 36
+updatedAt: 2026-12-28
+---
+
+## Cuándo se ejecuta la tarea
+
+Si el proyecto contiene elementos `CliffResource`, el destino de compilación llama a [`GenerateCliffResx`](/es/docs/1.0/dotnet/api/cliffformat-msbuild/GenerateCliffResx/) antes de `AssignTargetPaths`. Usa una carpeta de salida dedicada y comprueba que solo contiene archivos generados antes de habilitar la eliminación de archivos obsoletos.
+
+Consulta [Compilación y generación de código](/es/docs/1.0/dotnet/build/) para ver la configuración del proyecto y ejemplos completos.

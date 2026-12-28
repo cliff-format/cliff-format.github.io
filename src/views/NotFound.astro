@@ -1,0 +1,25 @@
+---
+import { t, localize, pageLocale } from "../i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale,key);
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Action from "../components/ui/Action.astro";
+---
+
+<SiteLayout
+  {locale}
+  title={tr("error-name") + " — CLIFF"}
+  description={tr("error-description")}
+  noindex
+>
+  <section class="not-found wrap">
+    <p class="hero-kicker">404 · {tr("error-name")}</p>
+    <h1 class="hero-title"><span>{tr("error-heading")}</span><span class="accent">{tr("error-end")}</span></h1>
+    <p class="lede">{tr("error-description")}</p>
+    <div class="actions">
+      <Action brand href={localize(locale,"/")}>{tr("error-home")}</Action>
+      <Action href={localize(locale,"/docs/")}>{tr("site-nav-docs")}</Action>
+    </div>
+    <p class="not-found-links"><a href={localize(locale,"/docs/getting-started/")}>{tr("site-footer-quickstart")}</a><span aria-hidden="true">·</span><a href={localize(locale,"/blog/")}>{tr("site-nav-blog")}</a><span aria-hidden="true">·</span><button type="button" data-search-open>{tr("site-search-open")}</button></p>
+  </section>
+</SiteLayout>

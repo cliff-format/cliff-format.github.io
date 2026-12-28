@@ -1,0 +1,27 @@
+---
+title: "JavaScript API reference"
+description: "Look up @cliff-format 0.3.0 exports, types, defaults and errors for core, i18n, React, JSON, translate and Vite."
+section: javascript
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Browse functions, types and constants by package. To get started, [read a file](/en/docs/javascript/).
+
+## API index
+
+<ApiOverview />
+
+## Choose a return value for the task
+
+| Task | API and interpretation |
+| --- | --- |
+| Annotate editor lines | [`validate`](/en/docs/javascript/api/core/validate/) returns issues. Locate them on the original text and retain advisories |
+| Read checked input | [`parse`](/en/docs/javascript/api/core/parse/) builds the document. Validate the model after edits |
+| Review import repairs | [`parseTolerant`](/en/docs/javascript/api/core/parseTolerant/) returns a model and corrections. Inspect diagnostics on exceptions too |
+| Render and inspect a locale | [`createI18n`](/en/docs/javascript/api/i18n/createI18n/) creates the instance. Scope local keys and specify the query locale |
+| Exchange editable structure | [`toCliJson`](/en/docs/javascript/api/json/toCliJson/) produces an object. Use flat output for a downstream key-value view |
+
+`@cliff-format/i18n/lite` shares the main runtime interface. Its `createI18n` selects the lightweight formatter. Import `createFullIcu` from the main entry. React bindings use `@cliff-format/i18n/react`. Configure parsing limits separately from `maxDiagnostics`, which bounds retained runtime diagnostics.

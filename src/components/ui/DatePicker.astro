@@ -1,0 +1,24 @@
+---
+import Calendar from "./Calendar.astro";
+import Popover from "./Popover.astro";
+import Button from "./Button.astro";
+import Icon from "../Icon.astro";
+interface Props { name?: string; value?: string; label: string }
+const { label, value } = Astro.props;
+const id = "date-" + crypto.randomUUID();
+---
+<div class="kit-date">
+  <Popover {id} {label} wide>
+    <Button slot="trigger" popovertarget={id}><span>{label}</span><span data-date-value>{value}</span><Icon name="chevronDown" /></Button>
+    <Calendar {...Astro.props} />
+  </Popover>
+</div>
+<script>
+  for (const root of document.querySelectorAll(".kit-date")) {
+    const panel = root.querySelector<HTMLElement>("[popover]")!;
+    const input = root.querySelector("input")!;
+    const sync = () => { root.querySelector("[data-date-value]")!.textContent = input.value; };
+    input.addEventListener("change", () => { sync(); panel.hidePopover(); root.querySelector("button")!.focus(); });
+    input.form?.addEventListener("reset",()=>requestAnimationFrame(sync));
+  }
+</script>

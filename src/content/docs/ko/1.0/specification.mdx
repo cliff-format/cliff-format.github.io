@@ -1,0 +1,80 @@
+---
+title: "형식 기초"
+description: "CLIFF 1.0의 버전 라인, 헤더, 그룹 및 항목 읽기."
+section: format
+order: 1
+updatedAt: 2026-12-28
+---
+
+## Minimal 예제
+
+이 UTF-8 문서를 모든 3 SDK 예에 대한 `zh-CN/settings.cliff`로 저장하십시오.
+
+```cliff
+CLIFF 1.0
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[video]
+type: label
+context: "Video settings."
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+```
+
+## 구조
+
+- `CLIFF 1.0`번과 4개의 필수 필드를 프로젝트, 종족 및 언어 쌍으로 시작합니다.
+- 더 낮은 케이스 ASCII 문자로 이름을 시작합니다. 낮은 케이스 문자, 숫자 및 하이픈을 사용하십시오. 도트 분리 그룹 경로 세그먼트.
+- 각 항목은 고유 한 ID, 소스, 유형 및 명시 적 상태가 필요합니다. 유형은 상속 될 수 있습니다. 만 `initial`은 누락 된 번역을 허용합니다.
+- 그룹 및 항목 컨텍스트를 공간에 결합합니다. 인용 문자열, 태그 베어를 남기고 목록에 대한 브래킷을 사용합니다.
+
+## 팟캐스트
+
+폴더 레이아웃 `zh-CN/settings.cliff` 또는 평평한 이름 `settings.zh-CN.cliff` 헤더를 일치해야합니다. 읽기 [1.0.0 명세](https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.0.0.md) 으로 [학회소개](/ko/docs/1.0/migration/).
+
+## 라인에 의해 파일 라인을 읽으십시오
+
+첫 번째 라인은 1.0 리더를 선택합니다. 헤더는 `namespace` 및 `clan`과 함께 프로젝트와 가족을 식별합니다. 언어 태그는 방향을 제공합니다. 예를 들어 키는 `demo.settings.video.resolution`입니다. 일본어 파일을 준비하고 대상 언어와 텍스트를 변경할 때 유지하십시오.
+
+첫 번째 그룹 이전에 `standard: "Prefer short control labels."`을 배치하여 번역자를 정책을 제공합니다. 지원 자료에 대한 `info` 및 `dependency` 목록을 사용하십시오. 작가는 유지 보수자에게 `#` 의견을 떨어질 수 있습니다. 헤더의 `version`는 첫 번째 라인을 변경하지 않고 제품 개정을 기록 할 수 있습니다.
+
+## 하위 그룹 및 항목 추가
+
+예를 들어이 파편을 승인합니다.
+
+```cliff
+[video.advanced]
+type: label
+context: "Advanced settings."
+
+<refresh-rate>
+source: "Refresh rate"
+target: "刷新率"
+status: translated
+context: "Monitor frequency in Hz."
+reference: ["src/settings/video.ts:48"]
+```
+
+Dots는 대문 핵심의 경로의 일부입니다. 1.0에서 `video.advanced` 그룹은 모든 메타 데이터를 공급합니다. Declare `type: label` 다시. 항목은 `Advanced settings. Monitor frequency in Hz.`를받습니다. 부모의 `Video settings.`는 제외됩니다. 다른 그룹 전체에 걸쳐 전체 파일 전체에 `refresh-rate` 고유 유지.
+
+## 값을 편집하고 상태
+
+인용 문자열. 실제 라인 브레이크에 대한 `\n`을 사용합니다. 아드 자센트는 분리기없이 연속 라인 concatenate에 문자열을 완료합니다. 목록에서 브래킷을 유지하십시오. 숫자 너비 제한을 `max-width: 12`로 작성하십시오. 독자는 텍스트 내의 메시지 패턴을 인식합니다. 버전 1.0에는 `format` 필드 또는 더블 코론 연산자가 없습니다.
+
+| 편집 | 예상된 해석 |
+| --- | --- |
+| `target` 제거 및 설정 `initial` | 번역을 위한 준비 |
+| `target` 제거하고 `final` 유지 | 승인 된 번역 |
+| 이름 `refresh-rate`에서 `Refresh_Rate` | 잘못된 1.0 철자 |
+| `emotion: [neutral]` 을 베어 태그로 작성 | 잘못된 목록 모양 |
+| `<resolution>`을 `[video.advanced]`에서 다시 사용 | 지역 이름 |
+
+## 배송 확인
+
+사용 예제를로드 [JavaScript](/ko/docs/1.0/javascript/), [Python](/ko/docs/1.0/python/) 또는 [.NET](/ko/docs/1.0/dotnet/). 헤더, 레이아웃, 두 대의 수로 키, 대상 및 상태 확인. 직렬화 하 고 문서를 다시 열. 그것은 여전히 시작 해야 `CLIFF 1.0`. 인수, 용어 및 렌더링 된 폭을 각 locale에서 검증합니다. 소스 및 키 매핑을 유지하십시오. [학회소개](/ko/docs/1.0/migration/).

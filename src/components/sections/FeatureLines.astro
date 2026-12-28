@@ -1,0 +1,54 @@
+---
+import Icon from "../Icon.astro";
+import ScrollStage from "./ScrollStage.astro";
+import Card from "../ui/Card.astro";
+import Segmented from "../ui/Segmented.astro";
+import { localize, t, type Locale } from "../../i18n";
+import { validate } from "@cliff-format/core";
+import { createI18n } from "@cliff-format/i18n";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const examples = [
+  ["plain", "Hello, {name}"],
+  ["mf1", "Hello, {name}"],
+  ["mf2", "Hello, {$name}"],
+].map(([format,source]) => {
+  const text = `CLIFF 1.2
+namespace: demo
+clan: welcome
+source-language: en-US
+target-language: zh-CN
+
+[menu]
+<hello>
+format: ${format}
+type: label
+source: "${source}"
+status: initial`;
+  if (validate(text).length) throw new Error("Invalid " + format + " example");
+  const catalog = createI18n({ locale:"zh-CN", resources:[text] });
+  const result = catalog.scope({ namespace:"demo", clan:"welcome", group:"menu" }).t("hello").render({ name:"CLIFF" });
+  return {format, source, result};
+});
+---
+<ScrollStage class="show-formats product-row" id="messages" steps={examples.length}>
+  <div class="product-copy" data-reveal>
+    <p class="section-index" dir="ltr">CLIFF 1.2 / MessageFormat</p>
+    <h2>{t(locale, "play-format-title")}</h2>
+    <p>{t(locale, "play-format-help")}</p>
+    <a href={localize(locale, "/docs/icu/")}>{t(locale,"features-icu-tag")} <Icon name="arrowRight" /></a>
+  </div>
+  <div class="format-lab" dir="ltr">
+    <Segmented name="play-format" label="format" options={examples.map(item => item.format)} />
+    <Card class="format-pane">
+      <div aria-live="polite">
+      {examples.map(({format,source,result},i) => (
+        <div class="format-example" hidden={i!==0} data-example-format={format} data-panel>
+          <code><span class="c-key">format</span>: {format}<br/><span class="c-key">source</span>: <span class="c-str">"{source}"</span></code>
+          <p>{result.slice(0,7)}<strong>{result.slice(7)}</strong></p>
+        </div>
+      ))}
+      </div>
+    </Card>
+  </div>
+</ScrollStage>

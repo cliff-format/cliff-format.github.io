@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n.Generators"
+description: "让 Roslyn 生成强类型消息键，并在编译期间诊断未知键。"
+section: dotnet
+order: 35
+updatedAt: 2026-12-28
+---
+
+## 编译期检查
+
+[`CliffKeyGenerator`](/docs/dotnet/api/cliffformat-i18n-generators/CliffKeyGenerator/) 从资源生成 `CliffKeys.g.cs`。[`CliffKeyAnalyzer`](/docs/dotnet/api/cliffformat-i18n-generators/CliffKeyAnalyzer/) 对未知字面量键报告 `CLF1001`。如果没有生成文件，先检查 `CliffTranslation` 的路径和匹配结果。
+
+查看[构建与代码生成](/docs/dotnet/build/)中的项目配置和完整示例。

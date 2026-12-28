@@ -1,0 +1,156 @@
+CLIFF 1.2
+namespace: cliff
+clan: film
+source-language: zh-CN
+target-language: ar
+format: mf2
+title: "فيلم المنتج"
+
+[controls]
+type: label
+
+<film-watch>
+source: "观看短片"
+target: "مشاهدة المقطع"
+status: translated
+
+<film-skip>
+source: "跳过"
+target: "تخطي"
+status: translated
+
+<film-pause>
+source: "暂停"
+target: "إيقاف مؤقت"
+status: translated
+
+<film-resume>
+source: "继续播放"
+target: "استئناف التشغيل"
+status: translated
+
+<film-sound-on>
+source: "开启声音"
+target: "تشغيل الصوت"
+status: translated
+
+<film-sound-off>
+source: "静音"
+target: "كتم الصوت"
+status: translated
+
+[captions]
+type: label
+
+<film-in-player>
+source: "音乐播放器"
+target: "مشغل الموسيقى"
+status: translated
+
+<film-in-game>
+source: "游戏菜单"
+target: "قائمة اللعبة"
+status: translated
+
+<film-diff>
+source: "逐行写，逐行审。"
+target: "اكتب وراجع سطرًا بسطر."
+status: translated
+
+<film-changed>
+source: "只改了审校状态，译文保持不变。"
+target: "تغيرت حالة المراجعة فقط وبقيت الترجمة كما هي."
+status: translated
+
+<film-measure>
+source: "输入 Token 对比"
+target: "مقارنة رموز الإدخال"
+status: translated
+
+<film-fewer>
+source: "CLIFF 的输入 Token 比 PO 少"
+target: "يستخدم CLIFF رموز إدخال أقل من PO"
+status: translated
+
+<film-sample>
+source: "含上下文 · 16 份文件 · 392 个条目"
+target: "مع السياق · 16 ملفًا · 392 عنصرًا"
+status: translated
+
+<film-check>
+source: "交付前，先校验。"
+target: "تحقق قبل التسليم."
+status: translated
+
+<film-syntax>
+source: "MF1 缺少右花括号"
+target: "قوس الإغلاق مفقود في MF1"
+status: translated
+
+<film-valid>
+source: "校验通过"
+target: "نجح التحقق"
+status: translated
+
+<film-sdk>
+source: "一份文件，三套 SDK。"
+target: "ملف واحد وثلاث حزم SDK."
+status: translated
+
+<film-branch>
+source: "一条消息，多种结果。"
+target: "رسالة واحدة ونتائج متعددة."
+status: translated
+
+<film-branch-detail>
+source: "MF2 按邮件数量选择分支。"
+target: "يختار MF2 الفرع حسب عدد الرسائل."
+status: translated
+
+<film-inherit>
+source: "写一次，一组共用。"
+target: "اكتب مرة واحدة وشاركها مع المجموعة."
+status: translated
+
+<film-inherit-detail>
+source: "条目继承类型和宽度，上下文逐层合并。"
+target: "ترث العناصر النوع والعرض، ويُدمج السياق عبر المستويات."
+status: translated
+
+<film-width>
+source: "按显示宽度，检查译文。"
+target: "تحقق من الترجمة وفق عرضها المرئي."
+status: translated
+
+<film-width-detail>
+source: "这里每个汉字占两格。"
+target: "يشغل كل حرف صيني هنا خانتين."
+status: translated
+
+<film-over>
+source: "超出宽度"
+target: "يتجاوز العرض"
+status: translated
+
+<film-fit>
+source: "宽度合适"
+target: "العرض مناسب"
+status: translated
+
+<film-stages>
+source: "从提取，到定稿。"
+target: "من الاستخراج إلى الاعتماد."
+status: translated
+
+<film-stages-detail>
+source: "译文和状态会变，条目 ID 保持不变。"
+target: "تتغير الترجمة والحالة وتبقى معرّفات العناصر ثابتة."
+status: translated
+
+[accessibility]
+type: label
+
+<film-summary>
+source: "Play 在播放器里译为“播放”，在游戏菜单里译为“游玩”。用 Git 逐行审查改动。对比 392 个含上下文的条目，CLIFF 比 PO 少用 22.9% 的输入 Token。校验 MF1 括号，用 MF2 按邮件数量选择提示语。工具栏的条目继承分组规则，交付前按显示格数检查译文。从提取到定稿，条目 ID 保持不变。JavaScript、Python 和 .NET 都能读取同一份文件。"
+target: "تُترجم Play إلى «تشغيل» في المشغل و«العب» في قائمة اللعبة. راجع التغييرات سطرًا بسطر باستخدام Git. في مقارنة 392 عنصرًا مع السياق، يستخدم CLIFF رموز إدخال أقل بنسبة 22.9% من PO. تحقق من أقواس MF1 واستخدم MF2 لاختيار النص حسب عدد الرسائل. ترث عناصر شريط الأدوات قواعد المجموعة، وتُفحص الترجمات حسب عرض العرض قبل التسليم. تبقى معرّفات العناصر ثابتة من الاستخراج إلى الاعتماد. يقرأ JavaScript وPython و.NET الملف نفسه."
+status: translated

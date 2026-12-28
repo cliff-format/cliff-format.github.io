@@ -1,0 +1,47 @@
+---
+import { insideGlass } from "@/lib/lens-glass/context";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import RecessFilter from "./RecessFilter.astro";
+interface Props { label: string; value?: number; name?: string; max?: number }
+const { label, value = 0, name = crypto.randomUUID(), max = 5 } = Astro.props;
+const inset = insideGlass.getStore();
+const id = "star-" + crypto.randomUUID();
+---
+<div class="kit-rating" role="radiogroup" aria-label={label} data-recessed={inset || undefined}
+  style={{ "--star-clip": `url(#${id}-clip)` }}>
+  <svg width="0" height="0" aria-hidden="true" class="absolute">
+    <defs>
+      <path id={id} d="M14.6 3Q16 .3 17.4 3L21 10.2 29 11.5Q32 12 29.8 14.3L24 20 25.4 28Q26 31 23.2 29.6L16 25.8 8.8 29.6Q6 31 6.6 28L8 20 2.2 14.3Q0 12 3 11.5L11 10.2Z" />
+      {inset ? <RecessFilter id={id+"-well"} /> : <>
+        <clipPath id={id+"-clip"} clipPathUnits="objectBoundingBox">
+          <use href={"#"+id} transform="scale(.03125)" />
+        </clipPath>
+        <linearGradient id={id+"-sheen"} x2=".35" y2="1">
+          <stop stop-color="white" stop-opacity=".35" />
+          <stop offset=".42" stop-color="white" stop-opacity=".06" />
+          <stop offset=".55" stop-color="white" stop-opacity="0" />
+          <stop offset=".85" stop-color="black" stop-opacity=".1" />
+          <stop offset="1" stop-color="white" stop-opacity=".22" />
+        </linearGradient>
+        <linearGradient id={id+"-rim"} x2=".35" y2="1">
+          <stop stop-color="white" stop-opacity=".95" />
+          <stop offset=".52" stop-color="currentColor" stop-opacity=".26" />
+          <stop offset="1" stop-color="white" stop-opacity=".62" />
+        </linearGradient>
+      </>}
+    </defs>
+  </svg>
+  {Array.from({length:max}, (_,i) => (
+    <label>
+      <input type="radio" {name} value={i+1} aria-label={String(i+1)} checked={i+1===value} />
+      <span class="rating-star" aria-hidden="true">
+        {!inset && <LensGlass inline control class="star-glass" radius={0} />}
+        <svg viewBox="0 0 32 32">
+          {inset
+            ? <use class="star-well" href={"#"+id} filter={`url(#${id}-well)`} />
+            : <use class="star-rim" href={"#"+id} fill={`url(#${id}-sheen)`} stroke={`url(#${id}-rim)`} />}
+        </svg>
+      </span>
+    </label>
+  ))}
+</div>

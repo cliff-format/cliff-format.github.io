@@ -1,0 +1,130 @@
+---
+import { t } from "../../i18n";
+import { Code } from "astro:components";
+import { shikiConfig } from "../../lib/syntax.mjs";
+import { setup } from "../../lib/api/examples.mjs";
+import { memberLabel, type ApiEntry, type ApiDirectory } from "../../lib/api/directory";
+import ProseCode from "./ProseCode.astro";
+import ProseTable from "./ProseTable.astro";
+
+interface Props {
+  entry: ApiEntry;
+  directory: ApiDirectory;
+  headings: { slug: string; text: string }[];
+}
+const { entry, directory, headings } = Astro.props;
+const { part, item, page, member, sdk } = entry;
+const { version, locale, links } = directory;
+const { group } = page;
+const language = sdk === "javascript" ? group === "i18n/react" ? "tsx" : "typescript"
+  : sdk === "python" ? "python" : "csharp";
+const isXml = group === "CliffFormat.MSBuild" || group === "CliffFormat.I18n.Generators";
+const exampleLang = isXml ? "xml" : language;
+const prelude = setup(sdk, group, version);
+const snippets = [
+  { title: t(locale, "api-snippet"), code: part.example },
+  { title: isXml ? t(locale, "api-project") : t(locale, "api-setup"),
+    code: isXml ? prelude : prelude + "\n\n" + part.example },
+];
+const guidance = group === "CliffFormat.MSBuild"
+  ? t(locale, "api-build-guide")
+  : group === "CliffFormat.I18n.Generators"
+  ? t(locale, "api-generator-guide")
+  : group === "translate"
+  ? t(locale, "api-mock-guide")
+  : group === "i18n/react"
+  ? t(locale, "api-react-guide")
+  : null;
+const scope = sdk === "dotnet" ? t(locale, "api-namespace") :
+  sdk === "python" ? t(locale, "api-module") : t(locale, "api-package");
+const related = new Map<string, string>();
+if (member) related.set(item.name, links.get(item.id)!);
+const terms = new Set(part.signature.match(/[A-Za-z_][\w]*/g));
+for (const candidate of [page, ...directory.pages.filter(p => p !== page)]) {
+  for (const symbol of candidate.items) {
+    if (symbol.kind === "type" && symbol !== item && terms.has(symbol.name) && !related.has(symbol.name)) {
+      related.set(symbol.name, links.get(symbol.id)!);
+    }
+  }
+}
+---
+
+<div data-api-detail={part.id}>
+  {headings.map(({ slug, text }) => (
+    <Fragment>
+      <h2 id={slug}>{text}</h2>
+      {slug === "definition" && (
+        <Fragment>
+          <p>{scope} <a href={page.href}>{page.title}</a>
+            {member && <> · {t(locale, "api-type")} <a href={links.get(item.id)}>{item.name}</a></>}
+          </p>
+          <div data-api-signature>
+            <ProseCode data-language={language === "csharp" ? "C#" : language}>
+              <Code slot="highlighted" data-language={language} data-prose-scroll="" code={part.signature} lang={language}
+                themes={shikiConfig.themes} transformers={shikiConfig.transformers} />
+            </ProseCode>
+          </div>
+        </Fragment>
+      )}
+      {slug === "returns" && <p data-api-result>{part.result}</p>}
+      {slug === "parameters" && part.args.length === 0 && <p>{t(locale, "api-no-args")}</p>}
+      {(slug === "fields" || (slug === "parameters" && part.args.length > 0)) && (
+        <ProseTable class="api-table">
+          <thead><tr><th scope="col">{slug === "fields" ? t(locale, "api-field") : t(locale, "api-parameter")}</th>
+            <th scope="col">{t(locale, "api-description")}</th></tr></thead>
+          <tbody>
+            {(slug === "fields" ? part.fields : part.args).map(field => (
+              <tr id={field.id} data-api-field={field.id ? field.name : undefined}>
+                <td><code>{field.signature}</code>
+                  {field.id && <a href={"#" + field.id} aria-label={t(locale, "api-link", { name: field.name })}> #</a>}
+                </td>
+                <td>{field.meaning}{field.link && <> <a href={links.get(field.link)}>{field.target}</a></>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </ProseTable>
+      )}
+      {(slug === "methods" || slug === "overloads") && (
+        <ProseTable class="api-table">
+          <thead><tr><th scope="col">{t(locale, "api-method")}</th><th scope="col">{t(locale, "api-description")}</th></tr></thead>
+          <tbody>
+            {item.methods.filter(m => !member || (m.name === part.name && m !== part)).map(method => (
+              <tr>
+                <td><a href={links.get(method.id)}>{memberLabel(item, method)}</a></td>
+                <td>{method.purpose}</td>
+              </tr>
+            ))}
+          </tbody>
+        </ProseTable>
+      )}
+      {slug === "example" && (
+        <div data-api-example>
+          {guidance && <p>{guidance}</p>}
+          {snippets.map(({ title, code }, i) => (
+            <ProseCode data-language={exampleLang === "csharp" ? "C#" : exampleLang} data-code-group={text} data-code-tab={title}>
+              <Code slot="highlighted" data-language={exampleLang} data-prose-scroll="" data-pagefind-ignore={i ? "" : undefined}
+                code={code} lang={exampleLang} themes={shikiConfig.themes} transformers={shikiConfig.transformers} />
+            </ProseCode>
+          ))}
+        </div>
+      )}
+      {slug === "see-also" && (
+        <ul>
+          {[...related].slice(0, 8).map(([name, href]) => <li><a {href}>{name}</a></li>)}
+          <li><a href={page.href}>{page.title}</a></li>
+          <li><a href={directory.home}>{t(locale, "api-index")}</a></li>
+        </ul>
+      )}
+    </Fragment>
+  ))}
+</div>
+
+<script>
+  import "../../scripts/api-reference";
+</script>
+
+<style is:global>
+  [data-api-signature] .prose-code pre:has(.line) { padding-inline: var(--reading-inset); }
+  [data-api-signature] .prose-code pre code { width: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  [data-api-signature] .prose-code pre .line::before { display: none; }
+</style>

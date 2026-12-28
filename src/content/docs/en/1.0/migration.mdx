@@ -1,0 +1,58 @@
+---
+title: "Migration guide"
+description: "Upgrade to CLIFF 1.1 without losing translation matches."
+section: format
+order: 2
+updatedAt: 2026-12-28
+---
+
+## Upgrade in order
+
+1. Upgrade readers first. A 1.1 reader accepts 1.0 files.
+2. Round-trip existing documents and compare IDs, context and translations.
+3. Change the version line only after retiring all 1.0-only readers.
+
+## Compatibility
+
+1.1 allows uppercase letters, underscores and leading digits in names. Layout mismatches become warnings by default. Tags retain their closed lowercase vocabulary. Preserve existing IDs for translation matching. See [the 1.1 specification](/en/docs/1.1/specification/).
+
+## Try an upgrade on a copy
+
+Save the [basic example](/en/docs/1.0/specification/) and install `@cliff-format/core@0.2.1`. Change only the declared format version. This script validates the original, generates 1.1 in memory and checks the result by serializing back to 1.0.
+
+```js title="upgrade.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const original = readFileSync(path, "utf8");
+const check = text => {
+  const issues = validate(text, { path, checkLayout: true });
+  if (hasErrors(issues)) throw new Error(JSON.stringify(issues));
+  return parse(text);
+};
+const oldDoc = check(original);
+if (oldDoc.specVersion !== "1.0") throw new Error("Expected CLIFF 1.0");
+const next = serialize(oldDoc, { version: "1.1" });
+const upgraded = check(next);
+if (upgraded.specVersion !== "1.1" ||
+    serialize(upgraded, { version: "1.0" }) !== serialize(oldDoc)) {
+  throw new Error("Check version and round trip");
+}
+writeFileSync("candidate.cliff", next, { flag: "wx" });
+```
+
+Run `node upgrade.mjs`. A successful run produces `candidate.cliff` beginning with `CLIFF 1.1`. Validation uses the intended delivery path. The temporary filename does not rename the clan. The exclusive write returns `EEXIST` if a candidate already exists. Inspect the output before updating a release directory.
+
+## Interpret the comparison
+
+Comparing canonical forms removes differences in quoting, comments and whitespace. Keep the original for notes omitted from the model. In a project, also compare canonical IDs, sources, targets, states and context by locale. Check the keys emitted by downstream exporters.
+
+| Planned 1.1 feature | While 1.0 readers remain |
+| --- | --- |
+| Import `3D_View` from an engine | Keep the 1.0 key with a separate mapping |
+| Choose a filename unrelated to the clan | Generate the release path from the header |
+| Use a trailing comma or semicolon | Canonicalize before delivery |
+| Import quoted tags tolerantly | Review repairs and verify with a strict reader |
+
+This trial checks whether both rules can represent this example. After adopting new names, roll back with the preserved 1.0 copy and its matching resource package. An upgrade to 1.2 also requires an audit of inherited fields and message syntax. See the [1.2 migration checklist](/en/blog/release-1-2/).

@@ -1,0 +1,10 @@
+---
+import CodeCard from "@/components/CodeCard.astro";
+import Action from "@/components/ui/Action.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+---
+<div class="actions">
+  <Action href="/examples/player.cliff" download>{t(locale, "play-download")}</Action>
+</div>
+<CodeCard {locale} />

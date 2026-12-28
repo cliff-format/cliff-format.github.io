@@ -1,0 +1,11 @@
+---
+import Heading from "@/components/ui/Heading.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="kit-stack" role="group" aria-label={tr("headings")}>
+  <Heading as="h2" size="display">CLIFF</Heading>
+  <Heading as="h2" size="heading">{tr("title")}</Heading>
+  <Heading as="h3" size="title">{tr("buttons")}</Heading>
+</div>

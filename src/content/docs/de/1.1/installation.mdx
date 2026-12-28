@@ -1,0 +1,84 @@
+---
+title: "Installation und Werkzeuge"
+description: "Wählen Sie eine SDK und organisieren Sie Ihre Sprachressourcen."
+section: start
+order: 2
+updatedAt: 2026-12-28
+---
+
+## Wählen Sie eine Implementierung
+
+| SDK | Installieren | Am besten für |
+| --- | --- | --- |
+|[JavaScript](/de/docs/1.1/javascript/)| `pnpm add @cliff-format/core@0.2.1` | Apps, Vite und Validierung |
+|[Python](/de/docs/1.1/python/)| `python -m pip install cliff-python==0.2.1` | Erstellen von Skripten und Konvertern |
+|[.NET](/de/docs/1.1/dotnet/)| `dotnet add package CliffFormat --version 1.2.0` | C#, RESX und MSBuild |
+
+## JavaScript Packungen
+
+Wählen Sie Ihren Paketmanager aus und führen Sie den Befehl im Projektverzeichnis aus.
+
+```bash group="Package manager" tab="pnpm"
+pnpm add @cliff-format/core@0.2.1
+```
+
+```bash group="Package manager" tab="npm"
+npm install @cliff-format/core@0.2.1
+```
+
+```bash group="Package manager" tab="Yarn"
+yarn add @cliff-format/core@0.2.1
+```
+
+Core bietet den Parser, Validator und Serialisierer. Fügen Sie `@cliff-format/i18n` für Laufzeitnachrichten und ICU, `@cliff-format/json` für JSON Konvertierung oder `@cliff-format/translate` für serverseitige Übersetzung hinzu. Die Build-Tools benötigen Node.js 22 oder höher.
+
+## Projektgestaltung
+
+```filetree title="Language resources"
+locales/
+  zh-CN/  # Simplified Chinese
+    settings.cliff
+    terms.cliff
+  en-US/  # US English
+    settings.cliff
+    terms.cliff
+```
+
+Verwenden Sie einen Ordner pro Zielsprache und eine Datei pro Clan. Kleinere Projekte können `settings.zh-CN.cliff` verwenden. Beide Layouts erfordern explizite Sprachdeklarationen innerhalb der Datei.
+
+## Importieren Sie Ressourcen mit Vite
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+Das Plugin sammelt Dokumente in `virtual:cliff` und generiert Typen für Eintrags-IDs. Diese Seite verwendet diese Ressourcen für ihre Kontrollen. [Spezifikation](/de/docs/1.1/specification/) für Dateianforderungen.
+
+## Durchsuchen nach Sprache
+
+| Tutorial | Integrationsleitfäden | Referenznummer API |
+| --- | --- | --- |
+|[JavaScript](/de/docs/1.1/javascript/)|[Browser, Vite und React](/de/docs/1.1/javascript/web/) · [JSON und Batch-Übersetzung](/de/docs/1.1/javascript/tools/)|[JavaScript 0.2.1](/de/docs/1.1/javascript/api/)|
+|[Python](/de/docs/1.1/python/)|[Konverter und CLI](/de/docs/1.1/python/conversion/)|[Python 0.2.1](/de/docs/1.1/python/api/)|
+|[.NET](/de/docs/1.1/dotnet/)|[Laufzeit und Kataloge](/de/docs/1.1/dotnet/runtime/) · [RESX und Konverter](/de/docs/1.1/dotnet/conversion/) · [Builds und Codegenerierung](/de/docs/1.1/dotnet/build/)|[.NET 1.2.0](/de/docs/1.1/dotnet/api/)|
+
+## Überprüfen Sie die gleiche Datei über alle Tools hinweg
+
+Rettung der [Schnellstart](/de/docs/1.1/getting-started/) Datei bei `zh-CN/settings.cliff`. Lesen Sie es im Terminal mit Ihrem SDK, dann laden Sie die gleiche Datei über die App oder Build-Plugin. `demo.settings.video.resolution` bis “分辨率”.
+
+| Symptom | Erste Kontrollen |
+| --- | --- |
+| Datei fehlt im Terminal | Arbeitsverzeichnis, Fall und Erweiterung `.cliff` prüfen, Pfade in der Stichprobe beginnen im Arbeitsverzeichnis |
+| Vite kann `virtual:cliff` nicht finden | Bestätigen Sie, dass die aktive Konfiguration `cliff()` enthält, starten Sie Vite neu und überprüfen Sie, welche Wurzel `dirs` verwendet |
+| Editor bietet keine Schlüssel an | Führen Sie den Dev-Server aus oder bauen Sie einmal. Stellen Sie sicher, dass der generierte `.d.ts` zum TypeScript-Projekt gehört |
+| Unerwartete `cliff-format` Argumente | Python und .NET bieten beide diesen Befehl. Überprüfen Sie `cliff-format --help` und die aktive Umgebung |
+| Nicht unterstützte Erklärung | Überprüfen Sie die Paket- und Dateiversionen separat. Aktualisieren Sie zuerst den Leser und bewahren Sie die ursprüngliche Erklärung auf |
+
+## Machen Sie Builds reproduzierbar
+
+Abhängigkeitsversionen und Lockfiles in der Versionskontrolle aufzeichnen; Eingaben nach Gebietsschema gruppieren; die Originale validieren, bevor Ressourcen generiert werden, und generierte Dateien außerhalb des Eingabebaums platzieren; beim Aktualisieren eines Pakets kanonische Ausgaben, IDs und ausgewählte Übersetzungen vergleichen, bevor sie bereitgestellt werden.

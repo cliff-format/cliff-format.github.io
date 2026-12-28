@@ -1,0 +1,22 @@
+---
+import Drawer from "@/components/ui/Drawer.astro";
+import VerticalTabs from "@/components/ui/VerticalTabs.astro";
+import Button from "@/components/ui/Button.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="actions">
+  {(["left","right"] as const).map(side=>
+    <Button commandfor={"drawer-"+side} command="show-modal">{tr(side)}</Button>
+  )}
+</div>
+{(["left","right"] as const).map(side=>(
+  <Drawer id={"drawer-"+side} title={tr("navigation")} {side}>
+    <VerticalTabs>
+      <ul>{["actions","forms","inputs","pickers","structure"].map(key =>
+        <li><a href={"#"+key}><span class="track-label">{tr(key)}</span></a></li>
+      )}</ul>
+    </VerticalTabs>
+  </Drawer>
+))}

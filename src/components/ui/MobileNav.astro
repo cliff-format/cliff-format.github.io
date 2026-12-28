@@ -1,0 +1,130 @@
+---
+import Languages from "./Languages.astro";
+import SiteNav from "./SiteNav.astro";
+import Icon from "../Icon.astro";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import { LANGUAGE_NAMES, t, type Locale } from "@/i18n";
+import type { NavSection } from "@/lib/routes";
+
+interface Props {
+  locale: Locale;
+  current?: NavSection;
+}
+
+const { locale, current } = Astro.props;
+---
+
+<div class="mobile-nav">
+  <slot />
+  <LensGlass class="mobile-more floating-glass" radius="tool" control>
+    <button class="mobile-trigger" type="button" aria-controls="mobile-menu" aria-expanded="false">
+      <Icon name="menu" />
+      <span class="sr-only">{t(locale, "nav-menu")}</span>
+      <span id="mobile-tools-title">{t(locale, "nav-toolbar")}</span>
+    </button>
+    <div id="mobile-menu" role="group" aria-labelledby="mobile-tools-title" inert>
+      <div class="mobile-actions lang-list">
+        {current === "docs" && <SiteNav {locale} {current} menu />}
+        {current === "home" && (
+          <button type="button" class="tool" data-search-open aria-controls="site-search" aria-haspopup="dialog">
+            <Icon name="search" />{t(locale, "site-search-open")}
+          </button>
+        )}
+        <button type="button" class="tool lang-btn" aria-controls="mobile-lang-menu" aria-haspopup="dialog">
+          <Icon name="globe" />{t(locale, "lang-switch")}
+          <bdi class="mobile-locale">{LANGUAGE_NAMES[locale]}</bdi><Icon name="chevronDown" />
+        </button>
+        <button type="button" class="tool" data-theme-toggle aria-pressed="false">
+          <Icon name="sun" /><Icon name="moon" />{t(locale, "nav-theme")}
+          <Icon name="check" />
+        </button>
+        <a class="tool" href="https://github.com/cliff-format" target="_blank" rel="noreferrer"
+          aria-label={t(locale, "nav-github")}><Icon name="github" />GitHub<Icon name="external" /></a>
+      </div>
+    </div>
+  </LensGlass>
+  <Languages {locale} dialogId="mobile-lang-menu" />
+</div>
+<script>
+  import { mountMenuRecess } from "@/scripts/language-menu";
+
+  const dock = document.querySelector<HTMLElement>(".mobile-nav")!;
+  const primary = dock.querySelector<HTMLElement>(":scope > :is(.head-nav, .search-glass)")!;
+  const toggle = dock.querySelector<HTMLButtonElement>(".mobile-trigger")!;
+  const menu = document.getElementById("mobile-menu")!;
+  const actions = menu.querySelector<HTMLElement>(".mobile-actions")!;
+  const languages = dock.querySelector<HTMLDialogElement>("#mobile-lang-menu")!;
+  const list = languages.querySelector<HTMLElement>(".lang-list")!;
+  const languageButton = actions.querySelector<HTMLButtonElement>(".lang-btn")!;
+
+  for (const [panel, items] of [[menu, actions], [languages, list]] as const) {
+    mountMenuRecess(panel, items);
+    const rows = [...items.querySelectorAll<HTMLElement>("a, button")];
+    items.addEventListener("keydown", event => {
+      const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+      if (!step) return;
+      event.preventDefault();
+      const index = rows.indexOf(document.activeElement as HTMLElement);
+      rows[(index + step + rows.length) % rows.length].focus();
+    });
+  }
+
+  const select = (row: Element) => {
+    actions.querySelector("[data-active]")?.removeAttribute("data-active");
+    row.setAttribute("data-active", "");
+  };
+  // Touch browsers can retarget a tap in the padding to a nearby action.
+  let pressedGap = false;
+  dock.addEventListener("pointerdown", event => {
+    pressedGap = false;
+    if (menu.inert || languages.open) return;
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    const row = hit?.closest(".tool");
+    if (row) select(row);
+    else pressedGap = !hit?.closest(".mobile-trigger");
+  });
+  const setOpen = (open: boolean, focus = false) => {
+    if (open === !menu.inert) return;
+    if (!open && languages.open) languages.close();
+    dock.toggleAttribute("data-tools-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    primary.inert = open;
+    menu.inert = !open;
+    if (open) {
+      const first = actions.querySelector<HTMLElement>("[aria-current], [data-search-open]") ?? languageButton;
+      select(first);
+      actions.scrollTop = 0;
+      if (focus) first.focus({ preventScroll: true });
+    } else if (focus) {
+      toggle.focus({ preventScroll: true });
+    }
+  };
+  toggle.addEventListener("click", event => setOpen(menu.inert, !event.detail));
+  languageButton.addEventListener("click", () => {
+    select(languageButton);
+    languages.showModal();
+    const current = list.querySelector<HTMLElement>("[aria-current]")!;
+    current.focus({ preventScroll: true });
+    current.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  actions.addEventListener("click", event => {
+    const target = event.target as Element;
+    if (target.closest("a, [data-search-open]")) setOpen(false, true);
+  }, { capture: true });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !menu.inert && !languages.open) setOpen(false, true);
+  });
+  dock.addEventListener("click", event => {
+    const target = event.target as Element;
+    if (menu.inert || languages.open || target.closest("dialog")) return;
+    if (!(pressedGap && event.detail) && target.closest(".mobile-trigger, .tool")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+  }, { capture: true });
+  document.addEventListener("focusin", event => {
+    if (!menu.inert && !languages.open && !dock.contains(event.target as Node)) setOpen(false);
+  });
+  matchMedia("(max-width: 600px), (pointer: coarse) and (max-height: 500px) and (max-width: 900px)")
+    .addEventListener("change", () => setOpen(false));
+</script>

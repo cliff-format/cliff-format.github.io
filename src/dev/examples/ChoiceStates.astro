@@ -1,0 +1,19 @@
+---
+import Choice from "@/components/ui/Choice.astro";
+import SelectField from "@/components/ui/SelectField.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="kit-stack">
+  <div class="choice-group">
+    <Choice kind="checkbox" mixed>{tr("mixed")}</Choice>
+    <Choice kind="checkbox" checked disabled>{tr("checked-disabled")}</Choice>
+    <Choice kind="radio" name={crypto.randomUUID()} checked disabled>{tr("checked-disabled")}</Choice>
+    <Choice kind="switch" checked disabled>{tr("checked-disabled")}</Choice>
+  </div>
+  <div class="ui-fields">
+    <SelectField label={tr("status")} options={[{ value: "", label: tr("unselected") }, "initial", "final"]} />
+    <SelectField label={tr("disabled")} options={["final"]} disabled />
+  </div>
+</div>

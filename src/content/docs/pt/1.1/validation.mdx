@@ -1,0 +1,78 @@
+---
+title: "Validação e análise tolerante a erros"
+description: "Distinguir erros rigorosos das sete reparações documentadas no apêndice C."
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+## Escolha um ponto de entrada
+
+| API | Comportamento |
+| --- | --- |
+| `parse(text)` | Lança na estrutura inválida |
+| `validate(text)` | Retorna diagnósticos, incluindo questões semânticas |
+| `parseTolerant(text)` | Repara casos documentados e relatórios de alterações |
+
+## Sete reparações
+
+| Entrada | Correcção |
+| --- | --- |
+| `emotion: objective` | `emotion: [objective]` |
+| Texto repetido ou lista no mesmo âmbito | Combinar os valores em ordem |
+| `status: "final"` | `status: final` |
+| `<"resolution">` | `<resolution>` |
+| `<Save & Load>` | Normalizar o ID e lidar com colisões |
+| `cliff 1.1.0` | `CLIFF 1.1` |
+| `"context": "…"` | `context: "…"` |
+
+Tente uma etiqueta citada com a [ficheiro de arranque rápido](/pt/docs/1.1/getting-started/)Este script muda a linha 15 na memória e relata um `tag-quote` reparação. O arquivo no disco permanece intacto.
+
+```js
+import { readFileSync } from "node:fs";
+import { parseTolerant } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const modelOutput = text.replace("status: final", 'status: "final"');
+const { document, corrections } = parseTolerant(modelOutput);
+for (const fix of corrections) {
+  console.log(fix.line, fix.category, fix.message);
+}
+```
+
+<Callout title="Rever as reparações" tone="warning">
+Mostrar cada alteração para o revisor. Um identificador alterado pode afetar a correspondência da tradução. Faltam dados necessários, versões não suportadas e marcas desconhecidas ainda precisam de correção.
+</Callout>
+
+## O que a validação abrange
+
+- Os controlos semânticos abrangem campos obrigatórios, identificadores duplicados, vocabulários fechados e a relação entre `status` e `target`.
+- ICU verifica reconhece sintaxe da mensagem e chaves desequilibradas. Teste os valores reais dos parâmetros na aplicação.
+- Largura de revisão, layout de arquivo e diagnósticos de nomeação separadamente. As JavaScript opções são `checkWidth`, `checkLayout` e `style`.
+- Verificações de estilo deixam a entrada inalterada. A análise tolerante aplica correções ao documento retornado, deixando a string fonte disponível para comparação.
+
+## Validar o resultado
+
+Continue com o `document` da etapa anterior. Validar a saída canônica e confirmar que a análise rigorosa e serialização preservá-lo.
+
+```js
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+Os limites padrão são 16 MiB, 1.000.000 de linhas e 1.000.000 entradas. [JavaScript API limites](/pt/docs/1.1/javascript/api/) Antes de alterar o comprimento máximo, a profundidade do grupo ou o tamanho da lista.
+
+## Transforme diagnósticos em itens de trabalho
+
+1. Mantenha o arquivo original, o caminho e a versão declarada. Inspecione o texto e a linha relatados. Distingue um campo ou marcador malformado de um padrão quebrado dentro de uma string.
+2. Após ler a estrutura, verifique a semântica. Um alvo em falta torna-se um problema em combinação com `status: final`. Peça o texto ou confirme se o registro pertence novamente à extração.
+3. Colete todas as chaves e locais afetados. Encontre o passo de importação que produziu outra ocorrência. Manter apenas a última ocorrência perde um registro.
+4. Revalidar estritamente e comparar com a linha de base. Para uma edição somente de tradução, verifique fontes, IDs canônicos, caminhos e promoções não autorizadas.
+5. Relate a validade do arquivo, a integralidade da tradução e a cobertura da renderização separadamente. Um arquivo válido pode conter `initial` entradas. Os branches de mensagens não verificados ainda pertencem a um relatório de entrega.
+
+JavaScript fornece `hasErrors`, Python expõe `ADVISORY_CATEGORIES` e .NET fornece `HasErrors()`. Registre os avisos e decida em CI quais verificações para executar.

@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n.Generators"
+description: "Roslyn で型付きメッセージキーを生成し、コンパイル時に不明なキーを報告します。"
+section: dotnet
+order: 35
+updatedAt: 2026-12-28
+---
+
+## コンパイル時の検査
+
+[`CliffKeyGenerator`](/ja/docs/1.1/dotnet/api/cliffformat-i18n-generators/CliffKeyGenerator/) はリソースから `CliffKeys.g.cs` を生成します。[`CliffKeyAnalyzer`](/ja/docs/1.1/dotnet/api/cliffformat-i18n-generators/CliffKeyAnalyzer/) は不明なリテラルキーを `CLF1001` で報告します。出力がない場合は `CliffTranslation` に一致するファイルを確認してください。
+
+プロジェクト設定と完全な例は [ビルドとコード生成](/ja/docs/1.1/dotnet/build/) を参照してください。

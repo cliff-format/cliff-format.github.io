@@ -1,0 +1,27 @@
+---
+title: "Python API 참조"
+description: "cliff_format 0.2.1의 공공 기능, dataclasses, 예외, 한계 및 변환기 옵션을 찾습니다."
+section: python
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+`cliff_format`을 사용하여 문서를 읽고 검증하고 `cliff_format.converter`를 교환 할 수 있습니다. `*` 이후 매개 변수는 키워드 전용입니다.
+
+## API 인덱스
+
+<ApiOverview />
+
+## Distinguish 입력, 편집 및 수출 실패
+
+| - 연혁 | 공용영역과 응답 |
+| --- | --- |
+| 읽거나 읽을 수 있는 파일 | 핸들 `OSError` 에 `load` 경계와 실제 파일 이름을 기록 |
+| Editor는 오류 위치가 필요합니다. | 소스를 전달 [`validate`](/ko/docs/1.1/python/api/core/validate/). 유지 `line`, `text` 으로 `category`|
+| 텍스트의 지원된 버전 | 핸들 `UnsupportedSpecVersion` 첫째. 선언을 유지하고 호환 리더를 선택하십시오. |
+| 표적 또는 국가 편집 | in-memory 모델을 확인 [`validate_document`](/ko/docs/1.1/python/api/core/validate_document/), 그 후에 일련된 원본을 revalidate |
+| 외국 수입 후 키 변경 | `canonical_id` 및 소스 언어 비교. 변환기 분할 또는 매핑 된 이름을 검사 |
+
+`path`의 인수가 진단 및 레이아웃 정보를 공급합니다. 텍스트 API는 여전히 콜러가 콘텐츠를 읽을 것으로 예상됩니다. `doc.entries()`는 자체 그룹을 보존합니다. `entry.id`을 유지하면 전체 일치에 필요한 경로를 잃습니다.

@@ -1,0 +1,369 @@
+CLIFF 1.2
+namespace: cliff
+clan: api
+source-language: zh-CN
+target-language: ru-RU
+format: mf2
+title: "Справочник SDK"
+
+[filter]
+type: label
+
+<docs-signatures>
+source: "浏览 API 参考"
+target: "Просмотреть справочник API"
+status: translated
+
+<docs-find-api>
+source: "按名称、参数或返回类型筛选"
+target: "Фильтровать по имени, параметрам или типу возвращаемого значения"
+status: translated
+
+<docs-no-api>
+source: "没有匹配的接口。请尝试更短的名称或参数。"
+target: "Подходящих API нет. Попробуйте более короткое имя или параметр."
+status: translated
+
+<api-total>
+source: "{$total :number} 项"
+target: ".input {$total :number}\n.match $total\none {{{$total} запись}}\nfew {{{$total} записи}}\nmany {{{$total} записей}}\n* {{{$total} записи}}"
+status: translated
+
+<api-filter-name>
+source: "名称"
+target: "Название"
+status: translated
+
+<api-filter-page>
+source: "在本页查找"
+target: "Найти на этой странице"
+status: translated
+
+<api-filter-sdk>
+source: "在此 SDK 中查找 API、参数或类型"
+target: "Найти API, параметры или типы в этом SDK"
+status: translated
+
+<api-filter-clear>
+source: "清空 API 搜索"
+target: "Очистить поиск API"
+status: translated
+
+<api-filter-try>
+source: "试试"
+target: "Попробуйте"
+status: translated
+
+<api-filter-result>
+source: "选择搜索结果直接查看用法。"
+target: "Выберите результат, чтобы посмотреть примеры использования."
+status: translated
+
+<api-filter-help>
+source: "选择名称查看说明、参数和示例。"
+target: "Выберите имя, чтобы увидеть описание, параметры и примеры."
+status: translated
+
+<api-filter-tree>
+source: "筛选 API 名称"
+target: "Фильтровать имена API"
+status: translated
+
+<api-filter-tree-clear>
+source: "清空 API 目录筛选"
+target: "Очистить фильтр имён API"
+status: translated
+
+<api-filter-tree-empty>
+source: "没有匹配的名称"
+target: "Нет подходящих имён"
+status: translated
+
+[examples]
+type: label
+
+<api-snippet>
+source: "代码片段"
+target: "Фрагмент кода"
+status: translated
+
+<api-project>
+source: "项目配置"
+target: "Конфигурация проекта"
+status: translated
+
+<api-setup>
+source: "含准备代码"
+target: "С кодом подготовки"
+status: translated
+
+<api-build-guide>
+source: "将项目配置中的 ItemGroup 加入项目文件后运行 dotnet build。任务片段仅用于自定义 Target。"
+target: "Добавьте ItemGroup из конфигурации в файл проекта и запустите dotnet build. Используйте фрагмент задачи только в пользовательском Target."
+type: description
+status: translated
+
+<api-generator-guide>
+source: "把项目配置中的 ItemGroup 加入项目文件后运行 dotnet build。片段中的配置行只需添加一次。"
+target: "Добавьте ItemGroup в файл проекта и запустите dotnet build. Каждую строку конфигурации добавьте один раз."
+type: description
+status: translated
+
+<api-mock-guide>
+source: "准备代码使用本地模拟回复，不向外发送资源。"
+target: "Код подготовки использует локальные имитации ответов и не отправляет ресурсы наружу."
+type: description
+status: translated
+
+<api-react-guide>
+source: "在 TSX 中运行，使用提供者包裹调用 Hook 的组件。"
+target: "Запустите в TSX и оберните компоненты, использующие Hooks, в провайдер."
+type: description
+status: translated
+
+[details]
+type: label
+
+<api-namespace>
+source: "命名空间"
+target: "Пространство имён"
+status: translated
+
+<api-module>
+source: "模块"
+target: "Модуль"
+status: translated
+
+<api-package>
+source: "包"
+target: "Пакет"
+status: translated
+
+<api-type>
+source: "所属类型"
+target: "Связанный тип"
+status: translated
+
+<api-no-args>
+source: "此调用无需传入参数。"
+target: "Для этого вызова параметры не нужны."
+status: translated
+
+<api-field>
+source: "字段"
+target: "Поле"
+status: translated
+
+<api-parameter>
+source: "参数"
+target: "Параметр"
+status: translated
+
+<api-description>
+source: "说明"
+target: "Описание"
+status: translated
+
+<api-link>
+source: "定位到 {$name}"
+target: "Перейти к {$name}"
+status: translated
+
+<api-method>
+source: "方法"
+target: "Методы"
+status: translated
+
+<api-index>
+source: "API 索引"
+target: "Указатель API"
+status: translated
+
+<api-title>
+source: "{$symbol} {$kind}"
+target: "{$symbol} {$kind}"
+status: translated
+
+[sections]
+type: label
+
+<api-section-namespaces>
+source: "命名空间"
+target: "Пространства имён"
+status: translated
+
+<api-section-packages>
+source: "包 · {$scope}"
+target: "Пакеты · {$scope}"
+status: translated
+
+<api-section-modules>
+source: "模块"
+target: "Модули"
+status: translated
+
+<api-section-definition>
+source: "定义"
+target: "Определение"
+status: translated
+
+<api-section-parameters>
+source: "参数"
+target: "Параметры"
+status: translated
+
+<api-section-returns>
+source: "返回值"
+target: "Возвращаемые значения"
+status: translated
+
+<api-section-data-fields>
+source: "构造参数与字段"
+target: "Параметры конструктора и поля"
+status: translated
+
+<api-section-fields>
+source: "字段与属性"
+target: "Поля и свойства"
+status: translated
+
+<api-section-methods>
+source: "方法"
+target: "Методы"
+status: translated
+
+<api-section-example>
+source: "使用示例"
+target: "Пример"
+status: translated
+
+<api-section-overloads>
+source: "其他重载"
+target: "Другие перегрузки"
+status: translated
+
+<api-section-see-also>
+source: "另请参阅"
+target: "См. также"
+status: translated
+
+[kinds]
+type: label
+
+<api-kind-fn>
+source: "函数"
+target: "Функция"
+status: translated
+
+<api-kind-method>
+source: "方法"
+target: "Метод"
+status: translated
+
+<api-kind-class>
+source: "类"
+target: "Класс"
+status: translated
+
+<api-kind-dataclass>
+source: "数据类"
+target: "Класс данных"
+status: translated
+
+<api-kind-exception>
+source: "异常"
+target: "Исключение"
+status: translated
+
+<api-kind-struct>
+source: "结构体"
+target: "Структура"
+status: translated
+
+<api-kind-record>
+source: "记录"
+target: "Запись"
+status: translated
+
+<api-kind-interface>
+source: "接口"
+target: "Интерфейс"
+status: translated
+
+<api-kind-alias>
+source: "类型别名"
+target: "Псевдоним типа"
+status: translated
+
+<api-kind-enum>
+source: "枚举"
+target: "Перечисление"
+status: translated
+
+<api-kind-delegate>
+source: "委托"
+target: "Делегат"
+status: translated
+
+<api-kind-value>
+source: "常量"
+target: "Константа"
+status: translated
+
+[categories]
+type: label
+
+<api-category-fn>
+source: "函数"
+target: "Функции"
+status: translated
+
+<api-category-class>
+source: "类"
+target: "Классы"
+status: translated
+
+<api-category-dataclass>
+source: "数据类"
+target: "Классы данных"
+status: translated
+
+<api-category-exception>
+source: "异常"
+target: "Исключения"
+status: translated
+
+<api-category-struct>
+source: "结构体"
+target: "Структуры"
+status: translated
+
+<api-category-record>
+source: "记录"
+target: "Записи"
+status: translated
+
+<api-category-interface>
+source: "接口"
+target: "Интерфейсы"
+status: translated
+
+<api-category-alias>
+source: "类型别名"
+target: "Псевдонимы типов"
+status: translated
+
+<api-category-enum>
+source: "枚举"
+target: "Перечисления"
+status: translated
+
+<api-category-delegate>
+source: "委托"
+target: "Делегаты"
+status: translated
+
+<api-category-value>
+source: "常量"
+target: "Константы"
+status: translated

@@ -1,0 +1,55 @@
+---
+title: "@cliff-format/core"
+description: "Parse, 검증 및 직렬화 CLIFF 파일. 항목 검사, 상속 값 및 진단."
+section: javascript
+order: 30
+updatedAt: 2026-12-28
+---
+
+## 읽음 및 검증
+
+`CliffInput`은 문자열과 엄격한 UTF-8 바이트를 `Uint8Array`에 받아들입니다. 모델 필드는 낙타 케이스를 사용합니다. `path`는 레이아웃 검사를 가능하게합니다. 라인은 1에서 시작되며, 구성 노드의 경우 0으로 시작합니다.
+
+| 호출 | 결과 및 실패 동작 |
+| --- | --- |
+| `parse(input, options?)` | `CliffDocument`을 반환합니다. 잘못된 구조는 `CliffParseError`를 `line`, `text` 및 `category`로 던졌습니다. |
+| `parseTolerant(input, options?)` | `{ document, corrections }`을 반환합니다. 오류가 `CliffValidationError`를 `issues`과 `corrections`로 올리지 않았습니다. |
+| `validate(input, options?)` | 구문과 세마틱을 덮는 `ValidationIssue[]`를 돌려줍니다. `hasErrors`번으로 전화하여 중지 여부를 결정하십시오. |
+| `validateDocument(doc, options?)` | 편집 된 모델을 확인합니다. `validate`을 사용하여 원래의 맞춤법을 확인하십시오. |
+| `serialize(doc, { version })` | canonical 텍스트를 반환합니다. Omit 옵션은 버전을 유지. Unrepresentable 값은 `CliffModelError`을 던졌습니다. |
+
+`createDocument()` 과 CLIFF 1.2. `version` 혼자서 1.2 경계를 교차할 수 없습니다 변경. 우선 형식, 상속 및 빈 대상을 마이그레이션.
+
+### 옵션 및 리소스 제한
+
+`ParseOptions`은 테이블에서 `path` 및 긍정적 인 안전 정수를 포함합니다. `TolerantParseOptions`은 `onIdCollision`를 추가합니다. 레거시 파일에 대한 기본 `"disambiguate"`은 스프록스를 추가합니다. 버전 1.2 forbids는 충돌 감적 감적을 반전합니다. 충돌을 거부하기 위해 `"error"`을 선택하십시오. `ValidateOptions`는 또한 `tolerant`, `checkWidth`, `checkLayout` 및 `style`를 모두 포함합니다. 모델 검증은 마지막 세 플래그 만 걸립니다.
+
+| `ResourceLimits` | 기본 정보 |
+| --- | --- |
+| `maxBytes` | 16 미브 |
+| `maxLines` / `maxEntries` | 1,000,000 |
+| `maxLineLength` / `maxStringLength` | 1,048,576 UTF-16 코드 단위 |
+| `maxGroupSegments` | 64 |
+| `maxListItems` | 10,000 |
+
+`checkLayout`은 오류에 대한 경로 경고를 촉진합니다. 폭과 스타일의 발견은 자문을받습니다. `CliffLimitError`는 `limit` 및 `observed`를 노출합니다. `UnsupportedSpecVersion`은 `declared` 및 `supported`을 노출합니다. `warning`, `extension`, `style` 및 `correction`은 `isAdvisory`을 통과합니다.
+
+### 기업 및 상속
+
+```ts
+import { readFileSync } from "node:fs";
+import { parse, canonicalId, resolveEntry, checkRenderedWidth } from "@cliff-format/core";
+
+const document = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+const group = document.groups[0];
+const entry = group.entries[0];
+const { namespace, clan } = document.header;
+console.log(canonicalId(namespace, clan, group.path, entry.id));
+const fields = resolveEntry(document, group, entry);
+console.log(fields.context, fields.format);
+console.log(checkRenderedWidth(12, ["分辨率"], { covered: true }));
+```
+
+`resolveEntry` 관련 상품 `format`, `context`, `type`, `emotion` 으로 `maxWidth` 모든 조상들. `inspectIdentity(doc, complete)` 그룹 중복 ID 및 그룹 위치 일괄 처리. `checkRenderedWidth` 을 얻 `status` 으로 `cells`. 목표 또는 한계를 미끄러운 것은 inapplicable 입니다. 표본 또는 충분한 적용은 수확할 수 있습니다 `incomplete`.
+
+`isName` 및 `isTag` 체크 맞춤법. `TYPE_TAGS`과 같은 세트와 함께 테스트 회원. 외국 키 사용 `normalizeIdentifier` 및 `uniqueIdentifier`, 원래 ID에 대한지도를 유지.

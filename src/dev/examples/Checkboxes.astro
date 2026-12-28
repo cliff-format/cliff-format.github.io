@@ -1,0 +1,10 @@
+---
+import Choice from "@/components/ui/Choice.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+---
+<div class="choice-group">
+  <Choice kind="checkbox" name="format" value="cliff" checked>CLIFF</Choice>
+  <Choice kind="checkbox" name="format" value="json">JSON</Choice>
+  <Choice kind="checkbox" disabled>{t(locale, "ui-disabled")}</Choice>
+</div>

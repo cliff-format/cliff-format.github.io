@@ -1,0 +1,78 @@
+---
+title: "CLIFF 1.0 released"
+description: "The first release brings source, target, context and review status into one file. Follow a menu command from extraction through review."
+publishedAt: "2026-09-03"
+updatedAt: "2026-12-28"
+author: "CLIFF Team"
+tags: ["release","spec"]
+---
+
+The first release starts with a small handoff. A developer sends the word “Save” to a translator and gets “保存” back. How do both people know which action they are looking at?
+
+## The first handoff
+
+Here is the file menu of an editor. Save the following as `zh-CN/menu.cliff`. The source text has been extracted and is waiting for translation.
+
+```cliff
+CLIFF 1.0
+namespace: demo
+clan: menu
+source-language: en-US
+target-language: zh-CN
+
+[file]
+context: "Commands for the current document."
+type: verb
+
+<save>
+source: "Save"
+status: initial
+```
+
+The translator can tell that the action saves the current document. Replace `status: initial` after the source with these two lines.
+
+```cliff
+target: "保存"
+status: translated
+```
+
+After review, move the entry to `reviewed`. Set `final` when it is ready to ship. All three states require a target. A reviewer can see exactly which lines changed in version control.
+
+## One key across both handoffs
+
+The header names `demo` and `menu`, group `file` and entry `save` form `demo.menu.file.save`. When the source changes to “Save document”, tools can locate the same record for another review. A 1.0 name starts with a lowercase letter and continues with lowercase letters, digits or hyphens. Paths must match the header.
+
+## What else can one record carry?
+
+Put the second command under the same `[file]` group.
+
+```cliff
+<save-as>
+source: "Save As"
+target: "另存为"
+status: translated
+context: "Choose a new location and leave the existing file intact."
+max-width: 8
+reference: ["src/menu.ts:52"]
+```
+
+The group supplies the file-operation context and the verb type. The entry adds the distinction that matters to a translator. Saving a new copy leaves the original intact. A reviewer can follow the source reference. A designer can check that “另存为” fits in eight cells. An explanation left only in an extraction script might disappear at the next tool change.
+
+The header has a similar division of work. `info` describes the audience, `standard` sets menu conventions and `dependency` can point to a term list. Once the team agrees on a recurring feature name, it can deliver a `variant: glossary` file through the same tools and give the decision to the next translator.
+
+## Constraints we chose for the first release
+
+1. **Line-oriented structure.** A marker selects a group or entry. The next fields belong there. A translator can replace a target locally and wrap paragraphs with complete quoted strings.
+2. **Checkable names.** Version 1.0 requires local entry names to be unique across the file. A second save action in another group needs its own name. A path such as `[file.export]` supplies its own type or lets each entry declare one.
+3. **Explicit progress.** Each source needs an effective type and a status. The type supplies a default tone. Parameterized messages live inside strings, and 1.0 recognizes message syntax from the content.
+4. **Matching paths.** Both `zh-CN/menu.cliff` and `menu.zh-CN.cliff` identify this file. Check project names and final key mappings when moving it between applications.
+
+## Accept the first delivery
+
+Record both keys at extraction. Read back the translated file. Check that sources and keys survived and that each command’s state reflects the actual work. Compile the runtime resources and try the commands together. Save should write to the current file. Save As should open a location picker. Both labels could pass syntax checks while directing a user to the wrong action.
+
+When bringing an existing project to 1.0, keep the original files and a mapping for names containing uppercase letters or underscores. The cost of that mapping led us to reconsider which conventions belonged in the format.
+
+## Working with 1.0 files
+
+The original 1.0 specification shipped under the name CLIF. The project adopted CLIFF on September 14. This example follows the archived spelling. See the [1.0 format](/en/docs/1.0/specification/) and the [JavaScript](/en/docs/1.0/javascript/), [Python](/en/docs/1.0/python/) or [.NET](/en/docs/1.0/dotnet/) guides. The [1.1 release notes](/en/blog/release-1-1/) explain the changes to naming.

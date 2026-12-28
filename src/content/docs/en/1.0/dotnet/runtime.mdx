@@ -1,0 +1,103 @@
+---
+title: "Runtime and catalogs"
+description: "Use CliffFormat.I18n 1.2.0 for locale fallback, ICU rendering and authoring multilingual CLIFF 1.0 catalogs."
+section: dotnet
+order: 23
+updatedAt: 2026-12-28
+---
+
+Install the runtime package and put `zh-CN/settings.cliff` from the [1.0 example](/en/docs/1.0/specification/) in the working directory.
+
+```bash
+dotnet add package CliffFormat.I18n --version 1.2.0
+```
+
+## Scope and fallback
+
+```csharp title="Program.cs"
+using System;
+using System.Collections.Generic;
+using CliffFormat.I18n;
+
+var i18n = new CliffI18n(new CliffI18nOptions
+{
+    Locale = "zh-CN",
+    FallbackLocale = "en-US",
+    Missing = CliffMissingBehavior.Throw,
+    EnforceMaxWidth = true,
+    OnDiagnostic = issue => Console.WriteLine(issue.Code),
+});
+i18n.AddFile("zh-CN/settings.cliff");
+var video = i18n.Scope("demo", "settings", "video");
+Console.WriteLine(video["resolution"].Render());
+Console.WriteLine(video["resolution"].Meta().Context);
+```
+
+The first line prints “分辨率”. To load a tree, use `AddDirectory("Localization")`. Call `SetLocale` and render again after changing languages. Lookup tries the active locale, `FallbackLocale` and the source language before applying `Missing`. An empty legacy target falls back to its source.
+
+`Scope` requires the namespace and clan. The group is optional. In this scope `resolution`, `video.resolution` and `demo.settings.video.resolution` identify the same entry. `StrictEntryIds` rejects ambiguous suffixes by default. Locale tags ignore case. IDs are case-sensitive.
+
+## Plurals and formatting
+
+Append the message to `[video]` and rerun the program. The two sides detect ICU independently. Omit the format field.
+
+```cliff
+<items>
+source: "{count, plural, one {# item} other {# items}}"
+target: "{count, plural, other {# 项}}"
+status: translated
+```
+
+```csharp
+var values = new Dictionary<string, object?> { ["count"] = 2 };
+Console.WriteLine(video["items"].Render(values)); // 2 项
+```
+
+For standalone messages, `Format` returns a string and `FormatToParts` a list of `MessagePart` values. MF1 supports plural and select. MF2 supports functions and match branches. Assign `IcuFunctionRegistry.CreateDefault()` to `IcuFunctions` before registering project functions. Set `BidiIsolation` to isolate interpolated values in bidirectional text.
+
+## Inspect translation progress
+
+```csharp
+var missing = i18n.Query(new CliffEntryQuery
+{
+    Namespace = "demo",
+    Clan = "settings",
+    Locale = "zh-CN",
+    Target = CliffTargetPresence.Missing,
+});
+Console.WriteLine(missing.Count);
+Console.WriteLine(i18n.ByStatus("final", video).Count);
+Console.WriteLine(i18n.Untranslated(video).Count);
+```
+
+Use `StatusCounts(video)` to count states and `Diagnostics()` to review fallback, missing-key and width findings. Isolate writes in multithreaded services or create per-thread instances.
+
+## Author and merge catalogs
+
+```csharp
+var catalog = new CliffCatalogSetBuilder("demo", "settings", "en-US");
+catalog.Group("video", group => group
+    .Type("label")
+    .Entry("resolution")
+        .Source("Resolution")
+        .Target("zh-CN", "分辨率")
+        .Target("ja-JP", "解像度"));
+catalog.WriteTo("Localization");
+```
+
+This writes `settings.cliff` in three locale folders under `Localization`. This builder creates 1.1 files by default. For 1.0 delivery, edit existing 1.0 models, preserve their version lines and check each output. Use `CliffCatalogBuilder` for a single language. Merging keeps omitted entries and protects reviewed and final targets by default. Review conflicts before enabling `OverwriteReviewed`. For source declarations, see [build integration](/en/docs/1.0/dotnet/build/).
+
+## Trace an unexpected fallback
+
+Append these checks to `Program.cs` above. The first loop shows the keys visible in the current scope. The second prints the diagnostics produced by this instance.
+
+```csharp
+foreach (var id in i18n.EntryIds(video))
+    Console.WriteLine(id);
+foreach (var finding in i18n.Diagnostics())
+    Console.WriteLine($"{finding.Code} {finding.Locale} {finding.EntryId}");
+```
+
+If a key is missing, inspect paths, headers, group and spelling. If the key exists but renders its source, inspect the current locale record, fallback records and arguments. Call `Render` again after changing language. Previously returned strings keep their values.
+
+A web service can share a read-only resource source. Isolate mutable locale, defaults and diagnostics per request. Refresh bindings after desktop language changes. Before persisting a fallback value, verify that a translator actually supplied it. Rendering a fallback does not establish a translated state.

@@ -1,0 +1,115 @@
+---
+title: "Браузеры, Vite и React"
+description: "Объедините CLIFF 1.1 ресурсов, измените языки, отобразите сообщения и отследите отсутствующие переводы."
+section: javascript
+order: 21
+updatedAt: 2026-12-28
+---
+
+Установите пакеты в проекте Vite. [Быстрый старт](/ru/docs/1.1/getting-started/) файл как `src/locales/zh-CN/settings.cliff`Полный рабочий день ниже поддерживает MF1 и MF2. Для простых заполнителей вы можете импортировать из `@cliff-format/i18n/lite`.
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/i18n@0.2.1
+pnpm add -D @cliff-format/vite@0.2.1
+```
+
+## Импорт одного файла или всего каталога
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+Старт Vite для генерации деклараций. Один `.cliff` импорт возвращает исходный текст по умолчанию и выставляет `filePath`, `namespace`, `clan`, `locale` и `entryIds`. Используйте виртуальный модуль для загрузки каталога.
+
+```ts title="src/i18n.ts"
+import { createI18n } from "@cliff-format/i18n";
+import { resources, files, type CliffCanonicalId } from "virtual:cliff";
+
+export const i18n = createI18n<CliffCanonicalId>({
+  locale: "zh-CN",
+  fallbackLocale: "en-US",
+  resources,
+  onDiagnostic: issue => console.warn(issue.code, issue.entryId),
+});
+export const video = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(video);
+console.log(files[0].entryIds, t("resolution").render());
+```
+
+Консоль перечисляет канонические идентификаторы и принты “分辨率”. Получите `t` из `scope`. Звонок `t("resolution")` дает вам конструктор. Пройдите `t("resolution", {})`, чтобы получить строку немедленно. Используйте `demo.settings.video.resolution`, если короткий идентификатор неоднозначный.
+
+## Передача параметризованного сообщения
+
+Добавить эту запись в `[video]`. CLIFF 1.1 обнаруживает каждую сторону независимо. Омить поле `format`.
+
+```cliff
+<file-count>
+source: "{count, plural, one {# file} other {# files}}"
+target: "{count, plural, other {# 个文件}}"
+status: translated
+```
+
+```ts
+console.log(t("file-count", { count: 2 })); // 2 个文件
+const parts = t("file-count").renderToParts({ count: 2 });
+const off = i18n.subscribe(() => console.log(i18n.getLocale()));
+i18n.setLocale("en-US");
+off();
+```
+
+Позвоните `t` снова после изменения местоположения. Пропущенные переводы возвращаются через настроенные местоположения и, в конечном счете, к источнику. Используйте `renderToParts` для обработки букв, выражений и разметки отдельно.
+
+## React
+
+В проекте React установите провайдера над компонентами, которые переводят текст. `useTranslation` подписывается на языковые изменения. Используйте `useI18n()` только для примера.
+
+```tsx title="src/App.tsx"
+import { I18nProvider, useTranslation } from "@cliff-format/i18n/react";
+import { i18n, video } from "./i18n";
+
+function Resolution() {
+  const { t, i18n } = useTranslation(video);
+  return <button onClick={() => i18n.setLocale("zh-CN")}>
+    {t("resolution").render()}
+  </button>;
+}
+
+export default function App() {
+  return <I18nProvider i18n={i18n}><Resolution /></I18nProvider>;
+}
+```
+
+## Проверьте файл в браузере
+
+Используйте UTF-8 байт из файлового пикера или модульного рабочего. Сообщите о диагностике перед использованием модели.
+
+```ts
+import { hasErrors, parse, validate } from "@cliff-format/core";
+
+export async function readCatalog(file: File) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const issues = validate(bytes, { path: file.name });
+  if (hasErrors(issues)) return { issues };
+  return { issues, document: parse(bytes, { path: file.name }) };
+}
+```
+
+Для браузеров без `Intl.Segmenter`, проверить ширину смайликов в фактическом шрифте. Если сборка выходит из строя, зафиксировать ресурс на сообщаемом пути и проверить [Параметры плагинов и диагностика во время выполнения](/ru/docs/1.1/javascript/api/).
+
+## Отладка отладки, отсутствие ключей и обновлений
+
+Держите один общий экземпляр в `src/i18n.ts`. С включенным только китайским образцом, сбросьте местоположение до `zh-CN` и проверьте следующие операции.
+
+| Меры | Ожидаемое наблюдение | Проверить на неудачу |
+| --- | --- | --- |
+| Посмотреть `resolution` Under `video` | “分辨率” | Локальный, клановый и ID в `files` году |
+| Пассажир `demo.settings.video.resolution` | Тот же рекорд, что и короткое имя | Сфера охвата, пространство имен и группа |
+| Переключитесь на `en-US` | Проверить урегулированную запись и обратный откат источника | Загруженные английские ресурсы и резервный заказ |
+| Редактировать `target` и сохранять | Обновленный текст после рендеринга | Просмотренные каталоги, экземпляры и подписки |
+
+Во время отладки, установить `missing: "throw"` или записать ключ, местоположение и код в `onDiagnostic`Для рендеринга сервера изолируйте языковое состояние по запросу, чтобы один звонок `setLocale` Не может изменить другой ответ. [Варианты выполнения](/ru/docs/1.1/javascript/api/i18n/I18nOptions/).

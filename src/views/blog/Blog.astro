@@ -1,0 +1,84 @@
+---
+import { t, pageLocale, localize } from "../../i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "blog-" + key);
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Card from "../../components/ui/Card.astro";
+import Icon from "../../components/Icon.astro";
+import BlogTools from "../../components/content/BlogTools.astro";
+import ContextCover from "../../components/content/ContextCover.astro";
+import PostCard from "../../components/content/PostCard.astro";
+import { formatDate, getPosts, readingMinutes } from "../../lib/content";
+import { blogHref, blogTagHref } from "../../lib/routes";
+import { breadcrumbLd, collectionPageLd, websiteLd } from "../../lib/seo";
+
+const posts = await getPosts(locale);
+const featured = posts.find((post) => post.data.featured) ?? posts[0];
+const remaining = posts.filter((post) => post.slug !== featured?.slug);
+const title = tr("name");
+const description = tr("description");
+---
+
+<SiteLayout
+  {locale}
+  nav="blog"
+  {title}
+  {description}
+  jsonLd={[websiteLd(locale), collectionPageLd({ name: tr("name"), description, path: blogHref("",locale) }, locale), breadcrumbLd([{ name: t(locale,"site-nav-blog"), path: blogHref("",locale) }])]}
+>
+  <div class="blog-home" data-pagefind-body>
+    <header class="blog-hero wrap">
+      <div>
+        <h1 class="hero-title" data-pagefind-meta="title">{tr("heading")} <span class="accent">{tr("heading-end")}</span></h1>
+        <p class="lede">{tr("lede")}</p>
+      </div>
+      <ul class="blog-hero-links" aria-label={tr("subscribe")}>
+        <li><a href={localize(locale,"/rss.xml")}><Icon name="rss" />{t(locale,"site-footer-rss")}</a></li>
+        <li>{t(locale, "blog-posts", { count: posts.length })}</li>
+      </ul>
+    </header>
+
+    {featured && (
+      <section class="blog-featured wrap" aria-label={tr("featured")}>
+        <Card class="featured-post">
+          <div class="featured-post-surface pane-surface">
+            <div class="featured-post-copy">
+              <p class="featured-label"><span class="release-dot" aria-hidden="true"></span>{tr("featured")} · {formatDate(featured.data.publishedAt, locale)}</p>
+              <h2 class="featured-title">
+                <a href={blogHref(featured.slug, locale)}>
+                  {featured.data.title.split(/(?<=：)/).map(part => <span>{part}</span>)}
+                </a>
+              </h2>
+              <p class="featured-desc">{featured.data.description}</p>
+              <div class="featured-meta">
+                <span><Icon name="clock" />{t(locale, "docs-minutes", { minutes: readingMinutes(featured) })}</span>
+                <span>{featured.data.author}</span>
+              </div>
+              <div class="featured-actions">
+                <a class="featured-read" href={blogHref(featured.slug, locale)}>{tr("read")}<Icon name="arrowRight" /></a>
+                <ul class="tag-list" aria-label={tr("tags")}>
+                  {featured.data.tags.map((tag) => <li><a href={blogTagHref(tag, locale)}>#{t(locale, "tag-" + tag)}</a></li>)}
+                </ul>
+              </div>
+            </div>
+            <ContextCover />
+          </div>
+        </Card>
+      </section>
+    )}
+
+    <section class="blog-list wrap" aria-labelledby="blog-all-title">
+      <div class="blog-list-head">
+        <h2 id="blog-all-title" class="section-title">{tr("all")}</h2>
+      </div>
+      <BlogTools {posts} />
+      {remaining.length > 0 ? (
+        <div class="post-grid">
+          {remaining.map((post) => <PostCard post={post} />)}
+        </div>
+      ) : (
+        <p class="blog-empty">{tr("empty")}</p>
+      )}
+    </section>
+  </div>
+</SiteLayout>

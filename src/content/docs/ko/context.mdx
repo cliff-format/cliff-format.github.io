@@ -1,0 +1,121 @@
+---
+title: "맥락과 상속"
+description: "번역가에게 파일, 그룹 및 항목 수준에 필요한 정보를 제공합니다."
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+“Open”은 열린 상태를 나타내거나 열기 명령을 뜻할 수 있습니다. 화면에서 어느 의미로 쓰이는지 번역가에게 맥락을 알려 주세요.
+
+## 3개의 층
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+헤더는 관객과 용어를 설정합니다. 그룹은 화면을 설명합니다. 항목은 특정 제어를 설명합니다.
+
+## 관련 기사
+
+헤더의 선택 `format`로 시작하십시오. 가장 짧은 경로에서 가장 긴 방향으로 조상을 선언 한 후 현재 그룹 및 항목. 조상은 나중에 여전히 적용됩니다. 누락 된 중간 섹션은 아무것도 기여합니다.
+
+```cliff
+[video.advanced]
+context: "Advanced controls."
+
+<preview>
+source: "Play"
+context:: "Music player"
+target: "播放"
+status: translated
+```
+
+이 섹션을 첫 번째 파일로 승인하십시오. 항목은 `type: label`과 `[video]`의 14 셀 제한을 상속합니다. 두 배 식민지는 "음악 플레이어"과 두 개의 컨텍스트 조각을 대체합니다. 베어 `context::`은 상속 텍스트를 명확하게합니다.
+
+일반 정보 `context` 공간과 비방 파편에 가입하십시오. 가장 가까운 선언은 승리합니다. `type`, `emotion`, `max-width` 으로 `format`. 필드가 업스트림 값을 제거합니다. 모든 항목은 여전히 효과적인 유형이 필요합니다. 참조 [메시지 형식](/ko/docs/icu/).
+
+<Callout title="현장 주문">
+첫 번째 항목 전에 공유 필드를 넣어. 항목 마커 후, 필드는 그 항목에 속한다.
+</Callout>
+
+## 결정 설명
+
+사용자가 할 수있는 것을 말하면 통제가 좋아 보인다.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## 참고 및 의존성
+
+사용 `reference` 스크린 샷 또는 코드 위치에 대한 항목에. 사용 `dependency` 공유를 위한 헤더 [글 탐색](/ko/docs/glossary/). 프로젝트 통제의 밑에 상대적인 경로 해결.
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## 결제 버튼을 단계로 해결
+
+을 얻 [빠른 시작 header](/ko/docs/getting-started/) 그리고 다음 그룹을 추가합니다. 첫 번째 공급 선언 만.
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+| 의논하기 | 효과적인 context | 유형 | 폭 (mm) |
+| --- | --- | --- | --- |
+| `checkout` | 체크인. | 레이블 | 12 |
+| `checkout.payment` | 체크 아웃. 카드 결제. | 레이블 | 8 |
+| `confirm` | 체크 아웃. 카드 결제. 선택된 카드를 충전. | 레이블 | 8 |
+
+`[checkout]`과 그 선언을 끝으로 이동합니다. 결과는 동일하게 유지해야합니다. `[checkout2]`는 아무것도 기여합니다. 일치는 전체 사용, 케이스 감지 경로 세그먼트를 사용합니다. 아이 너비가 12을 제공합니다. `max-width::`은 한계를 제거합니다. `context:: "Refund."` 버튼을 지금 `Refund. Charge the selected card.`을 읽습니다. 검토자는 충돌 지침을 통지해야합니다.
+
+## 부모를 편집하기 전에 영향을받는 항목 식별
+
+의 장점 `format`, `context`, `type`, `emotion` 으로 `max-width` 그룹을 이동하기 전에 canonical ID에 의해. 값이 동의 할 때 명시된 할당 및 명확을 보존합니다. 아이 일정으로 12을 기록하면 다음 부모 업데이트를 차단합니다. 이것을 시도하십시오. [관련 링크](/ko/docs/translation-workflow/).

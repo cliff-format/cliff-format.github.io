@@ -1,0 +1,93 @@
+---
+title: 术语表：把翻译决定留下来
+description: "用 variant: glossary 把命名、专有名词和复现术语保存成可审校、可继承、可依赖的 CLIFF 文档。"
+section: format
+order: 14
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+术语表不是又一个导出格式。在 CLIFF 里，它仍然是一份普通 CLIFF 文档，只是 `variant` 为 `glossary`。这意味它可以被同一套解析器读取、同一套校验器检查、同一个审校流程处理。
+
+## 一份术语表
+
+```cliff
+CLIFF 1.2
+namespace: studio
+clan: terms
+source-language: en-US
+target-language: zh-CN
+variant: glossary
+title: "Studio terminology"
+standard: "Prefer the canonical rendering below in every clan."
+
+[editor]
+type: noun-phrase
+
+<Timeline>
+source: "timeline"
+target: "时间线"
+type: noun
+status: final
+context: "The main editing timeline; always 时间线, never 时间轴。"
+```
+
+与 standard 文档相比，术语表只在语义上不同：每个 entry 表示一个术语，而不是运行文本的一个片段。`type` 应优先使用词或短语级 tag（例如 `noun`、`fixed-phrase`、`idiom`）；`context` 最好记录**为什么这样译**，而不仅仅是它出现在哪里。
+
+## 把它接入普通文档
+
+在需要该术语的 clan 中，用 header 的 `dependency` 指向术语表：
+
+```cliff
+CLIFF 1.2
+namespace: studio
+clan: editor
+source-language: en-US
+target-language: zh-CN
+dependency: ["../terms/terms.zh-CN.cliff"]
+
+[workspace]
+type: label
+
+<timelineLabel>
+source: "Timeline"
+target: "时间线"
+status: reviewed
+```
+
+路径相对于当前文件所在目录。运行时不会自动去磁盘读取依赖；调用翻译或加载流程的一方需要显式提供这些文件。工具应当把路径限定在项目可安全访问的目录内。
+
+## 术语表是产出，不是前提
+
+很多团队在翻译之前并没有完整术语表。CLIFF 建议把术语决策视为翻译过程的一部分：
+
+1. 译者或模型在翻译时第一次遇到需要统一的命名、固定短语或歧义术语。
+2. 在实际译文里使用选定译法，并把该决定写入对应的 glossary 文件。
+3. 已有的 `reviewed` 或 `final` 术语不能被静默覆盖；出现冲突时交给人工决定。
+4. 在 standard 文件里添加 `dependency`，让以后处理同一 clan 的译者自动拿到这个决定。
+
+<Callout title="不要为了齐全而创建术语表" tone="tip">
+只出现一次、以后不会再使用的普通句子不属于术语。没有实际决策需要记录时，不创建术语表比维护一份很快就会过期的表更好。
+</Callout>
+
+## 推荐的命名习惯
+
+术语表的 clan 可以使用所服务 clan 加 `-terms` 后缀（例如 `settings-terms`）；跨项目共享的术语表使用 `terms`。这只是风格指南推荐，不是校验器强制的语法。
+
+## 合并两个团队交来的术语
+
+假设剪辑组已经把 `Timeline` 定稿为“时间线”，字幕组交来“时间轴”。先核对语言对和 `clan`，再比较条目的完整 ID、原文及用途。两个团队可能真的在说不同的控件。
+
+| 现有记录 | 建议的处理 |
+| --- | --- |
+| 没有这条术语 | 确认译文已在正文使用，新增条目并写明选择依据 |
+| 同一术语、同一译法 | 保留审校状态，核对新增参考位置 |
+| `reviewed` 或 `final` 的词条与新译法冲突 | 保留原记录，列出冲突交给人决定 |
+| 一个词在两种场景有不同含义 | 建立可区分的键和语境，分别说明适用范围 |
+
+审校者选定“时间线”后，回查普通文件里的每个相关条目，包括复数分支和工具提示。记录实际使用的译法。正文和词表不一致时，下一批译者无法判断应当遵循哪个。
+
+## 交付清单
+
+从引用方目录解析相对路径，检查引用文件随语言包一起交付。按路径记录已访问的依赖，遇到循环引用时列出引用链并停止重复加载。只选与本批相关的词条，保留原始术语文件。未产生可复用决定时，可以只交付主文件。

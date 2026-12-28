@@ -1,0 +1,89 @@
+---
+import { t, pageLocale } from "@/i18n";
+import { insideGlass } from "@/lib/lens-glass/context";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import Button from "./Button.astro";
+import Icon from "../Icon.astro";
+interface Props { name?: string; value?: string; label: string }
+const { name, value, label } = Astro.props;
+const locale = pageLocale(Astro.url);
+const Surface = insideGlass.getStore() ? Fragment : LensGlass;
+---
+<Surface class="control-surface calendar-pane" radius="card" control>
+  <div class="kit-calendar" role="group" aria-label={label} data-lang={locale}>
+    <input type="hidden" {value} {name} />
+    <div class="kit-month">
+      <Button iconOnly data-month="-1" aria-label={t(locale,"ui-prev-month")}><Icon name="arrowLeft" /></Button>
+      <strong aria-live="polite"></strong>
+      <Button iconOnly data-month="1" aria-label={t(locale,"ui-next-month")}><Icon name="arrowRight" /></Button>
+    </div>
+    <div class="kit-week"></div>
+    <div class="kit-days"></div>
+    <Button data-today surfaceClass="calendar-today">{t(locale,"ui-today")}</Button>
+  </div>
+</Surface>
+<script>
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const iso = (d: Date) => [String(d.getFullYear()).padStart(4,"0"),pad(d.getMonth()+1),pad(d.getDate())].join("-");
+  for (const root of document.querySelectorAll<HTMLElement>(".kit-calendar")) {
+    const input = root.querySelector("input")!;
+    const lang = root.dataset.lang;
+    const week = root.querySelector(".kit-week")!;
+    const days = root.querySelector<HTMLElement>(".kit-days")!;
+    const firstDay = lang === "zh-CN" ? 1 : 0;
+    const today = new Date();
+    const initial = () => input.value ? new Date(input.value + "T12:00:00") : new Date();
+    let cursor = initial();
+    if (!Number.isFinite(cursor.getTime())) cursor = new Date();
+    for (let i=0;i<7;i++) {
+      const cell = document.createElement("span");
+      cell.textContent = new Date(2024,8,1+firstDay+i).toLocaleDateString(lang,{weekday:"narrow"});
+      week.append(cell);
+    }
+    const render = (focus = false) => {
+      const y = cursor.getFullYear(), m = cursor.getMonth();
+      const offset = (new Date(y,m,1).getDay() + 7 - firstDay) % 7;
+      root.querySelector("strong")!.textContent = cursor.toLocaleDateString(lang,{year:"numeric",month:"long"});
+      days.replaceChildren();
+      for (let i=1; i<=new Date(y,m+1,0).getDate(); i++) {
+        const d = new Date(y,m,i);
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.textContent = String(i);
+        cell.dataset.date = iso(d);
+        cell.ariaLabel = d.toLocaleDateString(lang,{dateStyle:"full"});
+        cell.ariaPressed = String(input.value === iso(d));
+        cell.tabIndex = i === cursor.getDate() ? 0 : -1;
+        if (i===1) cell.style.gridColumnStart = String(offset+1);
+        if (iso(d)===iso(today)) cell.setAttribute("aria-current","date");
+        days.append(cell);
+      }
+      if (focus) days.querySelector<HTMLButtonElement>("button[tabindex='0']")?.focus({preventScroll:true});
+    };
+    const moveMonth = (amount:number) => {
+      const day = cursor.getDate();
+      cursor.setDate(1);
+      cursor.setMonth(cursor.getMonth()+amount);
+      cursor.setDate(Math.min(day,new Date(cursor.getFullYear(),cursor.getMonth()+1,0).getDate()));
+    };
+    root.addEventListener("click",e=>{
+      const button = (e.target as Element).closest<HTMLButtonElement>("button[data-date], button[data-today], button[data-month]");
+      if (!button) return;
+      if (button.dataset.month) { moveMonth(Number(button.dataset.month)); render(); return; }
+      cursor = button.dataset.date ? new Date(button.dataset.date+"T12:00:00") : new Date();
+      input.value = iso(cursor);
+      render(true);
+      for (const type of ["input","change"]) input.dispatchEvent(new Event(type,{bubbles:true}));
+    });
+    days.addEventListener("keydown", e=>{
+      const steps: Record<string,number> = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7};
+      if (e.key in steps) cursor.setDate(cursor.getDate()+steps[e.key]);
+      else if (e.key === "PageUp" || e.key === "PageDown") moveMonth((e.shiftKey ? 12 : 1)*(e.key==="PageUp"?-1:1));
+      else return;
+      e.preventDefault();
+      render(true);
+    });
+    input.form?.addEventListener("reset",()=>requestAnimationFrame(()=>{ cursor=initial(); render(); }));
+    render();
+  }
+</script>

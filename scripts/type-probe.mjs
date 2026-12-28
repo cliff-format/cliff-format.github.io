@@ -1,10 +1,5 @@
 // Report computed type for specific landmarks.
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
-const playwrightPath =
-  process.env.PLAYWRIGHT_PATH ??
-  "D:/Projects/cliff-format/cliff-js/node_modules/.pnpm/playwright@1.64.1/node_modules/playwright";
-const { chromium } = require(playwrightPath);
+import { chromium } from "./browser.mjs";
 
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const page = await browser.newPage();

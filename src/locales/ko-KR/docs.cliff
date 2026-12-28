@@ -1,0 +1,204 @@
+CLIFF 1.2
+namespace: cliff
+clan: docs
+source-language: zh-CN
+target-language: ko-KR
+format: mf2
+title: "문서"
+
+[overview]
+type: label
+
+<docs-name>
+source: "CLIFF 文档"
+target: "CLIFF 문서"
+status: translated
+
+<docs-about>
+source: "从编写第一份 CLIFF 文件到接入应用。按开发语言查找教程、集成指南和 API 参考。"
+target: "첫 CLIFF 파일 작성부터 앱 통합까지 살펴보세요. 개발 언어별 튜토리얼, 통합 가이드, API 참조를 찾아보세요."
+status: translated
+
+<docs-old>
+source: "查阅 1.0 语法、迁移步骤和兼容 1.0 的开发库教程与 API 参考。"
+target: "1.0 구문, 마이그레이션 단계, 1.0 호환 SDK 튜토리얼과 API 참조를 살펴보세요."
+status: translated
+
+<docs-version>
+source: "规范版本"
+target: "명세 버전"
+status: translated
+
+<docs-current>
+source: "最新"
+target: "최신"
+status: translated
+
+<docs-archive>
+source: "历史版本"
+target: "이전 버전"
+status: translated
+
+<docs-start>
+source: "开始"
+target: "시작"
+status: translated
+
+<docs-format>
+source: "格式"
+target: "형식"
+status: translated
+
+<docs-reference>
+source: "参考"
+target: "참조"
+status: translated
+
+<docs-all>
+source: "格式指南与参考"
+target: "형식 가이드 및 참조"
+status: translated
+
+<docs-spec>
+source: "规范速览"
+target: "명세 요약"
+status: translated
+
+<docs-short>
+source: "基础格式"
+target: "기본 형식"
+status: translated
+
+<docs-migrate>
+source: "升级指南"
+target: "업그레이드 가이드"
+status: translated
+
+<docs-heading>
+source: "CLIFF {$version} · {$section}"
+target: "CLIFF {$version} · {$section}"
+status: translated
+
+[navigation]
+type: label
+
+<docs-close>
+source: "关闭目录"
+target: "목차 닫기"
+status: translated
+
+<docs-nav>
+source: "文档目录"
+target: "문서 목차"
+status: translated
+
+<docs-sections>
+source: "章节"
+target: "섹션"
+status: translated
+
+<docs-toc>
+source: "本页目录"
+target: "이 페이지의 목차"
+status: translated
+
+<docs-breadcrumb>
+source: "面包屑"
+target: "탐색 경로"
+status: translated
+
+<docs-pager>
+source: "文档翻页"
+target: "문서 페이지 이동"
+status: translated
+
+<docs-prev>
+source: "上一篇"
+target: "이전 글"
+status: translated
+
+<docs-first>
+source: "已经是第一页了"
+target: "첫 페이지입니다"
+status: translated
+
+<docs-last>
+source: "已经是最后一页了"
+target: "마지막 페이지입니다"
+status: translated
+
+<docs-next>
+source: "下一篇"
+target: "다음 글"
+status: translated
+
+<docs-version-label>
+source: "{$version} · {$state}"
+target: "{$version} · {$state}"
+status: translated
+
+[article]
+type: label
+
+<docs-minutes>
+source: "{$minutes :number} 分钟阅读"
+target: ".input {$minutes :number}\n.match $minutes\n* {{{$minutes} 분 읽기}}"
+status: translated
+
+<docs-updated>
+source: "更新于 {$date}"
+target: "업데이트 날짜 {$date}"
+status: translated
+
+<docs-edit>
+source: "在 GitHub 上编辑本页"
+target: "GitHub에서 이 페이지 편집"
+status: translated
+
+<docs-copy>
+source: "复制"
+target: "복사"
+status: translated
+
+<docs-copy-code>
+source: "复制代码"
+target: "코드 복사"
+status: translated
+
+<docs-copied>
+source: "已复制"
+target: "복사됨"
+status: translated
+
+<docs-note>
+source: "说明"
+target: "설명"
+status: translated
+
+[sdk]
+type: label
+
+<docs-libraries>
+source: "开发库"
+target: "개발 라이브러리"
+status: translated
+
+<docs-switch-sdk>
+source: "切换开发库"
+target: "개발 라이브러리 전환"
+status: translated
+
+<docs-javascript>
+source: "JavaScript"
+target: "JavaScript"
+status: translated
+
+<docs-python>
+source: "Python"
+target: "Python"
+status: translated
+
+<docs-dotnet>
+source: "{{.NET}}"
+target: "{{.NET}}"
+status: translated

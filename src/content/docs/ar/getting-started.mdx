@@ -1,0 +1,117 @@
+---
+title: "البدء السريع"
+description: "أنشئ ملف CLIFF 1.2 وتحقق منه. تعرّف كيف ينتقل السياق مع الترجمة."
+section: start
+order: 1
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+يرمز CLIFF إلى Contextual Localization Integrated File Format. يمكن لكل ترجمة أن تحدد موضع ظهور النص وجمهوره والنبرة المناسبة.
+
+## ملفك الأول
+
+أنشئ `zh-CN/settings.cliff` بهذا المحتوى.
+
+```cliff title="zh-CN/settings.cliff"
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+title: "Demo settings"
+
+[video]
+context: "Video settings screen."
+type: label
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<Fullscreen>
+source: "Fullscreen"
+target: "全屏"
+status: reviewed
+context: "Toggle label on the video settings screen."
+```
+
+- يحدد السطر الأول إصدار CLIFF.
+- تحدد حقول الرأس الأربعة المطلوبة المشروع وعائلة النصوص وزوج اللغات.
+- تحدد مجموعة `[video]` نوعًا وسياقًا مشتركين.
+- تبدأ كل علامة مثل `<resolution>` وحدة ترجمة جديدة.
+
+> يرث `Fullscreen` نوعه من `[video]`. يجمع CLIFF وصف المجموعة والعنصر بمسافة لتكوين السياق الكامل.
+
+## ثلاث قواعد
+
+1. ضع النصوص مثل `source` و`target` بين علامتي اقتباس. اكتب الوسوم مثل `type: label` دون اقتباس.
+2. احتفظ بالأقواس حتى للقيمة الواحدة، كما في `emotion: [objective]`.
+3. أعطِ كل عنصر نصًا أصليًا ونوعًا فعليًا وحالة صريحة. تسمح `initial` وحدها بغياب الترجمة.
+
+<Callout title="حدود الأسطر" tone="note">
+يبدأ كل حقل في سطر مستقل. الفاصلة أو الفاصلة المنقوطة في نهاية السطر اختيارية وتُحذف عند التسلسل القياسي.
+</Callout>
+
+## التحقق باستخدام JavaScript
+
+1. **ثبّت المحلل.** شغّل أمر مدير الحزم في مجلد المشروع.
+
+   ```bash group="Package manager" tab="pnpm"
+   pnpm add @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="npm"
+   npm install @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="Yarn"
+   yarn add @cliff-format/core@0.3.0
+   ```
+
+2. **اقرأ الملف وتحقق منه.** احفظ هذا البرنامج باسم `check.mjs` بجوار مجلد `zh-CN`.
+
+   ```js title="check.mjs"
+   import { readFileSync } from "node:fs";
+   import { parse, validate } from "@cliff-format/core";
+
+   const text = readFileSync("zh-CN/settings.cliff", "utf8");
+   const issues = validate(text);
+   const optional = ["warning", "style", "extension", "correction"];
+   const errors = issues.filter(issue => !optional.includes(issue.category));
+
+   if (errors.length === 0) {
+     const document = parse(text);
+     console.log(document.groups[0]?.entries[0]?.target);
+   } else {
+     console.error(errors);
+   }
+   ```
+
+3. **تحقق من النتيجة.** شغّل `node check.mjs`. يفترض أن ترى `分辨率`، ترجمة العنصر الأول.
+
+يقرأ `parse` البنية. يتحقق `validate` أيضًا من الحقول المطلوبة والمفردات والمعرّفات وقواعد ICU.
+
+## الخطوات التالية
+
+استكشف [القواعد](/ar/docs/syntax/) أو [السياق](/ar/docs/context/) أو [حزمة JavaScript SDK](/ar/docs/javascript/).
+
+## أجرِ تعديلًا فعليًا
+
+أضف هذا العنصر داخل `[video]`. شغّل التحقق قبل إضافة ترجمته وبعدها.
+
+```cliff
+<brightness>
+source: "Brightness"
+status: initial
+context: "Label next to a slider that adjusts screen brightness."
+```
+
+1. شغّل `node check.mjs` مجددًا. تبقى النتيجة الأولى «分辨率». يرث السجل الجديد `type: label` ومفتاحه الكامل `demo.settings.video.brightness`.
+2. غيّر الحالة فقط إلى `translated` وأعد التشغيل. توقّع تشخيصًا لغياب الترجمة. أضف `target: "亮度"` وأعد التحقق.
+3. غيّر `entries[0]` إلى `entries[2]` في المثال لرؤية «亮度». الوصول بالموضع مناسب لهذا التمرين الثابت. طابق سجلات الإنتاج بالمعرّف القياسي.
+4. إذا فشل التحقق الأول، شغّل البرنامج من المجلد الأب لـ `zh-CN` وتأكد من UTF-8 ومن تصريح `CLIFF 1.2`. افحص أول سطر مذكور وعلامة المجموعة أو العنصر السابقة له.
+
+اضبط `process.exitCode = 1` في فرع الخطأ لإيقاف البناء الآلي عند الفشل. تابع مع [التثبيت والأدوات](/ar/docs/installation/).

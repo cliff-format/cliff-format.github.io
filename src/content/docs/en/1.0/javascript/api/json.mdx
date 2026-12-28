@@ -1,0 +1,15 @@
+---
+title: "@cliff-format/json"
+description: "Convert documents to and from structured JSON, flat maps and nested objects."
+section: javascript
+order: 34
+updatedAt: 2026-12-28
+---
+
+## Import and export
+
+The [conversion guide](/en/docs/1.0/javascript/tools/) covers model and plain JSON. `toCliJson` and `fromCliJson` preserve the model. `toJsonString` and `fromJsonString` handle text. `fromFlatJson` and `fromNestedJson` return `{ document, warnings }`.
+
+- Required for import · `namespace`, `clan`, `sourceLanguage`, `targetLanguage`
+- Import defaults · `valueRole: "target"`, `entryType: "sentence"`, `keySeparator: "."`, `maxDepth: 64`, `maxEntries: 1000000`. Use `entryStatus` to override automatic status.
+- Export defaults · `value: "target"`, `fallbackToSource: false`. `toFlatJson` defaults to `keyStyle: "canonical"`. Other styles are `group-entry` and `entry`. `toNestedJson` follows the group path.

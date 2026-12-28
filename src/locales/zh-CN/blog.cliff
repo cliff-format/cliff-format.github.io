@@ -1,0 +1,144 @@
+CLIFF 1.2
+namespace: cliff
+clan: blog
+source-language: zh-CN
+target-language: zh-CN
+format: mf2
+title: "博客"
+
+[listing]
+type: label
+
+<blog-name>
+source: "CLIFF 博客"
+status: initial
+
+<blog-description>
+source: "CLIFF 的设计理念、1.0 至 1.2 版本发布记录和宽容解析器的实现思路。"
+status: initial
+
+<blog-heading>
+source: "写本地化，"
+status: initial
+
+<blog-heading-end>
+source: "也写格式本身。"
+status: initial
+
+<blog-lede>
+source: "从一词多义的界面文案出发，看 CLIFF 如何记录翻译语境、演进语法，以及处理模型写错的文件。"
+status: initial
+
+<blog-subscribe>
+source: "订阅与统计"
+status: initial
+
+<blog-posts>
+source: "{$count :number} 篇文章"
+status: initial
+
+<blog-featured>
+source: "封面文章"
+status: initial
+
+<blog-read>
+source: "阅读文章"
+status: initial
+
+<blog-tags>
+source: "文章标签"
+status: initial
+
+<blog-all>
+source: "全部文章"
+status: initial
+
+<blog-filter>
+source: "按标签浏览"
+status: initial
+
+<blog-every>
+source: "全部"
+status: initial
+
+<blog-empty>
+source: "订阅 RSS，获取更多文章。"
+status: initial
+
+<blog-tag>
+source: "博客标签"
+status: initial
+
+[article]
+type: label
+
+<blog-share>
+source: "如果这篇文章对你有帮助，可以把它留给下一个需要的人。"
+status: initial
+
+<blog-copy>
+source: "复制链接"
+status: initial
+
+<blog-copied>
+source: "已复制链接"
+status: initial
+
+<blog-page>
+source: "文章翻页"
+status: initial
+
+<blog-older>
+source: "更早的一篇"
+status: initial
+
+<blog-newer>
+source: "较新的一篇"
+status: initial
+
+<blog-return>
+source: "返回全部文章"
+status: initial
+
+<blog-related>
+source: "继续阅读"
+status: initial
+
+<blog-more>
+source: "同一主题下的更多文章。"
+status: initial
+
+<blog-team>
+source: "CLIFF 团队"
+status: initial
+
+[tags]
+type: label
+
+<tag-design>
+source: "设计"
+status: initial
+
+<tag-release>
+source: "版本发布"
+status: initial
+
+<tag-spec>
+source: "规范"
+status: initial
+
+<tag-icu>
+source: "ICU"
+status: initial
+
+<tag-ai>
+source: "AI"
+status: initial
+
+<tag-practice>
+source: "实践"
+status: initial
+
+<tag-tooling>
+source: "工具"
+status: initial

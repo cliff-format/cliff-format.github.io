@@ -1,0 +1,15 @@
+---
+import Icon from "../Icon.astro";
+import Languages from "./Languages.astro";
+import Button from "./Button.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import { t, type Locale } from "../../i18n";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+<Languages {locale} />
+<Button iconOnly surfaceClass="github-glass" class="tool gh-link" href="https://github.com/cliff-format"
+  target="_blank" rel="noreferrer" aria-label={t(locale, "nav-github")}>
+  <Icon name="github" class="tool-ico" />
+</Button>
+<ThemeToggle {locale} />

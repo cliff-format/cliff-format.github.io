@@ -1,0 +1,86 @@
+---
+title: "RESX 与格式转换"
+description: "从 CLIFF 1.0 生成中性和区域性 RESX，导入第三方翻译文件并检查信息丢失。"
+section: dotnet
+order: 24
+updatedAt: 2026-12-28
+---
+
+使用[基础格式示例](/docs/1.0/specification/)中的 `zh-CN/settings.cliff`。命令行示例使用 [.NET 工具](/docs/1.0/dotnet/)，C# 示例需要转换器包。
+
+```bash
+dotnet add package CliffFormat.Converters --version 1.2.0
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## 导出和读回 RESX
+
+默认生成 `Resources/settings.resx` 和 `Resources/settings.zh-CN.resx`。中性文件写入原文，区域性文件只包含有译文的条目。两个语言相同时只产生中性文件。默认键是完整 ID。
+
+```csharp
+using System;
+using CliffFormat;
+using CliffFormat.Converters;
+
+var doc = Cliff.Load("zh-CN/settings.cliff");
+ResxExporter.ExportToDirectory(doc, "Resources", new ResxExportOptions
+{
+    BaseName = "Settings",
+    IncludeComments = true,
+    Role = ResxExportRole.Both,
+});
+var result = ResxImporter.ImportFiles(
+    "Resources/Settings.resx", "Resources/Settings.zh-CN.resx",
+    new ResxImportOptions {
+        Namespace = "demo", Clan = "settings",
+        SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+    });
+foreach (var issue in result.Diagnostics)
+    Console.WriteLine(issue);
+```
+
+已有 XML 字符串用 `ResxImporter.Import`。批处理时用 `Role = ResxExportRole.Neutral` 写一次原文，再用 `Target` 写各语言文件。`BaseName` 需与应用的资源基名匹配。`ResourceManager` 可以回退到中性文本，ICU 消息仍需[运行时格式化](/docs/1.0/dotnet/runtime/)。
+
+## 转换 PO、JSON 与其他格式
+
+```bash
+cliff-format export zh-CN/settings.cliff --format po --output settings.po
+cliff-format import settings.po --format po --namespace demo --clan settings --target-language zh-CN --output imported.cliff
+cliff-format validate imported.cliff
+```
+
+```csharp
+using System.IO;
+using CliffFormat;
+using CliffFormat.Converters;
+
+IResourceConverter po = new PoResourceConverter();
+var imported = po.Read(File.ReadAllText("settings.po"), new ResourceReadOptions
+{
+    Namespace = "demo", Clan = "settings",
+    SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+});
+if (!imported.Diagnostics.HasErrors() && !Cliff.Validate(imported.Document).HasErrors())
+    File.WriteAllText("settings.json", new JsonResourceConverter().Write(imported.Document));
+```
+
+`Read` 会剥离匹配的命名空间和家族前缀，剩余部分拆成组路径和条目 ID。检查 `Diagnostics` 中的重命名和冲突记录。单值资源默认作为译文读取，导入源文时显式设置 `ValueIsTarget = false`。
+
+| `--format` | 转换边界 |
+| --- | --- |
+| `json`, `yaml` | 扁平键值或带元数据的条目对象。 |
+| `csv` | 按列存放键、原文、译文、状态、类型与语境。 |
+| `po` | `msgctxt` 携带键。fuzzy 标志只能表达部分状态。复数项会报告不支持。 |
+| `xliff` | 导入 1.2 和 2.x，导出 2.0。用单元 ID 恢复路径，无法重建任意组嵌套。 |
+| `fluent`, `android`, `ios` | 单值文件缺译文时写原文。Fluent 与 Android 的原键依赖注释保存。 |
+
+`--no-comments` 会移除受支持格式中的元数据。导入后核对版本行。新文档默认使用 1.1，输出 1.0 前要复查命名和目录。保留原始 CLIFF 文档，导回时按完整 ID 比对字段。
+
+## 检查应用实际能否读取导出结果
+
+1. 打开中性资源，查找 `demo.settings.video.resolution`，值应为 `Resolution`。打开中文资源，查找同一键，值应为“分辨率”。若使用短键策略，两份文件必须用同一套映射。
+2. 把资源放入构建，检查资源基名和目标区域性。只有中性值可见时，先检查卫星程序集和区域性名称，再检查导出器是否跳过了缺译项。
+3. 将一份资源重新导入。对照 `Diagnostics` 核对字段、改名和冲突。把导入模型与原工作文件按完整键比较，保留未能通过目标格式传递的状态和元数据。
+4. 对带参数的译文，先检查 `ResourceManager` 取回的模式，再传给实际使用的格式化器。确认变量、转义和语言规则都能工作。
+
+准备稽核记录时保存转换参数、输入版本、输出路径及诊断。相同文件用不同的键策略导出，应用查找的键也会改变。详见[资源转换器 API](/docs/1.0/dotnet/api/cliffformat-converters/ResourceWriteOptions/)。

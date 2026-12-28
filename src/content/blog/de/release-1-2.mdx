@@ -1,0 +1,77 @@
+---
+title: "CLIFF 1.2 veröffentlicht"
+description: "Deklarieren Sie Nachrichtensyntax, vererben Sie Kontext entlang von Gruppenpfaden und prüfen Sie IDs im Dokument. Prüfen Sie vor der Migration drei Änderungen."
+publishedAt: "2026-12-25"
+updatedAt: "2026-12-28"
+author: "CLIFF-Team"
+tags: ["release","spec","icu"]
+---
+
+Eine Einstellung fordert zur Eingabe von `{name}` auf. Eine Begrüßung auf derselben Seite ersetzt `{name}` durch einen Namen. Wie unterscheidet der Formatierer beides? In 1.2 erklärt der Autor den Unterschied.
+
+## Eindeutige Klammern
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[profile]
+context: "Account profile."
+type: prompt
+
+<example>
+source: "Type {name} here."
+target: "在这里输入 {name}。"
+status: reviewed
+
+[profile.preview]
+context: "Preview after signing in."
+
+<greeting>
+format: mf1
+source: "Hello, {name}!"
+target: "你好，{name}！"
+status: translated
+```
+
+`example` nutzt den Standard `plain`, daher sieht der Benutzer `{name}`. `greeting` deklariert `mf1` und gibt für 小林 „你好，小林！“ aus. Quelle und Ziel teilen ein Format und werden getrennt geprüft. Für MessageFormat 2 verwenden Sie `mf2`.
+
+## Kontext entlang des Pfads erben
+
+`profile.preview` erbt `type: prompt` von `profile`. Beide Hinweise ergeben „Account profile. Preview after signing in.“. Das gilt auch bei später deklarierter Vorgängergruppe.
+
+Für eine eigenständige Vorschau ersetzt `context:: "Public preview."` geerbte Hinweise. Ein bloßes `context::` löscht sie. Nur deklarierte Vorgänger liefern Vorgaben.
+
+## Kanonische IDs und leere Ziele
+
+Verschiedene Gruppen dürfen je `<title>` definieren. Doppelte kanonische IDs erfordern eine Diagnose mit Konfliktstellen. Das Werkzeug darf den zweiten Eintrag nicht umbenennen. `target: ""` verlangt ausdrücklich eine leere Zeichenfolge. Ein ausgelassenes Ziel fehlt.
+
+## Eine Ansicht zweimal migrieren
+
+Angenommen, die Hinweise für `[profile]` galten nur dem Kontoformular. Auch Besucher öffnen die Vorschau. „Account profile.“ könnte Übersetzer zur falschen Zielgruppe führen. In 1.1 waren die Gruppen unabhängig. Halten Sie ihren Zweck fest, bevor Sie die neue Vererbung prüfen.
+
+| Zu erhaltendes Verhalten | Nach Änderung nur der Versionszeile | Absicht in 1.2 |
+| --- | --- | --- |
+| `{name}` wörtlich im Tutorial zeigen | Standard zeigt Klartext | `plain` beibehalten. `format: plain` am Eintrag setzen, wenn ein Vorgänger ein Muster deklariert |
+| Namen in Begrüßung einsetzen | Standard zeigt `{name}` wörtlich | `format: mf1` setzen und kurzen sowie langen Namen testen |
+| Öffentlicher Vorschau eigene Hinweise geben | Formularhinweise erreichen auch Besucher | `context:: "Public preview."` an der Vorschaugruppe setzen |
+| Nur Formular auf 12 Zellen begrenzen | Elternlimit gilt auch für Vorschau | Mit `max-width::` in der Vorschau löschen oder Limit zu Formulareinträgen verschieben |
+
+Ändern Sie das Elternlimit nun von 12 auf 10. Das Formular soll folgen, die Vorschau frei bleiben. Ein Konverter, der 12 in jeden Formulareintrag kopiert, würde die nächste Änderung blockieren. Die zweite Änderung zeigt den Fehler.
+
+Jeder Eintrag hat ein wirksames Format. Begrüßt die Quelle mit Namen, während die Übersetzung einen wörtlichen Platzhalter verlangt, prüfen Sie zuerst die Ansicht. Benötigt das Produkt beides, vergeben Sie getrennte stabile IDs und ändern Sie die Aufrufstellen gemeinsam. Behalten Sie die funktionierende Altdatei bis zur Klärung.
+
+## Was die zusätzliche Zeile bringt
+
+In einem externen Textaudit enthielten zwei Pakete wörtliche schließende Klammern, die 1.1 ablehnte. 1.2 akzeptierte sie als `plain`. Wir maßen auch die Kosten. Bei 16 Dateien und 392 Einträgen fügten 20 MF1-Deklarationen mit `o200k_base` insgesamt 100 Tokens gegenüber 1.1 hinzu.
+
+Python, JavaScript und .NET verarbeiteten je 7.313 Eingaben, Quell- und Referenzversionen getrennt gezählt. Vor und nach derselben Skriptänderung stimmten aufgelöste Felder und kanonische Ausgabe überein. Das prüft Lesen, Bearbeiten und Schreiben. Das Team muss Formulierungen und lange Namen auf der echten Ansicht prüfen. Siehe [Formatvergleiche und Testmethoden](/de/docs/evidence/).
+
+## Migrationscheckliste
+
+1. Lesen Sie die ursprüngliche Deklaration mit [JavaScript 0.3.0](/de/docs/javascript/), [Python 0.3.0](/de/docs/python/) oder [.NET 1.3.0](/de/docs/dotnet/).
+2. Erfassen Sie Texte mit Klammern. Prüfen Sie [Nachrichtenformate und Argumente](/de/docs/icu/) auf beiden Seiten und vergleichen Sie [Wirksame Metadaten](/de/docs/context/) je Untergruppe.
+3. Prüfen Sie Kollisionen und leere Ziele anhand kanonischer IDs. Rendern Sie Beispiele je Sprache und prüfen Sie die Breite vor 1.2.

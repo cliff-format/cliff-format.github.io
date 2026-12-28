@@ -1,0 +1,13 @@
+---
+import Pager from "@/components/ui/Pager.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+const previous={title:tr("inputs"),label:tr("previous"),href:"#inputs"};
+const next={title:tr("pickers"),label:tr("next"),href:"#pickers"};
+---
+<div class="kit-stack">
+  <Pager label={tr("previous")} previous={previous} />
+  <Pager label={tr("next")} next={next} />
+  <Pager article label={tr("pager")} {previous} {next} />
+</div>

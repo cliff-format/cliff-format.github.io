@@ -1,0 +1,86 @@
+---
+title: "RESX 및 변환기"
+description: "수출 중립국 및 현지화 RESX에서 CLIFF 1.0, 수입 타사 파일 및 어떤 생존 변환을 검사합니다."
+section: dotnet
+order: 24
+updatedAt: 2026-12-28
+---
+
+사용 `zh-CN/settings.cliff` 으로 [1.0 예](/ko/docs/1.0/specification/). 설치 [.NET 도구](/ko/docs/1.0/dotnet/) 쉘 예제 및 C # 용 변환기 패키지.
+
+```bash
+dotnet add package CliffFormat.Converters --version 1.2.0
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## 수출 및 송금 RESX
+
+예상 `Resources/settings.resx` 과 `Resources/settings.zh-CN.resx`. 중립 파일은 소스를 보유. 문화 특정 파일은 번역 항목이 포함되어 있습니다. 일치 소스 및 대상 언어는 중립 파일 만 생산합니다. canonical IDs에 기본 키.
+
+```csharp
+using System;
+using CliffFormat;
+using CliffFormat.Converters;
+
+var doc = Cliff.Load("zh-CN/settings.cliff");
+ResxExporter.ExportToDirectory(doc, "Resources", new ResxExportOptions
+{
+    BaseName = "Settings",
+    IncludeComments = true,
+    Role = ResxExportRole.Both,
+});
+var result = ResxImporter.ImportFiles(
+    "Resources/Settings.resx", "Resources/Settings.zh-CN.resx",
+    new ResxImportOptions {
+        Namespace = "demo", Clan = "settings",
+        SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+    });
+foreach (var issue in result.Diagnostics)
+    Console.WriteLine(issue);
+```
+
+사용 `ResxImporter.Import` XML 문자열에 대한. 일괄 처리에서, 사용 `Role = ResxExportRole.Neutral` 한 번과 `Target` 각 문화에 대해. 일치 `BaseName` 신청 자원 기초에. `ResourceManager` 중립 텍스트로 돌아갑니다. ICU 패턴은 여전히 필요 [runtime 형식](/ko/docs/1.0/dotnet/runtime/).
+
+## PO, JSON 및 기타 형식 변환
+
+```bash
+cliff-format export zh-CN/settings.cliff --format po --output settings.po
+cliff-format import settings.po --format po --namespace demo --clan settings --target-language zh-CN --output imported.cliff
+cliff-format validate imported.cliff
+```
+
+```csharp
+using System.IO;
+using CliffFormat;
+using CliffFormat.Converters;
+
+IResourceConverter po = new PoResourceConverter();
+var imported = po.Read(File.ReadAllText("settings.po"), new ResourceReadOptions
+{
+    Namespace = "demo", Clan = "settings",
+    SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+});
+if (!imported.Diagnostics.HasErrors() && !Cliff.Validate(imported.Document).HasErrors())
+    File.WriteAllText("settings.json", new JsonResourceConverter().Write(imported.Document));
+```
+
+`Read`은 네임스페이스와 클랜 접두사를 제거하고 그룹 경로와 엔트리 ID로 나머지를 나눕니다. `Diagnostics`를 다시 이름 키와 충돌을 위해 검사합니다. 대상에 대한 단일 값 기본값입니다. `ValueIsTarget = false`을 설정하여 소스 리소스를 가져올 수 있습니다.
+
+| `--format` | 변환 행동 |
+| --- | --- |
+| `json`, `yaml` | metadata를 가진 편평한 쌍 또는 입장 목표. |
+| `csv` | 키, 소스, 대상, 상태, 유형 및 컨텍스트에 대한 열. |
+| `po` | `msgctxt`은 열쇠를 운반합니다. Fuzzy 깃발은 몇몇 상태를 보존합니다. Plural 기록은 unsupported로 보고됩니다. |
+| `xliff` | 1.2 및 2.x를 읽고 2.0를 작성합니다. 단위 ID는 경로가 나옵니다. 예비 그룹 계층은 손실됩니다. |
+| `fluent`, `android`, `ios` | Single-value exports use source text if the target is missing. Fluent 과 Android rely 에 대한 의견에 대한 원래의 키를 유지. |
+
+`--no-comments`은 지원되는 메타데이터를 삭제합니다. 가져오기 후 버전 라인을 확인하십시오. 1.1에 새로운 문서 기본값. 1.0을 전달하기 전에 naming 및 레이아웃을 검토하십시오. 가져 오기 후 원시 ID로 원본 CLIFF 파일을 유지하고 필드를 비교하십시오.
+
+## 신청에 수출 된 리소스를 검증
+
+1. `Resolution`에 대한 중립 파일에서 `demo.settings.video.resolution`을 확인하고 “分辨率”에 대한 중국 파일의 동일한 키. 짧은 키에 대한, 두에 동일한 매핑을 적용.
+2. 응용 프로그램을 구축하십시오. 자원 기본 이름과 대상 문화를 검증하십시오. 중립 텍스트 만 나타나면 위성 어셈블리와 문화 이름을 확인하고 수출자가 누락 된 대상을 건너는지 확인하십시오.
+3. 리소스를 다시하고 손실 된 필드, 이름 및 충돌에 대한 `Diagnostics`을 검사합니다. 전체 키에 의해 작업 파일에 대한 일치하고 상태를 유지하고 메타 데이터는 운송을 수행 할 수 없습니다.
+4. 동적 메시지에 대한, 포맷을 호출하기 전에 `ResourceManager`에 의해 재평가 패턴을 검사합니다. 인수를 검증, escaping 및 locale 규칙.
+
+변환기 설정, 입력 버전, 경로 및 진단을 릴리스로 유지하십시오. 주요 전략을 변경하면 식별자가 응용 프로그램을 요청해야합니다. 참조 [resource 쓰기 옵션](/ko/docs/1.0/dotnet/api/cliffformat-converters/ResourceWriteOptions/).

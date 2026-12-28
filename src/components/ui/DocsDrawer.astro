@@ -1,0 +1,118 @@
+---
+import Drawer from "./Drawer.astro";
+import { t, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+  side: "left" | "right";
+}
+
+const { locale, side } = Astro.props;
+const left = side === "left";
+const label = t(locale, left ? "docs-nav" : "docs-toc");
+const id = left ? "docs-navigation" : "docs-outline";
+---
+<Drawer rail {id} title={label} {side} />
+
+<script>
+  const mobile = matchMedia("(max-width: 900px)");
+  const drawers = new Map<string, HTMLDialogElement>();
+  let backdropPressed = false;
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>(".docs-drawer[data-side]:not(.kit-drawer)")) {
+    const panel = dialog.querySelector<HTMLElement>(".drawer-panel")!;
+    const side = dialog.dataset.side!;
+    const content = document.querySelector<HTMLElement>(side === "left" ? ".docs-sidebar-sticky" : ".docs-toc-sticky");
+    if (!content) continue;
+    drawers.set(side, dialog);
+    const home = content.parentElement!;
+    // Reuse the live rails, their focus targets and the current reading position.
+    const place = () => {
+      if (dialog.open) dialog.close();
+      const destination = mobile.matches ? panel : home;
+      if (content.parentElement !== destination) destination.append(content);
+    };
+    place();
+    mobile.addEventListener("change", place);
+    dialog.addEventListener("pointerdown", event => {
+      backdropPressed = event.target === dialog;
+    });
+    // Prevent a horizontal fling from consuming the next tap after dismissal.
+    dialog.addEventListener("touchmove", event => {
+      if (swipe?.direction && event.cancelable && event.touches.length === 1) event.preventDefault();
+    }, { passive: false });
+    dialog.addEventListener("click", event => {
+      if ((backdropPressed && event.target === dialog) ||
+          (event.target as Element).closest("[data-drawer-close], a[href^='#']")) {
+        dialog.close();
+      }
+    });
+    addEventListener("pagehide", () => dialog.close());
+  }
+
+  let swipe: {
+    id: number;
+    x: number;
+    y: number;
+    open: HTMLDialogElement | null;
+    closeButton: HTMLButtonElement | null;
+    direction?: number;
+  } | undefined;
+  mobile.addEventListener("change", () => { swipe = undefined; });
+  window.addEventListener("pointerdown", event => {
+    if (!event.isPrimary && event.pointerType === "touch") swipe = undefined;
+    if (!mobile.matches || !event.isPrimary || event.button !== 0) return;
+    const target = event.target as Element;
+    // The bottom navigation handles its own horizontal lens drag.
+    if (target.closest(".mobile-nav")) return;
+    const open = document.querySelector<HTMLDialogElement>("dialog[open]");
+    if (open && !open.matches(".docs-drawer")) return;
+    // A horizontal swipe can start on the active row. Once direction is clear,
+    // the drawer takes capture and the vertical track cancels its drag.
+    if (target.closest("[data-version-rail], [data-track][data-drag-armed]:not(.vertical-track), pre, [data-prose-scroll], .prose-scrollbar, input, textarea, select, [contenteditable]")) return;
+    const closeButton = event.pointerType === "touch" ? target.closest<HTMLButtonElement>("[data-drawer-close]") : null;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, open, closeButton };
+  });
+  window.addEventListener("pointermove", event => {
+    if (swipe?.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    if (Math.hypot(dx, dy) < 12) return;
+    const direction = swipe.direction ?? Math.sign(dx);
+    if (dx * direction <= Math.abs(dy) * 1.35) {
+      swipe = undefined;
+      return;
+    }
+    swipe.direction = direction;
+    backdropPressed = false;
+    // Capture horizontal gestures so swiping a link does not activate it.
+    const source = swipe.open ?? document.body;
+    if (!source.hasPointerCapture(event.pointerId)) source.setPointerCapture(event.pointerId);
+  });
+  window.addEventListener("dragstart", event => {
+    if (swipe) event.preventDefault();
+  });
+  window.addEventListener("pointerup", event => {
+    if (swipe?.id !== event.pointerId) return;
+    const { x, y, open, closeButton, direction } = swipe;
+    swipe = undefined;
+    const dx = event.clientX - x;
+    const dy = event.clientY - y;
+    // A quick tap after a swipe can finish without a synthesized click.
+    if (closeButton && Math.hypot(dx, dy) < 12 &&
+        closeButton.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+      open?.close();
+      return;
+    }
+    if (!direction) return;
+    const travel = dx * direction;
+    if (travel < 56 || travel <= Math.abs(dy) * 1.35) return;
+    if (open) {
+      if (open.dataset.side === (direction < 0 ? "left" : "right")) open.close();
+    } else if (!document.querySelector("dialog[open]")) {
+      drawers.get(direction > 0 ? "left" : "right")?.showModal();
+    }
+  });
+  window.addEventListener("pointercancel", event => {
+    if (swipe?.id === event.pointerId) swipe = undefined;
+  });
+</script>

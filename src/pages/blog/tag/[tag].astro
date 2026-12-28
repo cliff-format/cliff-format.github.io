@@ -1,0 +1,9 @@
+---
+import Topic from "../../../views/blog/Topic.astro";
+import { getPosts, tagIndex } from "../../../lib/content";
+export async function getStaticPaths() {
+  const tags = tagIndex(await getPosts("zh-CN"), "zh-CN");
+  return tags.map(tag => ({params: {tag: tag.slug}, props: tag}));
+}
+---
+<Topic {...Astro.props} />

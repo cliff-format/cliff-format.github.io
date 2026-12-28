@@ -1,0 +1,11 @@
+---
+interface Props { id: string }
+---
+<filter id={Astro.props.id} color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="1.1" />
+  <feOffset dx=".65" dy="1.4" result="wall" />
+  <feComposite in="SourceAlpha" in2="wall" operator="out" result="edge" />
+  <feFlood flood-color="black" flood-opacity=".62" />
+  <feComposite in2="edge" operator="in" />
+  <feComposite in2="SourceGraphic" operator="over" />
+</filter>

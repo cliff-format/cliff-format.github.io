@@ -1,0 +1,27 @@
+---
+title: "API-Referenz für .NET"
+description: "Durchsuchen Sie CliffFormat 1.2.0-Typen, Überlastungen, Diagnosen, MSBuild-Aufgaben und Befehlszeilenoptionen."
+section: dotnet
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Typen, Methoden und Überlastungen nach Namespace durchsuchen. [.NET und NuGet](/de/docs/1.0/dotnet/) um die Pakete zu installieren.
+
+## API Index
+
+<ApiOverview />
+
+## Routenausnahmen und Diagnosen
+
+| Phase | Inspektion | Antwort |
+| --- | --- | --- |
+| Dateiladung | I/O-Fehler und [`CliffFormatException`](/de/docs/1.0/dotnet/api/cliffformat/CliffFormatException/)| Weg und Position zurückhalten. Eine ausgefallene Ladung kann nicht für einen leeren Katalog stehen |
+| Tolerante Einfuhr | `Repairs` und Reparaturen, die mit Ausnahmen verbunden sind | Vergleichen Sie alte und neue Werte und validieren Sie streng |
+| Dokumenten- oder Projektprüfungen |[`CliffDiagnostic`](/de/docs/1.0/dotnet/api/cliffformat/CliffDiagnostic/) Schweregrad, Code und Position | Verwenden Sie `HasErrors()`, um die Lieferung zu blockieren. Warnhinweise aufbewahren |
+| Laufzeit-Rendering | `CliffI18nDiagnostic`, fehlende und mehrdeutige Einreise-Ausnahmen | Gebietsschema und Schlüssel eintragen; Umfang, Ressourcen und Argumente prüfen |
+| Erzeugung und Umstellung | Importergebnis, Ressourcennamen und Outputliste | Kollisionen prüfen und Diagnosen vor der Lieferung beheben |
+
+Routen-Ergebnisse bis `Code` und zeigen `Message` an die Benutzer. Konstruierte Modelle haben möglicherweise keine Quellposition, also Dateiname, Clan und vollständige ID. Behandeln Sie strukturelle Ausnahmen getrennt von zurückgegebenen Validierungsergebnissen für einen vollständigen Build-Bericht.

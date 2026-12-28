@@ -1,0 +1,23 @@
+---
+import { requireStandalone } from "@/lib/lens-glass/context";
+import { pageLocale, t } from "../../i18n";
+const locale = pageLocale(Astro.url);
+interface Props {
+  items: { name: string; href?: string }[];
+}
+
+requireStandalone("Breadcrumbs");
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label={t(locale, "docs-breadcrumb")}>
+  <ol>
+    {
+      items.map((item, index) => (
+        <li>
+          {item.href && index < items.length - 1 ? <a href={item.href}>{item.name}</a> : <span aria-current="page">{item.name}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

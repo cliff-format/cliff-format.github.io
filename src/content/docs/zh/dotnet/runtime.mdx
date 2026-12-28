@@ -1,0 +1,104 @@
+---
+title: "运行时与多语言目录"
+description: "用 CliffFormat.I18n 1.3.0 读取 CLIFF 1.2，处理语言回退、ICU 消息和多语言写入。"
+section: dotnet
+order: 23
+updatedAt: 2026-12-28
+---
+
+安装运行时包。把[快速开始](/docs/getting-started/)里的 `zh-CN/settings.cliff` 放在工作目录下，示例按文件加载。
+
+```bash
+dotnet add package CliffFormat.I18n --version 1.3.0
+```
+
+## 作用域与回退
+
+```csharp title="Program.cs"
+using System;
+using System.Collections.Generic;
+using CliffFormat.I18n;
+
+var i18n = new CliffI18n(new CliffI18nOptions
+{
+    Locale = "zh-CN",
+    FallbackLocale = "en-US",
+    Missing = CliffMissingBehavior.Throw,
+    EnforceMaxWidth = true,
+    OnDiagnostic = issue => Console.WriteLine(issue.Code),
+});
+i18n.AddFile("zh-CN/settings.cliff");
+var video = i18n.Scope("demo", "settings", "video");
+Console.WriteLine(video["resolution"].Render());
+Console.WriteLine(video["resolution"].Meta().Context);
+```
+
+第一行显示“分辨率”。整目录可用 `AddDirectory("Localization")` 递归加载。调用 `SetLocale` 切换语言后重新渲染。按当前语言、`FallbackLocale`、源语言顺序查找记录，找不到时按 `Missing` 处理。1.2 会保留显式提供的空译文。
+
+`Scope` 必须接收命名空间和家族。组路径可选。`resolution`、`video.resolution` 和 `demo.settings.video.resolution` 在当前作用域指向同一项。默认的 `StrictEntryIds` 会拒绝不唯一的短 ID。语言标签忽略大小写，ID 区分大小写。
+
+## 复数与格式化
+
+把这条消息放在 `[video]` 中并重新运行程序。声明 `format: mf1`，否则花括号会按普通文本显示。
+
+```cliff
+<items>
+format: mf1
+source: "{count, plural, one {# item} other {# items}}"
+target: "{count, plural, other {# 项}}"
+status: translated
+```
+
+```csharp
+var values = new Dictionary<string, object?> { ["count"] = 2 };
+Console.WriteLine(video["items"].Render(values)); // 2 项
+```
+
+对独立消息，`Format` 直接返回字符串，`FormatToParts` 返回 `MessagePart` 列表。MF1 支持复数与选择，MF2 可使用函数和匹配分支。把 `IcuFunctionRegistry.CreateDefault()` 赋给 `IcuFunctions` 后可注册项目函数。双向文字需要隔离参数时开启 `BidiIsolation`。
+
+## 检查翻译进度
+
+```csharp
+var missing = i18n.Query(new CliffEntryQuery
+{
+    Namespace = "demo",
+    Clan = "settings",
+    Locale = "zh-CN",
+    Target = CliffTargetPresence.Missing,
+});
+Console.WriteLine(missing.Count);
+Console.WriteLine(i18n.ByStatus("final", video).Count);
+Console.WriteLine(i18n.Untranslated(video).Count);
+```
+
+`StatusCounts(video)` 统计各状态的数量。`Diagnostics()` 汇总回退、缺项与显示宽度诊断。目录是可变对象。多线程服务应隔离写入，或为每个线程创建实例。
+
+## 编写和合并目录
+
+```csharp
+var catalog = new CliffCatalogSetBuilder("demo", "settings", "en-US");
+catalog.Group("video", group => group
+    .Type("label")
+    .Entry("resolution")
+        .Source("Resolution")
+        .Target("zh-CN", "分辨率")
+        .Target("ja-JP", "解像度"));
+catalog.WriteTo("Localization");
+```
+
+这段代码向 `Localization` 的三个语言子目录写入 `settings.cliff`。单语言用 `CliffCatalogBuilder`。合并时默认保留未出现在新目录中的旧项，保护已审校和定稿的译文。核对冲突后再决定是否开启 `OverwriteReviewed`。需要由源码声明条目时，使用[构建集成](/docs/dotnet/build/)。
+
+## 追查一次意外的回退
+
+在上面的 `Program.cs` 末尾追加下面的代码。第一段列出当前作用域能使用的键，第二段显示本次运行留下的诊断。
+
+```csharp
+foreach (var id in i18n.EntryIds(video))
+    Console.WriteLine(id);
+foreach (var finding in i18n.Diagnostics())
+    Console.WriteLine($"{finding.Code} {finding.Locale} {finding.EntryId}");
+```
+
+若列表中没有预期条目，先核对加载路径、文件头、组名和大小写。条目存在却显示原文时，分别检查当前语言记录、回退语言记录和参数。切换语言后重新调用 `Render`，已经取得的字符串不会自行变化。
+
+Web 服务可以共享只读的资源来源。把当前语言、默认参数和诊断收集放在请求自己的实例中。桌面程序在切换语言后刷新绑定。需要把备用文案写回文件时，先确认它是译者提供的结果，避免给回退文本错误地加上已翻译状态。

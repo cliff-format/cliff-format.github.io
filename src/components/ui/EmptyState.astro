@@ -1,0 +1,14 @@
+---
+import Icon from "../Icon.astro";
+import ControlSurface from "./ControlSurface.astro";
+interface Props { title:string; description?:string }
+const {title,description}=Astro.props;
+---
+<ControlSurface>
+  <div class="kit-empty">
+    <Icon name="layers" />
+    <h3>{title}</h3>
+    {description && <p>{description}</p>}
+    <slot />
+  </div>
+</ControlSurface>

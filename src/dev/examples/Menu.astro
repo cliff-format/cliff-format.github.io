@@ -1,0 +1,44 @@
+---
+import Dropdown from "@/components/ui/Dropdown.astro";
+import { LANGUAGE_NAMES, LOCALES, localize, pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const options = LOCALES.map(lang => ({
+  lang, label: LANGUAGE_NAMES[lang], href: localize(lang, Astro.url.pathname),
+}));
+const modes = [
+  { name: "roomy", caption: t(locale, "ui-menu-roomy") },
+  { name: "compact", caption: t(locale, "ui-menu-compact") },
+];
+---
+<div class="menu-modes">
+  {modes.map(({ name, caption }) => (
+    <div role="group" aria-label={caption}>
+      <p>{caption}</p>
+      <div class={name}>
+        <Dropdown id={`language-${name}`} label={t(locale, "lang-switch")} globe
+          current={LANGUAGE_NAMES[locale]} {options} />
+      </div>
+    </div>
+  ))}
+</div>
+<style>
+  .menu-modes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.75rem;
+  }
+  .menu-modes p {
+    text-align: center;
+    color: var(--muted);
+    font-size: var(--fs-meta);
+    margin-bottom: 1.25rem;
+  }
+  .roomy, .compact {
+    display: flex;
+    justify-content: end;
+    min-height: calc(var(--control) + 7.25rem);
+    align-items: start;
+  }
+  .roomy { width: min(100%, max(13rem, 50% + var(--control) / 2)); }
+  .compact { width: var(--control); margin-inline: auto; }
+</style>

@@ -1,0 +1,51 @@
+---
+import FieldChip from "../ui/FieldChip.astro";
+import Card from "../ui/Card.astro";
+import { message, t, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const fields = message(locale, "features-typed-body").renderToParts({ type: "type", status: "status" });
+---
+
+<section class="story" id="types">
+  <div class="wrap">
+    <div class="tile-grid">
+      <Card class="promo-tile">
+        <article class="promo-tile-surface pane-surface">
+          <p class="eyebrow">{t(locale, "features-typed-tag")}</p>
+          <h3 class="tile-title">{t(locale, "features-typed-title")}</h3>
+          <p class="tile-body">{fields.map(part => part.type === "expression"
+            ? <code lang="en">{part.value}</code>
+            : part.type === "literal" && part.value)}</p>
+          <div class="tile-visual type-chips">
+            <FieldChip name="type" value="noun" checked />
+            <FieldChip name="status" value="final" checked />
+            <FieldChip name="context" value={'"设置 > 视频"'} />
+            <FieldChip name="source" value={'"Resolution"'} />
+            <FieldChip name="target" value={'"分辨率"'} lang="zh-CN" />
+          </div>
+        </article>
+      </Card>
+
+      <Card class="promo-tile">
+        <article class="promo-tile-surface pane-surface">
+          <p class="eyebrow">{t(locale, "features-icu-tag")}</p>
+          <h3 class="tile-title">{t(locale, "features-icu-title")}</h3>
+          <p class="tile-body">{t(locale, "features-icu-body")}</p>
+          <div class="tile-visual" data-glass-code>
+            <div class="icu-panel" data-surface="inset">
+              <pre><code class="icu-code">.input {"{$count :number}"}
+.match $count
+<span class="c-lit">one</span> <span class="c-str">{"{{One file}}"}</span>
+<span class="c-lit">*</span> <span class="c-str">{"{{{$count} files}}"}</span></code></pre>
+            </div>
+          </div>
+        </article>
+      </Card>
+    </div>
+  </div>
+</section>

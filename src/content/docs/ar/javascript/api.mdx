@@ -1,0 +1,27 @@
+---
+title: "مرجع واجهة برمجة التطبيقات في JavaScript"
+description: "انظر إلى صادرات 0.3.0 من كليف - شيمب، وأنواع، وقصور وأخطاء من أجل النواة، و i18n، و React، و JSON، وترجمة، و Vite."
+section: javascript
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+وظائف الحشد، الأنواع والثباتات حسب الطرود، للبدء [يقرأ ملفاً](/ar/docs/javascript/).
+
+## الرقم القياسي API
+
+<ApiOverview />
+
+## اختيار قيمة العائد للمهمة
+
+| المهام | API والتفسير |
+| --- | --- |
+| خطوط التحرير المشروحة |[`validate`](/ar/docs/javascript/api/core/validate/) قضايا العودة - وضعها في النص الأصلي والاحتفاظ بالمشورات |
+| مدخلات مدققة |[`parse`](/ar/docs/javascript/api/core/parse/) يبني الوثيقة ويقيم النموذج بعد التحرير |
+| استعراض عمليات إصلاح الواردات |[`parseTolerant`](/ar/docs/javascript/api/core/parseTolerant/) يُعيدون نموذجاً وتصويبات، ويفحصون التشخيصات المتعلقة بالاستثناءات أيضاً |
+| (ريندر) و(تفتيش) |[`createI18n`](/ar/docs/javascript/api/i18n/createI18n/) يخلق الحالة، ويضع المفاتيح المحلية ويحدد الاستفسار المحلي |
+| هيكل المقسم |[`toCliJson`](/ar/docs/javascript/api/json/toCliJson/) يُنتج جسماً، ويستخدم ناتجاً مسطحاً لنظرة ذات قيمة رئيسية في المجرى المائي |
+
+`@cliff-format/i18n/lite` يتشاركون الواجهة الرئيسية `createI18n` يَختارُ جهازَ الوزنَ الخفيفَ. `createFullIcu` من المدخل الرئيسي React الإلزامات `@cliff-format/i18n/react`الحدود الفاصلة بين الاتحادات منفصلة عن الحدود `maxDiagnostics`الذي يُبقي على التشخيصات التي تُجرى

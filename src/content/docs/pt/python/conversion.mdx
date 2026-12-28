@@ -1,0 +1,106 @@
+---
+title: "Conversores e linha de comando"
+description: "Converter JSON, YAML, CSV, PO, XLIFF, Fluent, Android e recursos iOS com penhasco-pitão 0.3.0."
+section: python
+order: 22
+updatedAt: 2026-12-28
+---
+
+Instalar o [Python SDK](/pt/docs/python/) e salvar o [início rápido](/pt/docs/getting-started/) como `zh-CN/settings.cliff`Estes comandos usam Python's `cliff-format`. Use um ambiente virtual se a ferramenta .NET com o mesmo nome estiver instalada.
+
+## Verificar um ficheiro do terminal
+
+```bash
+cliff-format parse zh-CN/settings.cliff
+cliff-format validate zh-CN/settings.cliff --check-width --check-layout --style
+cliff-format serialize zh-CN/settings.cliff --spec-version 1.2
+cliff-format convert zh-CN/settings.cliff --format po -o settings.po
+cliff-format convert settings.po --from po --format cliff -o imported.cliff
+```
+
+`parse` imprime um modelo JSON. `validate` sai com 1 em erros e 0 apenas para aconselhamento. `serialize` escreve texto canônico para stdout. Sua opção `--style` pode mudar as teclas correspondentes. `convert` padrão para CLIFF entrada e JSON saída. Use `-f` para o formato de saída e `-o` para um arquivo.
+
+Todos os quatro comandos suportam `--tolerant` ao ler CLIFF. Reveja reparos no stderr e execute validação rigorosa na saída.
+
+## Escolha um caminho de conversão
+
+| Formato e funções | Dados e tradeoffs |
+| --- | --- |
+| `to_dict` / `from_dict`, `to_json` / `from_json` | Trocar o modelo estruturado, incluindo cabeçalho, grupos e entradas. |
+| `to_yaml` / `from_yaml` | Espelhos estruturados JSON. Instale `cliff-python[converters]`. |
+| `to_csv` / `from_csv` | Editar linhas. Mantenha colunas de meta- dados e verifique o agrupamento e valores vazios. |
+| `to_po` / `from_po` | `msgctxt` carrega a chave, comentários extraídos carregam contexto e `#:` carrega referências. |
+| `to_xliff` / `from_xliff` | Suporta 2.0, 2.1 e 2.2. Por omissão 2.1. Use 2.2 para o módulo glossário. |
+| `to_fluent` / `from_fluent` | Usa comentários de mensagens para metadados. Não compila ICU na lógica Fluent. |
+| `to_android_strings` / `from_android_strings` | Lê e escreve `strings.xml` com contexto em XML comentários. |
+| `to_ios_strings` / `from_ios_strings` | Lê e escreve `Localizable.strings` com comentários de bloco acima de pares chave/valor. |
+
+Por padrão `to_fluent(doc)` preserva chaves e linhas novas como literais. Passe `preserve_patterns=True` apenas para padrões válidos de Fluent de uma linha. Verifique se existem IDs curtos duplicados antes da exportação plana.
+
+## Verificar uma viagem de ida e volta
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+snapshot = cf.from_json(cf.to_json(doc))
+assert cf.to_dict(snapshot) == cf.to_dict(doc)
+
+for name, export, restore in [
+    ("csv", cf.to_csv, cf.from_csv),
+    ("po", cf.to_po, cf.from_po),
+    ("xlf", lambda d: cf.to_xliff(d, version="2.2"), cf.from_xliff),
+]:
+    text = export(doc)
+    Path("settings." + name).write_text(text, encoding="utf-8")
+    copy = restore(text)
+    print(name, copy.spec_version, len(copy.entries()))
+    print([i.message for i in cf.validate_document(copy)])
+```
+
+Compare o código-fonte, o alvo e o estado por ID canônico. Mantenha o arquivo CLIFF original para mesclar quando um formato de troca perde esses campos.
+
+## Importação simples JSON ou YAML
+
+```python
+import cliff_format as cf
+
+doc = cf.from_plain_json(
+    '{"video": {"resolution": "分辨率"}}',
+    clan="settings", source_language="en-US", target_language="zh-CN",
+    entry_type="label",
+)
+group, entry = doc.entries()[0]
+print(doc.canonical_id(group, entry), entry.source, entry.target)
+```
+
+Esperar `json.settings.video.resolution video.resolution 分辨率`. Teclas simples JSON tornam-se strings de código. As folhas não- texto são ignoradas. Forneça texto de código real e contexto após a importação. `from_plain_yaml` aceita os mesmos argumentos de palavra- chave. Veja o [Python API referência](/pt/docs/python/api/) para as assinaturas.
+
+## Identificar as perdas de ida e volta
+
+Compare PO com o original. Ingressos de índice por ID completo, verifique adições e remoções, e depois compare valores. Recarregue a fonte para que o `doc` do exemplo simples JSON não possa afetar a comparação.
+
+```python
+import cliff_format as cf
+
+def catalog_rows(document):
+    return {
+        document.canonical_id(group, entry):
+            (entry.source, entry.target, entry.status)
+        for group, entry in document.entries()
+    }
+
+original = cf.load("zh-CN/settings.cliff")
+before = catalog_rows(original)
+after = catalog_rows(cf.from_po(cf.to_po(original)))
+print("removed", sorted(before.keys() - after.keys()))
+print("added", sorted(after.keys() - before.keys()))
+for key in sorted(before.keys() & after.keys()):
+    if before[key] != after[key]:
+        print(key, before[key], "->", after[key])
+```
+
+Validar a singularidade antes de construir um dicionário. Se os conjuntos correspondentes estabelecerem apenas a identidade. Se o `final` voltar como `translated`, mantenha o histórico de revisão original e peça a um revisor para avaliar as alterações reais do alvo. Verifique os termos, referências e padrões de mensagens separadamente.
+
+Nesta amostra, `removed` contém `demo.settings.video.resolution` e `added` contém `po.imported.video.resolution`. [`from_po`](/pt/docs/python/api/converter/from_po/) por omissão no espaço de nomes `po` e clã `imported`. Passo `clan="settings"` para selecionar o clã. Use o mapeamento original do projeto para verificar o espaço de nomes, o grupo e a entrada antes de restaurar uma chave canônica. A mesma linha conta sozinho não pode estabelecer uma correspondência.

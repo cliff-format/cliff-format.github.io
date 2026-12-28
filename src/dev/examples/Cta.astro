@@ -1,0 +1,6 @@
+---
+import Cta from "@/components/sections/Cta.astro";
+import { pageLocale } from "@/i18n";
+const locale = pageLocale(Astro.url);
+---
+<Cta {locale} />

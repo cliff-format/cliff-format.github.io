@@ -1,0 +1,13 @@
+---
+import Button from "@/components/ui/Button.astro";
+import Icon from "@/components/Icon.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const label = t(locale, "ui-dialog");
+---
+<div class="actions">
+  <Button iconOnly aria-label={label} data-search-open><Icon name="search" /></Button>
+  <Button tone="brand" data-search-open><Icon name="search" />{label}</Button>
+  <Button disabled>{t(locale, "ui-disabled")}</Button>
+  <Button iconOnly disabled aria-label={label}><Icon name="search" /></Button>
+</div>

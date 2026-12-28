@@ -1,0 +1,80 @@
+---
+title: "cliff_format"
+description: "Чтение и сериализация файлов, проверка синтаксиса и семантики, редактирование записей с классами данных."
+section: python
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Чтение и письмо
+
+| Звони. | поведение |
+| --- | --- |
+| `load(path, **limits)` | Считывает файл UTF-8 и сохраняет путь в `CliffDocument.path`. |
+| `parse(text, *, path=None, ...)` | Строит модель из текста. Дефолты до строгого чтения. Проверяет семантику с `validate_document`. |
+| `parse_tolerant(text, *, path=None, **limits)` | Вернет `(document, corrections)`. Проверяет семантику после ремонта по умолчанию. |
+| `serialize(document, *, style=False)` | Возвращает канонический текст. Сохраняет версию и имена по умолчанию. `style` переписывает имена. |
+
+Этот SDK устанавливает `CANONICAL_VERSION` на `"1.1"`. Используйте `CliffDocument(spec_version="1.0")` для новых 1.0 файлов и применяйте правила именования и компоновки. Относитесь к толерантному чтению как к функции импорта SDK. Строго проверяйте вывод 1.0.
+
+### Ограничения ресурсов
+
+Эти ключевые слова применяются в обоих режимах. `max_bytes` насчитывает UTF-8 байта. Линия и длина строки считаются символами.
+
+| Ключевое слово | по умолчанию |
+| --- | --- |
+| `max_bytes` | 16 МиБ. |
+| `max_lines`, `max_entries` | 1,000,000 |
+| `max_line_length`, `max_string_length` | 1,048,576 |
+| `max_group_segments` | 64 |
+| `max_list_items` | 10,000 |
+
+## Диагностика и исключения
+
+`validate(text, path=...)` и `validate_document(doc)` возвращают `list[ValidationIssue]`. Оба принимают `check_width`, `check_layout` и `style`, все ложные по умолчанию. Проверка макета способствует несоответствию ошибкам. Проверка текста также принимает `tolerant=True`.
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+text = Path("zh-CN/settings.cliff").read_text(encoding="utf-8")
+try:
+    doc, repairs = cf.parse_tolerant(text, on_id_collision="error")
+except cf.CliffValidationError as exc:
+    for issue in exc.issues:
+        print(issue.line, issue.category, issue.message)
+    raise
+except cf.CliffParseError as exc:
+    print(exc.line, exc.text)
+    raise
+
+for repair in repairs:
+    print(repair.line, repair.category, repair.before, repair.after)
+output = cf.serialize(doc)
+issues = cf.validate(output)
+assert all(i.category in cf.ADVISORY_CATEGORIES for i in issues)
+assert cf.serialize(cf.parse(output)) == output
+```
+
+`CliffError` является базовым исключением. `UnsupportedSpecVersion` и `CliffValidationError` выводятся из `CliffParseError`. Неисправности проверки несут `issues` и `corrections`. `parse(..., tolerant=True, corrections=log)` приложения к вашему списку. `on_id_collision` по умолчанию до `"disambiguate"` и добавляет числовые суффиксы. Если вы устанавливаете `check_semantics=False`, валидируйте отремонтированную модель отдельно.
+
+`ValidationIssue` показывает `line`, `text`, `category` и `message`. `ADVISORY_CATEGORIES` содержит только `warning`, `extension`, `correction` и `style`. Относитесь к другим категориям как к ошибкам.
+
+## Модели и наследование
+
+`Header` сохраняет языковую пару, пространство имён и клан. `Group.path` удерживает групповой путь. `Entry.target is None` обозначает отсутствующий перевод. `doc.entries()` возвращает `(Group, Entry)` пар в документообороте.
+
+```python
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+for group, entry in doc.entries():
+    key = doc.canonical_id(group, entry)
+    print(key, cf.effective_type(entry, group), cf.effective_context(entry, group))
+```
+
+`effective_type`, `effective_emotion`, `effective_context` и `effective_max_width` объединяют текущую группу с записью. Проверяйте полный ключ перед слиянием переводов.
+
+## Идентификаторы и конверсия
+
+Использовать `is_name` и `is_tag` для синтаксиса, `is_style_identifier` Для обозначения стиля и `TYPE_TAGS`, `STATUS_TAGS`, `EMOTION_TAGS` и `GLOSSARY_TYPES` Для членства. Импорт ключей с `normalize_identifier` и `unique_identifier`. `strip_line_terminator` Отдельно выделяется пунктуация следа. Выберите правильную `to_*` и `from_*` в паре [Преобразователи и CLI](/ru/docs/1.0/python/conversion/).

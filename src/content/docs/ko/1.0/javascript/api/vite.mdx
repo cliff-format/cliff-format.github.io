@@ -1,0 +1,11 @@
+---
+title: "@cliff-format/vite"
+description: "리소스 검색, 가상 모듈, 형식 선언 및 개발 중 다시 로드를 설정합니다."
+section: javascript
+order: 36
+updatedAt: 2026-12-28
+---
+
+## 플러그인 옵션
+
+`cliff(options?)`는 Vite 플러그인을 반환합니다. 상대 경로는 `root` 기준으로 해석합니다. `dirs`는 `dir`보다 우선하며 기본값은 `src/locales`입니다. `include`는 `.cliff` 접미사와 일치하고 `exclude`는 `node_modules`를 건너뜁니다. `virtualModule`의 기본값은 `virtual:cliff`, `dts`는 `src/cliff-entry-ids.d.ts`입니다. `typegen`와 `reloadOnChange`는 기본적으로 활성화됩니다. 선언을 건너뛰려면 `dts: false`을 설정하세요. 검색이나 변환이 실패하면 `CliffPluginError`를 확인하세요.

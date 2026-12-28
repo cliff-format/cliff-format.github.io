@@ -1,0 +1,92 @@
+---
+title: "JSON und Stapelübersetzung"
+description: "Importieren Sie Schlüssel in CLIFF 1.0, behalten Sie Metadaten bei und führen Sie die Serverübersetzungen durch kanonische ID zusammen."
+section: javascript
+order: 22
+updatedAt: 2026-12-28
+---
+
+Installieren Sie diese Pakete in einem Node.js-Projekt. Die Konvertierungsschritte laufen offline. Nur das letzte Beispiel sendet Daten an einen Anbieter.
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/json@0.2.1 @cliff-format/translate@0.2.1
+```
+
+## Verwandeln Sie eine String Map in einen Übersetzungsjob
+
+`video.resolution` in eine Gruppe und einen Eintrag aufteilen, `valueRole: "source"` so einstellen, dass der Quelltext mit dem Status `initial` und ohne Ziel importiert wird, der Standardwert `"target"` behandelt den Schlüssel als Quelle und den Wert als Übersetzung.
+
+```js title="import.mjs"
+import { writeFileSync } from "node:fs";
+import { serialize, validate, hasErrors } from "@cliff-format/core";
+import { fromFlatJson, toNestedJson } from "@cliff-format/json";
+
+const { document, warnings } = fromFlatJson(
+  { "video.resolution": "Resolution" },
+  {
+    namespace: "demo", clan: "settings",
+    sourceLanguage: "en-US", targetLanguage: "zh-CN",
+    entryType: "label", valueRole: "source",
+  },
+);
+document.specVersion = "1.0";
+const text = serialize(document);
+if (warnings.length || hasErrors(validate(text))) throw new Error("Check imported keys");
+writeFileSync("pending.cliff", text);
+console.log(toNestedJson(document, { value: "source" }).video.resolution);
+```
+
+Führen Sie `node import.mjs` aus und erwarten Sie `Resolution`. Neue Modelle sind standardmäßig 1.1. Das Beispiel wählt 1.0 explizit aus und verwendet Kleinbuchstabennamen. Verwenden Sie `fromNestedJson` für Objekte und `buildDocumentFromEntries` für Schlüssel/Wert-Arrays. Überprüfen Sie auf doppelte kurze IDs, bevor Sie nur Einsteigerschlüssel exportieren.
+
+## Bewahren Sie editierbare Metadaten
+
+flach und verschachtelt JSON Nur Schlüssel und Werte tragen. `toCliJson` und `fromCliJson` für Objekte oder diese String-Helfer, die die Version, den Header, Gruppen, Einträge und Erweiterungen beibehalten. Kommentare, Zeilennummern und Reparaturprotokolle befinden sich außerhalb des Austauschmodells.
+
+```js
+import { toJsonString, fromJsonString } from "@cliff-format/json";
+
+const snapshot = toJsonString(document, 2);
+const restored = fromJsonString(snapshot);
+console.log(restored.specVersion); // 1.0
+```
+
+## Übersetzen und inspizieren Sie das Ergebnis
+
+Führen Sie dies auf einem Server oder einer Build-Maschine aus. Setzen Sie `DEEPSEEK_API_KEY` ein und überprüfen Sie, ob das Dokument möglicherweise an den Anbieter gesendet wird, bevor Sie `node translate.mjs` ausführen. Schreiben Sie das Ergebnis separat zur Überprüfung.
+
+```js title="translate.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { createDeepSeekTranslator } from "@cliff-format/translate";
+import { parse, validate, hasErrors } from "@cliff-format/core";
+
+const translator = createDeepSeekTranslator({ apiKey: process.env.DEEPSEEK_API_KEY });
+const result = await translator.translate(readFileSync("pending.cliff", "utf8"), {
+  overwrite: "initial",
+  batchSize: 50,
+  onProgress: ({ batch, totalBatches }) => console.log(batch, totalBatches),
+});
+console.log(result.usage, result.issues, result.corrections);
+if (result.untranslated.length || result.structuralChanges.length ||
+    hasErrors(validate(result.cliff)) || parse(result.cliff).specVersion !== "1.0") {
+  console.error(result.untranslated, result.structuralChanges);
+  process.exitCode = 1;
+} else {
+  writeFileSync("review.cliff", result.cliff);
+}
+```
+
+Jede Charge stimmt mit kanonischen IDs überein und führt nur Ziel und Status zusammen. `reviewed` und `final`. Verwendung `overwrite: "all"` Nur um sie absichtlich zu ersetzen. Glossartext durch `glossary` Ausdrücklich. `dependency` Sie werden nie automatisch abgeholt. [Referenznummer API](/de/docs/1.0/javascript/api/) unterscheidet Konfigurations-, HTTP-, Antwort-Parsing- und Validierungsfehler.
+
+## Input und Ergebnis vor der Zusammenführung prüfen
+
+Der Import erzeugt `demo.settings.video.resolution` mit Quelle `Resolution` und Status `initial`. Finde den gleichen kanonischen Schlüssel und die gleiche Quelle in der Antwort mit einem vorgeschlagenen Ziel und `translated` Status. Eine leere `untranslated`-Liste kann auch bedeuten, dass die Auswahl ohne Einträge übereinstimmt. Überprüfen Sie den ausgewählten Batch.
+
+| Ergebnis | Aktion |
+| --- | --- |
+| Umbenennt in `warnings` | Behalten Sie die Zuordnung von den Originalschlüsseln. |
+| Nonempt `structuralChanges` | Hören Sie auf zu schreiben und vergleichen Sie Gruppen, Einträge und Quellen |
+| Nonempt `corrections` | Prüfen Sie die Liniennummern und -werte vor und nach jeder Reparatur |
+| Nonempt `untranslated` | Reproduzieren Sie nur fehlende Elemente mit ihrer Header, Gruppen und Begriffe |
+| Timeout oder ungültige Antwort | Bewahren Sie die Eingabe- und Batch-ID auf. Überprüfen Sie Grenzen, Einstellungen und Antwortformat |
+
+Schreibe die Chargennummern, die Verwendung und die betroffenen Schlüssel auf, halte die Anmeldeinformationen aus den Protokollen heraus, prüfe die zurückgegebenen Felder auf [`TranslationResult`](/de/docs/1.0/javascript/api/translate/TranslationResult/).

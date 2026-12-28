@@ -1,0 +1,63 @@
+---
+title: "유효성 검사 및 오류 허용 파싱"
+description: "CLIFF 1.2 버전 맞춤법, 정체성 충돌, 메시지 형식 및 수리 보고서를 확인하십시오."
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+납품의 앞에 본래 입력을 유효하게 하십시오 그래서 진단은 근원 선을 일치합니다. 손으로 쓰기 초안 및 모형 산출을 위해 당신은 tolerant 독서로 선택할 수 있습니다. 이 테이블은 JavaScript의 이름을 사용합니다.
+
+## 자주 묻는 질문
+
+| API | 결과 |
+| --- | --- |
+| `parse(text)` | 구문과 구조를 확인합니다. 실패에 `CliffParseError`을 던져. |
+| `validate(text)` | semantic 과실을 포함하여 진단을 돌려보냅니다. |
+| `validateDocument(doc)` | 편집 후 모델을 확인합니다. |
+| `parseTolerant(text)` | 문서 및 수리 로그를 반환합니다. 오류가 여전히 버려집니다. |
+
+## 수리 경계 1.2
+
+의 특징 [7 1.1 수리 카테고리](/ko/docs/1.1/validation/) 1.2에 더 단단한 한계가 있습니다. 1.2 문서를 위해, JavaScript 0.3.0는 버전 철자를 정정하고 그 후에 몸을 엄격히 읽습니다.
+
+| 입력 | 뚱 베어 |
+| --- | --- |
+| `cliff 1.2`, `CLIFF 1.2.0` | 관용 독서는 `CLIFF 1.2`에 `version`의 개정을 기록합니다. |
+| `cliff 1.2.0` | 거부. 두 개의 맞춤법 변경은 결합 될 수 없습니다. |
+| `emotion: neutral`, `format: "mf1"` | 거부. Inheritable 선언, 연산자 및 형식은 보호됩니다. |
+| 반복 `target` 또는 `source` | 거부. continuation에 대한 인접한 문자열 리터럴을 사용합니다. |
+| 중복 그룹 또는 canonical ID | 위치. 절대로 조용히 말러를 이름을 변경하지 마십시오. |
+
+문학 `plain` 텍스트는 일치하지 않는 괄호를 포함 할 수 있습니다. `mf1` 또는 `mf2`, 두 소스 및 대상 모두 자신의 문법 검사를 통과해야합니다. 수리는 필요한 필드를 추측하거나 메시지를 편집 할 수 없습니다.
+
+## 검토 수리 및 다시 읽기
+
+```js
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const input = text.replace("CLIFF 1.2", "cliff 1.2");
+const { document, corrections } = parseTolerant(input);
+for (const fix of corrections) console.log(fix.line, fix.before, fix.after);
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+사용 방법 [빠른 시작](/ko/docs/getting-started/) 파일. 라인 1에 1개의 개정을 예상하십시오. 2를 가진 입장을 시도하십시오 `target` 거부를 볼 수있는 필드. 검토가 완료 될 때까지 원본 입력 및 로그를 유지합니다.
+
+## 유효성 옵션 및 제한
+
+사용 `checkWidth` 으로 `style` 상담을 위해. `path` 세트, `checkLayout` 오류에 대한 레이아웃 찾기를 촉진합니다. 제한은 두 모드에 적용됩니다. 기본 및 예외 유형을 참조하십시오. [JavaScript](/ko/docs/javascript/api/), [Python](/ko/docs/python/api/) 으로 [.NET](/ko/docs/dotnet/api/).
+
+## 작업 항목으로 진단을 켭니다.
+
+1. 원본 파일, 경로 및 선언 된 버전을 유지하십시오.보고 된 텍스트 및 라인을 검사합니다. 문자열 내부의 깨진 패턴에서 변형 된 필드 또는 마커를 구별합니다.
+2. 구조를 읽은 후에, semantics를 검사하십시오. 누락한 표적은 `status: final`와 조화하여 문제됩니다. 원본을 요구하거나 기록이 다시 추출에 속한다는 것을 확인하십시오.
+3. 모든 영향을받는 키와 위치를 수집합니다. 다른 발생을 생산하는 수입 단계를 찾으십시오. 마지막 경기 만 유지하면 기록을 잃습니다.
+4. 번역 전용 편집, 수문, 수문 ID, 경로 및 무단 프로모션을 위해 엄격하고 비교할 수 있습니다.
+5. 파일 유효성, 번역 완료 및 렌더링 적용을 별도로 보고하십시오. 유효한 파일은 `initial` 항목이 포함될 수 있습니다. 체크 아웃 메시지는 여전히 배달 보고서에 속합니다.
+
+JavaScript은 `hasErrors`, Python은 `ADVISORY_CATEGORIES`, .NET을 제공합니다 `HasErrors()`. 기록 자문 및 시행을 확인하는 CI에서 결정합니다.

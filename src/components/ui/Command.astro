@@ -1,0 +1,21 @@
+---
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import { insideGlass } from "@/lib/lens-glass/context";
+import GlassButton from "../GlassButton.astro";
+import CopyButton from "./CopyButton.astro";
+import { pageLocale, t } from "@/i18n";
+
+interface Props { command: string; inset?: boolean }
+const { command } = Astro.props;
+const inset = Astro.props.inset || insideGlass.getStore();
+const Surface = inset ? Fragment : LensGlass;
+const surface = inset ? {} : { class: "command-glass", radius: "inset", control: true } as const;
+---
+<Surface {...surface}>
+  <div class="foot-install" data-surface={inset ? "inset" : undefined}>
+    <code>{command}</code>
+    <GlassButton inline class={inset ? "tool-glass copy-glass" : "copy-glass"} radius="copy" {inset} recessed={!inset}>
+      <CopyButton value={command} label={t(pageLocale(Astro.url), "footer-copy")} raised={!inset} />
+    </GlassButton>
+  </div>
+</Surface>

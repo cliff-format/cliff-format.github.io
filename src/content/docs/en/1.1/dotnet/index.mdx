@@ -1,0 +1,95 @@
+---
+title: ".NET and NuGet"
+description: "Use CliffFormat 1.2.0 with C#, RESX and MSBuild."
+section: dotnet
+order: 22
+updatedAt: 2026-12-28
+---
+
+[Browse the .NET 1.2.0 API](/en/docs/1.1/dotnet/api/) · [Runtime and catalogs](/en/docs/1.1/dotnet/runtime/) · [RESX and converters](/en/docs/1.1/dotnet/conversion/) · [Builds and code generation](/en/docs/1.1/dotnet/build/)
+
+## Install the core package
+
+Run this in the project directory. NuGet package 1.2.0 supports the CLIFF 1.0 and 1.1 file formats. The core library targets .NET Standard 2.0 and .NET 10.
+
+```bash
+dotnet add package CliffFormat --version 1.2.0
+```
+
+## Read, validate and serialize
+
+Save the [quick start file](/en/docs/1.1/getting-started/) in `zh-CN/settings.cliff` relative to the working directory. Use this code in the console project's `Program.cs`.
+
+```csharp
+using System;
+using CliffFormat;
+
+var document = Cliff.Load("zh-CN/settings.cliff");
+var diagnostics = Cliff.Validate(document, new CliffValidateOptions
+{
+    CheckWidth = true,
+    CheckLayout = true,
+    CheckStyle = true,
+});
+foreach (var issue in diagnostics)
+    Console.WriteLine(issue);
+
+if (diagnostics.HasErrors()) return 1;
+Console.WriteLine(document.Header.Clan);
+Console.WriteLine(Cliff.Serialize(document));
+return 0;
+```
+
+`Cliff.Load` reads UTF-8 and records the path. Use `Cliff.Parse(text)` for in-memory strings. Syntax errors can throw during parsing. After parsing, use `HasErrors()` to distinguish errors from style advice. `Cliff.ValidateProject(documents)` checks for ID collisions across files.
+
+## Choose an integration
+
+| NuGet package | Purpose |
+| --- | --- |
+| `CliffFormat.I18n` | Locale fallback and ICU messages |
+| `CliffFormat.Converters` | RESX, JSON, PO and XLIFF conversion |
+| `CliffFormat.MSBuild` | Generate neutral and localized RESX at build time |
+| `CliffFormat.I18n.Generators` | Strongly typed resource accessors |
+
+## Export RESX
+
+The command-line tool requires .NET 10. Install it once, then validate and export.
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.2.0
+cliff-format validate zh-CN/settings.cliff
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## Check a directory during the build
+
+In a separate console project, replace `Program.cs` with this example and copy the [sample file](/en/docs/1.1/getting-started/) into the project directory. Run `dotnet run`. Check each document, then check for conflicting IDs across files in the same target language.
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+With the sample alone the last line should be `1` and the exit code 0. Empty input returns 1 so that an empty directory cannot pass unnoticed. Encoding, structural and file errors can interrupt loading. To collect per-file errors, enumerate paths and call `Cliff.Load` individually. Keep failures in the report and check the successfully loaded documents.
+
+For parallel translations, pass different locales in the same namespace and clan to `Cliff.ValidateTranslationSet`. Check missing keys, source drift and placeholders. A shared ID across languages is expected. See [validation overloads](/en/docs/1.1/dotnet/api/cliffformat/Cliff/).

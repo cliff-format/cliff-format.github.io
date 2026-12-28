@@ -1,0 +1,81 @@
+---
+title: "Python SDK"
+description: "Lea los archivos heredados y preserve la línea de versión CLIFF 1.0."
+section: python
+order: 11
+updatedAt: 2026-12-28
+---
+
+[Examine el Python 0.2.1 API](/es/docs/1.0/python/api/) · [convertidores y CLI](/es/docs/1.0/python/conversion/)
+
+## Instala
+
+```bash
+python -m pip install cliff-python==0.2.1
+```
+
+## Leer y serializar
+
+Guardar el [Ejemplo 1.0](/es/docs/1.0/specification/) Ejecutar esto desde la raíz del proyecto.
+
+```python
+import cliff_format
+doc = cliff_format.load("zh-CN/settings.cliff")
+print(cliff_format.serialize(doc))
+```
+
+Queda la primera línea `CLIFF 1.0` · [Guía de migración](/es/docs/1.0/migration/)
+
+## Protege 1.0 archivos durante las construcciones
+
+Continuar el ejemplo anterior para comprobar las trayectorias y declaraciones. Este SDK también lee 1.1. Revisar los resultados del estilo y mantener 1.0 nombres a una carta inicial de minúsculas seguida de letras minúsculas, dígitos o hipófilos.
+
+```python
+text = cliff_format.serialize(doc)
+issues = cliff_format.validate(text, path=doc.path, check_layout=True, style=True)
+for issue in issues:
+    print(issue.line, issue.message)
+assert all(i.category in cliff_format.ADVISORY_CATEGORIES for i in issues)
+assert cliff_format.parse(text).spec_version == "1.0"
+```
+
+## Auditoría de un directorio local
+
+Ponga el [muestra de archivo](/es/docs/1.0/specification/) en `zh-CN` y correr `python audit.py`. El script procesa archivos en orden de nombre de archivo y recoge problemas en archivos legibles. Este proyecto requiere que cada entrada tenga una traducción y que haya ido más allá `initial` antes de la liberación.
+
+```python title="audit.py"
+from pathlib import Path
+import cliff_format as cf
+
+files = sorted(Path("zh-CN").glob("*.cliff"))
+if not files:
+    raise SystemExit("No CLIFF files in zh-CN")
+
+failed = False
+for file in files:
+    text = file.read_bytes().decode("utf-8")
+    issues = cf.validate(text, path=str(file), check_layout=True)
+    for issue in issues:
+        print(file, issue.line, issue.category, issue.message)
+    if any(i.category not in cf.ADVISORY_CATEGORIES for i in issues):
+        failed = True
+        continue
+
+    doc = cf.parse(text, path=str(file))
+    if doc.spec_version != "1.0":
+        print(file, "Unexpected version", doc.spec_version)
+        failed = True
+        continue
+    for group, item in doc.entries():
+        key = doc.canonical_id(group, item)
+        print(key, item.status, item.target)
+        if item.target is None or item.status == "initial":
+            failed = True
+
+if failed:
+    raise SystemExit(1)
+```
+
+Busque `demo.settings.video.resolution final 分辨率`. Eliminar ese objetivo y establecer su estado a `initial`. El archivo de trabajo sigue siendo editable pero este script sale con el código 1. Pruebas `is None` distingue un valor ausente de una cadena vacía explícitamente suministrada.
+
+Para errores de lectura, inspeccionar el camino y la codificación UTF-8. Uso `rglob` para el traversal recursivo y mantener los directorios de entrada y generados separados por el lenguaje. En grandes proyectos, recoger el diagnóstico antes de investigar archivos fallidos utilizando los [excepciones y límites](/es/docs/1.0/python/api/).

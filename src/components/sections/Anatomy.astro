@@ -1,0 +1,46 @@
+---
+import Card from "../ui/Card.astro";
+import ScrollStage from "./ScrollStage.astro";
+import Icon from "../Icon.astro";
+import { localize, t, type Locale } from "../../i18n";
+import { inbox } from "../../lib/film-inbox";
+import { validate } from "@cliff-format/core";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const parts = ["header", "group", "entry"];
+// Show the ancestor groups and the selected entry without its siblings.
+const [header, parent, , toolbar, , reply] = inbox.finalFile.split("\n\n");
+const blocks = [header, parent + "\n\n" + toolbar, reply];
+if (validate(blocks.join("\n\n")).length) throw new Error("Invalid reply excerpt");
+---
+<ScrollStage class="anatomy product-row" id="structure" steps={parts.length}>
+  <div class="product-copy" data-reveal>
+    <p class="section-index">{t(locale, "play-structure")} · CLIFF 1.2</p>
+    <h2>{t(locale,"anatomy-title")}</h2>
+    <div class="field-notes">
+      {parts.map((part,i) => (
+        <details name="anatomy" open={i===0}>
+          <summary><span dir="ltr">0{i+1}</span>{t(locale,"anatomy-"+part)}<Icon name="chevronDown" /></summary>
+          <p>{t(locale,"anatomy-"+part+"-body")}</p>
+        </details>
+      ))}
+    </div>
+    <a href={localize(locale,"/docs/context/")}>{t(locale,"features-context-tag")} <Icon name="arrowRight" /></a>
+  </div>
+  <Card class="file-map">
+    <div class="snippet-bar">
+      <a href="/examples/inbox.cliff" download title={t(locale,"play-download")}><Icon name="download" />inbox.cliff</a>
+      <span dir="ltr">en-US → zh-CN</span>
+    </div>
+    <div class="file-blocks" dir="ltr" data-glass-code>
+      {blocks.map(block => (
+        <pre><code>{block.split("\n").map((line,i) => {
+          const colon = line.indexOf(":");
+          return <>{i > 0 && "\n"}{colon < 0 ? <span class="c-id">{line}</span>
+            : <><span class="c-key">{line.slice(0,colon)}</span>{line.slice(colon)}</>}</>;
+        })}</code></pre>
+      ))}
+    </div>
+    <code dir="ltr" class="full-id">{inbox.id}</code>
+  </Card>
+</ScrollStage>

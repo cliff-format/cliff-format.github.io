@@ -1,0 +1,23 @@
+---
+import ReadingProgress from "@/components/ui/ReadingProgress.astro";
+import ScrollButtons from "@/components/ui/ScrollButtons.astro";
+import ProseScrollbar from "@/components/content/ProseScrollbar.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="kit-stack">
+  <ReadingProgress />
+  <div class="scroll-edge-frame">
+    <div class="kit-scroll" data-scroll-sample tabindex="0">
+      {["actions","navigation","forms","cards","reading","notifications","inputs","pickers","structure","overlays"].map(key=><a href={"#"+key}>{tr(key)}</a>)}
+    </div>
+    <ScrollButtons {locale} />
+  </div>
+  <div class="prose-scroll-pane">
+    <div class="kit-horizontal-scroll" data-prose-scroll tabindex="0">
+      <code>CLIFF 1.2   ·   namespace: demo   ·   clan: player   ·   source-language: en-US   ·   target-language: zh-CN   ·   status: translated</code>
+    </div>
+    <ProseScrollbar />
+  </div>
+</div>

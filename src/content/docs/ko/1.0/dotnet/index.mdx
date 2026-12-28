@@ -1,0 +1,81 @@
+---
+title: ".NET 및 NuGet"
+description: "레거시 파일을 읽고 CLIFF 1.0 버전 라인을 보존하십시오."
+section: dotnet
+order: 12
+updatedAt: 2026-12-28
+---
+
+[.NET 1.2.0 API을 찾아보세요.](/ko/docs/1.0/dotnet/api/) · [런타임 및 카탈로그](/ko/docs/1.0/dotnet/runtime/) · [RESX 및 변환기](/ko/docs/1.0/dotnet/conversion/) · [빌드 및 코드 생성](/ko/docs/1.0/dotnet/build/)
+
+## 설치하기
+
+```bash
+dotnet add package CliffFormat --version 1.2.0
+```
+
+## 읽기 및 serialize
+
+더 보기 [1.0 예](/ko/docs/1.0/specification/) 첫째. 프로젝트 루트에서 이것을 실행합니다.
+
+```csharp
+using System;
+using CliffFormat;
+var doc = Cliff.Load("zh-CN/settings.cliff");
+Console.WriteLine(Cliff.Serialize(doc));
+```
+
+첫번째 선은 남아 있습니다 `CLIFF 1.0` · [Migration 가이드](/ko/docs/1.0/migration/)
+
+## 빌드 중에 1.0 파일을 보호합니다.
+
+경로와 선언을 확인하기 위해 위의 예제를 계속하십시오. 이 SDK은 또한 1.1을 읽습니다. 검토 스타일은 1.0의 이름을 낮추기 위해 초기 편지를 따라 하위 케이스 문자, 숫자 또는 하이픈을 유지합니다.
+
+```csharp
+var issues = Cliff.Validate(doc, new CliffValidateOptions { CheckLayout = true, CheckStyle = true });
+foreach (var issue in issues) Console.WriteLine(issue);
+if (issues.HasErrors() || doc.SpecVersion != CliffVersion.V1_0) return 1;
+return 0;
+```
+
+## CLI 설치
+
+.NET 10 실행 시간 사용.
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.2.0
+cliff-format validate zh-CN/settings.cliff --check-layout --style
+```
+
+## 빌드 중에 디렉토리를 확인합니다.
+
+별도의 콘솔 프로젝트에서, 교체 `Program.cs` 이 예제와 복사 [표본 파일](/ko/docs/1.0/specification/) 프로젝트 디렉토리에. 실행 `dotnet run`. 각 문서를 확인한 후 같은 대상 언어의 파일에 대한 분쟁 ID를 확인합니다.
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+샘플만으로 마지막 라인은 `1` 및 출구 코드 0이어야합니다. 빈 입력은 1을 반환하므로 빈 디렉토리가 unnoticed를 통과 할 수 없습니다. 인코딩, 구조 및 파일 오류는로드를 중단 할 수 있습니다. per-file 오류를 수집하기 위해 경로와 호출 `Cliff.Load` 개별적으로. 보고서에 실패를 유지하고 성공적으로로드 된 문서를 확인합니다.
+
+평행한 번역을 위해, 동일한 네임스페이스와 그랑에 다른 현지인을 통과합니다. `Cliff.ValidateTranslationSet`. 누락된 키, 소스 드립 및 위주자 확인. 언어의 공유 ID가 예상됩니다. 참조 [유효성 검사](/ko/docs/1.0/dotnet/api/cliffformat/Cliff/).

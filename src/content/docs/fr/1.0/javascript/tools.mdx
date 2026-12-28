@@ -1,0 +1,92 @@
+---
+title: "JSON et traduction par lots"
+description: "Importer les clés dans CLIFF 1.0, conserver les métadonnées et fusionner les traductions du serveur par ID canonique."
+section: javascript
+order: 22
+updatedAt: 2026-12-28
+---
+
+Installez ces paquets dans un projet Node.js. Les étapes de conversion s'exécutent hors ligne. Seul le dernier exemple envoie des données à un fournisseur.
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/json@0.2.1 @cliff-format/translate@0.2.1
+```
+
+## Transformer une carte de chaîne en tâche de traduction
+
+Divisez `video.resolution` en un groupe et une entrée. Définissez `valueRole: "source"` pour importer du texte source avec un statut `initial` et aucune cible. La valeur par défaut, `"target"`, traite la clé comme la source et la valeur comme la traduction.
+
+```js title="import.mjs"
+import { writeFileSync } from "node:fs";
+import { serialize, validate, hasErrors } from "@cliff-format/core";
+import { fromFlatJson, toNestedJson } from "@cliff-format/json";
+
+const { document, warnings } = fromFlatJson(
+  { "video.resolution": "Resolution" },
+  {
+    namespace: "demo", clan: "settings",
+    sourceLanguage: "en-US", targetLanguage: "zh-CN",
+    entryType: "label", valueRole: "source",
+  },
+);
+document.specVersion = "1.0";
+const text = serialize(document);
+if (warnings.length || hasErrors(validate(text))) throw new Error("Check imported keys");
+writeFileSync("pending.cliff", text);
+console.log(toNestedJson(document, { value: "source" }).video.resolution);
+```
+
+Exécutez `node import.mjs` et attendez `Resolution`. Par défaut, les nouveaux modèles sont 1.1. L'exemple sélectionne 1.0 explicitement et utilise des noms minuscules. Utilisez `fromNestedJson` pour les objets et `buildDocumentFromEntries` pour les tableaux clé/valeur.
+
+## Préserver les métadonnées modifiables
+
+Plat et niché JSON n'utiliser que les clés et les valeurs. `toCliJson` et `fromCliJson` pour les objets, ou ces helpers de chaîne pour garder la version, l'en-tête, les groupes, les entrées et les extensions. Les commentaires, les numéros de ligne et les journaux de réparation sont hors du modèle d'échange.
+
+```js
+import { toJsonString, fromJsonString } from "@cliff-format/json";
+
+const snapshot = toJsonString(document, 2);
+const restored = fromJsonString(snapshot);
+console.log(restored.specVersion); // 1.0
+```
+
+## Traduire et inspecter le résultat
+
+Lancez cela sur un serveur ou une machine de construction. Définissez `DEEPSEEK_API_KEY` et vérifiez que le document peut être envoyé au fournisseur avant d'exécuter `node translate.mjs`. Écrivez le résultat séparément pour examen.
+
+```js title="translate.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { createDeepSeekTranslator } from "@cliff-format/translate";
+import { parse, validate, hasErrors } from "@cliff-format/core";
+
+const translator = createDeepSeekTranslator({ apiKey: process.env.DEEPSEEK_API_KEY });
+const result = await translator.translate(readFileSync("pending.cliff", "utf8"), {
+  overwrite: "initial",
+  batchSize: 50,
+  onProgress: ({ batch, totalBatches }) => console.log(batch, totalBatches),
+});
+console.log(result.usage, result.issues, result.corrections);
+if (result.untranslated.length || result.structuralChanges.length ||
+    hasErrors(validate(result.cliff)) || parse(result.cliff).specVersion !== "1.0") {
+  console.error(result.untranslated, result.structuralChanges);
+  process.exitCode = 1;
+} else {
+  writeFileSync("review.cliff", result.cliff);
+}
+```
+
+Chaque lot correspond aux ID canoniques et fusionne uniquement la cible et l'état. `reviewed` et `final`. Utilisation `overwrite: "all"` seulement pour les remplacer délibérément. Passer le texte glossaire à travers `glossary` explicitement. `dependency` ne sont jamais récupérés automatiquement. [API référence](/fr/docs/1.0/javascript/api/) distingue les défauts de configuration, HTTP, d'analyse des réponses et de validation.
+
+## Inspecter l'entrée et le résultat avant la fusion
+
+L'importation produit `demo.settings.video.resolution` avec la source `Resolution` et l'état `initial`. Trouver la même clé canonique et la même source dans la réponse avec une cible proposée et l'état `translated`. Une liste vide `untranslated` peut également signifier que la sélection n'a pas d'entrées.
+
+| Résultat | Décision |
+| --- | --- |
+| Renommer en `warnings` | Gardez la carte à partir des clés d'origine. |
+| Non vide `structuralChanges` | Arrêter d'écrire et de comparer les groupes, les entrées et les sources |
+| Non vide `corrections` | Inspecter les numéros de ligne et les valeurs avant et après chaque réparation |
+| Non vide `untranslated` | Réessayez uniquement les éléments manquants avec leur en-tête, leurs groupes et leurs termes |
+| Délai ou réponse non valide | Conserver l'identifiant d'entrée et de lot. Vérifier les limites, les paramètres et le format de réponse |
+
+Conservez chaque candidat dans son propre répertoire. Enregistrez les numéros de lot, l'utilisation et les clés affectées. [`TranslationResult`](/fr/docs/1.0/javascript/api/translate/TranslationResult/).

@@ -1,0 +1,95 @@
+---
+title: ".NET と NuGet"
+description: "CliffFormat 1.2.0 を C#、RESX および MSBuild で使用して下さい。"
+section: dotnet
+order: 22
+updatedAt: 2026-12-28
+---
+
+[ブラウズ .NET 1.2.0 API](/ja/docs/1.1/dotnet/api/) · [実行時間とカタログ](/ja/docs/1.1/dotnet/runtime/) · [RESX コンバーター](/ja/docs/1.1/dotnet/conversion/) · [ビルドとコード生成](/ja/docs/1.1/dotnet/build/)
+
+## コアパッケージをインストール
+
+このプロジェクトディレクトリで実行します。 NuGet パッケージ 1.2.0 は CLIFF 1.0 と 1.1 ファイル形式をサポートしています。 コア ライブラリ ターゲット .NET 標準 2.0 と .NET 10.
+
+```bash
+dotnet add package CliffFormat --version 1.2.0
+```
+
+## 読み、検証、シリアライズ
+
+保存する [クイックスタートファイル](/ja/docs/1.1/getting-started/) でん `zh-CN/settings.cliff` 作業ディレクトリに相対的です。このコードは、コンソールプロジェクトで使用してください。 `Program.cs`.
+
+```csharp
+using System;
+using CliffFormat;
+
+var document = Cliff.Load("zh-CN/settings.cliff");
+var diagnostics = Cliff.Validate(document, new CliffValidateOptions
+{
+    CheckWidth = true,
+    CheckLayout = true,
+    CheckStyle = true,
+});
+foreach (var issue in diagnostics)
+    Console.WriteLine(issue);
+
+if (diagnostics.HasErrors()) return 1;
+Console.WriteLine(document.Header.Clan);
+Console.WriteLine(Cliff.Serialize(document));
+return 0;
+```
+
+`Cliff.Load` は UTF-8 を読み込み、パスを記録します。 `Cliff.Parse(text)` を使用して、メモリ内の文字列を使用します。 構文エラーは解析中に投げることができます。 解析後、`HasErrors()` を使用して、スタイルのアドバイスからエラーを区別します。 `Cliff.ValidateProject(documents)` は、ファイル全体で ID の衝突をチェックします。
+
+## 統合を選択
+
+| NuGetパッケージ | ミッション |
+| --- | --- |
+| `CliffFormat.I18n` | Locale フォールバックと ICU メッセージ |
+| `CliffFormat.Converters` | RESX, JSON, PO, XLIFF変換 |
+| `CliffFormat.MSBuild` | ビルド時にニュートラルでローカライズされたRESXを生成 |
+| `CliffFormat.I18n.Generators` | 強力なタイプのリソースアクセサ |
+
+## エクスポート RESX
+
+コマンドラインツールは .NET 10. を一度インストールし、検証してエクスポートする必要があります。
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.2.0
+cliff-format validate zh-CN/settings.cliff
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## ビルド中にディレクトリをチェックする
+
+別のコンソール プロジェクトで、置換 `Program.cs` この例をコピーして、 [サンプルファイル](/ja/docs/1.1/getting-started/) プロジェクトディレクトリへ。実行 `dotnet run`. 各ドキュメントをチェックし、同じターゲット言語のファイル間でIDの競合をチェックします。
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+サンプルだけで最後の行は `1` で、終了コード 0 でなければなりません。空の入力は 1 を返すので、空のディレクトリは未知に通過できません。エンコーディング、構造およびファイルエラーは、ロードを中断できます。ファイルごとのエラーを収集するには、パスを列挙し、 `Cliff.Load` を個別に呼び出します。レポートの失敗を続け、成功した文書をチェックしてください。
+
+並列翻訳の場合、同じ名前空間とクランで異なるロケールを渡します。 `Cliff.ValidateTranslationSet`. 不足しているキー、ソースのドリフト、プレースホルダをチェックします。言語間で共有IDが期待されます。 参照 [バリデーションの積み過ぎ](/ja/docs/1.1/dotnet/api/cliffformat/Cliff/).

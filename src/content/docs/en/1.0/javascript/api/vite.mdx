@@ -1,0 +1,11 @@
+---
+title: "@cliff-format/vite"
+description: "Configure resource discovery, virtual modules, type declarations and development reloads."
+section: javascript
+order: 36
+updatedAt: 2026-12-28
+---
+
+## Plugin options
+
+`cliff(options?)` returns a Vite plugin. Resolve relative paths against `root`. `dirs` takes precedence over `dir` and defaults to `src/locales`. `include` matches the `.cliff` suffix and `exclude` skips `node_modules`. `virtualModule` defaults to `virtual:cliff` and `dts` to `src/cliff-entry-ids.d.ts`. `typegen` and `reloadOnChange` default to true. Set `dts: false` to skip declarations. Inspect `CliffPluginError` if scanning or transformation fails.

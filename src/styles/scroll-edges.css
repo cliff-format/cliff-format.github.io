@@ -1,0 +1,165 @@
+/* A zero width hides vertical tracks without changing horizontal thumb height. */
+::-webkit-scrollbar { width: 0; }
+@supports not selector(::-webkit-scrollbar) {
+  /* The horizontal prose bars opt back in below. */
+  * { scrollbar-width: none; }
+}
+
+[data-scroll-edges]:not([data-prose-scroll]) { scrollbar-width: none; }
+[data-scroll-edges]:not([data-prose-scroll])::-webkit-scrollbar { display: none; }
+
+/* Draw over the docs rails so their glass lenses can still sample the page. */
+.scroll-edge-frame {
+  position: relative;
+  --scroll-edge-glow: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-text) 46%, transparent), transparent);
+}
+.scroll-edge-frame::before,
+.scroll-edge-frame::after {
+  position: absolute;
+  /* Keep the hint visible above the moving directory lens (z-index 6). */
+  z-index: 7;
+  backdrop-filter: blur(5px);
+  pointer-events: none;
+  inset-inline: 0;
+  height: 2.75rem;
+  mask-image:
+    radial-gradient(ellipse 48% 100% at center var(--edge-side),
+      black 16%, rgb(0 0 0 / 0.76) 42%, rgb(0 0 0 / 0.28) 70%, transparent),
+    linear-gradient(var(--edge-inward), black, transparent 0.5rem);
+  background:
+    var(--scroll-edge-glow) center var(--edge-side) / 72% 1px no-repeat,
+    linear-gradient(var(--edge-inward), var(--scroll-edge-color, var(--bg)) 24%, transparent);
+}
+.scroll-edge-frame:has(> [data-scroll-edges~="top"])::before {
+  content: "";
+  --edge-side: top;
+  --edge-inward: to bottom;
+  inset-block-start: 0;
+}
+.scroll-edge-frame:has(> [data-scroll-edges~="bottom"])::after {
+  content: "";
+  --edge-side: bottom;
+  --edge-inward: to top;
+  inset-block-end: 0;
+}
+
+.scroll-direction:not([hidden]) { display: inline-flex; }
+.scroll-direction {
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 1.5rem;
+  color: var(--muted);
+}
+.scroll-ticks {
+  width: 18px;
+  height: 10px;
+  background:
+    linear-gradient(currentColor, currentColor) left center / 2px 5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 10px no-repeat,
+    linear-gradient(currentColor, currentColor) right center / 2px 5px no-repeat;
+}
+@supports selector(textarea::-webkit-resizer) {
+  @media (forced-colors: none) {
+    .ui-field textarea:enabled::-webkit-resizer { background: none; }
+    .ui-field:has(textarea:enabled)::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset-inline-end: 0.1875rem;
+      inset-block-end: 0.1875rem;
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      background: currentColor;
+      opacity: 0.67;
+      mask: url("/icons/textarea-resize.svg") center / contain no-repeat;
+      pointer-events: none;
+    }
+    .ui-field:has(textarea:enabled:hover)::after { color: var(--accent-text); }
+  }
+}
+.scroll-direction[aria-disabled="true"] { opacity: 0.3; }
+.scroll-direction[aria-disabled="false"]:is(:hover, :focus-visible) { color: var(--accent-text); }
+.scroll-edge-frame > .scroll-direction {
+  position: absolute;
+  z-index: 8;
+  color: light-dark(var(--accent-text), color-mix(in srgb, var(--accent-text) 65%, var(--muted)));
+  inset-inline: 0;
+  margin-inline: auto;
+}
+.scroll-edge-frame > [data-scroll-toward="up"] { inset-block-start: 0; }
+.scroll-edge-frame > [data-scroll-toward="down"] { inset-block-end: 0; }
+.scroll-edge-frame > .scroll-direction[aria-disabled="true"]:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+.scroll-edge-frame > .scroll-direction[aria-disabled="false"]:is(:hover, :focus-visible) {
+  color: var(--accent-text);
+}
+
+.prose-scroll-pane { --prose-scrollbar-inset: 0px; }
+.prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar) {
+  --prose-scroll-track: color-mix(in srgb, var(--text) 14%, transparent);
+  --prose-scroll-thumb: color-mix(in srgb, var(--muted) 72%, var(--accent-text));
+  scrollbar-width: thin;
+  scrollbar-color: var(--prose-scroll-thumb) var(--prose-scroll-track);
+}
+.prose-scrollbar {
+  position: relative;
+  z-index: 3;
+  min-height: 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-block-start: 1px solid var(--glass-rule);
+}
+.prose-scrollbar > div { height: 1px; }
+.prose-pane .prose-scrollbar {
+  background: var(--panel-head);
+  background-clip: padding-box;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  /* Non-auto standard properties take precedence over the themed parts. */
+  .prose-scroll-pane { --prose-scrollbar-inset: 1.1rem; }
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar) { scrollbar-width: auto; scrollbar-color: auto; }
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar)::-webkit-scrollbar { height: 1.125rem; }
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar)::-webkit-scrollbar-button { display: none; }
+  /* Round the padding box inside the transparent borders as well. */
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar)::-webkit-scrollbar-track,
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar)::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar)::-webkit-scrollbar-track {
+    margin-inline: var(--prose-scrollbar-inset);
+    border-block: 0.4rem solid transparent;
+    background-color: var(--prose-scroll-track);
+  }
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar)::-webkit-scrollbar-thumb {
+    min-width: 2.5rem;
+    border-block: 0.3rem solid transparent;
+    background-color: var(--prose-scroll-thumb);
+  }
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar)::-webkit-scrollbar-thumb:hover,
+  .prose-scroll-pane :is([data-prose-scroll], .prose-scrollbar)::-webkit-scrollbar-thumb:active {
+    background-color: var(--accent-text);
+  }
+}
+.prose-scroll-pane [data-scroll-proxied] { scrollbar-width: none; }
+.prose-scroll-pane [data-scroll-proxied]::-webkit-scrollbar { display: none; }
+
+:where([data-scroll-edges]:not(.scroll-edge-frame > *, [data-scroll-proxied], [data-scroll-edges=""])) {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  --fade-left: 0px;
+  --fade-right: 0px;
+  mask-image:
+    linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent),
+    linear-gradient(to right, transparent, black var(--fade-left), black calc(100% - var(--fade-right)), transparent);
+  mask-composite: intersect;
+}
+[data-scroll-edges~="top"] { --fade-top: 0.85rem; }
+[data-scroll-edges~="bottom"] { --fade-bottom: 0.85rem; }
+[data-scroll-edges~="left"] { --fade-left: 1rem; }
+[data-scroll-edges~="right"] { --fade-right: 1rem; }

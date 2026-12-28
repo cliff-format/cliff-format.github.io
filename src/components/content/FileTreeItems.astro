@@ -1,0 +1,33 @@
+---
+import Icon from "../Icon.astro";
+import type { TreeNode } from "./file-tree";
+
+interface Props { items: TreeNode[] }
+const { items } = Astro.props;
+const fileIcon = (name: string) => {
+  if (name.endsWith(".cliff")) return "globe";
+  if (name === "package.json") return "package";
+  if (/\.(?:[cm]?[jt]sx?|json|astro|css|html|py)$/.test(name)) return "code";
+  return "file";
+};
+---
+<ul role="list">
+  {items.map(({ name, note, children }) => {
+    const expandable = !!children?.length;
+    const Container = expandable ? "details" : "div";
+    const Row = expandable ? "summary" : "div";
+    return (
+      <li>
+        <Container open={expandable || undefined}>
+          <Row class="tree-row">
+            {expandable && <Icon name="chevronDown" />}
+            <Icon name={children ? "folder" : fileIcon(name)} />
+            <span>{name}</span>
+            {note && <small>{note}</small>}
+          </Row>
+          {expandable && <Astro.self items={children} />}
+        </Container>
+      </li>
+    );
+  })}
+</ul>

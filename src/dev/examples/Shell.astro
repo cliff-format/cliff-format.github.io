@@ -1,0 +1,12 @@
+---
+import SearchTrigger from "@/components/ui/SearchTrigger.astro";
+import ReadingProgress from "@/components/ui/ReadingProgress.astro";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { pageLocale } from "@/i18n";
+interface Props { title?: string }
+const locale = pageLocale(Astro.url);
+---
+<SiteLayout {locale} title={Astro.props.title}>
+  <ReadingProgress />
+  <slot><SearchTrigger {locale} /></slot>
+</SiteLayout>

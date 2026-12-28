@@ -1,0 +1,127 @@
+---
+title: 上下文与继承
+description: CLIFF 把家族、分组和条目的语境放进同一份文件，并通过明确的继承规则让译者与模型都能看到完整背景。
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+同一句 “Open” 在菜单、警告框和角色台词里可能是三个完全不同的译文。CLIFF 的 `context` 不是在解释某条孤立的字符串，而是让每个 entry 都能回答：它出现在哪里，谁在说，为了什么。
+
+## 三层上下文
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+| 层级 | 适合承载的信息 |
+| --- | --- |
+| header | 产品说明、受众、语气、项目术语和全局翻译原则 |
+| group | 一个界面区域、场景或角色群共享的语境与默认值 |
+| entry | 这句话特有的场景、歧义澄清和不可违反的约束 |
+
+## 哪些字段会继承
+
+从 header 的可选 `format` 开始，按路径从短到长处理已声明的祖先组，再处理当前组和条目。祖先组写在子组之后也会生效。未声明的中间组不提供元数据。
+
+```cliff
+[video.advanced]
+context: "Advanced controls."
+
+<preview>
+source: "Play"
+context:: "Music player"
+target: "播放"
+status: translated
+```
+
+把这段代码追加到上面的文件中。`preview` 从 `[video]` 继承了 `type: label` 和 14 格的宽度限制。双冒号把两层上游语境替换为 “Music player”。单独写 `context::` 会清除继承的语境。
+
+普通 `context` 用一个空格拼接非空片段。`type`、`emotion`、`max-width` 和 `format` 采用最近的声明。清除操作会移除该字段的所有上游值。每个条目最终仍需有效的类型。详见[消息格式](/docs/icu/)。
+
+<Callout title="组元数据必须在第一个 entry 之前" tone="note">
+在读到第一个 `<id>` 之前，字段属于 group；之后的字段都属于最近的 entry。需要增加组级语境时，请把它放到 section 行下方、第一个 entry 上方。
+</Callout>
+
+## 把语境写清楚
+
+好的 `context` 先说明用途或位置，再补充对翻译决定有用的信息。与其写「按钮」，不如写「视频设置面板顶部的分辨率下拉框」。如果 source 存在语法歧义，可以直接在 context 里指出词性：
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## reference 与 dependency
+
+`reference` 是 entry 级的字符串列表，用来指向设计稿、代码位置或截图；`dependency` 是 header 级的字符串列表，指向 glossary、风格指南或脚本文档。两者都是相对路径，地址只是线索，消费方必须自行安全解析，绝不能把它们当成自动抓取指令。
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+[类型、情感与状态](/docs/vocabularies/) 说明 tag 的封闭词表；[术语表](/docs/glossary/) 说明如何用 `variant: glossary` 把反复出现的术语决策保存下来。
+
+## 逐层计算一个付款按钮
+
+沿用[快速开始](/docs/getting-started/)的头部，添加下列两个组。第一个组只提供声明。
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+| 读取到的位置 | 生效语境 | 类型 | 宽度 |
+| --- | --- | --- | --- |
+| `checkout` | Checkout. | label | 12 |
+| `checkout.payment` | Checkout. Card payment. | label | 8 |
+| `confirm` | Checkout. Card payment. Charge the selected card. | label | 8 |
+
+把 `[checkout]` 和它的声明整段移到文件末尾，结果应相同。`[checkout2]` 不是路径祖先。路径只按完整、区分大小写的段匹配。省略付款组的宽度就会得到 12，写 `max-width::` 会取消限制。写 `context:: "Refund."` 时，按钮的说明变成 `Refund. Charge the selected card.`。这两句现在相互矛盾，审校者需要重新检查用途。
+
+## 修改父组前先找受影响的条目
+
+比较修改前后每个完整 ID 对应的 `format`、`context`、`type`、`emotion` 和 `max-width`。即使计算结果相同，也保留显式设置和清除的位置。将子组今天继承来的 12 写成常量，会阻止下一次父组更新传下来。可以按[翻译与审校流程](/docs/translation-workflow/)演练这类变更。

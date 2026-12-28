@@ -1,0 +1,57 @@
+---
+title: "Formatvergleich und Tests"
+description: "Interpretieren Sie Qualität, Token-Anzahl, Felderhaltung und Bearbeitungsergebnisse. Wiederholen Sie die CLIFF 1.2 Vergleiche auf Ihren eigenen Ressourcen."
+section: reference
+order: 32
+updatedAt: 2026-12-28
+---
+
+Eine Datei, die zu einem Übersetzer zurückkehrt, benötigt auch Schlüssel, Kontext, Terminologie, Überprüfungszustände und Nachrichtendeklarationen.
+
+## Wo funktioniert die gleiche Szene am besten?
+
+Die Studie verwendete sechs englische Etiketten von Blender und Godot. Jede der `Add`, `Start`, `Screen`, `Home`, `Delete` und `Left` hatte zwei dokumentierte Verwendungen. Jede Verwendung wurde dreimal unter identischen Anweisungen in vereinfachtes Chinesisch, Japanisch und Deutsch übersetzt. Jedes Layout erhielt 6 × 2 × 3 × 3 = 108 Versuche.
+
+Die CLIFF-Layouts unterschieden sich nur in der Position von `context`. PO enthielt die Szene in `#.` und Referenzen in `#:`. Jede Eingabe trug einen Kontext. Jede Anfrage enthielt ein einziges Label.
+
+| Layout | Pass / Fail / Ungelöst | Passrate | Geschätzte Credits pro 1.000 |
+| --- | --- | --- | --- |
+| Eingabekontext | 98 / 10 / 0 | 90.74% | 15.92 |
+| Gruppenkontext | 94 / 14 / 0 | 87.04% | 16.74 |
+| PO Bemerkungen | 92 / 14 / 2 | 85.19% bis 87.04% | 17.21 |
+
+Wenn man ungelöste Fälle als Fehlschläge zählt, ergibt sich die untere Grenze, wenn man sie als Durchläufe zählt, ergibt sich die obere Grenze. Nur diese 324 Versuche bestimmen den Hauptvergleich. Zusätzliche Sonden wurden separat analysiert. Erste Modellrezensionen versteckten sowohl Szene als auch Format. Nur ungelöste Fälle erhielten eine zweite Stufe mit der Szene sichtbar. Es gab keine unabhängige menschliche Beurteilung.
+
+- **Qualität.** Drei der vier Nettozuwächse gegenüber dem Gruppenkontext stammen von `Add`. Die Neuabtastung der sechs Labels ergab 2000 Mal einen zentralen 95 %-Bereich von 0 bis 9.26 Prozentpunkten für die Differenz. Längere Chargen müssen separat ausgewertet werden.
+- **Kosten.** Die festen Preise umfassen zwischengespeicherte Eingaben, nicht zwischengespeicherte Eingaben und Ausgaben. Sie schließen Überprüfungen aus. Bei nicht zwischengespeicherten Eingaben kosten alle drei etwa 43.6 Credits. Die Politik für beibehaltene englische Schlüsselnamen kann auch das Werteranking ändern.
+
+Filter `comparison.csv` in der [Studiendaten](https://github.com/cliff-format/cliff-test/tree/4170079/benchmark/focused-v1.2) bis `scope=official`. Die aggregierten Ergebnisse können dort überprüft werden. Die Wiedergabe einzelner Urteile erfordert die ursprünglichen lokalen Quittungen.
+
+## Was überlebt eine Rundreise?
+
+Der Korpus enthält 16 Dokumente und 392 Einträge. Die ersten beiden Spalten zählen nicht übersetzte Datei-Token unter `o200k_base`, mit Ausnahme von Anweisungen. Die letzten beiden Spalten berichten, was aus zweisprachigen Dateien zurückgegeben wurde, aus 2.464 gemeinsamen Fakten und 20 effektiven MF1 Erklärungen.
+
+| Ausfuhren | gestrippt | Nativer Kontext | Fakten | MF1 Erklärungen |
+| --- | ---: | ---: | ---: | ---: |
+| CLIFF | 24,198 | 47,375 | 2,464 | 20 |
+| PO | 26,738 | 61,484 | 2,414 | 0 |
+| JSON (Pläne) | 20,423 | 61,923 | 2,023 | 0 |
+| YAML (CLIFF) | 23,676 | 63,276 | 2,464 | 20 |
+| JSON (CLIFF) | 26,764 | 73,785 | 2,464 | 20 |
+| fliessend | 39,659 | 74,556 | 2,414 | 0 |
+| iOS | 41,028 | 75,925 | 2,414 | 0 |
+| Android | 43,479 | 77,980 | 2,414 | 0 |
+| XLIFF 2.1 | 29,624 | 105,932 | 2,464 | 0 |
+| CSV | 28,684 | 140,469 | 2,464 | 0 |
+
+Mustertext bewahren und wiederherstellen `format: mf1` Der Verlust in einem spezifischen Adapter stellt keine Einschränkung jeder möglichen Implementierung dar. Plain JSON und die vollständige JSON-Darstellung des SDK verwenden unterschiedliche Schemata. [Offline-Bericht](https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md) Identifizieren Sie die Konverter und Eingänge.
+
+## Wiederholen Sie die Prüfungen Ihres Projekts
+
+1. Probieren Sie echte Ressourcen mit wiederholten lokalen Namen, buchstäblichen Klammern, dynamischen Pluralen, leeren Zielen, überprüften Arbeiten und verschachtelten Gruppen.
+2. Beheben Sie den Tokenizer und die Eingabe beim Messen der Dateigröße. für Anfragekosten auch Beheben von Anweisungen, Batchgröße, Caching, Ausgaberichtlinie und Wiederholungen.
+3. Exportieren Sie mit dem Produktionskonverter und öffnen Sie das Ergebnis erneut, indem Sie die kanonische ID abgleichen, Quellen, Ziele, Bestellung, Status, Originaldeklarationen und effektive Felder vergleichen, Umbenennungen, Verluste und unsichere Ergebnisse separat aufzeichnen.
+4. Bearbeiten Sie eine Übersetzung und eine Elternnotiz. Prognostizieren Sie, welche Einträge sich ändern sollen, dann überprüfen Sie den betroffenen Satz. Rendern Sie Nachrichten mit echten Argumenten in der beabsichtigten Schnittstelle.
+5. Vereinbaren Sie eine unabhängige Sprachüberprüfung: Zählen Sie Bedeutungsfehler, Terminologiestreitigkeiten, strukturelle Fehler und nicht getestete Zweige separat.
+
+Die [externe Prüfung](https://github.com/cliff-format/cliff-test/blob/main/benchmark/external-v1.2/report.md) untersuchte die exakte Wiederherstellung von Text in 28.437 Datensätzen aus zehn Quellen. Die Offline-Bearbeitung nutzte deterministische Operationen. Keines der Ergebnisse sagt voraus, wie oft ein Modell ein vollständiges, gültiges Dokument liefert. Prüfen Sie jeden Stapel anhand des [Prüfablaufs](/de/docs/translation-workflow/).

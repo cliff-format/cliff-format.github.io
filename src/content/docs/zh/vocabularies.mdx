@@ -1,0 +1,84 @@
+---
+title: 类型、情感与状态
+description: CLIFF 用封闭词表描述文本的语法类型、交付情感和翻译状态，让机器可以检查，让工具链可以信任。
+section: format
+order: 12
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+CLIFF 把含糊的元数据变成**封闭词表**。tag 是不带引号的小写 kebab-case 单词；拼写错误、大小写不一致或不在词表里的值都会被校验器拒绝。
+
+## type：文本在做什么
+
+`type` 必填，可以写在 entry 上，也可以从 group 继承。
+
+| 层级 | 可用 tag |
+| --- | --- |
+| 词级 | `noun` `verb` `adjective` `adverb` `pronoun` `numeral` `preposition` `conjunction` `particle` `interjection` `proper-noun` |
+| 短语级 | `noun-phrase` `verb-phrase` `adjective-phrase` `adverb-phrase` `fixed-phrase` `idiom` |
+| 文本与功能级 | `sentence` `description` `narration` `dialogue` `monologue` `prompt` `label` `subtitle` `accessibility-cue` |
+
+词表描述的是文本的语法或功能，不是译文长度。`fixed-phrase` 适合固定搭配和复合名称，`label` 适合短菜单项，`prompt` 适合提示和工具提示。
+
+## emotion：交付方式
+
+`emotion` 是可选列表，但一旦写入就必须使用 `[ ]`：
+
+```cliff
+emotion: [surprised, playful]
+```
+
+可用 tag 共 23 个：`neutral` `objective` `mechanical` `joyful` `sad` `angry` `fearful` `surprised` `curious` `disgusted` `anxious` `calm` `playful` `serious` `urgent` `romantic` `hopeful` `grateful` `formal` `informal` `polite` `rude` `nostalgic`。
+
+省略时，`dialogue`、`monologue` 和 `idiom` 的默认情感是 `[neutral]`，其他类型默认 `[objective]`。显式值总是覆盖默认值。
+
+## status：工作流状态
+
+每个 entry 都必须有 `status`。状态名与 XLIFF 2.x 的状态模型一致：
+
+| 状态 | 含义 | 是否必须有 target |
+| --- | --- | --- |
+| `initial` | 已抽取，可省略译文。有译文时应复查状态 | 否 |
+| `translated` | 有译文，尚未人工审校 | 是 |
+| `reviewed` | 已通过审校 | 是 |
+| `final` | 锁定，准备发布 | 是 |
+
+运行时库会自动协调一部分写入后的状态：例如给初始条目填译会变为 `translated`，修改已审校译文也会回到 `translated`。它**不会**自动升级到 `reviewed` 或 `final`；只有明确的人工审校才能作出这两个判断。
+
+<Callout title="标签不要加引号" tone="warning">
+`type: "noun"`、`status: "final"` 和 `emotion: neutral` 都是无效写法。正确的是 `type: noun`、`status: final` 和 `emotion: [neutral]`。
+</Callout>
+
+## 什么时候用哪个 type
+
+不确定时，选最接近用户看到的功能的 tag，而不是根据源文长度猜测：
+
+- 设置页里两三个词的控件标题：`label`。
+- 工具提示或辅助说明：`prompt`；一段更长的解释：`description`。
+- 角色说出的台词：`dialogue`；角色内心独白：`monologue`。
+- 过场旁白：`narration`；字幕：`subtitle`；声音提示：`accessibility-cue`。
+
+## 用同一句话判断类型和语气
+
+`Ready?` 可以是设备自检提示，也可能是主持人在问嘉宾。先确定用途，再选择标签。
+
+```cliff
+<ready>
+source: "Ready?"
+target: "准备好了吗？"
+type: dialogue
+emotion: [curious, polite]
+status: translated
+context: "The host asks the guest before starting the recording."
+```
+
+换成设备提示时，把 `type` 改为 `prompt`，去掉显式情感，让默认值成为 `[objective]`。如果组已经指定了情感，条目省略时仍会用组的列表。要覆盖它，请给条目一份完整的新列表。`[mechanical]` 表示刻意机械的说话方式，需要明确写出。
+
+## 审校时检查哪些变化
+
+1. 原文从“准备好了吗”变为“现在开始吗”时，对照场景核对动作是否改变。保留 ID，重新审核译文。
+2. 修改已经定稿的译文时，先在工作副本中保存建议，要求审校者重新确认。`reviewer` 可以标记最近的审校人，完整历史交给版本控制。
+3. 检查每个 `status` 和 `target` 的组合。`initial` 可以省略译文，任何后续状态都必须有译文。语气或备注不能替代状态。
+4. 遇到 `approved` 一类外部状态，先制定映射规则。仅凭拼写相似无法判定它等同于 `reviewed` 还是 `final`。

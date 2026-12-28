@@ -1,0 +1,50 @@
+---
+title: "@cliff-format/i18n"
+description: "로드 리소스, 로컬 변경, 범위를 확인 키, 메시지를 구축하고 ICU 패턴 렌더링."
+section: javascript
+order: 31
+updatedAt: 2026-12-28
+---
+
+## Runtime 설정
+
+`createI18n(options)` 을 얻 `I18n`. 만 `locale` 필수입니다. 이 옵션을 사용해보십시오. [브라우저 가이드](/ko/docs/javascript/web/).
+
+| `I18nOptions` | Behavior 및 기본값 |
+| --- | --- |
+| `resources`, `parse` | 텍스트, 바이트 또는 모델. 빈 목록에 기본. 옵션은 텍스트 및 바이트에 적용. |
+| `fallbackLocale`, `sourceLanguage` | 떨어뜨리기 또는 주문된 목록. 로드된 헤더는 소스 언어를 공급할 수 있습니다. |
+| `defaultGroup`, `aliases` | Default group `general` 과 빈 별 지도. |
+| `missing`, `strictEntryIds` | `entryId`로 키 기본을 미스링. 다른 선택은 `empty`, `throw` 및 `source`입니다. Ambiguity는 기본적으로 거부됩니다. |
+| `requireEmotion`, `enforceMaxWidth` | Emotion은 선택 사항 또는 선택된 유형에 필요한 것입니다. `off` 및 `error` 대안과 함께 `warn`의 너비 기본값. |
+| `params`, `icu` | 공유 매개 변수 및 사용자 정의 `IcuRuntime`. 주요 항목은 전체 형식자를 공급합니다. |
+| `onDiagnostic`, `maxDiagnostics` | 검색을 받으십시오. 기본으로 1,000 개의 유지 항목을 `diagnostics()`로 읽으십시오. `clearDiagnostics()`로 재설정하십시오. |
+
+### 짐, 질문 및 쓰기
+
+`add(resource, { sourcePath, tolerant, validate })` 및 `addDocument` 반품 `documents`, `issues` 및 `corrections`. 읽기 및 검증 기본 엄격한. `resolve(id, scope)`은 공법 ID와 `exists`을 반환합니다. `has` 존재를 확인합니다. 비유적 ID는 `CliffAmbiguousEntryError`를 던졌습니다. `CliffScopeMismatchError`을 던져 아웃-of-scope ID.
+
+```ts
+import { readFileSync } from "node:fs";
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({
+  locale: "zh-CN",
+  resources: [readFileSync("zh-CN/settings.cliff", "utf8")],
+});
+const scope = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(scope);
+t("contrast").source("Contrast").typeFromGroup().context("Slider").commit();
+const pending = i18n.query({ ...scope, locale: "zh-CN", target: "missing" });
+console.log(pending.map(record => record.canonical), i18n.statusCounts(scope));
+```
+
+`t(id).render()` 기존의 메시지를 읽습니다. 후 `source`, 지정 `type` 또는 상속 `typeFromGroup`. `commit()` 초안을 추가합니다. 대상 및 소스 편집은 상태를 재설정 할 수 있습니다. `translated`. 세트 `reviewed` 으로 `final` 명시적으로. 사용 `meta()` 메타데이터 및 `width()` 으로 `fits()` 연출 폭을 위해.
+
+범위, locale, 하나 이상의 상태 및 대상 존재로 `query` 필터. 모든 로컬는 기본적으로 참여합니다. `byStatus`는 하나의 상태를 선택합니다. `untranslated`은 누락된 대상과 초기 기록을 포함합니다. 하나의 문서에 `toCliff()`을 사용하십시오. 여러 파일에 대해서는 `files({ layout: "folder" })` 또는 `"flat"`로 전화하고 각 파일을 별도로 저장하십시오.
+
+### ICU 및 React
+
+`format`은 텍스트를 반환하고 `formatToParts`는 리터럴, 표현 및 마크 업의 배열을 반환합니다. `createFullIcu`은 MF1 및 MF2을 처리합니다. `/lite` 항목은 전체 어댑터를 포함하고 복잡한 패턴에 대한 `icu-unsupported`을보고합니다. `/react` 항목은 `I18nProvider`, `useI18n` 및 `useTranslation(scope)`를 노출합니다.
+
+간단한 interpolation를 위해, 보십시오 [lite 항목](/ko/docs/javascript/api/i18n-lite/). 사용 [React 바인딩](/ko/docs/javascript/api/i18n-react/) 구성 요소 트리 안에.

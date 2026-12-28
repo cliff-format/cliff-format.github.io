@@ -1,0 +1,27 @@
+---
+title: "Référence de l’API .NET"
+description: "Parcourez les types CliffFormat 1.3.0, surcharges, diagnostics, MSBuild tâches et options de ligne de commande."
+section: dotnet
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Parcourir les types, les méthodes et les surcharges par namespace. [.NET et NuGet](/fr/docs/dotnet/) pour installer les paquets.
+
+## API indice
+
+<ApiOverview />
+
+## Exceptions concernant les itinéraires et diagnostics
+
+| Étape | Contrôle | Réponse |
+| --- | --- | --- |
+| Chargement du fichier | Erreurs d ' E/S et [`CliffFormatException`](/fr/docs/dotnet/api/cliffformat/CliffFormatException/)| Conserver le chemin et l'emplacement. Une charge échouée ne peut pas être utilisée pour un catalogue vide |
+| Importation de substances tolérantes | `Repairs` et réparations liées aux exceptions | Comparer les valeurs anciennes et nouvelles et valider strictement |
+| Vérifications de documents ou de projets |[`CliffDiagnostic`](/fr/docs/dotnet/api/cliffformat/CliffDiagnostic/) gravité, code et position | Utilisez le `HasErrors()` pour bloquer la livraison. |
+| Affichage du temps d'exécution | `CliffI18nDiagnostic`, exceptions d'entrée manquantes et ambiguës | Enregistrez le local et la clé. Inspectez la portée, les ressources et les arguments |
+| Génération et conversion | Importer le résultat, les noms de ressources et la liste de sorties | Vérifier les collisions et résoudre les diagnostics avant la livraison |
+
+Les résultats de l'itinéraire par `Code` et montrer `Message` aux utilisateurs. Les modèles construits peuvent manquer de position source, ainsi enregistrer le nom de fichier, le clan et l'ID complet ainsi.

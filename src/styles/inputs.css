@@ -1,0 +1,160 @@
+/* Standalone controls share the pane optics. Nested controls only draw the recess. */
+.control-surface { width: 100%; min-width: 0; }
+.control-surface > .lg-content { min-width: 0; }
+.kit-field { display: grid; gap: .4rem; min-width: 0; }
+.kit-field > label { color: var(--muted); }
+.kit-number, .kit-password {
+  padding: .25rem;
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  min-height: var(--control);
+}
+.kit-number input, .kit-password input {
+  min-width: 0;
+  width: 100%;
+  padding-inline: .85rem;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  height: 2.25rem;
+  border-radius: var(--radius-compact);
+}
+.kit-password input::-ms-reveal { display:none; }
+.kit-number input::-webkit-inner-spin-button { appearance: none; }
+.kit-number:has(button) input { text-align: center; padding-inline: .15rem; }
+:is(.kit-number,.kit-password) :is(.lg-btn,.lg-well-action) { flex: none; --radius-tool: var(--radius-compact); }
+.lg-well-action .btn:disabled { color: var(--disabled-ink); }
+.lg-well-action .btn:focus-visible { outline: none; }
+.lg-well-action:has(.btn:enabled):active { translate: 0 1px; }
+.password-eye { width: 1.3rem; height: 1.3rem; }
+.password-eye circle, .eye-lid { transform-origin: center; scale: 1 -1; }
+.kit-password:has([type=password]) :is(circle,.eye-lid) { scale: 1 1; }
+.kit-password:has([type=password]) circle { scale: 1 0; opacity: 0; }
+.kit-password:has([type=text]) .eye-lashes { opacity: 0; }
+@media (prefers-reduced-motion:no-preference) {
+  .password-eye :is(path,circle) { transition: scale 240ms var(--ease-out), opacity 140ms; }
+}
+.kit-number .btn[data-size], .kit-password .btn[data-size] { height: 2.25rem; }
+.kit-number .btn[data-size] { font: 1.25rem var(--font-mono); padding: 0; }
+.kit-file { text-align: center; overflow-wrap: anywhere; }
+.kit-file label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: .65rem;
+  margin: .75rem;
+  padding: 1.5rem .75rem;
+  border: 1px dashed var(--control-edge);
+  border-radius: var(--radius-action);
+  corner-shape: var(--corner);
+}
+.kit-file label:is(:focus-within,:hover) { color: var(--accent-text); border-color: currentColor; background: var(--glass-low); }
+.kit-file .ico { width: 1.8rem; height: 1.8rem; color: var(--accent-text); }
+.kit-file input { opacity: 0; position: absolute; inset: 0; height: 100%; width: 100%; }
+.kit-file output:not(:empty), .kit-file button { display: inline-block; padding: 0 .75rem 1.25rem; max-width: 100%; }
+.kit-file button { color: var(--error); }
+.kit-segments {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(var(--count),minmax(0,1fr));
+  align-items: center;
+  min-height: var(--control);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.kit-segments label, .kit-rating label { display: grid; position: relative; place-items: center; min-height: var(--control); }
+:is(.kit-segments,.kit-rating) input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+:is(.kit-segments,.kit-rating) label:has(:focus-visible), .kit-handle:has(:focus-visible) .kit-thumb {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-tool);
+}
+.kit-segments label span { pointer-events:none; text-align:center; overflow-wrap:anywhere; padding:.35rem; }
+.kit-segments label:has(:checked) { color: var(--accent-text); }
+.kit-segments[data-surface] {
+  isolation: isolate;
+  padding-inline: 5px;
+  box-shadow: var(--button-shadow);
+}
+.kit-segments[data-surface] > .track-lens {
+  inset-block: 3px;
+  --lg-tint: var(--glass-tint);
+  --radius-lens: var(--radius-compact);
+}
+.kit-segments[data-surface] label { z-index: 3; }
+.kit-segments label { cursor: var(--cursor-pointer,pointer); }
+.kit-segments input { cursor: inherit; }
+.kit-range output, .ui-slider output { font:var(--fs-meta) var(--font-mono); color: var(--accent-text); }
+.kit-rail.ui-slide { --thumb:2.25rem; }
+.kit-rail .slide-rail::before {
+  margin-left:var(--low);
+  width:calc(var(--high) - var(--low));
+}
+.kit-rail .kit-handle { position:absolute; inset:0; }
+.kit-handle.ui-slide > input { pointer-events:none; }
+.kit-handle input::-webkit-slider-thumb { pointer-events:auto; }
+.kit-handle input::-moz-range-thumb { pointer-events:auto; }
+.kit-handle:focus-within { z-index:1; }
+.kit-rating { display:inline-flex; max-width:100%; }
+.kit-rating label { width:var(--control); }
+.rating-star { position:relative; width:76%; aspect-ratio:1; pointer-events:none; }
+.rating-star > svg, .rating-star .star-glass { position:absolute; inset:0; width:100%; height:100%; }
+.star-glass { --lg-tint:var(--glass-tint); }
+.star-rim { stroke-linejoin:round; stroke-width:1.15; }
+.rating-star svg { filter:drop-shadow(0 2px 2px #0004); }
+.kit-rating[data-recessed] .rating-star svg { filter:drop-shadow(0 1px 1px light-dark(#fff,#fff4)); }
+.star-well { fill:light-dark(#d6d6d6,#191a1b); }
+.kit-rating label:is(:has(:checked),:has(~ label :checked)) {
+  .star-glass { --lg-tint:var(--brand-well-tint); }
+  @media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+    [data-refraction] & .star-glass > .lg-overlay-bg { background:transparent; backdrop-filter:var(--glass-brand-filter); }
+  }
+  .star-well { fill:light-dark(#007536,var(--brand)); filter:none; }
+  .rating-star > svg:has(.star-well) { filter:none; }
+}
+/* Clipping the entire star isolates the backdrop from the tint filter.
+   Clip the individual layers so they can still sample the page. */
+.kit-rating:not([data-recessed]) {
+  .rating-star { overflow: clip; }
+  .star-glass::before, .star-glass :is(.lg-overlay-bg, .lg-frost, .lg-highlight) {
+    clip-path: var(--star-clip);
+  }
+  label:hover .star-rim { filter:brightness(1.2); }
+}
+html[data-theme="light"] .kit-rating:not([data-recessed]) {
+  label:is(:has(:checked), :has(~ label :checked)) .star-glass + svg .star-rim {
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 .9px #caffdf8c);
+  }
+}
+@media (forced-colors:active), (prefers-reduced-transparency:reduce) {
+  .star-rim { stroke:currentColor; }
+  .kit-rating label:is(:has(:checked),:has(~ label :checked)) :is(.star-well,.star-rim) { fill:var(--accent-text); }
+}
+.btn[data-tone=danger], .validation-status[data-state=error] { color:var(--error); }
+.validation-status[data-state=warning] { color:var(--code-str); }
+.validation-status[data-state=pending] { color:var(--tertiary-text); }
+.lg-btn:has([data-tone=danger]) { --lg-tint:color-mix(in srgb,var(--error) 12%,transparent); }
+.lg-btn:has([data-press-toggle][aria-pressed=true]) { --lg-tint:color-mix(in srgb,var(--brand) 18%,transparent); color:var(--accent-text); }
+.btn[data-press-toggle][aria-pressed=true] { color:var(--accent-text); }
+.ui-field :is(input,textarea)[readonly] { color:var(--muted); }
+.ui-field textarea:disabled { resize:none; }
+.ui-field:has(input[pattern]:valid) { --field-state:var(--accent-text); }
+.ui-field:has(input[pattern]:invalid, :user-invalid) { --field-state:var(--error); }
+.ui-field:has(input[pattern], :user-invalid) > span:first-child { color:var(--field-state); }
+.ui-field:has(input[pattern], :user-invalid) > .ui-field-glass {
+  --lg-tint: color-mix(in srgb, var(--glass-tint), var(--field-state) 16%);
+}
+.ui-field:has(input[pattern], :user-invalid) > :is(input,textarea,select) {
+  background-color: color-mix(in srgb, var(--well), var(--field-state) 14%);
+}
+@media (forced-colors:active) {
+  .kit-segments label:has(:checked), .kit-rail .slide-rail, .kit-thumb { outline:2px solid Highlight; }
+}

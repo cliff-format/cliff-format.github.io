@@ -1,0 +1,27 @@
+---
+title: "Python API reference"
+description: "Find public functions, dataclasses, exceptions, limits and converter options in cliff_format 0.2.1."
+section: python
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Use `cliff_format` to read and validate documents and `cliff_format.converter` to exchange resources. Parameters after `*` are keyword-only.
+
+## API index
+
+<ApiOverview />
+
+## Distinguish input, edit and export failures
+
+| Situation | Interface and response |
+| --- | --- |
+| Missing or unreadable file | Handle `OSError` at the `load` boundary and record the actual filename |
+| Editor needs error locations | Pass the source to [`validate`](/en/docs/1.0/python/api/core/validate/). Retain `line`, `text` and `category` |
+| Unsupported version in text | Handle `UnsupportedSpecVersion` first. Retain the declaration and choose a compatible reader |
+| Target or state edited | Check the in-memory model with [`validate_document`](/en/docs/1.0/python/api/core/validate_document/), then revalidate serialized text |
+| Changed keys after a foreign import | Compare `canonical_id` and source language. Inspect how the converter split or mapped names |
+
+For uploads, limit bytes before parsing and configure line, string and entry limits. The `path` argument supplies diagnostic and layout information. Text APIs still expect the caller to read the content. Iterating `doc.entries()` preserves the owning group. Retaining `entry.id` alone loses the path required for a full match.

@@ -1,0 +1,41 @@
+---
+import Icon from "../Icon.astro";
+import TrackLens from "./TrackLens.astro";
+import { requireStandalone } from "@/lib/lens-glass/context";
+import type { icons } from "@/lib/icons";
+
+interface Item { label: string; href: string; icon?: keyof typeof icons; hreflang?: string }
+interface Links { label: string; items: readonly Item[] }
+type Props = (
+  | (Links & { orientation?: "horizontal"; wrap?: boolean; variant?: never })
+  | (Links & { orientation?: "horizontal"; wrap?: never; variant: "header" })
+  | ({ orientation: "vertical"; wrap?: never; variant?: never } & (Links | { label?: never; items?: never }))
+) & { current?: string };
+requireStandalone("Tabs");
+const { label, items, current, wrap, variant, orientation = "horizontal" } = Astro.props;
+const vertical = orientation === "vertical";
+const header = variant === "header";
+const trackClass = vertical ? "vertical-track" : header ? "head-nav" : ["ui-tabs", wrap ? "tag-filter" : "chapter-tabs"];
+const chapters = !wrap && !current && items?.some(item => item.href.startsWith("#"));
+// A directory can supply its own ordered list and enclosing navigation landmark.
+const Track = items ? "nav" : "div";
+const List = vertical ? "ul" : Fragment;
+const Entry = vertical ? "li" : Fragment;
+---
+<Track class:list={trackClass} data-chapters={chapters ? "" : undefined}
+  data-track={vertical ? "vertical" : wrap ? "grid" : ""} aria-label={label}>
+  {items ? (
+    <List>
+      {items.map(item => (
+        <Entry>
+          <a class={header ? "nav-tab" : undefined} href={item.href} hreflang={item.hreflang}
+            aria-current={item.href === current ? "page" : undefined}>
+            {item.icon && <Icon name={item.icon} />}
+            {vertical ? <span class="track-label">{item.label}</span> : item.label}
+          </a>
+        </Entry>
+      ))}
+    </List>
+  ) : <slot />}
+  <TrackLens />
+</Track>

@@ -1,0 +1,27 @@
+---
+title: "Referencia de la API de .NET"
+description: "Examine los tipos CliffFormat 1.3.0, sobrecargas, diagnósticos, MSBuild tareas y opciones de línea de comandos."
+section: dotnet
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Examine tipos, métodos y sobrecargas por espacio de nombres. [.NET y NuGet](/es/docs/dotnet/) para instalar los paquetes.
+
+## Índice API
+
+<ApiOverview />
+
+## Excepciones de ruta y diagnósticos
+
+| Etapa | Inspección | Respuesta |
+| --- | --- | --- |
+| Carga de archivos | Errores y errores de I/O [`CliffFormatException`](/es/docs/dotnet/api/cliffformat/CliffFormatException/)| Retener el camino y la ubicación. Una carga fallida no puede soportar un catálogo vacío |
+| Importación tolerante | `Repairs` y reparaciones adjuntas a excepciones | Compara los valores antiguos y nuevos y valida estrictamente |
+| Cheques de documentos o proyectos |[`CliffDiagnostic`](/es/docs/dotnet/api/cliffformat/CliffDiagnostic/) severidad, código y posición | Use `HasErrors()` para bloquear la entrega. Retenga advertencias |
+| Corrección de tiempo | `CliffI18nDiagnostic`, excepciones de entrada desaparecidas y ambiguas | Grabar local y clave. Inspeccionar el alcance, los recursos y los argumentos |
+| Generación y conversión | Resultado de importación, nombres de recursos y lista de productos | Comprobar colisiones y resolver diagnósticos antes de la entrega |
+
+Los hallazgos de la ruta por `Code` y mostrar `Message` a los usuarios. Los modelos constructivos pueden carecer de una posición de origen, por lo que registran el nombre de archivo, el clan y la identificación completa.

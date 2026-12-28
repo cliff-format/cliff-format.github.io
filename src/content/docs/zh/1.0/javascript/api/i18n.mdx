@@ -1,0 +1,50 @@
+---
+title: "@cliff-format/i18n"
+description: "加载资源并切换语言。使用作用域查询条目、构建消息和渲染 ICU 模式。"
+section: javascript
+order: 31
+updatedAt: 2026-12-28
+---
+
+## 运行时配置
+
+`createI18n(options)` 返回 `I18n`。只有 `locale` 必填。配合[浏览器教程](/docs/1.0/javascript/web/)使用这些选项。
+
+| `I18nOptions` | 用途与默认值 |
+| --- | --- |
+| `resources`, `parse` | 文本、字节或文档数组，默认空。文本和字节使用传入的解析选项。 |
+| `fallbackLocale`, `sourceLanguage` | 回退语言或有序列表。原文语言可由加载的文档提供。 |
+| `defaultGroup`, `aliases` | 默认组 `general`，别名映射默认为空。 |
+| `missing`, `strictEntryIds` | 缺项返回 `entryId`，可选 `empty`、`throw`、`source`。默认拒绝歧义。 |
+| `requireEmotion`, `enforceMaxWidth` | 情感默认可选，可按类型要求。宽度策略默认为 `warn`，可改为 `off` 或 `error`。 |
+| `params`, `icu` | 共享参数与自定义 `IcuRuntime`。主入口提供完整格式化器。 |
+| `onDiagnostic`, `maxDiagnostics` | 接收诊断。默认保留最多 1,000 条，可用 `diagnostics()` 读取、`clearDiagnostics()` 清空。 |
+
+### 加载、查询和写入
+
+`add(resource, { sourcePath, tolerant, validate })` 和 `addDocument` 返回 `documents`、`issues`、`corrections`。默认严格读取并校验。`resolve(id, scope)` 返回完整 ID 和 `exists`。`has` 检查存在性。短 ID 冲突会触发 `CliffAmbiguousEntryError`，越出作用域会触发 `CliffScopeMismatchError`。
+
+```ts
+import { readFileSync } from "node:fs";
+import { createI18n } from "@cliff-format/i18n";
+
+const i18n = createI18n({
+  locale: "zh-CN",
+  resources: [readFileSync("zh-CN/settings.cliff", "utf8")],
+});
+const scope = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(scope);
+t("contrast").source("Contrast").typeFromGroup().context("Slider").commit();
+const pending = i18n.query({ ...scope, locale: "zh-CN", target: "missing" });
+console.log(pending.map(record => record.canonical), i18n.statusCounts(scope));
+```
+
+`t(id).render()` 查询现有消息。提供 `source` 后，必须通过 `type` 指定类型或用 `typeFromGroup` 继承。`commit()` 提交草稿，`target` 和原文的更改可能使状态回到 `translated`。`reviewed` 和 `final` 需要显式设置。`meta()` 读元数据，`width()` 和 `fits()` 检查渲染宽度。
+
+`query` 可按作用域、语言、单个或多个状态、译文是否存在筛选，默认查询所有语言。`byStatus` 取单一状态，`untranslated` 返回缺译文或处于 `initial` 的记录。单文件用 `toCliff()`，多文件用 `files({ layout: "folder" })` 或 `"flat"` 并逐个保存。
+
+### ICU 与 React
+
+`format` 返回文本，`formatToParts` 返回字面量、表达式和标记数组。`createFullIcu` 支持 MF1 和 MF2。`/lite` 入口省去完整适配器，复杂模式会报告 `icu-unsupported`。`/react` 入口提供 `I18nProvider`、`useI18n` 和 `useTranslation(scope)`。
+
+只需要简单变量时，参阅[轻量入口](/docs/1.0/javascript/api/i18n-lite/)。在组件树中使用[React 绑定](/docs/1.0/javascript/api/i18n-react/)。

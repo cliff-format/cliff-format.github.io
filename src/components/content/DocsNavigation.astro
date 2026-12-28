@@ -1,0 +1,77 @@
+---
+import { requireStandalone } from "@/lib/lens-glass/context";
+import DocsSidebar from "./DocsSidebar.astro";
+import Icon from "../Icon.astro";
+import LensGlass from "../../lib/lens-glass/LensGlass.astro";
+import TrackLens from "../ui/TrackLens.astro";
+import SearchField from "../ui/SearchField.astro";
+import { pageLocale, t } from "../../i18n";
+import { getDocs, type DocEntry } from "../../lib/content";
+import { apiDirectory, type ApiEntry } from "../../lib/api/directory";
+import { VERSIONS, LATEST, docVersion, docSdk, docsHref } from "../../lib/routes";
+
+interface Props {
+  groups: { name: string; docs: DocEntry[] }[];
+  sdk: DocEntry[];
+  currentSlug?: string;
+  entry?: ApiEntry;
+}
+requireStandalone("DocsNavigation");
+const { groups, sdk, currentSlug = "", entry } = Astro.props;
+const locale = pageLocale(Astro.url);
+const version = docVersion(Astro.url);
+const versions = await Promise.all(VERSIONS.map(async value => {
+  const hasChapter = currentSlug && (await getDocs(locale, value)).some(doc => doc.slug === currentSlug);
+  const api = entry && await apiDirectory(entry.sdk, locale, value);
+  return {
+    value, href: (entry && api?.links.get(entry.part.id)) ?? docsHref(hasChapter ? currentSlug : "", locale, value),
+    fields: entry && !entry.member ? entry.item.fields.filter(field => field.id && api?.links.has(field.id)).map(field => field.id) : [],
+    hint: t(locale, value === LATEST ? "docs-current" : "docs-archive"),
+  };
+}));
+---
+<aside class="docs-sidebar" data-pagefind-ignore>
+  <div class="docs-sidebar-sticky">
+    <nav class="version-axis" aria-label={t(locale, "docs-version")}>
+      <div class="version-rail" data-version-rail style={{ "--position": VERSIONS.indexOf(version) }}>
+        <div class="version-scale">
+          <div class="version-strip">
+            <span class="version-ticks" aria-hidden="true"></span>
+            {versions.map(({ value, href, hint, fields: linkFields }, index) => (
+              <a
+                {href}
+                data-version={value}
+                data-available-fields={value !== version && linkFields?.length ? linkFields.join(" ") : undefined}
+                draggable="false"
+                style={{ "--index": index }}
+                aria-label={t(locale, "docs-version-label", { version: value, state: hint })}
+                aria-current={version === value ? "page" : undefined}
+              >
+                <span>{value}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <TrackLens />
+      </div>
+    </nav>
+    {docSdk(Astro.url) && (
+      <div data-tree-search inert>
+        <SearchField controls="api-navigation-list" placeholder={t(locale, "api-filter-tree")}
+          clearLabel={t(locale, "api-filter-tree-clear")} />
+        <p role="status" hidden>{t(locale, "api-filter-tree-empty")}</p>
+      </div>
+    )}
+    <DocsSidebar {groups} {sdk} {currentSlug} />
+    <noscript>
+      <details class="docs-mobile docs-mobile-nav">
+        <summary>
+          <LensGlass control inline class="nav-disclosure" radius="tool">
+            <Icon name="book" />{t(locale, "docs-nav")}<Icon name="chevronDown" />
+          </LensGlass>
+        </summary>
+        <DocsSidebar {groups} {sdk} {currentSlug} compact />
+      </details>
+    </noscript>
+  </div>
+</aside>

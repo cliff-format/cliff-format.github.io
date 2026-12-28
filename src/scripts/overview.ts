@@ -1,0 +1,138 @@
+const root = document.documentElement;
+const motion = matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
+const animate = () => motion.matches && !root.dataset.static;
+const launch = document.querySelector<HTMLElement>(".launch")!;
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
+function createDemo(track: HTMLElement) {
+  const stage = track.querySelector<HTMLElement>(".demo-stage")!;
+  const controls = [...stage.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+  const notes = [...stage.querySelectorAll("details")];
+  const steps = [...stage.querySelectorAll<HTMLElement>(".step")];
+  const panels = stage.querySelectorAll<HTMLElement>("[data-panel]");
+  const outputs = stage.querySelectorAll<HTMLElement>("[data-output]");
+  const examples = stage.querySelectorAll<HTMLElement>("[data-code-scene]");
+  const preview = stage.querySelector<HTMLElement>(".scene-preview");
+  const readings = stage.querySelectorAll<HTMLElement>("[data-reading]");
+  const units = stage.querySelectorAll<HTMLElement>("[data-unit]");
+  const bars = [...stage.querySelectorAll(".benchmark li")].map(row => ({
+    bar:row.querySelector("i")!, values:row.querySelectorAll<HTMLElement>("[data-percent]"),
+  }));
+  const count = Number(track.dataset.steps);
+  const meter = stage.querySelector<HTMLElement>(".demo-progress")!;
+  let current = -1;
+  let pinnedTop = 0;
+  let distance = 0;
+
+  function show(index: number) {
+    if (current === index) return;
+    const reverse = index < current;
+    current = index;
+    stage.dataset.step = String(index);
+    stage.style.setProperty("--direction", reverse ? "-1" : "1");
+    const radio = controls[index];
+    if (radio && !radio.checked) {
+      const hasFocus = controls.some(option => option === document.activeElement);
+      radio.checked = true;
+      if (hasFocus) radio.focus({preventScroll:true});
+      // Only refresh the shared lens. An input event would also seek the page.
+      radio.dispatchEvent(new Event("change", {bubbles:true}));
+    }
+    if (notes.length) notes[index].open = true;
+    steps.forEach((step,i) => {
+      step.toggleAttribute("data-current", i === index);
+      step.toggleAttribute("data-done", i < index);
+    });
+    if (preview) preview.dataset.scene = outputs[index].dataset.output;
+    for (const group of [outputs,examples,units]) {
+      group.forEach((item,i) => item.hidden = i !== index);
+    }
+    // Stack variants in one grid area so the tallest one reserves the space.
+    for (const group of [panels,readings]) {
+      group.forEach((item,i) => {
+        item.hidden = false;
+        item.setAttribute("aria-hidden", String(i !== index));
+      });
+    }
+    for (const {bar,values} of bars) {
+      values.forEach((value,i) => value.hidden = i !== index);
+      bar.style.width = values[index].dataset.percent + "%";
+    }
+  }
+
+  // Seek to the middle of a step so a small scroll doesn't undo a direct choice.
+  function seek(index: number) {
+    show(index);
+    if (!animate() || !distance) return;
+    const top = track.getBoundingClientRect().top - pinnedTop;
+    window.scrollBy({top: top + (index + .5) * distance / count, behavior:"instant"});
+  }
+  controls.forEach((radio,i) => radio.addEventListener("input", () => seek(i)));
+  notes.forEach((note,i) => note.querySelector("summary")!.addEventListener("click", event => {
+    if (!animate() || !distance) return;
+    event.preventDefault();
+    seek(i);
+  }));
+
+  // Keep the interactive part below the chapter bar when the entire stage is too tall.
+  const focal = stage.querySelector<HTMLElement>(".kit-segments, .field-notes, .flow-track")!;
+  function measure() {
+    const box = stage.getBoundingClientRect();
+    distance = Math.max(0, track.getBoundingClientRect().height - box.height);
+    const excess = Math.max(0, box.height - innerHeight);
+    // Ignore entrance transforms while measuring the resting position.
+    let offset = 0;
+    for (let el: HTMLElement | null = focal; el && el !== stage; el = el.offsetParent as HTMLElement | null) {
+      offset += el.offsetTop;
+    }
+    const room = Math.max(0, offset - 88);
+    pinnedTop = -Math.min(excess, room);
+    stage.style.setProperty("--pin-top", pinnedTop + "px");
+    schedule();
+  }
+  const resize = new ResizeObserver(measure);
+  resize.observe(stage);
+  resize.observe(track);
+
+  function render(top: number) {
+    if (!animate() || distance <= 0) return;
+    const travel = pinnedTop - top;
+    stage.toggleAttribute("data-pinned", travel >= 0 && travel <= distance);
+    const position = clamp(travel / distance);
+    show(Math.min(count - 1, Math.floor(position * count)));
+    meter.style.setProperty("--position", (position * count).toFixed(3));
+  }
+  return {track, measure, render};
+}
+
+let frame = 0;
+function schedule() {
+  if (!frame) frame = requestAnimationFrame(update);
+}
+const demos = [...document.querySelectorAll<HTMLElement>(".demo-track")].map(createDemo);
+function update() {
+  frame = 0;
+  if (!animate()) return;
+  const hero = launch.getBoundingClientRect();
+  const offsets = demos.map(demo => demo.track.getBoundingClientRect().top);
+  launch.style.setProperty("--depth", clamp(-hero.top / hero.height).toFixed(3));
+  demos.forEach((demo,i) => demo.render(offsets[i]));
+}
+addEventListener("scroll", schedule, {passive:true});
+addEventListener("pageshow", schedule);
+addEventListener("resize", () => demos.forEach(demo => demo.measure()));
+motion.addEventListener("change", schedule);
+launch.addEventListener("pointermove", event => {
+  if (!animate() || event.pointerType !== "mouse") return;
+  launch.style.setProperty("--turn", ((event.clientX / innerWidth - .5) * 7) + "deg");
+  launch.style.setProperty("--lean", ((event.clientY / innerHeight - .5) * -6) + "deg");
+});
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    entry.target.toggleAttribute("data-visible",entry.isIntersecting);
+    if (entry.isIntersecting && entry.target.hasAttribute("data-reveal")) observer.unobserve(entry.target);
+  }
+}, { threshold: .06 });
+document.querySelectorAll(".launch, .tour, [data-reveal]").forEach(element => observer.observe(element));
+schedule();
+export {};

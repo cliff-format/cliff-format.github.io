@@ -1,0 +1,17 @@
+---
+import Icon from "../Icon.astro";
+import { t, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+  hidden?: boolean;
+  state?: "success" | "error" | "warning" | "pending";
+}
+
+const { locale, hidden, state = "success" } = Astro.props;
+const icons = { success:"check", error:"caution", warning:"warning", pending:"clock" } as const;
+const labels = { success:"hero-validated", error:"ui-error", warning:"ui-warning", pending:"ui-checking" };
+---
+<span class="validation-status" data-state={state} hidden={hidden}>
+  <Icon name={icons[state]} /><slot>{t(locale, labels[state])}</slot>
+</span>

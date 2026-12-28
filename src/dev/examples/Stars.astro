@@ -1,0 +1,7 @@
+---
+import Rating from "@/components/ui/Rating.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<Rating label={tr("rating")} value={4} />

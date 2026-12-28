@@ -1,0 +1,46 @@
+---
+import ControlSurface from "./ControlSurface.astro";
+import Button from "./Button.astro";
+import { pageLocale, t } from "@/i18n";
+import type { HTMLAttributes } from "astro/types";
+type Props = Omit<HTMLAttributes<"input">, "type"> & { label: string; stepper?: boolean };
+const { label, stepper, id = crypto.randomUUID(), ...attrs } = Astro.props;
+const locale = pageLocale(Astro.url);
+---
+<div class="kit-field">
+  <label for={id}>{label}</label>
+  <ControlSurface compact>
+    <div class="kit-number">
+      {stepper && <Button iconOnly aria-label={t(locale,"ui-decrease")} data-delta="-1">−</Button>}
+      <input type="number" {id} {...attrs} />
+      {stepper && <Button iconOnly aria-label={t(locale,"ui-increase")} data-delta="1">+</Button>}
+    </div>
+  </ControlSurface>
+</div>
+<script>
+  for (const field of document.querySelectorAll<HTMLElement>(".kit-number")) {
+    const input = field.querySelector("input")!;
+    const buttons = field.querySelectorAll<HTMLButtonElement>("button");
+    function sync() {
+      for (const button of buttons) {
+        const up = button.dataset.delta === "1";
+        const limit = up ? input.max : input.min;
+        button.disabled = input.disabled || input.readOnly || (limit !== "" &&
+          (up ? input.valueAsNumber >= Number(limit) : input.valueAsNumber <= Number(limit)));
+      }
+    }
+    for (const button of buttons) button.addEventListener("click", () => {
+      if (input.step === "any") {
+        const value = (input.valueAsNumber || 0) + Number(button.dataset.delta);
+        input.valueAsNumber = Math.min(input.max ? Number(input.max) : Infinity,
+          Math.max(input.min ? Number(input.min) : -Infinity, value));
+      }
+      else if (button.dataset.delta === "1") input.stepUp();
+      else input.stepDown();
+      for (const type of ["input","change"]) input.dispatchEvent(new Event(type, { bubbles: true }));
+    });
+    input.addEventListener("input", sync);
+    input.form?.addEventListener("reset", () => requestAnimationFrame(sync));
+    sync();
+  }
+</script>

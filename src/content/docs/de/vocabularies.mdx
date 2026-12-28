@@ -1,0 +1,80 @@
+---
+title: "Typen, Emotionen und Status"
+description: "Verwenden Sie die geschlossenen Vokabulare für grammatikalische Rollen, Lieferung und Überprüfung."
+section: format
+order: 12
+updatedAt: 2026-12-28
+---
+
+Tags sind unzitiert, kleinbuchstaben- und fallsensibel. Der Validator weist unbekannte Tags zurück.
+
+## Typ
+
+Jeder Eintrag liefert oder erbt einen Typ.
+
+| Ebene | Tags |
+| --- | --- |
+| Wort | `noun` `verb` `adjective` `adverb` `pronoun` `numeral` `preposition` `conjunction` `particle` `interjection` `proper-noun` |
+| Phrase | `noun-phrase` `verb-phrase` `adjective-phrase` `adverb-phrase` `fixed-phrase` `idiom` |
+| Text oder Funktion | `sentence` `description` `narration` `dialogue` `monologue` `prompt` `label` `subtitle` `accessibility-cue` |
+
+Verwenden Sie `label` für kurze Steuerungen und `prompt` für Anweisungen. Wählen Sie die Rolle nach Bedeutung statt nach Länge.
+
+## Emotion
+
+Schreiben Sie die optionale Emotionsliste immer mit Klammern.
+
+```cliff
+emotion: [surprised, playful]
+```
+
+Das Vokabular enthält `neutral`, `objective`, `mechanical`, `joyful`, `sad`, `angry`, `fearful`, `surprised`, `curious`, `disgusted`, `anxious`, `calm`, `playful`, `serious`, `urgent`, `romantic`, `hopeful`, `grateful`, `formal`, `informal`, `polite`, `rude` und `nostalgic`.
+
+Dialog, Monolog und Idiom sind standardmäßig auf `[neutral]`, andere Typen auf `[objective]`.
+
+## Status
+
+| Tag | Phase | Erforderliches Ziel |
+| --- | --- | --- |
+| `initial` | Auszug | Nein |
+| `translated` | Übersetzung geliefert | Ja |
+| `reviewed` | Überarbeitet | Ja |
+| `final` | Zugelassen für die Lieferung | Ja |
+
+Jeder Eintrag braucht seinen eigenen Status, eine erfolgreiche Formatprüfung ist keine menschliche Überprüfung.
+
+Schreiben `type: noun` und `status: final` ohne Anführungszeichen, und halten Sie die Klammern in `emotion: [neutral]`Ein Runtime-Editor kann eine neue Übersetzung auf `translated` oder eine überarbeitete, überprüfte Übersetzung in diese Phase zurücksenden. `reviewed` oder `final`.
+
+## Passen Sie den Typ an seine Verwendung an
+
+| Was dem Leser begegnet | Empfohlener Typ |
+| --- | --- |
+| Eine Kontrollbeschriftung in den Einstellungen | `label` |
+| Eine Anleitung oder ein Tooltip | `prompt` |
+| Erläuternde Kopie über ein Feature | `description` |
+| Gesprochene Worte oder innere Gedanken | `dialogue` oder `monologue` |
+| Ein Erzähler, der eine Szene beschreibt | `narration` |
+| Untertiteltext oder Angabe eines Tons | `subtitle` oder `accessibility-cue` |
+
+## Wählen Sie Typ und Ton für die gleichen Wörter
+
+`Ready?` kann eine Geräteaufforderung oder ein Host sein, der einen Gast anspricht.
+
+```cliff
+<ready>
+source: "Ready?"
+target: "准备好了吗？"
+type: dialogue
+emotion: [curious, polite]
+status: translated
+context: "The host asks the guest before starting the recording."
+```
+
+Für eine Geräteaufforderung ändern Sie den Typ in `prompt` und entfernen die expliziten Emotionen, um den Standard `[objective]` zu erhalten, wenn die Gruppe keine liefert. Eine explizite Gruppenliste gilt immer noch, wenn der Eintrag das Feld auslässt. Um es zu überschreiben, geben Sie eine vollständige neue Liste an. Verwenden Sie `[mechanical]` explizit für eine bewusste Roboterlieferung.
+
+## Änderungen an einem Datensatz überprüfen
+
+1. Wenn aus „Bereit?“ „Jetzt starten?“ wird, prüfen Sie, ob sich die Aktion geändert hat. Behalten Sie die ID und überdenken Sie die Übersetzung.
+2. Vorschlagen Sie Änderungen an genehmigtem Text in einer Arbeitskopie und fordern Sie eine neue Überprüfung an. Die Option `reviewer` identifiziert den neuesten Reviewer. Behalten Sie die vollständige Historie in der Versionskontrolle.
+3. Kontrolle der `status` und `target` Paar. Nur `initial` Eine Note oder ein Ton kann keinen fehlenden Zustand liefern.
+4. Definieren Sie ein Mapping für externe Labels wie `approved`. Rechtschreibung allein kann Ihnen nicht sagen, ob es `reviewed` oder `final` bedeutet.

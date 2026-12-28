@@ -1,0 +1,13 @@
+---
+import Post from "../../../views/blog/Post.astro";
+import { getPosts } from "../../../lib/content";
+import { localizedPaths } from "../../../lib/locales";
+
+export function getStaticPaths() {
+  return localizedPaths(async locale => {
+    const posts = await getPosts(locale);
+    return posts.map(post => ({params: {slug: post.slug}, props: {post}}));
+  });
+}
+---
+<Post {...Astro.props} />

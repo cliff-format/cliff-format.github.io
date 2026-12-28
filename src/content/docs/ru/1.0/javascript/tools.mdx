@@ -1,0 +1,92 @@
+---
+title: "JSON и пакетный перевод"
+description: "Импортировать ключи в CLIFF 1.0, сохранять метаданные и объединять переводы серверов с помощью канонического идентификатора."
+section: javascript
+order: 22
+updatedAt: 2026-12-28
+---
+
+Установите эти пакеты в проект Node.js. Шаги преобразования запускаются в автономном режиме. Только последний пример отправляет данные поставщику.
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/json@0.2.1 @cliff-format/translate@0.2.1
+```
+
+## Превратить карту строки в работу по переводу
+
+Разделите `video.resolution` на группу и запись. Установите `valueRole: "source"` для импорта исходного текста с статусом `initial` и без цели. По умолчанию `"target"` рассматривает ключ как источник и значение как перевод.
+
+```js title="import.mjs"
+import { writeFileSync } from "node:fs";
+import { serialize, validate, hasErrors } from "@cliff-format/core";
+import { fromFlatJson, toNestedJson } from "@cliff-format/json";
+
+const { document, warnings } = fromFlatJson(
+  { "video.resolution": "Resolution" },
+  {
+    namespace: "demo", clan: "settings",
+    sourceLanguage: "en-US", targetLanguage: "zh-CN",
+    entryType: "label", valueRole: "source",
+  },
+);
+document.specVersion = "1.0";
+const text = serialize(document);
+if (warnings.length || hasErrors(validate(text))) throw new Error("Check imported keys");
+writeFileSync("pending.cliff", text);
+console.log(toNestedJson(document, { value: "source" }).video.resolution);
+```
+
+Запуск `node import.mjs` и ожидание `Resolution`. Новые модели по умолчанию до 1.1. Пример выбирает 1.0 эксплицитно и использует строчные имена. Используйте `fromNestedJson` для объектов и `buildDocumentFromEntries` для массивов ключей/значений. Проверяйте дубликаты коротких идентификаторов перед экспортом ключей только для входа.
+
+## Сохранить редактируемые метаданные
+
+Плоские и вложенные JSON несут только ключи и значения. Для редакторов используйте `toCliJson` и `fromCliJson` для объектов или эти помощники строки, чтобы сохранить версию, заголовок, группы, записи и расширения. Комментарии, номера строк и журналы ремонта находятся за пределами модели обмена.
+
+```js
+import { toJsonString, fromJsonString } from "@cliff-format/json";
+
+const snapshot = toJsonString(document, 2);
+const restored = fromJsonString(snapshot);
+console.log(restored.specVersion); // 1.0
+```
+
+## Перевод и проверка результата
+
+Запустите это на сервере или в машине сборки. Установите `DEEPSEEK_API_KEY` и убедитесь, что документ может быть отправлен провайдеру перед запуском `node translate.mjs`. Запишите результат отдельно для просмотра.
+
+```js title="translate.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { createDeepSeekTranslator } from "@cliff-format/translate";
+import { parse, validate, hasErrors } from "@cliff-format/core";
+
+const translator = createDeepSeekTranslator({ apiKey: process.env.DEEPSEEK_API_KEY });
+const result = await translator.translate(readFileSync("pending.cliff", "utf8"), {
+  overwrite: "initial",
+  batchSize: 50,
+  onProgress: ({ batch, totalBatches }) => console.log(batch, totalBatches),
+});
+console.log(result.usage, result.issues, result.corrections);
+if (result.untranslated.length || result.structuralChanges.length ||
+    hasErrors(validate(result.cliff)) || parse(result.cliff).specVersion !== "1.0") {
+  console.error(result.untranslated, result.structuralChanges);
+  process.exitCode = 1;
+} else {
+  writeFileSync("review.cliff", result.cliff);
+}
+```
+
+Каждая партия соответствует каноническим идентификаторам и объединяет только цель и статус. `reviewed` и `final`Используй. `overwrite: "all"` только для того, чтобы заменить их намеренно. `glossary` Явно. Пути в `dependency` Они никогда не появляются автоматически. [API ссылка](/ru/docs/1.0/javascript/api/) Различают конфигурацию, HTTP, парсинг ответов и сбои проверки.
+
+## Проверить вход и результат перед слиянием
+
+Импорт производит `demo.settings.video.resolution` с источником `Resolution` и статусом `initial`. Найдите тот же канонический ключ и источник в ответе с предлагаемой целью и статусом `translated`. Пустой список `untranslated` также может означать, что выбор не соответствовал записям. Проверьте выбранную партию.
+
+| Результат | Меры |
+| --- | --- |
+| Переименование в `warnings` | Сохраняйте отображение от оригинальных ключей. |
+| Неопустошённый `structuralChanges` | Прекратите писать и сравнивайте группы, записи и источники |
+| Неопустошённый `corrections` | Проверяйте номера линий и значения до и после каждого ремонта. |
+| Неопустошённый `untranslated` | Повторите только недостающие элементы с их заголовком, группами и терминами. |
+| Тайм-аут или недействительный ответ | Сохранить входной и пакетный идентификатор. Проверьте ограничения, настройки и формат ответа |
+
+Держите каждого кандидата в своем каталоге. Записывайте номера партий, использование и затронутые ключи. Держите учетные данные вне журналов. Проверяйте возвращенные поля на [`TranslationResult`](/ru/docs/1.0/javascript/api/translate/TranslationResult/).

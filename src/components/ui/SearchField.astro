@@ -1,0 +1,38 @@
+---
+import GlassButton from "../GlassButton.astro";
+import Icon from "../Icon.astro";
+import LensGlass from "../../lib/lens-glass/LensGlass.astro";
+import { insideGlass } from "../../lib/lens-glass/context";
+interface Props {
+  placeholder: string;
+  clearLabel: string;
+  controls?: string;
+}
+const { placeholder, clearLabel, controls = "search-results" } = Astro.props;
+const inset = insideGlass.getStore();
+const Surface = inset ? Fragment : LensGlass;
+const surface = inset ? {} : { class: "search-field-glass", radius: "inset", control: true } as const;
+const ClearLabel = inset ? Fragment : "span";
+---
+<Surface {...surface}>
+  <div class="search-field" data-surface={inset ? "inset" : undefined}>
+    <Icon name="search" class="search-field-icon" />
+    <input
+      type="search"
+      maxlength="180"
+      name="q"
+      placeholder={placeholder}
+      aria-label={placeholder}
+      aria-controls={controls}
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      data-search-input={controls === "search-results" ? "" : undefined}
+    />
+    <GlassButton inline class="search-clear-glass" radius="copy" recessed={!inset}>
+      <button class="search-icon-button search-clear" type="button" data-search-clear aria-label={clearLabel} hidden>
+        <ClearLabel class="btn__label"><Icon name="x" class="tool-ico" /></ClearLabel>
+      </button>
+    </GlassButton>
+  </div>
+</Surface>

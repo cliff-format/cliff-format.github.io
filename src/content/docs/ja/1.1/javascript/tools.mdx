@@ -1,0 +1,91 @@
+---
+title: "JSON と一括翻訳"
+description: "キーを CLIFF 1.1 にインポートし、メタデータを保持し、canonical ID によってサーバーの翻訳をマージします。"
+section: javascript
+order: 22
+updatedAt: 2026-12-28
+---
+
+これらのパッケージを Node.js プロジェクトにインストールします。変換手順はオフラインで実行されます。最後の例だけが、データがプロバイダに送信されます。
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/json@0.2.1 @cliff-format/translate@0.2.1
+```
+
+## 翻訳ジョブに文字列マップをオンにします
+
+`video.resolution`をグループとエントリに分割します。 `valueRole: "source"`を設定して、ソーステキストを`initial`ステータスとターゲットなしにインポートします。 デフォルトでは、`"target"`は、ソースとしてキーと翻訳として値を扱う。
+
+```js title="import.mjs"
+import { writeFileSync } from "node:fs";
+import { serialize, validate, hasErrors } from "@cliff-format/core";
+import { fromFlatJson, toNestedJson } from "@cliff-format/json";
+
+const { document, warnings } = fromFlatJson(
+  { "video.resolution": "Resolution" },
+  {
+    namespace: "demo", clan: "settings",
+    sourceLanguage: "en-US", targetLanguage: "zh-CN",
+    entryType: "label", valueRole: "source",
+  },
+);
+const text = serialize(document);
+if (warnings.length || hasErrors(validate(text))) throw new Error("Check imported keys");
+writeFileSync("pending.cliff", text);
+console.log(toNestedJson(document, { value: "source" }).video.resolution);
+```
+
+ログイン `node import.mjs` そして期待します `Resolution`. チェック `warnings` 翻訳の思い出にマッチする前にキーとコリジョンの名前を変更します。 `fromNestedJson` オブジェクトとオブジェクト `buildDocumentFromEntries` キー/値の配列。エントリーのみのキーをエクスポートする前に、短いIDを重複するかどうかを確認してください。
+
+## 編集可能なメタデータを保存する
+
+フラットでネストされた JSON はキーと値だけを運びます。エディタでは、`toCliJson` と `fromCliJson` のオブジェクト、またはこれらの文字列ヘルパーを使用して、バージョン、ヘッダー、グループ、エントリ、拡張機能を維持します。コメント、行番号、修理ログは交換モデルの外にあります。
+
+```js
+import { toJsonString, fromJsonString } from "@cliff-format/json";
+
+const snapshot = toJsonString(document, 2);
+const restored = fromJsonString(snapshot);
+console.log(restored.specVersion); // 1.1
+```
+
+## 結果を翻訳し、点検して下さい
+
+サーバ上で実行するか、マシンをビルドします。 `DEEPSEEK_API_KEY` を設定し、`node translate.mjs` を実行する前に、ドキュメントがプロバイダに送信される可能性があることを確認します。 結果は別々にレビューのために記述します。
+
+```js title="translate.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { createDeepSeekTranslator } from "@cliff-format/translate";
+import { parse, validate, hasErrors } from "@cliff-format/core";
+
+const translator = createDeepSeekTranslator({ apiKey: process.env.DEEPSEEK_API_KEY });
+const result = await translator.translate(readFileSync("pending.cliff", "utf8"), {
+  overwrite: "initial",
+  batchSize: 50,
+  onProgress: ({ batch, totalBatches }) => console.log(batch, totalBatches),
+});
+console.log(result.usage, result.issues, result.corrections);
+if (result.untranslated.length || result.structuralChanges.length ||
+    hasErrors(validate(result.cliff)) || parse(result.cliff).specVersion !== "1.1") {
+  console.error(result.untranslated, result.structuralChanges);
+  process.exitCode = 1;
+} else {
+  writeFileSync("review.cliff", result.cliff);
+}
+```
+
+各バッチは、キャノン ID にマッチし、対象とステータスのみをマージします。デフォルトはスキップします。 `reviewed` とりあえず `final`. 使用 `overwrite: "all"` 意図的にそれらを置き換えるだけ。 用語集テキストを通し、 `glossary` 明示的に。 パス `dependency` 決して自動的にフェッチされることはありません。 [API リファレンス](/ja/docs/1.1/javascript/api/) 設定、HTTP、応答解析、検証の失敗を区別します。
+
+## 入出力と結果を調べる
+
+インポートは、ソース`Resolution`とステータス`initial`で`demo.settings.video.resolution`を生成します。 提案されたターゲットと`translated`ステータスで、同じ正式なキーとソースを見つけます。 空の`untranslated`リストは、エントリが一致した選択を意味することができます。 選択したバッチを確認してください。
+
+| 結果発表 | アクション |
+| --- | --- |
+| `warnings`の名前を変更します。 | オリジナルのキーからマッピングを続けます。 衝突を確認する |
+| 非空 `structuralChanges` | グループ、エントリ、ソースの書き込みと比較を停止する |
+| 非空 `corrections` | 各修理前後のライン番号と値の点検 |
+| 非空 `untranslated` | ヘッダー、グループ、用語でアイテムを欠落させるだけをリトライする |
+| タイムアウトまたは無効な応答 | 入力とバッチ ID を保持します。 制限、設定、応答形式をチェックします。 |
+
+それぞれの候補を独自のディレクトリに保管してください。 バッチ番号、使用状況、影響を受けたキーを記録します。 ログから認証情報を保持します。 返されたフィールドをオンにします。 [`TranslationResult`](/ja/docs/1.1/javascript/api/translate/TranslationResult/).

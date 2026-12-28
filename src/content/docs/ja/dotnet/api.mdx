@@ -1,0 +1,27 @@
+---
+title: ".NET API リファレンス"
+description: "CliffFormat 1.3.0タイプ、過負荷、診断、MSBuildタスク、コマンドラインオプションをブラウズします。"
+section: dotnet
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+名前空間でタイプ、メソッド、オーバーロードをブラウズします。 参照 [.NET・NuGet](/ja/docs/dotnet/) パッケージをインストールする。
+
+## API インデックス
+
+<ApiOverview />
+
+## ルート例外と診断
+
+| ステージ | インスペクト | ソリューション |
+| --- | --- | --- |
+| ファイル読み込み | I/O エラーとエラー [`CliffFormatException`](/ja/docs/dotnet/api/cliffformat/CliffFormatException/)| パスと場所を保持します。 失敗した負荷は空のカタログに立たせません |
+| 許容輸入 | `Repairs`、例外に取り付けられた修理 | 古い値と新しい値を比較し、厳密に検証 |
+| ドキュメントまたはプロジェクトチェック |[`CliffDiagnostic`](/ja/docs/dotnet/api/cliffformat/CliffDiagnostic/) 重度、コードおよび位置 | `HasErrors()`を使用して配信をブロックします。 警告を保持します。 |
+| Runtime レンダリング | `CliffI18nDiagnostic`, 欠落し、曖昧なエントリ例外 | locale と key を録音します。スコープ、リソース、引数を調べます。 |
+| 世代と変換 | インポート結果、リソース名、出力リスト | 配達の前に衝突を点検し、診断を解決して下さい |
+
+`Code` による経路検索と `Message` をユーザーに表示します。 構成されたモデルは、ソース位置が欠けている可能性があるため、ファイル名、クラン、フル ID も記録します。 完全なビルドレポートの返された検証結果とは別に構造例外を処理します。

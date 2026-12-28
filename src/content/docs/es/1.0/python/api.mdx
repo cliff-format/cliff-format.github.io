@@ -1,0 +1,27 @@
+---
+title: "Referencia de la API de Python"
+description: "Encontrar funciones públicas, clases de datos, excepciones, límites y opciones de convertidor en Cliff_format 0.2.1."
+section: python
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Utilice `cliff_format` para leer y validar documentos y `cliff_format.converter` para intercambiar recursos. Los parámetros después de `*` son sólo palabras clave.
+
+## Índice API
+
+<ApiOverview />
+
+## Insuficiencias de entrada, edición y exportación distinguidas
+
+| Situación | Interfaz y respuesta |
+| --- | --- |
+| Archivo perdido o no legible | Mango `OSError` en el límite `load` y grabar el nombre de archivo real |
+| Editor necesita ubicaciones de errores | Pase la fuente [`validate`](/es/docs/1.0/python/api/core/validate/). Retención `line`, `text` y `category`|
+| Versión sin soporte en texto | Mango `UnsupportedSpecVersion` primero. Retener la declaración y elegir un lector compatible |
+| Objetivo o estado editado | Compruebe el modelo de memoria con [`validate_document`](/es/docs/1.0/python/api/core/validate_document/), luego revalidate texto serializado |
+| Claves modificadas después de una importación extranjera | Compare `canonical_id` y el idioma de origen. Inspeccione cómo se divide el convertidor o mapeado nombres |
+
+Para subidas, bytes límite antes de analizar y configurar límites de línea, cadena y entrada. El argumento `path` proporciona información de diagnóstico y diseño. APIs de texto todavía espera que el llamante lea el contenido. Iterating `doc.entries()` preserva el grupo de propiedad. Retención `entry.id` por sí solo pierde el camino requerido para un partido completo.

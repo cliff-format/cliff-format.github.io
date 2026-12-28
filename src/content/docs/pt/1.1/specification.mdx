@@ -1,0 +1,59 @@
+---
+title: "Visão geral da especificação"
+description: "Procure CLIFF 1.1 requisitos e a gramática normativa."
+section: reference
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Versão e codificação
+
+Use UTF-8. Os leitores ignoram um BOM inicial e normalizam o CRLF para LF. Uma CR nua é inválida. A primeira linha não vazia fora dos comentários declara `CLIFF 1.1`. Um leitor de 1.1 também aceita 1.0.
+
+## Estrutura
+
+Declare `namespace`, `clan`, `source-language` e `target-language` antes de quaisquer seções ou entradas. Identificadores correspondem a `[A-Za-z0-9_-]+`. Um ponto separa os componentes do caminho. Mantenha IDs de entrada únicos em todo o arquivo e preservar a caixa. Use `x-` para campos de extensão.
+
+## Campos de entrada
+
+| Campo | Requerimento | Herança |
+| --- | --- | --- |
+| `source` | Texto obrigatório | Nenhum |
+| `target` | Necessário após inicial | Nenhum |
+| `type` | Marca necessária | A entrada substitui- se |
+| `emotion` | Lista opcional | A entrada substitui a lista |
+| `context` | Texto opcional | Junte- se a um espaço |
+| `max-width` | Número inteiro positivo | A entrada substitui- se |
+| `status` | Marca necessária | Nenhum |
+| `reference` | Lista opcional de textos | Nenhum |
+| `reviewer` | Texto opcional | Nenhum |
+
+## Regras léxicas
+
+Os comentários ficam fora do modelo de dados. Coloque instruções de tradução em metadados. strings ou listas adjacentes continuam um valor. As listas requerem parênteses mesmo quando contêm um item.
+
+## Fontes Normativas
+
+- [CLIFF 1.1.0 especificações](https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.1.0.md)
+- [Gramática ABNF](https://github.com/cliff-format/cliff/blob/main/spec/abnf/cliff-1.1.abnf)
+- [Decisões de concepção](/pt/blog/context-is-the-format/)
+- [Guia de estilo](https://github.com/cliff-format/cliff/blob/main/style/README.md)
+- [Ensaios de conformidade](https://github.com/cliff-format/cliff-test)
+
+Quando este resumo for ambíguo, consulte o texto normativo.
+
+## O que cada etapa verifica
+
+| Etapa | Operação | Provas a conservar sobre o fracasso |
+| --- | --- | --- |
+| Criação | Selecione uma família, um par de idiomas e nomes estáveis. Explique strings ambíguas | Chave e tela originais |
+| Leitura | Verificar codificação, versão, ortografia e colocação de campo | Linha original e âmbito circundante |
+| Validação | Verificar duplicatas, tipos eficazes, vocabulário, mensagens e estados | IDs, localizações e categorias canónicas |
+| Gravando | Normalizar sintaxe enquanto preserva conteúdo significativo, extensões e ordem de autoria | Diferenças de modelo e texto canônico |
+| Entrega | Verificar a cobertura, tradução e tamanho medido | Faltam chaves, argumentos de exemplo, excessos e casos não testados |
+
+## Escolhas de estilo do projeto
+
+Os novos projetos podem usar nomes hífenizados minúsculas. Preservar o caso e sublinha ao importar chaves válidas. Dê aos caminhos um significado funcional. Em `[video.advanced]`, o nome local `<contrast>` já identifica o controle. Repetir o caminho em cada nome torna os movimentos futuros mais difíceis. Deixe linhas em branco antes dos grupos e entradas e use o `key: value` de forma consistente na saída.
+
+Para verificar a escrita canónica, repita o ciclo de leitura, validação e escrita. Espere uma saída idêntica na segunda passagem. Também compare IDs canónicos e contexto de forma independente. Uma conversão com perdas pode ainda estar estável. Veja o [fluxo de trabalho de validação](/pt/docs/1.1/validation/) e [Fundamentação do projeto](/pt/blog/context-is-the-format/).

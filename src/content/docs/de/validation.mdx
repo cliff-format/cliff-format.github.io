@@ -1,0 +1,63 @@
+---
+title: "Validierung und fehlertolerantes Parsen"
+description: "Überprüfen Sie die Schreibweisen der CLIFF 1.2-Version, Identitätskonflikte, Nachrichtenformate und Reparaturberichte."
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+Die Originaleingabe vor der Auslieferung zu validieren, damit die Diagnose den Quellzeilen entspricht. Für handgeschriebene Entwürfe und Modellausgabe können Sie sich für eine tolerante Lektüre entscheiden. Diese Tabelle verwendet JavaScript Namen.
+
+## Wählen Sie einen Einstiegspunkt
+
+| API | Ergebnis |
+| --- | --- |
+| `parse(text)` | Prüft die Syntax und Struktur, wirft `CliffParseError` auf Fehler. |
+| `validate(text)` | Gibt Diagnosen zurück, einschließlich semantischer Fehler. |
+| `validateDocument(doc)` | Prüft das Modell nach den Bearbeitungen. |
+| `parseTolerant(text)` | Gibt ein Dokument und sein Reparaturprotokoll zurück. Ungelöste Fehler werfen immer noch. |
+
+## Reparaturgrenzen in 1.2
+
+Die [Sieben 1.1 Reparaturkategorien](/de/docs/1.1/validation/) haben engere Grenzen in 1.2. für 1.2 Unterlagen, JavaScript 0.3.0 Korrigiert nur die Versionsschreibweise und liest dann den Körper streng.
+
+| Input | Ergebnis |
+| --- | --- |
+| `cliff 1.2`, `CLIFF 1.2.0` | Tolerantes Lesen zeichnet eine `version`-Korrektur auf `CLIFF 1.2` auf. |
+| `cliff 1.2.0` | Abgelehnt. Die beiden Schreibweisen können nicht kombiniert werden. |
+| `emotion: neutral`, `format: "mf1"` | Abgelehnt: Vererbbare Erklärungen, Operatoren und Formate sind geschützt. |
+| Wiederholt `target` oder `source` | Abgelehnt: Verwenden Sie benachbarte String-Literale zur Fortsetzung. |
+| Doppelte Gruppen- oder kanonische ID | Standorte melden. Niemals einen der beiden Marker stillschweigend umbenennen. |
+
+Wörtlich `plain` Text kann unübertroffene Zahnspangen enthalten. `mf1` oder `mf2`, sowohl die Quelle als auch das Ziel müssen ihre eigenen Syntaxprüfungen bestehen, eine Reparatur kann nicht erforderliche Felder erraten oder Nachrichtenzeichen bearbeiten.
+
+## Überprüfen Sie Reparaturen und lesen Sie streng zurück
+
+```js
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const input = text.replace("CLIFF 1.2", "cliff 1.2");
+const { document, corrections } = parseTolerant(input);
+for (const fix of corrections) console.log(fix.line, fix.before, fix.after);
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+Verwenden Sie die [Schnellstart](/de/docs/getting-started/) Erwarten Sie eine Korrektur in Zeile 1. Versuchen Sie einen Eintrag mit zwei `target` Felder, um eine Ablehnung zu sehen: Behalten Sie die ursprüngliche Eingabe und protokollieren Sie sich, bis die Überprüfung abgeschlossen ist.
+
+## Validierungsoptionen und -limits
+
+Verwendung `checkWidth` und `style` um Rat. Mit `path` abgesetzt, `checkLayout` Die Grenzwerte gelten für beide Modi, die Standardwerte und die Ausnahmetypen für [JavaScript](/de/docs/javascript/api/), [Python](/de/docs/python/api/) und [.NET](/de/docs/dotnet/api/).
+
+## Verwandeln Sie Diagnosen in Arbeitsgegenstände
+
+1. Bewahren Sie die Originaldatei, den Pfad und die deklarierte Version auf. Inspizieren Sie den gemeldeten Text und die Zeile. Unterscheiden Sie ein fehlerhaftes Feld oder einen fehlerhaften Marker von einem defekten Muster innerhalb einer Zeichenfolge.
+2. Nach dem Lesen der Struktur die Semantik überprüfen. Ein fehlendes Ziel wird zu einem Problem in Kombination mit `status: final`. Fragen Sie nach dem Text oder bestätigen Sie, ob der Datensatz wieder in die Extraktion gehört.
+3. Alle betroffenen Schlüssel und Orte einsammeln. Den Importschritt finden, der ein anderes Ereignis hervorgebracht hat. Nur das letzte Match zu behalten, verliert einen Rekord.
+4. Revalidieren Sie streng und vergleichen Sie mit der Baseline. für eine Übersetzung nur bearbeiten, überprüfen Sie Quellen, kanonische IDs, Pfade und nicht autorisierte Promotions.
+5. Dateigültigkeit melden, Übersetzungsvollständigkeit und Wiedergabeabdeckung separat; eine gültige Datei kann `initial` Einträge enthalten; ungeprüfte Nachrichtenzweige gehören weiterhin in einen Lieferbericht.
+
+JavaScript liefert `hasErrors`, Python deckt `ADVISORY_CATEGORIES` und .NET liefert `HasErrors()`. Aufzeichnen von Beratungen und entscheiden in CI, die überprüft, um durchzusetzen.

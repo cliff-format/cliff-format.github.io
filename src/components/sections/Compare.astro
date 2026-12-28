@@ -1,0 +1,79 @@
+---
+import { inbox } from "../../lib/film-inbox";
+import { Code } from "astro:components";
+import { shikiConfig } from "../../lib/syntax.mjs";
+import Card from "../ui/Card.astro";
+import ScrollStage from "./ScrollStage.astro";
+import Icon from "../Icon.astro";
+import Segmented from "../ui/Segmented.astro";
+import { t, type Locale } from "../../i18n";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { id, reply } = inbox;
+const { source, target, context } = reply;
+const languages = {cliff:shikiConfig.langs[0], json:"json", po:"po", xlf:"xml"} as const;
+const examples = [
+  ["CLIFF", "cliff", `[mail]
+context: "Inbox"
+[${inbox.group}]
+context: "Toolbar"
+type: ${reply.type}
+max-width: ${reply.maxWidth}
+
+<${reply.id}>
+source: "${source}"
+target: "${target}"
+status: final`],
+  ["JSON", "json", JSON.stringify({ [id]: target }, null, 2)],
+  ["PO", "po", `#. ${context}
+msgctxt "${id}"
+msgid "${source}"
+msgstr "${target}"`],
+  ["XLIFF", "xlf", `<unit id="${id}">
+  <notes>
+    <note>${context}</note>
+  </notes>
+  <segment state="final">
+    <source>${source}</source>
+    <target>${target}</target>
+  </segment>
+</unit>`],
+] as const;
+---
+<ScrollStage class="showcase-block compare-story" id="compare" steps={examples.length}>
+  <div class="tour-title" data-reveal>
+    <h2>{t(locale,"compare-title")}</h2>
+    <p>{t(locale,"compare-body")}</p>
+  </div>
+  <Segmented name="play-export" label={t(locale,"play-compare")} options={examples.map(([name])=>name)} />
+  <Card class="compare-pane">
+    <div aria-live="polite">
+      {examples.map(([name,ext,code],i) => (
+        <div data-panel={ext} hidden={i!==0}>
+          <div class="compare-source pane-surface" dir="ltr">
+            <div class="snippet-bar"><span><Icon name="file" />inbox.{ext}</span><span>{name==="XLIFF" ? "XLIFF 2.1" : name}</span></div>
+            <Code code={code} lang={languages[ext]} data-language={ext} themes={shikiConfig.themes}
+              transformers={[...shikiConfig.transformers, {
+                name: "highlight-translation",
+                span(node) {
+                  const token = node.children[0];
+                  if (token?.type !== "text" || !token.value.includes(target)) return;
+                  const [before, after] = token.value.split(target);
+                  node.children = [
+                    {type:"text", value:before},
+                    {type:"element", tagName:"mark", properties:{lang:"zh-CN"}, children:[{type:"text",value:target}]},
+                    {type:"text", value:after},
+                  ];
+                },
+              }]} />
+          </div>
+          <div class="compare-caption">
+            <p dir="ltr">{source} <Icon name="arrowRight" /><span lang="zh-CN">{target}</span></p>
+            <p>{t(locale,"compare-"+ext)}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </Card>
+  <a href="#tokens">{t(locale,"metrics-caption")} <Icon name="chevronDown" /></a>
+</ScrollStage>

@@ -1,0 +1,76 @@
+---
+title: "JavaScript SDK"
+description: "Прочтите устаревшие файлы и сохраните строку CLIFF 1.0 версии."
+section: javascript
+order: 10
+updatedAt: 2026-12-28
+---
+
+[Просмотреть JavaScript 0.2.1 API](/ru/docs/1.0/javascript/api/) · [Браузеры Vite и React](/ru/docs/1.0/javascript/web/) · [JSON и пакетный перевод](/ru/docs/1.0/javascript/tools/)
+
+## устанавливать
+
+```bash
+pnpm add @cliff-format/core@0.2.1
+```
+
+## Читать и сериализовать
+
+Спасти [Пример 1.0](/ru/docs/1.0/specification/) Во-первых, запустите это из корня проекта.
+
+```js
+import { readFileSync } from "node:fs";
+import { parse, serialize } from "@cliff-format/core";
+const doc = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+console.log(serialize(doc));
+```
+
+Первая строка остается `CLIFF 1.0` · [Руководство по миграции](/ru/docs/1.0/migration/)
+
+## Защита 1.0 файлов во время сборки
+
+Продолжить приведенный выше пример, чтобы проверить пути и декларации. Этот SDK также читает 1.1. Обзор стилей выводов и сохранить 1.0 имена в строчную начальную букву, за которой следуют строчные буквы, цифры или дефисы.
+
+```js
+import { hasErrors, validate } from "@cliff-format/core";
+
+const text = serialize(doc);
+const issues = validate(text, { path: "zh-CN/settings.cliff", checkLayout: true, style: true });
+if (hasErrors(issues) || parse(text).specVersion !== "1.0") throw new Error("Check 1.0 output");
+console.log(issues);
+```
+
+## Выход в Node.js году
+
+Начнем с того, что [Пример `settings.cliff`](/ru/docs/1.0/specification/)Сохраните этот файл в корне проекта и запустите `node check-release.mjs`Образцовый проект принимает пересмотренные и окончательные записи для выпуска.
+
+```js title="check-release.mjs"
+import { readFileSync as readText } from "node:fs";
+import * as cli from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const raw = readText(path, "utf8");
+const findings = cli.validate(raw, { path, checkLayout: true, style: true });
+for (const issue of findings) {
+  console.log(path, issue.line, issue.category, issue.message);
+}
+if (cli.hasErrors(findings)) throw new Error("Invalid catalog");
+
+const catalog = cli.parse(raw);
+if (catalog.specVersion !== "1.0") throw new Error("Unexpected edition");
+for (const section of catalog.groups) {
+  for (const item of section.entries) {
+    const key = cli.canonicalId(
+      catalog.header.namespace, catalog.header.clan, section.path, item.id,
+    );
+    console.log(key, item.status, item.target);
+    if (item.status !== "final" && item.status !== "reviewed") {
+      process.exitCode = 1;
+    }
+  }
+}
+```
+
+Ищите `demo.settings.video.resolution final 分辨率`. Измените его статус на `translated`. Формат по-прежнему действителен, но процесс теперь выходит с кодом 1. Это отделяет искаженный документ от работы, ожидающей рассмотрения.
+
+Для сбоев чтения проверьте рабочий каталог и кодировку. Для структурных ошибок проверьте группу и запись выше сообщенной строки. Сохраните действительные существующие идентификаторы при появлении предложения стиля. См. [Диагностические поля](/ru/docs/1.0/javascript/api/core/ValidationIssue/).

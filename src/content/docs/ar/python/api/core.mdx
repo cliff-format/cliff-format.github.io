@@ -1,0 +1,81 @@
+---
+title: "cliff_format"
+description: "قراءة وتسلسل الملفات، والتحقق من النسيج والسيمانيات، وتحرير القيود مع فئات البيانات."
+section: python
+order: 30
+updatedAt: 2026-12-28
+---
+
+## القراءة والكتابة
+
+| اتصل | السلوك |
+| --- | --- |
+| `load(path, **limits)` | يقرأ ملف UTF-8 ويحتفظ بالطريق في `CliffDocument.path`. |
+| `parse(text, *, path=None, ...)` | يبني نموذجاً من النص، الفشل إلى القراءة الصارمة، تفقدوا الرواسب مع `validate_document`. |
+| `parse_tolerant(text, *, path=None, **limits)` | `(document, corrections)` - تدقّق الدلالات بعد التصليحات عن طريق التقصير. |
+| `serialize(document, *, style=False, legacy_draft=False)` | يُعاد النص الافتراضي ويحفظ النص والأسماء بالخطأ `style` يكتب الأسماء. |
+
+ICU - إن توفير نموذج ينتهك صيغته المعلنة يمكن أن يفشل في 1.2 حمولة حرارية، و `legacy_draft=True` محمية لمسودات التراث غير المتحقق.
+
+### حدود الموارد
+
+وتنطبق هذه الكلمات الرئيسية في كلتا الواسطتين. `max_bytes` يُحسب UTF-8 بوصة.
+
+| الكلمة الرئيسية | التقصير |
+| --- | --- |
+| `max_bytes` | 16 MiB |
+| `max_lines`, `max_entries` | 1,000,000 |
+| `max_line_length`, `max_string_length` | 1,048,576 |
+| `max_group_segments` | 64 |
+| `max_list_items` | 10,000 |
+
+## التشخيص والاستثناءات
+
+`validate(text, path=...)` و `validate_document(doc)` العائدان `list[ValidationIssue]` - يقبل كلاهما `check_width` و `check_layout` و `style`، جميعهم مزيفين بالفشل، ويعزز فحص العيون الأخطاء ويقبل أيضا `tolerant=True` أخطاء.
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+text = Path("zh-CN/settings.cliff").read_text(encoding="utf-8")
+try:
+    doc, repairs = cf.parse_tolerant(text, on_id_collision="error")
+except cf.CliffValidationError as exc:
+    for issue in exc.issues:
+        print(issue.line, issue.category, issue.message)
+    raise
+except cf.CliffParseError as exc:
+    print(exc.line, exc.text)
+    raise
+
+for repair in repairs:
+    print(repair.line, repair.category, repair.before, repair.after)
+output = cf.serialize(doc)
+issues = cf.validate(output)
+assert all(i.category in cf.ADVISORY_CATEGORIES for i in issues)
+assert cf.serialize(cf.parse(output)) == output
+```
+
+`CliffError` هو الاستثناء الأساسي. `UnsupportedSpecVersion` و `CliffValidationError` مستمدة من `CliffParseError`إخفاقات التقييم تحمل `issues` و `corrections`. `parse(..., tolerant=True, corrections=log)` تذييل لقائمةكم. `on_id_collision` التقصير إلى `"disambiguate"` و تضيف خنقاً رقمياً على المُدخلات القديمة فقط `check_semantics=False`تحقق من النموذج المصلح بشكل منفصل
+
+`ValidationIssue` تعرض `line` و `text` و `category` و `message`. `ADVISORY_CATEGORIES` لا تتضمن سوى `warning` و `extension` و `correction` و `style`.
+
+## النماذج والميراث
+
+`Header` يخزن أزواج اللغات، وحيز الاسم والعشيرة. `Group.path` يمسك مسار المجموعة. `Entry.target is None` يشير إلى عدم وجود ترجمة. `doc.entries()` عائدة `(Group, Entry)` زوجا حسب ترتيب الوثائق.
+
+```python
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+for group, entry in doc.entries():
+    key = doc.canonical_id(group, entry)
+    fields = doc.resolve(group, entry)
+    print(key, fields["context"], fields["format"])
+```
+
+أعد حساب السياق والتنسيق والنوع والعاطفة والعرض الموروثة باستخدام `doc.resolve` بعد العلاج. `inspect_identity(text, complete=True)` يعيد مضارب الصراع وتغطيته. `check_rendered_width(limit, outputs, covered=True)` العائدات `(status, widest_cells)`- المطالبة بالتغطية الكاملة فقط بعد ممارسة كل فرع. `outputs=None` يشير إلى هدف غائب. `None` العينة غير معروفة `tab_size` من أجل التفاهات
+
+## تحديد الهوية والتحويل
+
+الاستخدام `is_name` و `is_tag` لـ (سينتاكس) `is_style_identifier` لأسلوب التسمية و `TYPE_TAGS`, `STATUS_TAGS`, `EMOTION_TAGS` و `GLOSSARY_TYPES` مفاتيح استيراد مع `normalize_identifier` و `unique_identifier`. `strip_line_terminator` تفرقوا في التهوية، اختر اليمين `to_*` و `from_*` زوجان [المحولات وواجهة سطر الأوامر](/ar/docs/python/conversion/).

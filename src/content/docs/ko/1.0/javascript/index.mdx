@@ -1,0 +1,76 @@
+---
+title: "JavaScript SDK"
+description: "레거시 파일을 읽고 CLIFF 1.0 버전 라인을 보존하십시오."
+section: javascript
+order: 10
+updatedAt: 2026-12-28
+---
+
+[JavaScript 0.2.1 API을 찾아보세요.](/ko/docs/1.0/javascript/api/) · [브라우저, Vite 및 React](/ko/docs/1.0/javascript/web/) · [JSON 및 일괄 번역](/ko/docs/1.0/javascript/tools/)
+
+## 설치하기
+
+```bash
+pnpm add @cliff-format/core@0.2.1
+```
+
+## 읽기 및 serialize
+
+더 보기 [1.0 예](/ko/docs/1.0/specification/) 첫째. 프로젝트 루트에서 이것을 실행합니다.
+
+```js
+import { readFileSync } from "node:fs";
+import { parse, serialize } from "@cliff-format/core";
+const doc = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+console.log(serialize(doc));
+```
+
+첫번째 선은 남아 있습니다 `CLIFF 1.0` · [Migration 가이드](/ko/docs/1.0/migration/)
+
+## 빌드 중에 1.0 파일을 보호합니다.
+
+경로와 선언을 확인하기 위해 위의 예제를 계속하십시오. 이 SDK은 또한 1.1을 읽습니다. 검토 스타일은 1.0의 이름을 낮추기 위해 초기 편지를 따라 하위 케이스 문자, 숫자 또는 하이픈을 유지합니다.
+
+```js
+import { hasErrors, validate } from "@cliff-format/core";
+
+const text = serialize(doc);
+const issues = validate(text, { path: "zh-CN/settings.cliff", checkLayout: true, style: true });
+if (hasErrors(issues) || parse(text).specVersion !== "1.0") throw new Error("Check 1.0 output");
+console.log(issues);
+```
+
+## Node.js번 발매
+
+시작하기 [`settings.cliff` 예](/ko/docs/1.0/specification/). 프로젝트 루트에 이 파일을 저장하고 실행 `node check-release.mjs`. 표본 프로젝트는 방출을 위한 검토되고 마지막 입장을 받아들입니다.
+
+```js title="check-release.mjs"
+import { readFileSync as readText } from "node:fs";
+import * as cli from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const raw = readText(path, "utf8");
+const findings = cli.validate(raw, { path, checkLayout: true, style: true });
+for (const issue of findings) {
+  console.log(path, issue.line, issue.category, issue.message);
+}
+if (cli.hasErrors(findings)) throw new Error("Invalid catalog");
+
+const catalog = cli.parse(raw);
+if (catalog.specVersion !== "1.0") throw new Error("Unexpected edition");
+for (const section of catalog.groups) {
+  for (const item of section.entries) {
+    const key = cli.canonicalId(
+      catalog.header.namespace, catalog.header.clan, section.path, item.id,
+    );
+    console.log(key, item.status, item.target);
+    if (item.status !== "final" && item.status !== "reviewed") {
+      process.exitCode = 1;
+    }
+  }
+}
+```
+
+`demo.settings.video.resolution final 分辨率`을 찾습니다. `translated`의 상태를 변경하십시오. 형식은 여전히 유효합니다. 그러나 프로세스는 이제 코드 1로 종료됩니다. 이것은 작업이 기다리고있는 검토에서 변형 된 문서를 분리합니다.
+
+읽는 실패를 위해, 작업 디렉토리 및 인코딩을 확인합니다. 구조 오류를 위해, 그룹을 검사하고보고 된 선 위의 항목. 스타일 제안이 나타나면 유효한 기존 ID를 보존하십시오. 참조 [진단 분야](/ko/docs/1.0/javascript/api/core/ValidationIssue/).

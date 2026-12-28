@@ -1,0 +1,23 @@
+---
+import LensGlass from "../lib/lens-glass/LensGlass.astro";
+import { gameEntry as entry, reviewStatus } from "../lib/scenes";
+---
+<!-- The last shot and the overview share this surface. -->
+<div class="file-stage" dir="ltr" aria-hidden="true">
+  <div class="file-body">
+    <LensGlass class="file-glass card-pane" radius="card">
+      <div class="file-brand">
+        <img src="/logos/cliff-wordmark-dark.svg" width="775" height="248" alt="" />
+      </div>
+      <code class="file-excerpt" data-glass-code>
+        <span><b>[{entry.key}]</b></span>
+        <span>context: <i>"{entry.context}"</i></span>
+        <span><b>&lt;play&gt;</b></span>
+        <span>source: <i>"{entry.source}"</i></span>
+        <span>target: <strong lang="zh-CN">"{entry.target}"</strong></span>
+        <span>status: <em>{reviewStatus}</em></span>
+      </code>
+      <div class="file-glint"></div>
+    </LensGlass>
+  </div>
+</div>

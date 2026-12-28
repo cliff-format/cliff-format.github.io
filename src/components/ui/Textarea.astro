@@ -1,0 +1,37 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"textarea">;
+---
+<textarea {...Astro.props}><slot /></textarea>
+<span class="textarea-resizer" aria-hidden="true"></span>
+
+<script>
+  for (const handle of document.querySelectorAll<HTMLElement>(".textarea-resizer")) {
+    const field = handle.previousElementSibling;
+    if (!(field instanceof HTMLTextAreaElement)) continue;
+    handle.dataset.resizeReady = "";
+
+    handle.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0 || field.matches(":disabled")) return;
+      event.preventDefault();
+      const pointer = event.pointerId;
+      const startY = event.clientY;
+      const height = field.getBoundingClientRect().height;
+      handle.setPointerCapture(pointer);
+      handle.dataset.resizing = "";
+      document.documentElement.setAttribute("data-textarea-resize", "");
+
+      const resize = (move: PointerEvent) => {
+        if (move.pointerId !== pointer) return;
+        field.style.height = Math.max(0, height + move.clientY - startY) + "px";
+      };
+      handle.addEventListener("pointermove", resize);
+      handle.addEventListener("lostpointercapture", () => {
+        delete handle.dataset.resizing;
+        document.documentElement.removeAttribute("data-textarea-resize");
+        handle.removeEventListener("pointermove", resize);
+      }, { once: true });
+    });
+  }
+</script>

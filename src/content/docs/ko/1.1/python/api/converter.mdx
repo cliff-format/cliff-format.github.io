@@ -1,0 +1,13 @@
+---
+title: "cliff_format.converter"
+description: "JSON, YAML, CSV, PO, XLIFF, Fluent 및 모바일 플랫폼 리소스를 가져오고 내보냅니다."
+section: python
+order: 31
+updatedAt: 2026-12-28
+---
+
+## 변환 함수 쌍 선택
+
+디코딩된 텍스트는 `from_*`에, 문서는 대응하는 `to_*` 함수에 전달하세요. 메모리 사전에는 `from_dict`와 `to_dict`를 사용하세요. 헤더와 그룹을 유지하려면 [`to_json`](/ko/docs/1.1/python/api/converter/to_json/), 단순 키 값 맵을 가져오려면 [`from_plain_json`](/ko/docs/1.1/python/api/converter/from_plain_json/)를 선택하세요.
+
+왕복 변환 후 정규 ID와 언어 쌍을 비교하고 누락된 번역, 자리표시자 및 주석을 확인하세요. [변환기 및 CLI](/ko/docs/1.1/python/conversion/)을 참조하세요.

@@ -1,0 +1,59 @@
+---
+title: "Specification overview"
+description: "Look up CLIFF 1.1 requirements and the normative grammar."
+section: reference
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Version and encoding
+
+Use UTF-8. Readers ignore an initial BOM and normalize CRLF to LF. A bare CR is invalid. The first nonempty line outside comments declares `CLIFF 1.1`. A 1.1 reader also accepts 1.0.
+
+## Structure
+
+Declare `namespace`, `clan`, `source-language` and `target-language` before any sections or entries. Identifiers match `[A-Za-z0-9_-]+`. A dot separates path components. Keep entry IDs unique across the file and preserve case. Use `x-` for extension fields.
+
+## Entry fields
+
+| Field | Requirement | Inheritance |
+| --- | --- | --- |
+| `source` | Required text | None |
+| `target` | Required after initial | None |
+| `type` | Required tag | Entry overrides |
+| `emotion` | Optional list | Entry replaces list |
+| `context` | Optional text | Join with one space |
+| `max-width` | Positive integer | Entry overrides |
+| `status` | Required tag | None |
+| `reference` | Optional list of strings | None |
+| `reviewer` | Optional text | None |
+
+## Lexical rules
+
+Comments stay outside the data model. Put translation instructions in metadata. Adjacent strings or lists continue a value. Lists require brackets even when they contain one item.
+
+## Normative sources
+
+- [CLIFF 1.1.0 specification](https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.1.0.md)
+- [ABNF grammar](https://github.com/cliff-format/cliff/blob/main/spec/abnf/cliff-1.1.abnf)
+- [Design decisions](/en/blog/context-is-the-format/)
+- [Style guide](https://github.com/cliff-format/cliff/blob/main/style/README.md)
+- [Conformance tests](https://github.com/cliff-format/cliff-test)
+
+When this summary is ambiguous, consult the normative text.
+
+## What each stage checks
+
+| Stage | Operation | Evidence to retain on failure |
+| --- | --- | --- |
+| Authoring | Select a family, language pair and stable names. Explain ambiguous strings | Original key and screen |
+| Reading | Check encoding, version, spelling and field placement | Original line and surrounding scope |
+| Validation | Check duplicates, effective types, vocabulary, messages and states | Canonical IDs, locations and categories |
+| Writing | Normalize syntax while preserving meaningful content, extensions and authored order | Model and canonical text differences |
+| Delivery | Verify coverage, translation and measured size | Missing keys, sample arguments, overflows and untested cases |
+
+## Project style choices
+
+New projects can use lowercase hyphenated names. Preserve case and underscores when importing valid keys. Give paths a functional meaning. In `[video.advanced]`, the local name `<contrast>` already identifies the control. Repeating the path in every name makes future moves harder. Leave blank lines before groups and entries and use `key: value` consistently on output.
+
+To check canonical writing, repeat the read, validation and write cycle. Expect identical output on the second pass. Also compare canonical IDs and context independently. A lossy conversion can still be stable. See the [validation workflow](/en/docs/1.1/validation/) and [design rationale](/en/blog/context-is-the-format/).

@@ -1,0 +1,77 @@
+---
+title: 规范速览
+description: 一页记住 CLIFF 1.1 的规范性要点，并找到完整规范、ABNF 语法和风格指南。
+section: reference
+order: 30
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+这一页是便于查阅的摘要，不替代完整规范。发生歧义时，以官方规范文本为准。
+
+## 版本与编码
+
+- 文档使用 UTF-8；允许并忽略开头的 BOM。
+- 规范版本行必须是 `CLIFF 1.1`，并且是第一个非空、非注释行。实现必须同时接受 `CLIFF 1.0`。
+- 推荐 LF 行尾，CRLF 会被当作 LF；不接受单独的 CR。
+
+## 文件结构
+
+1. 版本行。
+2. header 字段：`namespace`、`clan`、`source-language`、`target-language` 必填。
+3. 零个或多个 section 与 entry。
+
+每个 group 的路径唯一；entry ID 在文件内全局唯一，区分大小写，不进行大小写折叠或 Unicode 归一化。
+
+## Entry 字段
+
+| 字段 | 要求 | 可从 group 继承 |
+| --- | --- | --- |
+| `source` | 必填文本 | 否 |
+| `target` | 非 initial 状态必填 | 否 |
+| `type` | 必填，或由 group 继承 | 是 |
+| `emotion` | 可选列表 | 是，entry 覆盖而非合并 |
+| `context` | 可选文本 | 是，组与 entry 值用空格连接 |
+| `max-width` | 可选正整数 | 是，entry 覆盖 |
+| `status` | 必填：`initial` / `translated` / `reviewed` / `final` | 否 |
+| `reference` | 可选字符串列表 | 否 |
+| `reviewer` | 可选文本 | 否 |
+
+扩展字段必须以 `x-` 开头，且不被继承。
+
+## 三个不能省略的词法决定
+
+- **注释只属于开发者。** `#` 注释不会进入数据模型；译者需要的信息必须写在 `context`、`info` 或 `standard` 中。
+- **一个字段一行，可以续行。** 相邻字符串或相邻列表会作为续行原样拼接，规范序列化输出会将其合并为一行。
+- **列表没有单值简写。** `emotion`、`dependency`、`reference` 永远使用 `[ ]`；tag 永远不带引号。
+
+## 官方文档
+
+| 文档 | 内容 |
+| --- | --- |
+| [CLIFF 1.1.0 规范](https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.1.0.md) | 完整的规范性要求与附录 |
+| [CLIFF 1.1 ABNF](https://github.com/cliff-format/cliff/blob/main/spec/abnf/cliff-1.1.abnf) | 供解析器实现使用的语法 |
+| [风格指南](https://github.com/cliff-format/cliff/blob/main/style/README.md) | 面向人的写法建议，不是校验规则 |
+| [设计取舍](/blog/context-is-the-format/) | 解释格式为什么长成这样 |
+| [一致性测试](https://github.com/cliff-format/cliff-test) | 验证实现是否符合规范 |
+
+<Callout title="宽度不是字符数" tone="note">
+`max-width` 以渲染后的显示单元格计算：宽字符与全角字符 2 格，组合标记与零宽字符 0 格，ZWJ emoji 序列整体 2 格。对 ICU 消息，应使用有代表性的参数展开每个分支后再测量。
+</Callout>
+
+## 作者、读取器和交付工具分别检查什么
+
+| 阶段 | 操作 | 出错时保留的证据 |
+| --- | --- | --- |
+| 写作 | 选定家族、语言对和稳定的键，给易歧义的短文案补充用途 | 资源原键和对应界面 |
+| 读取 | 验证编码、版本、字段位置和词法，记录原始行号 | 首个无法识别的标记及所在作用域 |
+| 校验 | 检查重复项、有效类型、标签、消息和状态 | 完整 ID、冲突位置、具体诊断类别 |
+| 写回 | 统一语法，保留组与条目的作者顺序、有效内容和扩展 | 写回前后的模型及规范文本差异 |
+| 交付 | 检查目标语言覆盖、译文和实际渲染尺寸 | 未翻译键、参数样本、溢出或未测的分支 |
+
+## 项目可以自行决定的写法
+
+新键可以采用小写连字符风格。导入合法旧键时，保持大小写和下划线。路径要表达业务归属。`[video.advanced]` 下的 `<contrast>` 已经包含足够的定位信息，额外把目录名拼进每个键会增加重命名成本。在组和条目前留出空行，交付前将分隔符统一成 `key: value`。
+
+测试规范化时，对结果再次执行“读取、校验、写回”，两次输出应一致。另行核对完整 ID 和语境，防止一次有损转换也产生稳定结果。具体示例见[校验流程](/docs/1.1/validation/)与[设计理念](/blog/context-is-the-format/)。

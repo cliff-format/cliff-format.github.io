@@ -1,0 +1,17 @@
+---
+import Pagination from "@/components/ui/Pagination.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="page-example">
+  <Pagination label={tr("pagination")} total={12} page={3} />
+  <output>03 / 12</output>
+</div>
+<script>
+  for (const demo of document.querySelectorAll(".page-example")) {
+    demo.addEventListener("page-change", event => {
+      demo.querySelector("output")!.value = String((event as CustomEvent).detail).padStart(2,"0") + " / 12";
+    });
+  }
+</script>

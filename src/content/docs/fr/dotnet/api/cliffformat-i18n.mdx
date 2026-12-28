@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n"
+description: "Créez des catalogues, résolvez les identifiants de contexte, configurez les replis et formatez les messages ICU."
+section: dotnet
+order: 31
+updatedAt: 2026-12-28
+---
+
+## Configuration à l’exécution
+
+[tutoriel d’exécution](/fr/docs/dotnet/runtime/) configure `CliffI18nOptions`. Les valeurs par défaut sont `Locale = "en-US"`, `StrictEntryIds = true` et `Missing = CliffMissingBehavior.Key`. `FallbackLocale` n’est pas défini. `EnforceMaxWidth`, `Tolerant` et `BidiIsolation` sont désactivés. Utilisez `Aliases`, `Resources` et `DefaultParameters` pour les raccourcis, documents préchargés et valeurs partagées.
+
+`Scope` renvoie `CliffScope` dont l’indexeur fournit `CliffMessageBuilder`. `Meta()` renvoie les métadonnées résolues et `Entry()` expose l’entrée modifiable. `Missing` accepte `Key`, `Source`, `Empty` et `Throw`. Ce dernier déclenche `CliffMissingEntryException`. En cas d’ambiguïté, inspectez `CliffAmbiguousEntryException.Candidates`.

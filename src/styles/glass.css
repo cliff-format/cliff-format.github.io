@@ -1,0 +1,384 @@
+/* Controls inherit their placement, even through layout wrappers. */
+:root {
+  --control-placement: standalone;
+  --glass-popup-blur: blur(10px);
+  --glass-popup-surface: var(--bg);
+  --glass-popup-base: color-mix(in srgb, var(--glass-popup-surface) 82%, transparent);
+  --brand-well-tint: light-dark(#004c1bd1, #00ff70bc);
+  --glass-rim: inset 0 0 4px rgb(35 43 39 / 16%);
+  --glass-reflection:
+    radial-gradient(68% 7px at 33% 0%, #ffffff68, transparent),
+    radial-gradient(56% 6px at 72% 100%, #ffffff30, transparent),
+    linear-gradient(135deg, #ffffff26, transparent 36%);
+}
+html[data-theme="dark"] {
+  /* Offset the light that blurred text spreads across dark popups. */
+  --glass-popup-surface: color-mix(in srgb, var(--bg) 70%, black);
+  --glass-rim: inset 0 0 4px #fafafa73, inset 0 1px 2px var(--edge-light), inset 0 -1px 2px #05261b1f;
+  --glass-reflection: linear-gradient(135deg, #ffffff0f, transparent 33%, transparent 80%, #ffffff0a);
+}
+.lens-glass:not([data-glass-control]) > .lg-content { --control-placement: inset; }
+
+/* Only the outer pane refracts. */
+:is(.lens-glass, .lg-inset) {
+  /* Keep the pane's highlights and lettering in its own stacking context. */
+  z-index: 0;
+  --lg-profile: button;
+  --lg-lens: url(#cliff-lens-button) url(#cliff-aa-button);
+  --lg-motion: url(#cliff-motion-button) url(#cliff-aa-button);
+  --lg-live: url(#cliff-live-button) url(#cliff-aa-button);
+  corner-shape: var(--corner);
+  box-shadow: var(--lift);
+}
+/* A lens can sit inside a recessed track where inherited shadows are off. */
+.lens-glass { --lift: var(--glass-pane-lift); }
+.track-lens, .ui-slide[data-dragging] .slide-thumb {
+  --lg-tint: transparent;
+}
+.lens-glass::before,
+:is(.lens-glass, .lg-inset) > :is(.lg-overlay-bg, .lg-frost) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+/* The single lens sits between embedded content and surface lettering. */
+:is(.lens-glass, .lg-inset):is(.choice-tile, .slide-thumb, .star-glass, .kit-inline, .color-point) {
+  --lg-profile: small;
+  --lg-lens: url(#cliff-lens-small) url(#cliff-aa-small);
+  --lg-motion: url(#cliff-motion-small) url(#cliff-aa-small);
+  --lg-live: var(--lg-motion);
+}
+:is(.vertical-track > .track-lens, .ui-field-glass, .search-glass, .search-field-glass, .command-glass) {
+  --lg-profile: wide;
+  --lg-lens: url(#cliff-lens-wide) url(#cliff-aa-wide);
+  --lg-motion: url(#cliff-motion-wide) url(#cliff-aa-wide);
+  --lg-live: url(#cliff-live-wide) url(#cliff-aa-wide);
+}
+:is(.card-pane, .glass-card, .prose-pane, .foot-backdrop, .control-surface, .feedback-pane, .search-pane, .lang-sheet, .select-picker-options) {
+  --lg-profile: panel;
+  --lg-lens: url(#cliff-lens-panel) url(#cliff-aa-panel);
+  --lg-motion: url(#cliff-motion-panel) url(#cliff-aa-panel);
+  --lg-live: url(#cliff-live-panel) url(#cliff-aa-panel);
+}
+@media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+  [data-refraction] .lens-glass::before {
+    content: "";
+    z-index: 1;
+    backdrop-filter: var(--lg-lens);
+  }
+  [data-refraction] .lens-glass:where([data-glass-motion])::before {
+    backdrop-filter: var(--lg-motion);
+  }
+  [data-refraction] .lens-glass[data-glass-motion] select {
+    --picker-face: url(#cliff-motion-panel) url(#cliff-aa-panel);
+  }
+  [data-refraction] {
+    --picker-face: url(#cliff-lens-panel) url(#cliff-aa-panel);
+  }
+  html:not([data-refraction]) .lens-glass { --lg-fallback: blur(0.7px); }
+}
+/* Keep the same sampling pattern and rim smoothing while scrolling over drifting text. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+  [data-refraction]:where(:not([data-static])) .lens-glass:where(:not(.slide-thumb, .track-lens))::before,
+  [data-refraction]:not([data-static]) .vertical-track > .track-lens::before {
+    backdrop-filter: var(--lg-live);
+  }
+  /* Only the rim is downsampled. Keep the center and lettering at native resolution. */
+  [data-refraction]:not([data-static]) .lens-glass:is(
+    .card-pane, .foot-backdrop, .glass-card, .prose-note, .control-surface,
+    [data-large-reading-pane]
+  )::before {
+    width: 50%;
+    height: 50%;
+    border-radius: 0;
+    transform-origin: top left;
+    transform: scale(2);
+    backdrop-filter: url(#cliff-live-panel-background) url(#cliff-aa-panel-background);
+    /* Fade to the original pixels before the first line number. */
+    --edge-band: black 6px, transparent 12px;
+    mask-image:
+      linear-gradient(to right, var(--edge-band)), linear-gradient(to left, var(--edge-band)),
+      linear-gradient(to bottom, var(--edge-band)), linear-gradient(to top, var(--edge-band));
+  }
+}
+.lg-overlay-bg {
+  backdrop-filter: var(--lg-fallback, none);
+  background: var(--lg-tint, var(--glass-tint));
+}
+.lg-inset > .lg-overlay-bg { backdrop-filter: none; }
+/* Recreate the page under the glass so a colored rail can't tint the thumb.
+   A soft contact shadow separates the edge from the walls of the recess. */
+@media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+  html[data-theme="light"] {
+    --well-glass-face: linear-gradient(var(--glass-tint), var(--glass-tint)), var(--bg);
+    --well-glass-lift: 0 0 1px .5px var(--well-stroke), var(--glass-pane-lift);
+
+    & :is(
+      .lg-well-action:not(.lg-btn-brand, :has(:disabled), :disabled + *),
+      .ui-slide[data-recessed] > :enabled ~ .slide-thumb:not(.kit-color *),
+      .kit-segments[data-surface="inset"] > .track-lens,
+      .kit-wheel > .clock-lens
+    ) {
+      --lg-tint: var(--well-glass-face);
+      --lift: var(--well-glass-lift);
+    }
+    & .choice-key > :enabled:not(:checked) + .lg-inset .choice-mark {
+      --lg-tint: var(--well-glass-face);
+      box-shadow: var(--glass-rim), var(--well-glass-lift);
+    }
+  }
+}
+.lg-well-action { --well-action-ink: light-dark(var(--text), var(--text-2)); }
+/* Apply the popup finish only to the outer pane. Inset controls keep their wells. */
+:where(
+  :is(dialog, [popover]) > .lens-glass,
+  .dropdown:not([data-detached]):has(.lang-menu:popover-open) .dropdown-pane,
+  .floating-glass
+) {
+  --lg-tint: var(--glass-tint);
+  background-color: var(--glass-popup-base);
+  > .lg-overlay-bg { backdrop-filter: var(--glass-popup-blur); }
+}
+@supports selector(select::picker(select)) {
+  .ui-field select::picker(select) {
+    background: var(--glass-reflection),
+      linear-gradient(var(--glass-frost), var(--glass-frost)),
+      linear-gradient(var(--glass-tint), var(--glass-tint)),
+      var(--glass-popup-base);
+    backdrop-filter: var(--glass-popup-blur) var(--picker-face,);
+    box-shadow: var(--glass-rim), var(--glass-pane-lift);
+  }
+}
+.lg-btn-brand,
+:enabled:checked + .choice-tile.lens-glass > .lg-overlay-bg,
+:enabled:checked + .choice-tile .choice-mark {
+  --lg-tint:
+    radial-gradient(96% 46% at 40% -12%, light-dark(#ffffff42, #ffffff85), transparent),
+    radial-gradient(80% 30% at 60% 108%, light-dark(#ffffff30, #ffffff63), transparent),
+    var(--glass-brand-tint);
+}
+/* Choices tint their own selection while sharing the surrounding lens. */
+@media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+  [data-refraction] :is(.lg-btn-brand.lens-glass, .cta-panel > .card-pane) > .lg-overlay-bg,
+  [data-refraction] :enabled:checked + .choice-tile .choice-mark,
+  [data-refraction] :enabled:checked + .choice-tile.lens-glass > .lg-overlay-bg {
+    backdrop-filter: var(--glass-brand-filter);
+    background-color: transparent;
+  }
+}
+.lg-content {
+  z-index: 3;
+  /* Descendants share this pane. Reusable controls inherit inset finishes. */
+  --lift: 0 0 transparent;
+}
+/* The lens samples code and tables. Their sibling controls stay on top. */
+.lg-content[data-embedded] {
+  z-index: auto;
+}
+:where(.lg-content[data-embedded], .lg-content[data-embedded] :is(.pane-surface, .line-sheet, .diff-panel)):has(> :is(pre, [data-glass-code], .prose-table))
+  > :not(pre, [data-glass-code], .prose-table) {
+  position: relative;
+  z-index: 3;
+}
+.lg-frost {
+  z-index: 2;
+  background: var(--glass-reflection), var(--glass-frost);
+  box-shadow: var(--glass-rim);
+}
+
+/* Follow the pane's continuous curve. Fade the reflection across the
+   diagonal so the two lit corners blend into the sides. */
+html[data-theme="light"] .lens-glass:where(
+  .lg-btn-brand, .cta-panel > .card-pane, :enabled:checked + .choice-tile,
+  .kit-badge:not([data-tone="neutral"]) > .kit-inline, .kit-tag > .kit-inline,
+  .lg-btn:has([data-tone="danger"], [data-press-toggle][aria-pressed="true"]),
+  .ui-field:has(input[pattern], :user-invalid) > .ui-field-glass
+):not(:has(> .lg-content > :disabled)) {
+  > .lg-overlay-bg { background-image: none; }
+  > .lg-frost::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    box-shadow:
+      inset 0 0 1.75px .5px #003b3066,
+      inset 1px 1px 1.5px #fff9,
+      inset -1px -1px 1.5px #d5ffea90,
+      inset 0 0 6px 1px #71ffbd75;
+    mask-image: linear-gradient(138deg, black 5%, #0006 48%, #000d 94%);
+  }
+  &:is(.kit-inline, .ui-field-glass, .lg-btn:not(.lg-btn-brand)) > .lg-frost::after {
+    box-shadow: inset 0 0 2px .5px #17221f77, inset 1px 1px 1.5px #fffd,
+      inset -1px -1px 2px #fffd, inset 0 0 6px 1px #fff8;
+  }
+}
+
+.lg-highlight { display: none; }
+@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  .lg-highlight {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+    display: block;
+    z-index: 2;
+    overflow: clip;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 130ms ease-out, visibility 0s 130ms;
+  }
+  .lg-highlight[data-active] {
+    visibility: visible;
+    opacity: 1;
+    transition: none;
+  }
+  /* Only the small reflection patch moves. Never filter the backdrop twice. */
+  .lg-highlight > canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+  }
+  .lg-highlight[data-fallback] > canvas {
+    background: radial-gradient(closest-side, #ffffff20, #ffffff0c 46%, #ffffff00);
+  }
+}
+/* Keep the pigment edge separate from the curved shading. */
+.lg-btn.lg-inset {
+  --press-duration: 120ms;
+  --lg-tint: transparent;
+  box-shadow: none;
+}
+.lg-btn.lg-inset.lg-btn-brand,
+.ui-slide[data-on] > .slide-well,
+.ui-slide:not([data-dragging]) > :enabled:checked ~ .slide-well {
+  --lg-tint: var(--brand-well-tint);
+  --button-well: transparent;
+  --button-shade: #001c10c2;
+  --button-rim: #a2ffce80;
+  --button-glint: light-dark(#f5fff980, #f5fff9);
+  --button-hover: light-dark(#00240e26, #e0ffec38);
+}
+.lg-btn.lg-inset > .lg-frost {
+  background: var(--button-well);
+  transition: opacity var(--dur-2) var(--ease-out);
+  box-shadow: var(--button-shadow);
+}
+.lg-btn.lg-inset > .lg-overlay-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: var(--button-hover);
+  box-shadow: inset 0 0 12px var(--button-hover);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+/* Deepen the upper wall and catch more light on the opposite curve.
+   The center keeps its resting fill. */
+.lg-btn.lg-inset > .lg-frost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  opacity: 0;
+  background: none;
+  box-shadow: var(--button-press-shadow);
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.lg-btn.lg-inset:hover:not(:active, :has(.btn:disabled)), select:enabled:hover:not(:active) + .select-glass.lg-btn.lg-inset) {
+    > .lg-frost { opacity: 0; }
+    > .lg-overlay-bg::after { opacity: 1; }
+  }
+}
+:is(.lg-btn.lg-inset:active:not(:has(.btn:disabled)), select:enabled:active + .select-glass.lg-btn.lg-inset) {
+  > .lg-highlight { display: none; }
+  > .lg-overlay-bg::after {
+    opacity: 0;
+    transition: none;
+  }
+  > .lg-frost,
+  > .lg-frost::after {
+    opacity: 1;
+    transition-duration: var(--press-duration);
+  }
+}
+/* Move the label and icon together without shifting the hit area. */
+.lg-btn.lg-inset .btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lg-btn.lg-inset .btn__label {
+    transition: translate 210ms var(--ease-spring);
+  }
+  :is(.lg-btn.lg-inset:active:not(:has(.btn:disabled)), select:enabled:active + .select-glass.lg-btn.lg-inset) .btn__label {
+    translate: 0 1.5px;
+    transition: translate var(--press-duration) cubic-bezier(0.25, 0.65, 0.35, 1);
+  }
+}
+
+/* Disabled controls share the same engraving and muted lettering. */
+:root {
+  --disabled-etch: light-dark(#333d4652, #ffffff40);
+  --disabled-etch-bottom: light-dark(#333d4670, #ffffff65);
+  --disabled-ink: light-dark(#474747, #dedede);
+}
+/* Diffuse the scene beneath a standalone disabled control's fine grain. */
+.lens-glass.pager-limit,
+.lens-glass:is(.lg-btn, .ui-field-glass):has(> .lg-content > :disabled),
+:disabled ~ .lens-glass:is(.choice-tile, .slide-thumb) {
+  --lg-tint: rgb(163 169 173 / 20%);
+}
+.lens-glass.pager-limit > .lg-overlay-bg,
+.lens-glass:is(.lg-btn, .ui-field-glass):has(> .lg-content > :disabled) > .lg-overlay-bg,
+:disabled ~ .lens-glass:is(.choice-tile, .slide-thumb) > .lg-overlay-bg {
+  backdrop-filter: blur(5px) saturate(0.35);
+}
+.lens-glass.pager-limit > .lg-frost::before,
+.lens-glass:is(.lg-btn, .ui-field-glass):has(> .lg-content > :disabled) > .lg-frost::before,
+:disabled ~ .lens-glass:is(.choice-tile, .slide-thumb) > .lg-frost::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+}
+/* Etch the outline into the parent pane without adding a second surface. */
+.lg-btn.lg-inset:has(.btn:disabled),
+:is(.choice-key, .ui-slide) > input:disabled ~ .lg-inset {
+  --lg-tint: transparent;
+  box-shadow: none;
+}
+.lg-btn.lg-inset:has(.btn:disabled) > .lg-frost,
+:is(.choice-key, .ui-slide) > input:disabled ~ .lg-inset > .lg-frost {
+  background: none;
+  box-shadow: none;
+  border: 1px solid var(--disabled-etch);
+  border-block-end-color: var(--disabled-etch-bottom);
+}
+:is(.lens-glass, .lg-inset):has(> .lg-content > :focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :is(.lens-glass, .lg-inset) {
+    background: var(--m3-surface-container);
+    border: 1px solid var(--line-strong);
+    box-shadow: none;
+  }
+  :is(.lens-glass, .lg-inset).lg-btn-brand { background: var(--brand); }
+  :is(.lens-glass, .lg-inset) > :is(.lg-overlay-bg, .lg-frost, .lg-highlight) {
+    display: none;
+    backdrop-filter: none !important;
+  }
+}

@@ -1,0 +1,11 @@
+---
+import Divider from "@/components/ui/Divider.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="kit-stack">
+  <div class="actions"><span>CLIFF</span><Divider vertical /><span>1.2</span></div>
+  <Divider>{tr("preview")}</Divider>
+  <Divider />
+</div>

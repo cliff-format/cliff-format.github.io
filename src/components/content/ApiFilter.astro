@@ -1,0 +1,82 @@
+---
+import Card from "../ui/Card.astro";
+import SearchField from "../ui/SearchField.astro";
+import { pageLocale, t } from "../../i18n";
+
+interface Props {
+  title: string;
+  total: number;
+  sample: string;
+  overview?: boolean;
+}
+const { title, total, sample, overview = false } = Astro.props;
+const locale = pageLocale(Astro.url);
+---
+<div data-api-filter data-pagefind-ignore>
+  <Card class="api-find">
+    <div class="api-topline">
+      <span>{title}</span>
+      <span class="api-count" aria-live="polite" aria-atomic="true">
+        <b data-api-count>{total}</b> / {t(locale, "api-total", { total })}
+      </span>
+    </div>
+    <SearchField controls="api-groups" placeholder={overview
+      ? t(locale, "api-filter-sdk")
+      : t(locale, "docs-find-api")} clearLabel={t(locale, "api-filter-clear")} />
+    <div class="api-help">{t(locale, "api-filter-try")} <button type="button" data-api-sample>{sample}</button>
+      <span>{t(locale, overview ? "api-filter-result" : "api-filter-help")}</span>
+    </div>
+    <p role="status" hidden>{t(locale, "docs-no-api")}</p>
+  </Card>
+</div>
+
+<script>
+  import "../../scripts/api-reference";
+</script>
+
+<style is:global>
+  .api-index { min-width: 0; margin-block: 1.25rem; overflow-wrap: anywhere; }
+  .api-index [hidden] { display: none !important; }
+  .api-index .api-find { margin: 0 0 1.1rem; }
+  .api-index .api-find .card-pane > .lg-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: clamp(.9rem, 2vw, 1.35rem);
+    gap: .75rem;
+  }
+  .api-index .api-topline, .api-index .api-meta, .api-index .api-help {
+    display: flex;
+    gap: .55rem;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .api-index .api-topline { color: var(--text); font-size: var(--fs-ui); }
+  .api-index :is(.api-version, .api-count, .api-help, .api-meta a, .api-option, small) {
+    color: var(--muted);
+    font-size: var(--fs-toc);
+  }
+  .api-index .api-count { font-variant-numeric: tabular-nums; }
+  .api-index .api-count b { color: var(--accent-text); }
+  .api-index .search-field { margin-inline: 0; }
+  .prose .api-index .search-field input[type="search"] {
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text);
+  }
+  .api-index .api-help { justify-content: flex-start; gap: .25rem .5rem; }
+  .api-index .api-help span { margin-inline-start: auto; }
+  .prose .api-index button:is([data-api-sample],[data-search-clear]) {
+    background: transparent;
+    min-height: 0;
+    box-shadow: none;
+    color: var(--accent-text);
+    padding: 0;
+  }
+  .api-index [data-api-sample] { font: var(--fs-toc) var(--font-mono); cursor: var(--cursor-pointer, pointer); }
+  .api-index [data-api-sample]:hover { text-decoration: underline; }
+  @media (max-width: 540px) { .api-index .api-help span { flex-basis: 100%; } }
+</style>

@@ -1,0 +1,72 @@
+---
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import { requireStandalone } from "@/lib/lens-glass/context";
+
+interface Props { id: string; text: string; side?: "top" | "bottom" }
+requireStandalone("Tooltip");
+const { id, text, side = "top" } = Astro.props;
+---
+<span class="ui-tip-anchor">
+  <slot />
+  <span {id} role="tooltip" popover="manual" class="ui-tip" data-side={side}>
+    <LensGlass inline class="feedback-pane" radius="compact">
+      <span class="ui-tip-text">{text}</span>
+    </LensGlass>
+  </span>
+</span>
+
+<script>
+  for (const tip of document.querySelectorAll<HTMLElement>(".ui-tip")) {
+    const anchor = tip.parentElement!;
+    let timer: number;
+    const hide = () => {
+      window.clearTimeout(timer);
+      tip.hidePopover();
+    };
+    const position = () => {
+      const rect = anchor.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= innerHeight || rect.right <= 0 || rect.left >= innerWidth) {
+        hide();
+        return;
+      }
+      const { width, height } = tip.getBoundingClientRect();
+      const above = rect.top - height - 10;
+      const below = rect.bottom + 10;
+      const fitsAbove = above >= 8;
+      const fitsBelow = below + height <= innerHeight - 8;
+      const top = tip.dataset.side === "top" ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove;
+      tip.style.top = Math.max(8, Math.min(top ? above : below, innerHeight - height - 8)) + "px";
+      tip.style.left = Math.max(8, Math.min(rect.left + (rect.width - width) / 2, innerWidth - width - 8)) + "px";
+    };
+    const show = () => {
+      window.clearTimeout(timer);
+      if (!tip.matches(":popover-open")) tip.showPopover();
+      position();
+    };
+    anchor.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "touch") show();
+    });
+    anchor.addEventListener("pointerleave", () => {
+      if (!anchor.matches(":focus-within")) timer = window.setTimeout(hide, 160);
+    });
+    anchor.addEventListener("focusin", show);
+    anchor.addEventListener("focusout", hide);
+    anchor.addEventListener("click", event => {
+      if (!tip.contains(event.target as Node)) show();
+    });
+    tip.addEventListener("toggle", () => {
+      if (!tip.matches(":popover-open")) return;
+      const controller = new AbortController();
+      const { signal } = controller;
+      tip.addEventListener("beforetoggle", () => controller.abort(), { once: true });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") hide();
+      }, { signal });
+      document.addEventListener("pointerdown", event => {
+        if (!anchor.contains(event.target as Node)) hide();
+      }, { signal });
+      window.addEventListener("resize", position, { signal });
+      window.addEventListener("scroll", position, { capture: true, signal });
+    });
+  }
+</script>

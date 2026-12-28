@@ -1,0 +1,40 @@
+---
+import ControlSurface from "./ControlSurface.astro";
+interface Props { label:string; value?:number }
+const {label,value=40}=Astro.props;
+---
+<ControlSurface>
+  <div class="kit-split" style={{"--split":value+"%"}}>
+    <div><slot name="first" /></div>
+    <div role="separator" tabindex="0" aria-label={label} aria-valuemin="20" aria-valuemax="80"
+      aria-valuenow={value} aria-orientation="vertical"></div>
+    <div><slot name="second" /></div>
+  </div>
+</ControlSurface>
+<script>
+  for (const panel of document.querySelectorAll<HTMLElement>(".kit-split")) {
+    const handle = panel.querySelector<HTMLElement>("[role=separator]")!;
+    const resize = (value:number) => {
+      const size = Math.min(80,Math.max(20,Math.round(value)));
+      panel.style.setProperty("--split", size+"%");
+      handle.ariaValueNow = String(size);
+      panel.dispatchEvent(new CustomEvent("split-change",{detail:size,bubbles:true}));
+    };
+    handle.addEventListener("pointerdown",e=>{
+      if (!e.isPrimary || e.button !== 0) return;
+      handle.setPointerCapture(e.pointerId);
+      document.documentElement.setAttribute("data-split-resize", "");
+    });
+    handle.addEventListener("lostpointercapture", () => document.documentElement.removeAttribute("data-split-resize"));
+    handle.addEventListener("pointermove",e=>{
+      if (!handle.hasPointerCapture(e.pointerId)) return;
+      const box = panel.getBoundingClientRect();
+      resize((e.clientX-box.left)/box.width*100);
+    });
+    handle.addEventListener("keydown",e=>{
+      const value = Number(handle.ariaValueNow);
+      const keys: Record<string,number> = {ArrowLeft:value-5,ArrowRight:value+5,Home:20,End:80};
+      if (e.key in keys) { e.preventDefault(); resize(keys[e.key]); }
+    });
+  }
+</script>

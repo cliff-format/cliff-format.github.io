@@ -1,0 +1,58 @@
+---
+title: "移行ガイド"
+description: "翻訳マッチを失わずにCLIFF 1.1にアップグレード。"
+section: format
+order: 2
+updatedAt: 2026-12-28
+---
+
+## 注文でアップグレード
+
+1. アップグレードリーダーが最初に。 1.1リーダーは1.0ファイルを受け入れます。
+2. 既存の文書を往復し、ID、文脈、翻訳を比較します。
+3. 1.0のみのリーダーを再構築した後にバージョンラインを変更します。
+
+## 互換性
+
+1.1 は、大文字、アンダースコア、および名前の有数な数字を割り当てます。 レイアウトの不一致はデフォルトで警告になります。 タグは、クローズド・ローケースの語彙を保持します。 翻訳マッチング用の既存の ID を保存します。 参照 [1.1 仕様](/ja/docs/1.1/specification/).
+
+## コピーをアップグレードする
+
+保存する [基本例](/ja/docs/1.0/specification/) インストール `@cliff-format/core@0.2.1`. 宣言されたフォーマットバージョンのみを変更します。このスクリプトは元の検証を行い、1.0に戻り、その結果をシリアル化することで 1.1 をメモリに生成します。
+
+```js title="upgrade.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const original = readFileSync(path, "utf8");
+const check = text => {
+  const issues = validate(text, { path, checkLayout: true });
+  if (hasErrors(issues)) throw new Error(JSON.stringify(issues));
+  return parse(text);
+};
+const oldDoc = check(original);
+if (oldDoc.specVersion !== "1.0") throw new Error("Expected CLIFF 1.0");
+const next = serialize(oldDoc, { version: "1.1" });
+const upgraded = check(next);
+if (upgraded.specVersion !== "1.1" ||
+    serialize(upgraded, { version: "1.0" }) !== serialize(oldDoc)) {
+  throw new Error("Check version and round trip");
+}
+writeFileSync("candidate.cliff", next, { flag: "wx" });
+```
+
+`node upgrade.mjs`を実行します。 成功した実行は`CLIFF 1.1`で始まる`candidate.cliff`を生成します。 検証は、意図した配信パスを使用します。 一時的なファイル名はクランの名前を変更しません。 排他的な書き込みは、すでに存在する場合は`EEXIST`を返します。 リリースディレクトリを更新する前に出力を調べます。
+
+## 比較を解釈する
+
+規範的なフォームを比較すると、引用、コメント、空白の違いが削除されます。元のメモはモデルから省略されます。プロジェクトでは、canonical ID、ソース、ターゲット、状態、コンテキストを locale で比較します。下流の輸出業者によって放出されたキーを確認してください。
+
+| プランテッド 1.1 機能 | 1.0 人の読者が残っている間 |
+| --- | --- |
+| エンジンから`3D_View`を輸入 | 1.0キーを別のマッピングでキーキーキーをキーキーに保つ |
+| クランに関連しないファイル名を選択してください | リリースパスをヘッダから生成 |
+| 登山コンマまたはセミコロンを使用する | 配達の前にキャニシリゼーション |
+| インポート引用タグ 許容的に | 修理を見直し、厳格なリーダーで検証 |
+
+この試験では、両方のルールがこの例を表すことができるかどうかを確認します。新しい名前を採用した後、保存された 1.0 コピーと一致するリソース パッケージでロールバックします。 1.2 へのアップグレードには、継承されたフィールドとメッセージの構文の監査が必要です。 参照 [1.2 マイグレーションチェックリスト](/ja/blog/release-1-2/).

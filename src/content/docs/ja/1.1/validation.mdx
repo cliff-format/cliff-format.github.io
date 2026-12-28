@@ -1,0 +1,78 @@
+---
+title: "検証とエラー許容解析"
+description: "Appendix C の 7 件の文書化修復から厳密なエラーを区別します。"
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+## エントリーポイントを選択してください
+
+| API | ビーキャビター |
+| --- | --- |
+| `parse(text)` | 無効な構造上のスロー |
+| `validate(text)` | 皮脂の問題を含む診断を返す |
+| `parseTolerant(text)` | 文書化されたケースを修復し、変更を報告 |
+
+## セブン修理
+
+| 導入事例 | 修正方法 |
+| --- | --- |
+| `emotion: objective` | `emotion: [objective]` |
+| 同じスコープの繰り返しテキストまたはリスト | 順序で値を結合する |
+| `status: "final"` | `status: final` |
+| `<"resolution">` | `<resolution>` |
+| `<Save & Load>` | ID を正規化し、衝突を処理する |
+| `cliff 1.1.0` | `CLIFF 1.1` |
+| `"context": "…"` | `context: "…"` |
+
+クォートされたタグをとってみてください。 [クイックスタートファイル](/ja/docs/1.1/getting-started/). このスクリプトは、メモリ内の15行目を変更し、1つを報告します。 `tag-quote` 修理。 ディスク上のファイルはそのままにとどまります。
+
+```js
+import { readFileSync } from "node:fs";
+import { parseTolerant } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const modelOutput = text.replace("status: final", 'status: "final"');
+const { document, corrections } = parseTolerant(modelOutput);
+for (const fix of corrections) {
+  console.log(fix.line, fix.category, fix.message);
+}
+```
+
+<Callout title="修理レビュー" tone="warning">
+各変更をレビュー者に表示します。 変更された識別子は、翻訳のマッチングに影響を及ぼす可能性があります。 必要なデータ、サポートされていないバージョン、未知のタグの欠損は、修正を必要としません。
+</Callout>
+
+## バリデーションカバーとは
+
+- セマンティックは、カバーに必要なフィールド、重複識別子、クローズドボキャブラリー、`status`と`target`の間の関係をチェックします。
+- ICU は、メッセージの構文と不均衡な括弧を認識するチェックを行います。実際のパラメータ値をアプリケーションでテストします。
+- 幅、ファイルレイアウト、およびネーミング診断を別々に見直します。 JavaScriptオプションは`checkWidth`、`checkLayout`、`style`です。
+- スタイルチェックは、変更されていない入力を残します。 許容解析は、返された文書に補正を適用し、ソース文字列を並べて比較できます。
+
+## 結果の検証
+
+前のステップで `document` を続けてください。 正式な出力を検証し、厳密な解析とシリアライズが保持されていることを確認します。
+
+```js
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+デフォルト上限は16 MiB、100万行、1,000,000エントリです。 チェック [JavaScript API 限界](/ja/docs/1.1/javascript/api/) 最大長さ、グループ深さ、リストサイズを変更する前に。
+
+## 診断を仕事項目に回して下さい
+
+1. 元のファイル、パス、および宣言されたバージョンを保持します。 報告されたテキストと行を調べます。 誤字フィールドやマーカーを文字列内の壊れたパターンから区別します。
+2. 構造を読んだ後、セマンティックスを確認してください。 欠落したターゲットは、`status: final`と組み合わせて問題になります。 テキストを尋ねるか、レコードが抽出に再び属しているかどうかを確認します。
+3. 影響を受けるキーと場所をすべて収集します。別の出来事を生成したインポートのステップを見つけます。最後のマッチだけがレコードを失います。
+4. 厳密に無効化し、ベースラインと比較します。 翻訳のみ編集、ソース、正式なID、パス、不正なプロモーション。
+5. ファイルの有効性、翻訳の完全性およびレンダリングのカバレッジを別々に報告して下さい。有効なファイルは`initial`の記入項目を含むことができます。チェックされていないメッセージ枝は配達レポートにまだ属します。
+
+JavaScriptは`hasErrors`、Pythonを公開し、`ADVISORY_CATEGORIES`、.NETは`HasErrors()`を提供します。 レコードのアドバイザリーとCIで強制的にチェックする決定。

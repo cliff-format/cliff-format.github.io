@@ -1,0 +1,33 @@
+---
+import { insideGlass } from "./context";
+
+export type GlassRadius = "copy" | "compact" | "tool" | "inset" | "lens" | "action" | "link" | "card" | "dialog" | number;
+interface Props {
+  class?: string;
+  radius?: GlassRadius;
+  button?: true;
+  inline?: true;
+  control?: true;
+  inset?: boolean;
+}
+
+const { inline, control, button, radius = "action", class: classes, inset } = Astro.props;
+const recessed = inset || (control && insideGlass.getStore());
+const Tag = inline ? "span" : "div";
+const corners = typeof radius === "number" ? `${radius}px` : `var(--radius-${radius})`;
+
+// Render under the pane context even through intermediate component slots.
+const markup = await insideGlass.run(true, () => Astro.slots.render("default"));
+const embedded = /<pre\b|\bdata-glass-code\b|class="prose-table"/.test(markup);
+if (/<(?:div|span)\s[^>]*\bdata-glass-root=/.test(markup)) {
+  throw new Error(`禁止玻璃样式嵌套。请移除 ${classes || "LensGlass"} 内的玻璃组件，参见 docs/style.md。`);
+}
+---
+<Tag class:list={[classes, "relative overflow-hidden", recessed ? "lg-inset" : "lens-glass", button && "button",
+    inline ? "inline-flex align-middle" : "w-max"]}
+  data-glass-root={recessed ? undefined : "1"} data-glass-control={control ? "" : undefined}
+  style={{ borderRadius: corners }}>
+  <Tag aria-hidden="true" class="lg-overlay-bg" />
+  <Tag data-embedded={embedded || undefined} class:list={["lg-content relative w-full", (inline || button) && "flex items-center justify-center text-center"]} set:html={markup} />
+  <Tag aria-hidden="true" class="lg-frost" />
+</Tag>

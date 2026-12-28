@@ -1,0 +1,80 @@
+---
+title: "cliff_format"
+description: "ファイルを読み、シリアライズし、構文とセマティクスを確認し、データクラスでエントリを編集します。"
+section: python
+order: 30
+updatedAt: 2026-12-28
+---
+
+## 読書および執筆
+
+| コールセンター | ビーキャビター |
+| --- | --- |
+| `load(path, **limits)` | UTF-8 ファイルを読み込み、`CliffDocument.path` のパスを保持します。 |
+| `parse(text, *, path=None, ...)` | テキストからモデルをビルドします。デフォルトは厳重に読みます。`validate_document`でセマンティックスをチェックしてください。 |
+| `parse_tolerant(text, *, path=None, **limits)` | `(document, corrections)` を返します。 デフォルトで修理後のセマンティックをチェックします。 |
+| `serialize(document, *, style=False)` | 正規のテキストを返します。デフォルトでバージョンと名前を保存します。 `style` は名前を書き換えます。 |
+
+このSDKは`CANONICAL_VERSION`〜`"1.1"`を設定します。 `CliffDocument(spec_version="1.0")`を使用して新しい1.0ファイルを使用し、ネーミングとレイアウトルールを強化します。 SDKインポート機能として許容読み取りを処理します。 1.0出力を厳密に検証します。
+
+### リソース制限
+
+これらのキーワードは、両方のモードで適用されます。 `max_bytes` は UTF-8 バイトをカウントします。 行と文字列の長さは文字をカウントします。
+
+| キーワード | デフォルト |
+| --- | --- |
+| `max_bytes` | 16 ミブ |
+| `max_lines`, `max_entries` | 1,000,000 |
+| `max_line_length`, `max_string_length` | 1,048,576 |
+| `max_group_segments` | 64 |
+| `max_list_items` | 10,000 |
+
+## 診断と例外
+
+`validate(text, path=...)` と `validate_document(doc)` は `list[ValidationIssue]` を返します。両方とも `check_width`、`check_layout` と `style` を受け付けます。 レイアウトチェックは、誤ったマッチをエラーに促進します。 テキスト検証も `tolerant=True` を受け付けます。
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+text = Path("zh-CN/settings.cliff").read_text(encoding="utf-8")
+try:
+    doc, repairs = cf.parse_tolerant(text, on_id_collision="error")
+except cf.CliffValidationError as exc:
+    for issue in exc.issues:
+        print(issue.line, issue.category, issue.message)
+    raise
+except cf.CliffParseError as exc:
+    print(exc.line, exc.text)
+    raise
+
+for repair in repairs:
+    print(repair.line, repair.category, repair.before, repair.after)
+output = cf.serialize(doc)
+issues = cf.validate(output)
+assert all(i.category in cf.ADVISORY_CATEGORIES for i in issues)
+assert cf.serialize(cf.parse(output)) == output
+```
+
+`CliffError` は基本例外です。`UnsupportedSpecVersion` と `CliffValidationError` の derive は `CliffParseError` です。 検証失敗は `issues` と `corrections` を運ぶ。 `parse(..., tolerant=True, corrections=log)` はリストに追加します。 `on_id_collision` のデフォルトは `"disambiguate"` で、数値の suffixes を追加します。 `check_semantics=False` を設定した場合は、修理済みモデルを個別に検証します。
+
+`ValidationIssue` は `line`、`text`、`category` および `message` を公開します。 `ADVISORY_CATEGORIES` は `warning`、`extension`、`correction` および `style` だけを含んでいます。 間違いとして他の部門を扱います。
+
+## モデルと継承
+
+`Header` は、言語ペア、名前空間、クランを保存します。`Group.path` はグループパスを保持します。`Entry.target is None` は absent の翻訳を記述します。`doc.entries()` は `(Group, Entry)` 組のドキュメント オーダーを返します。
+
+```python
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+for group, entry in doc.entries():
+    key = doc.canonical_id(group, entry)
+    print(key, cf.effective_type(entry, group), cf.effective_context(entry, group))
+```
+
+`effective_type`, `effective_emotion`, `effective_context`, `effective_max_width` は、現在のグループをエントリと組み合わせます。 翻訳をマージする前に、完全なキーを確認します。
+
+## 識別子と変換
+
+利用条件 `is_name` とりあえず `is_tag` シンタックスのため、 `is_style_identifier` ネーミングスタイルと `TYPE_TAGS`, `STATUS_TAGS`, `EMOTION_TAGS` とりあえず `GLOSSARY_TYPES` 会員様向け。鍵をインポートする `normalize_identifier` とりあえず `unique_identifier`. `strip_line_terminator` 句読点の追跡を分けます。 右を選択してください `to_*` とりあえず `from_*` ペアリング [コンバーターとCLI](/ja/docs/1.0/python/conversion/).

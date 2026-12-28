@@ -1,0 +1,27 @@
+---
+title: "JavaScript API 참조"
+description: "@cliff-format 0.3.0 exports, type, defaults and errors for core, i18n, React, JSON, 번역 및 Vite를 찾습니다."
+section: javascript
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+검색 기능, 유형 및 일정 패키지로. 시작하려면, [파일 읽기](/ko/docs/javascript/).
+
+## API 인덱스
+
+<ApiOverview />
+
+## 작업에 대한 반환 값 선택
+
+| - 기타 | API, 해석 |
+| --- | --- |
+| Annotate 편집기 라인 |[`validate`](/ko/docs/javascript/api/core/validate/) 문제를 반환합니다. 원본 텍스트에 그들을 찾아 고문을 유지 |
+| 자주 묻는 질문 |[`parse`](/ko/docs/javascript/api/core/parse/) 문서 작성. 편집 후 모델을 검증 |
+| 관련 상품 |[`parseTolerant`](/ko/docs/javascript/api/core/parseTolerant/) 모델 및 보정을 반환합니다. 예외에 진단을 검사하십시오. |
+| 렌더링 및 locale 검사 |[`createI18n`](/ko/docs/javascript/api/i18n/createI18n/) 인스턴스를 생성합니다. 로컬 키를 Scope하고 쿼리 locale를 지정합니다. |
+| Exchange 편집 가능한 구조 |[`toCliJson`](/ko/docs/javascript/api/json/toCliJson/) 객체를 생성합니다. downstream 키값 보기에 대한 플랫 출력을 사용하십시오. |
+
+`@cliff-format/i18n/lite`은 메인런타임 인터페이스를 공유합니다. 그것의 `createI18n`는 경량 포맷기를 선택합니다. 주요 항목에서 `createFullIcu`을 가져옵니다. React 바인딩은 `@cliff-format/i18n/react`을 사용합니다. `maxDiagnostics`과 별도로 패싱 제한을 구성하고, 유지되는 런타임 진단을 바인딩합니다.

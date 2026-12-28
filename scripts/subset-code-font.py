@@ -26,7 +26,7 @@ SOURCE = ROOT / "public" / "fonts" / "JetBrainsMono-100-800.woff2"
 OUTPUT = ROOT / "public" / "fonts" / "JetBrainsMono-400.woff2"
 
 # Printable ASCII plus the punctuation the code samples and labels use.
-CHARS = "".join(chr(code) for code in range(0x20, 0x7F)) + "→←↑↓✓•…—–‘’“”·×"
+CHARS = "".join(chr(code) for code in range(0x20, 0x7F)) + "→←↑↓✓•…—–‘’“”·×─│└├┌┐┘┬┴┼"
 
 
 def main() -> int:

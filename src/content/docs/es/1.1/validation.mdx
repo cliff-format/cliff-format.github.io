@@ -1,0 +1,78 @@
+---
+title: "Validación y análisis tolerante a errores"
+description: "Distinguir errores estrictos de las siete reparaciones documentadas en el Apéndice C."
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../../components/content/Callout.astro";
+
+## Elija un punto de entrada
+
+| API | Comportamiento |
+| --- | --- |
+| `parse(text)` | Tira de la estructura inválida |
+| `validate(text)` | Diagnóstico de retorno, incluyendo problemas semánticos |
+| `parseTolerant(text)` | Reparaciones documentadas de casos e informes de cambios |
+
+## Siete reparaciones
+
+| Input | Corrección |
+| --- | --- |
+| `emotion: objective` | `emotion: [objective]` |
+| Texto o lista repetidos en el mismo ámbito | Combinar valores en orden |
+| `status: "final"` | `status: final` |
+| `<"resolution">` | `<resolution>` |
+| `<Save & Load>` | Normalizar el ID y manejar colisiones |
+| `cliff 1.1.0` | `CLIFF 1.1` |
+| `"context": "…"` | `context: "…"` |
+
+Pruebe una etiqueta citada con el [inicio rápido](/es/docs/1.1/getting-started/). Este script cambia la línea 15 en memoria e informa uno `tag-quote` el archivo en el disco permanece intacto.
+
+```js
+import { readFileSync } from "node:fs";
+import { parseTolerant } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const modelOutput = text.replace("status: final", 'status: "final"');
+const { document, corrections } = parseTolerant(modelOutput);
+for (const fix of corrections) {
+  console.log(fix.line, fix.category, fix.message);
+}
+```
+
+<Callout title="Reparaciones de revisión" tone="warning">
+Mostrar cada cambio en el revisor. Un identificador cambiado puede afectar la coincidencia de la traducción. Falta de datos requeridos, versiones no compatibles y etiquetas desconocidas todavía requieren corrección.
+</Callout>
+
+## Cubre la validación
+
+- Comprobaciones semánticas cubren los campos requeridos, identificadores duplicados, vocabularios cerrados y la relación entre `status` y `target`.
+- ICU cheques reconocen sintaxis de mensajes y aparatos desbalanceados. Prueba los valores reales del parámetro en la aplicación.
+- Revisión de ancho, diseño de archivos y diagnóstico de nominación por separado. Las JavaScript opciones son `checkWidth`, `checkLayout` y `style`.
+- Los cheques de estilo dejan sin cambios la entrada. El pareado tolerant aplica correcciones al documento devuelto, dejando la cadena fuente disponible para la comparación.
+
+## Validar el resultado
+
+Continúe con el `document` del paso anterior. Validar la salida canónica y confirmar que el corte y la serialización estrictas lo conservan.
+
+```js
+import { hasErrors, parse, serialize, validate } from "@cliff-format/core";
+
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+Los límites predeterminados son 16 MiB, 1,000,000 líneas y 1,000,000 entradas. [JavaScript API límites](/es/docs/1.1/javascript/api/) antes de cambiar longitudes máximas, profundidad de grupo o tamaño de lista.
+
+## Convierte el diagnóstico en los elementos de trabajo
+
+1. Mantenga el archivo original, la ruta y la versión declarada. Inspeccione el texto y la línea reportados. Destinguir un campo malformado o marcador de un patrón roto dentro de una cadena.
+2. Después de leer la estructura, comprobar la semántica. Un objetivo perdido se convierte en un problema en combinación con `status: final`. Solicitar el texto o confirmar si el registro pertenece a la extracción de nuevo.
+3. Recopilar todas las claves y ubicaciones afectadas. Encontrar el paso de importación que produjo otro incidente. Mantener sólo el último partido pierde un registro.
+4. Revalidate estrictamente y compare con la base de referencia. Para una traducción-sólo editar, comprobar fuentes, IDs canónicas, caminos y promociones no autorizadas.
+5. Informar la validez del archivo, la integridad de la traducción y la cobertura de renderización por separado. Un archivo válido puede contener `initial` entradas. Las sucursales de mensaje no verificadas todavía pertenecen a un informe de entrega.
+
+JavaScript suministros `hasErrors`, Python expone `ADVISORY_CATEGORIES` y .NET proporciona `HasErrors()`. Record advisories y decide en CI que cheques para hacer cumplir.

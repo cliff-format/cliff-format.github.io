@@ -1,0 +1,27 @@
+---
+title: "Référence de l’API Python"
+description: "Trouver des fonctions publiques, des classes de données, des exceptions, des limites et des options de convertisseur dans le format cliff_format 0.3.0."
+section: python
+order: 29
+updatedAt: 2026-12-28
+---
+
+import ApiOverview from "@/components/content/ApiOverview.astro";
+
+Utilisez `cliff_format` pour lire et valider les documents et `cliff_format.converter` pour échanger des ressources. Les paramètres après `*` ne sont que des mots-clés.
+
+## API indice
+
+<ApiOverview />
+
+## Défauts d'entrée, d'édition et d'exportation distincts
+
+| Situation actuelle | Interface et réponse |
+| --- | --- |
+| Fichier manquant ou illisible | Poignez `OSError` à la limite `load` et enregistrez le nom de fichier réel |
+| L'éditeur a besoin d'emplacements d'erreur | Passer la source à [`validate`](/fr/docs/python/api/core/validate/). Conserver `line`, `text` et `category`|
+| Version non prise en charge dans le texte | Poignée `UnsupportedSpecVersion` d'abord. Conserver la déclaration et choisir un lecteur compatible |
+| Cible ou état édité | Vérifiez le modèle en mémoire avec [`validate_document`](/fr/docs/python/api/core/validate_document/), puis revalider le texte sériarisé |
+| Clés modifiées après une importation étrangère | Comparer le `canonical_id` et le langage source. Inspecter la façon dont le convertisseur scinde ou cartographie les noms |
+
+Pour les téléchargements, limitez les octets avant d'analyser et de configurer les limites de ligne, chaîne et entrée. `path` argument fournit des informations de diagnostic et de mise en page. Les API texte attendent toujours de l'appelant de lire le contenu. `doc.entries()` conserve le groupe propriétaire. `entry.id` seul perd le chemin nécessaire pour un match complet.

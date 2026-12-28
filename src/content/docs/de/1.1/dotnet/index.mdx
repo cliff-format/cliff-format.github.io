@@ -1,0 +1,95 @@
+---
+title: ".NET und NuGet"
+description: "Verwenden Sie CliffFormat 1.2.0 mit C#, RESX und MSBuild."
+section: dotnet
+order: 22
+updatedAt: 2026-12-28
+---
+
+[Durchsuchen Sie die .NET 1.2.0 API](/de/docs/1.1/dotnet/api/) · [Laufzeit und Kataloge](/de/docs/1.1/dotnet/runtime/) · [RESX und Konverter](/de/docs/1.1/dotnet/conversion/) · [Builds und Codegenerierung](/de/docs/1.1/dotnet/build/)
+
+## Installieren Sie das Kernpaket
+
+Führen Sie dies im Projektverzeichnis aus. Das NuGet-Paket 1.2.0 unterstützt die Dateiformate CLIFF 1.0 und 1.1. Die Kernbibliothek zielt auf .NET Standard 2.0 und .NET 10 ab.
+
+```bash
+dotnet add package CliffFormat --version 1.2.0
+```
+
+## Lesen, Validieren und Serialisieren
+
+Rettung der [Schnellstartdatei](/de/docs/1.1/getting-started/) in `zh-CN/settings.cliff` Verwende diesen Code im Konsolenprojekt. `Program.cs`.
+
+```csharp
+using System;
+using CliffFormat;
+
+var document = Cliff.Load("zh-CN/settings.cliff");
+var diagnostics = Cliff.Validate(document, new CliffValidateOptions
+{
+    CheckWidth = true,
+    CheckLayout = true,
+    CheckStyle = true,
+});
+foreach (var issue in diagnostics)
+    Console.WriteLine(issue);
+
+if (diagnostics.HasErrors()) return 1;
+Console.WriteLine(document.Header.Clan);
+Console.WriteLine(Cliff.Serialize(document));
+return 0;
+```
+
+`Cliff.Load` liest UTF-8 und zeichnet den Pfad auf. Verwenden Sie `Cliff.Parse(text)` für In-Memory-Strings. Syntaxfehler können während des Parsens ausgelöst werden. Verwenden Sie `HasErrors()` nach dem Parsen, um Fehler von Stilempfehlungen zu unterscheiden. `Cliff.ValidateProject(documents)` prüft auf ID-Kollisionen zwischen Dateien.
+
+## Wählen Sie eine Integration
+
+| NuGet Packung | Zweck |
+| --- | --- |
+| `CliffFormat.I18n` | Locale Fallback und ICU Nachrichten |
+| `CliffFormat.Converters` | RESX, JSON, PO und XLIFF Umwandlung |
+| `CliffFormat.MSBuild` | Generieren Sie neutral und lokalisiert RESX zum Build-Zeitpunkt |
+| `CliffFormat.I18n.Generators` | Stark typisierte Ressourcenzugriffe |
+
+## Ausfuhr RESX
+
+Das Befehlszeilen-Tool benötigt .NET 10. Installieren Sie es einmal, validieren und exportieren Sie es dann.
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.2.0
+cliff-format validate zh-CN/settings.cliff
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## Überprüfen Sie ein Verzeichnis während des Builds
+
+In einem separaten Konsolenprojekt ersetzen `Program.cs` Mit diesem Beispiel und kopieren Sie die [Musterdatei](/de/docs/1.1/getting-started/) ins Projektverzeichnis. Run `dotnet run`Überprüfen Sie jedes Dokument und prüfen Sie dann auf widersprüchliche IDs für Dateien in derselben Zielsprache.
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+Bei der Stichprobe allein sollte die letzte Zeile `1` sein und der Exit-Code 0. Die leere Eingabe gibt 1 zurück, damit ein leeres Verzeichnis nicht unbemerkt passieren kann. Kodierungs-, Struktur- und Dateifehler können das Laden unterbrechen. Um Fehler pro Datei zu sammeln, werden Pfade aufgezählt und `Cliff.Load` einzeln aufgerufen. Fehler im Bericht behalten und die erfolgreich geladenen Dokumente überprüft.
+
+Für parallele Übersetzungen übergeben Sie verschiedene Gebietsschemata im gleichen Namensraum und Clan an `Cliff.ValidateTranslationSet`. Fehlende Schlüssel, Quelldrift und Platzhalter überprüfen. Eine gemeinsame ID wird in allen Sprachen erwartet. [Validierungsüberlastung](/de/docs/1.1/dotnet/api/cliffformat/Cliff/).

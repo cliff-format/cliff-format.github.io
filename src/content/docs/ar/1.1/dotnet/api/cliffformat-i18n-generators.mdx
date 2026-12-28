@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n.Generators"
+description: "ولّد مفاتيح رسائل ذات أنواع باستخدام Roslyn وأبلغ عن المفاتيح غير المعروفة وقت الترجمة البرمجية."
+section: dotnet
+order: 35
+updatedAt: 2026-12-28
+---
+
+## التحقق وقت الترجمة البرمجية
+
+يولّد [`CliffKeyGenerator`](/ar/docs/1.1/dotnet/api/cliffformat-i18n-generators/CliffKeyGenerator/) الملف `CliffKeys.g.cs` من الموارد. ويبلّغ [`CliffKeyAnalyzer`](/ar/docs/1.1/dotnet/api/cliffformat-i18n-generators/CliffKeyAnalyzer/) عن المفاتيح الحرفية غير المعروفة بالرمز `CLF1001`. إذا غاب الناتج، فتحقق من الملفات المطابقة لـ `CliffTranslation`.
+
+راجع [البناء وتوليد الشيفرة](/ar/docs/1.1/dotnet/build/) للاطلاع على إعداد المشروع والأمثلة الكاملة.

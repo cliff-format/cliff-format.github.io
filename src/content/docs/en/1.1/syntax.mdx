@@ -1,0 +1,107 @@
+---
+title: "Document structure and syntax"
+description: "Read the four parts of a CLIFF file and recognize field boundaries."
+section: format
+order: 10
+updatedAt: 2026-12-28
+---
+
+## Document order
+
+```text
+CLIFF 1.1
+header fields…
+
+[group.path]
+group metadata…
+
+<entryId>
+entry fields…
+```
+
+The version line is the first nonempty line that is not a comment. A 1.1 reader accepts both `CLIFF 1.0` and `CLIFF 1.1`.
+
+## Header
+
+| Field | Required | Purpose |
+| --- | --- | --- |
+| `namespace` | Yes | Project identity |
+| `clan` | Yes | Family of strings in this file |
+| `source-language` | Yes | Source BCP 47 tag |
+| `target-language` | Yes | Target BCP 47 tag |
+| `version` | No | Product version |
+| `variant` | No | `standard` or `glossary` |
+| `title`, `info`, `standard` | No | Title, context and translation guidelines |
+| `dependency` | No | List of relative resource paths |
+
+## Groups and entries
+
+```cliff
+[video.advanced]
+context: "Advanced video settings overlay."
+type: label
+
+<contrast>
+source: "Contrast"
+target: "对比度"
+status: translated
+```
+
+A section starts with a bracketed path. Put shared fields above the first entry. Each entry continues until the next entry, section or end of file.
+
+Use a unique group path and keep entry names unique across the entire file. A dot separates path segments. It does not create inheritance between groups in 1.1. Each group can supply `context`, `type`, `emotion` and `max-width` to its own entries. Use ASCII letters, digits, underscores and hyphens in each path segment or entry name. Case matters. Separate groups and entries with a blank line for readability.
+
+## Values
+
+Quote text with single or double quotes. Write tags and identifiers bare. Surround lists with brackets. Adjacent string or list fragments continue a field without adding a separator.
+
+```cliff
+info: "A long family description "
+      "continued on the next line."
+```
+
+| Kind | Example | Constraint |
+| --- | --- | --- |
+| Text | `target: "分辨率"` | Close the quoted string on the same physical line |
+| Tag | `status: final` | Use an unquoted member of the field’s vocabulary |
+| List | `emotion: [calm, polite]` | The last item may have a trailing comma |
+| Integer | `max-width: 12` | Write the number without quotes |
+| Name or language | `clan: settings`, `source-language: en-US` | Keep case and omit quotes |
+
+## Required fields and constraints
+
+Supply `source`, an effective `type` and an explicit `status` for every entry. Only `initial` permits an absent `target`. Check inherited values before reporting a missing type.
+
+Use each field once per header, group or entry. Combine multiple references, dependencies or emotions into one list. Prefix extension keys with `x-`, as in `x-engine-key: "video.contrast"`. Extensions stay where declared.
+
+Use `:` or `=` between the key and its value. The canonical writer emits `key: value`, preserves group and entry order and removes optional line terminators.
+
+## Canonical output
+
+Serialization uses double quotes and combines continuations. Keep translator instructions in `context`, `info` or `standard` because comments disappear from the data model.
+
+## Trace continuations and escapes
+
+Append this fragment to `[video]` in the [quick start](/en/docs/1.1/getting-started/). Consecutive strings form one value and consecutive lists form one ordered list.
+
+```cliff
+<warning>
+source: "Click \"Apply\". "
+        "Changes take effect immediately."
+target: "点击“应用”。\n更改立即生效。"
+type: prompt
+status: translated
+reference: ["src/video.ts:41"]
+           ["design/video.md"]
+```
+
+- The source decodes to one line, `Click "Apply". Changes take effect immediately.`. Its space comes from the end of the first fragment.
+- The target has a real line break after the first sentence. Write `\\n` to display a literal backslash and n.
+- The two reference locations retain their order. The second line supplies another list. Repeating the field name would create a duplicate.
+- A blank or `#` line interrupts continuation. Put comments before or after the whole value.
+
+## Locate a syntax error
+
+Find the nearest group and entry markers. Before the first entry, a `context` field describes the group. After an entry marker it belongs to that record. Changing indentation cannot return to group scope.
+
+Check outer quotes, brackets, escaping and field placement first. Once the model is readable, check [vocabularies](/en/docs/1.1/vocabularies/) and [messages](/en/docs/1.1/icu/). Collect line numbers on the original input before canonicalization moves fields.

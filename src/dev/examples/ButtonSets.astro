@@ -1,0 +1,19 @@
+---
+import ButtonGroup from "@/components/ui/ButtonGroup.astro";
+import ToggleButton from "@/components/ui/ToggleButton.astro";
+import SplitButton from "@/components/ui/SplitButton.astro";
+import Icon from "@/components/Icon.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+import { localize } from "@/i18n";
+---
+<div class="actions">
+  <ButtonGroup label={tr("preview")}>
+    <ToggleButton label={tr("source-text")} pressed />
+    <ToggleButton label={tr("target-text")} />
+  </ButtonGroup>
+  <ToggleButton label={tr("grid")}><Icon name="layers" />{tr("grid")}</ToggleButton>
+  <SplitButton label={tr("open-docs")} href={localize(locale,"/docs/")} more={tr("more")}
+    items={[{label:tr("docs"),href:"#patterns"},{label:tr("navigation"),href:"#navigation"}]} />
+</div>

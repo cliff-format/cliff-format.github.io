@@ -1,0 +1,68 @@
+---
+title: "CliffFormat"
+description: "读取和校验文件，对照不同语言的译本，处理继承、术语表与诊断。"
+section: dotnet
+order: 30
+updatedAt: 2026-12-28
+---
+
+## 读取与校验
+
+| 方法 | 结果与使用条件 |
+| --- | --- |
+| `Cliff.Parse(text, options)`, `Cliff.Load(path, options)` | 返回 `CliffDocument`。后者读取 UTF-8 并记录文件路径。 |
+| `Cliff.LoadAll(paths)`, `Cliff.LoadDirectory(directory)` | 返回只读文档列表。目录默认递归搜索 `*.cliff`。 |
+| `Cliff.ParseTolerant(text, options)` | 启用可报告的修复，修复后仍有错误会抛出 `CliffFormatException`。 |
+| `Cliff.Validate(text)`, `Cliff.Validate(document)` | 返回 `IReadOnlyList<CliffDiagnostic>`。文本重载先严格解析，语法错误可能抛异常。 |
+| `Cliff.ValidateProject(documents)` | 检查同一项目中跨文件重复的完整 ID。 |
+| `Cliff.ValidateTranslationSet(documents)` | 比较平行译本的缺键、重复语言、原文漂移和占位符。 |
+| `Cliff.Serialize(document, options)` | 返回规范文本。`CliffSerializeOptions.PreserveDeclaredVersion` 默认为 `true`。 |
+
+`CliffVersion.Current` 为 `V1_2`。`SpecVersion` 是格式版本，`Header.Version` 是可选内容版本。1.0 与 1.1 文件保留各自的独立分组和消息识别方式。
+
+### 读取选项与异常
+
+```csharp
+using System;
+using CliffFormat;
+
+try
+{
+    var doc = Cliff.Load("zh-CN/settings.cliff", new CliffParseOptions
+    {
+        Tolerant = true,
+        CollisionBehavior = CliffCollisionBehavior.Reject,
+        MaxEntries = 5000,
+    });
+    foreach (var fix in doc.Repairs)
+        Console.WriteLine($"{fix.Line} {fix.Category} {fix.Before} -> {fix.After}");
+    var group = doc.Groups[0];
+    var entry = group.Entries[0];
+    Console.WriteLine(doc.Resolve(group, entry).Context);
+}
+catch (CliffFormatException error)
+{
+    Console.Error.WriteLine($"{error.Line} {error.Column} {error.Code} {error.Message}");
+    throw;
+}
+```
+
+`Tolerant` 默认关闭。`CollisionBehavior` 默认 `Disambiguate`，可改为 `Reject`。1.2 的冲突标记不能自动重命名。异常中的 `Repairs` 保留失败前的修复。默认上限由 `CliffLimits` 定义。
+
+| `CliffParseOptions` | 默认值 |
+| --- | --- |
+| `MaxDocumentBytes` | 16 MiB |
+| `MaxLines` | 1,000,000 |
+| `MaxLineLength` | 65,536 |
+| `MaxStringLength` | 1,048,576 |
+| `MaxGroupPathSegments` | 32 |
+| `MaxListItems` | 1,024 |
+| `MaxEntries` | 100,000 |
+
+### 诊断与继承
+
+`CliffValidateOptions` 的 `CheckWidth`、`CheckStyle`、`CheckLayout` 均默认为 `false`。前两项报告警告，最后一项将布局不一致升级为错误。`IcuArguments` 提供宽度检查时的占位符样本。`HasErrors()` 只检测 `CliffSeverity.Error`。显示 `Code`、`Message`、`Line` 与 `Column` 以帮助定位。
+
+`doc.Resolve(group, entry)` 返回 `Format`、`Context`、`Type`、`Emotion` 和 `MaxWidth`。`doc.InspectIdentity()` 返回覆盖标志与冲突列表，用 `Key`、`Positions` 查看同一冲突的各处位置。`Cliff.CheckRenderedWidth(limit, outputs, covered, tabSize)` 返回 `Status` 和 `Cells`。仅在已测全部分支时把 `covered` 设为 `true`。
+
+使用 `CliffGlossaryMerger.Merge(existing, incoming)` 合并术语表。先核对返回值的 `HasConflicts` 和 `Diagnostics`，再保存 `Document`。

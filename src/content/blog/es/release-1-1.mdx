@@ -1,0 +1,73 @@
+---
+title: "Publicado CLIFF 1.1"
+description: "Conserva los nombres de claves, elige la estructura y revisa reparaciones al importar archivos."
+publishedAt: "2026-09-18"
+updatedAt: "2026-12-28"
+author: "Equipo de CLIFF"
+tags: ["release","spec"]
+---
+
+Migrar a 1.0 podía exigir renombrar `SaveAs`, `save_as` y `save-as`. Si las tres pasan a ser `save-as`, ¿a qué entrada pertenece cada traducción guardada? La versión 1.1 conserva los nombres originales.
+
+## Conservar los nombres originales
+
+```cliff
+CLIFF 1.1
+namespace: Studio
+clan: Editor_UI
+source-language: en-US
+target-language: zh-CN
+
+[FileMenu]
+type: label
+
+<SaveAs>
+source: "Save As"
+target: "另存为"
+status: reviewed
+
+<3D_View>
+source: "3D View"
+target: "三维视图"
+status: translated
+```
+
+Los nombres ahora coinciden con `[A-Za-z0-9_-]+`. Pueden empezar por dígitos y distinguen mayúsculas. Los puntos separan segmentos. Cada parte de `Studio.Editor_UI.FileMenu.SaveAs` se conserva.
+
+Las etiquetas siguen teniendo valores cerrados. `type: Label` sigue siendo inválido. Los proyectos nuevos pueden usar minúsculas con guiones y los existentes conservar sus convenciones. Se admite una coma o punto y coma final y se elimina en la salida canónica.
+
+## Tres formas de «limpiar» un nombre
+
+Imagina que un importador convierte tres claves a minúsculas, sustituye separadores por guiones y conserva la última fila. La aplicación compila y encuentra un texto. Solo al abrir el panel afectado se puede notar que es incorrecto.
+
+| Original | Tratamiento en 1.1 | Motivo |
+| --- | --- | --- |
+| `SaveAs`, `save_as`, `save-as` | Conservar los tres sin cambios | Tres claves válidas y distintas |
+| `FileMenu.SaveAs` | Asignar grupo y nombre local, registrar el mapa | Los puntos tienen significado estructural |
+| `Save As` | Proponer un nombre válido, registrar el cambio y revisar colisiones | Un nombre no admite espacios |
+
+La escritura uniforme ayuda al mantenimiento. Las comprobaciones de estilo pueden recomendar minúsculas y guiones para claves nuevas y conservar las importadas. Así el lector y el verificador tienen funciones separadas.
+
+## Puntuación en un archivo editado a mano
+
+Las tres líneas muestran un terminador válido, puntuación dentro de datos y una etiqueta entre comillas que requiere lectura tolerante.
+
+```text
+type = label,
+source: "Save, then close;"
+status: "translated"
+```
+
+La primera línea se normaliza a `type: label`. La coma y el punto y coma de la segunda forman parte del original y deben conservarse. En la tercera, las comillas cambian la forma del valor. La lectura estricta lo rechaza. La tolerante requiere selección explícita y registro de reparación. Tras quitar las comillas, la traducción sigue siendo obligatoria. Dos terminadores seguidos son inválidos.
+
+Las comprobaciones de estilo aconsejan. La escritura canónica elige una forma para variantes equivalentes. La lectura tolerante debe registrar cada cambio.
+
+## Dejar que el proyecto elija su estructura
+
+Seguimos recomendando una ruta como `zh-CN/Editor_UI.cliff`. Las aplicaciones con árbol propio reciben un aviso si ruta y cabecera difieren. Los equipos pueden exigir una estructura durante la compilación.
+
+## Registrar reparaciones al recibir
+
+Con lectura tolerante explícita, una herramienta puede quitar las comillas de `status: "reviewed"` y registrar línea, valor original y reemplazo. Si el valor es `approved` debe rechazarlo. Un revisor debe decidir qué significa ese estado.
+
+Todos los archivos 1.0 conformes siguen siendo legibles en 1.1. Actualiza lectores, conserva declaraciones al guardar y activa 1.1 cuando necesites su sintaxis. Consulta [Guías archivadas de SDK](/es/docs/1.1/), [Lista de reparaciones](/es/docs/1.1/validation/) y [Diseño del analizador tolerante](/es/blog/tolerant-parsing-for-models/).

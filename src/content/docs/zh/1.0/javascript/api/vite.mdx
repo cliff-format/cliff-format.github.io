@@ -1,0 +1,11 @@
+---
+title: "@cliff-format/vite"
+description: "配置资源扫描、虚拟模块、类型声明和开发时的热更新。"
+section: javascript
+order: 36
+updatedAt: 2026-12-28
+---
+
+## 插件选项
+
+`cliff(options?)` 返回 Vite 插件。`root` 决定相对路径的起点。`dirs` 优先于 `dir`，默认扫描 `src/locales`。`include` 匹配以 `.cliff` 结尾的文件，`exclude` 默认跳过 `node_modules`。`virtualModule` 默认 `virtual:cliff`。`dts` 默认 `src/cliff-entry-ids.d.ts`。`typegen` 和 `reloadOnChange` 默认开启。设 `dts: false` 禁用声明写入。扫描或转换失败时检查 `CliffPluginError`。

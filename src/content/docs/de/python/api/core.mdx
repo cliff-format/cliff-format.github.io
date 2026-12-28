@@ -1,0 +1,81 @@
+---
+title: "cliff_format"
+description: "Lesen und serialisieren Sie Dateien, überprüfen Sie Syntax und Semantik und bearbeiten Sie Einträge mit Datenklassen."
+section: python
+order: 30
+updatedAt: 2026-12-28
+---
+
+## Lesen und Schreiben
+
+| Anruf | Verhalten |
+| --- | --- |
+| `load(path, **limits)` | Lies eine UTF-8-Datei und behält den Pfad in `CliffDocument.path`. |
+| `parse(text, *, path=None, ...)` | Erstellt ein Modell aus Text. Defaults zum strengen Lesen. Überprüfen Sie die Semantik mit `validate_document`. |
+| `parse_tolerant(text, *, path=None, **limits)` | Gibt `(document, corrections)` zurück. Prüft die Semantik nach Reparaturen standardmäßig. |
+| `serialize(document, *, style=False, legacy_draft=False)` | Gibt kanonischen Text zurück. Behält die Version und Namen standardmäßig bei. `style` schreibt Namen um. |
+
+In 1.2 literalen Zahnspangen ist ICU nicht aktiviert. Das Speichern eines Modells, das gegen seine deklarierte Version verstößt, kann fehlschlagen. `legacy_draft=True` für nicht verifizierte Legacy-Entwürfe reservieren.
+
+### Ressourcenlimits
+
+Diese Schlüsselwörter gelten in beiden Modi. `max_bytes` zählt UTF-8 Bytes. Linien- und Zeichenkettenlängen zählen Zeichen.
+
+| Schlüsselwort | Ausfall |
+| --- | --- |
+| `max_bytes` | 16 MiB |
+| `max_lines`, `max_entries` | 1,000,000 |
+| `max_line_length`, `max_string_length` | 1,048,576 |
+| `max_group_segments` | 64 |
+| `max_list_items` | 10,000 |
+
+## Diagnose und Ausnahmen
+
+`validate(text, path=...)` und `validate_document(doc)` geben `list[ValidationIssue]` zurück. Beide akzeptieren `check_width`, `check_layout` und `style`, alle standardmäßig falsch. Die Layoutprüfung fördert Fehlanpassungen zu Fehlern. Die Textvalidierung akzeptiert auch `tolerant=True`.
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+text = Path("zh-CN/settings.cliff").read_text(encoding="utf-8")
+try:
+    doc, repairs = cf.parse_tolerant(text, on_id_collision="error")
+except cf.CliffValidationError as exc:
+    for issue in exc.issues:
+        print(issue.line, issue.category, issue.message)
+    raise
+except cf.CliffParseError as exc:
+    print(exc.line, exc.text)
+    raise
+
+for repair in repairs:
+    print(repair.line, repair.category, repair.before, repair.after)
+output = cf.serialize(doc)
+issues = cf.validate(output)
+assert all(i.category in cf.ADVISORY_CATEGORIES for i in issues)
+assert cf.serialize(cf.parse(output)) == output
+```
+
+`CliffError` ist die Basisausnahme. `UnsupportedSpecVersion` und `CliffValidationError` leiten sich von `CliffParseError` ab. Validierungsfehler tragen `issues` und `corrections`. `parse(..., tolerant=True, corrections=log)` Anhänge zu Ihrer Liste. `on_id_collision` standardmäßig zu `"disambiguate"` und fügt numerische Suffixe nur auf Legacy-Eingaben hinzu. Wenn Sie `check_semantics=False` festlegen, validieren Sie das reparierte Modell separat.
+
+`ValidationIssue` deckt `line`, `text`, `category` und `message` auf. `ADVISORY_CATEGORIES` enthält nur `warning`, `extension`, `correction` und `style`. Behandeln Sie andere Kategorien als Fehler.
+
+## Modelle und Vererbung
+
+`Header` speichert das Sprachpaar, den Namensraum und den Clan. `Group.path` hält den Gruppenpfad. `Entry.target is None` bezeichnet eine fehlende Übersetzung. `doc.entries()` gibt `(Group, Entry)` Paare in Dokumentenreihenfolge zurück.
+
+```python
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+for group, entry in doc.entries():
+    key = doc.canonical_id(group, entry)
+    fields = doc.resolve(group, entry)
+    print(key, fields["context"], fields["format"])
+```
+
+Berechnen Sie geerbten Kontext, Format, Typ, Emotion und Breite mit `doc.resolve` nach Bearbeitungen. `inspect_identity(text, complete=True)` gibt Konfliktchargen und Abdeckung zurück. `check_rendered_width(limit, outputs, covered=True)` gibt `(status, widest_cells)` zurück. Beanspruchen Sie nur volle Abdeckung nach Ausübung jedes Zweigs. `outputs=None` bezeichnet ein abwesendes Ziel. Ein `None`-Sample ist unbekannt. Liefern Sie `tab_size` für Registerkarten.
+
+## Identifikatoren und Konvertierung
+
+Verwendung `is_name` und `is_tag` für Syntax, `is_style_identifier` für den Namensstil und `TYPE_TAGS`, `STATUS_TAGS`, `EMOTION_TAGS` und `GLOSSARY_TYPES` für die Mitgliedschaft. Importschlüssel mit `normalize_identifier` und `unique_identifier`. `strip_line_terminator` scheidet nachlaufende Interpunktion aus. `to_*` und `from_*` paarweise [Konverter und CLI](/de/docs/python/conversion/).

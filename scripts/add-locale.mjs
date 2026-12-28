@@ -1,56 +1,54 @@
-// Add a locale document from a JSON translation map.
-//
-//   node scripts/add-locale.mjs <locale> <map.json>
-//
-// The map is { entryId: translatedText }. Sources and structure come from the
-// zh-CN document, so only the target text is authored here; formatting is
-// produced by the core serializer, which keeps the output conforming.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// Import MF2 translations by canonical ID or unique short ID.
+// Usage: node scripts/add-locale.mjs <locale> <map.json> [locale-directory]
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createDocument, createHeader, parse, serialize } from "@cliff-format/core";
+import { canonicalId } from "@cliff-format/core";
+import { DEFAULT_LOCALE } from "../src/lib/locales.ts";
+import { exportCatalogs, localeRoot, readCatalogs } from "./catalogs.mjs";
 
-const [locale, mapPath] = process.argv.slice(2);
-if (!locale || !mapPath) throw new Error("usage: node scripts/add-locale.mjs <locale> <map.json>");
-
-const source = parse(readFileSync("src/locales/zh-CN/site.cliff", "utf8"));
-const map = JSON.parse(readFileSync(mapPath, "utf8"));
-
-const missing = [];
-const document = createDocument("1.1");
-document.header = createHeader();
-document.header.namespace = "cliff";
-document.header.clan = "site";
-document.header.sourceLanguage = "zh-CN";
-document.header.targetLanguage = locale;
-document.header.title = "CLIFF site copy";
-document.groups = source.groups.map((group) => ({
-  path: group.path,
-  line: 0,
-  type: group.type,
-  emotion: [],
-  entries: group.entries.map((entry) => {
-    const target = map[entry.id];
-    if (typeof target !== "string" || target.length === 0) missing.push(entry.id);
-    return {
-      id: entry.id,
-      line: 0,
-      source: entry.source,
-      target: target ?? entry.source,
-      ...(entry.type ? { type: entry.type } : {}),
-      emotion: [],
-      reference: [],
-      status: "translated",
-      extensions: {},
-    };
-  }),
-  extensions: {},
-}));
-
-if (missing.length > 0) {
-  console.error("missing translations:", missing.join(", "));
-  process.exit(1);
+const [locale, mapPath, dir = localeRoot] = process.argv.slice(2);
+if (!locale || !mapPath || Intl.getCanonicalLocales(locale)[0] !== locale || locale === DEFAULT_LOCALE) {
+  throw new Error("Usage: node scripts/add-locale.mjs <target-locale> <map.json>");
 }
 
-mkdirSync(join("src/locales", locale), { recursive: true });
-writeFileSync(join("src/locales", locale, "site.cliff"), serialize(document), "utf8");
-console.log(locale, "written, entries:", document.groups.reduce((n, g) => n + g.entries.length, 0));
+const changes = new Map(Object.entries(JSON.parse(readFileSync(mapPath, "utf8"))));
+const documents = readCatalogs(dir, [DEFAULT_LOCALE]);
+const current = existsSync(join(dir, locale)) ? readCatalogs(dir, [locale]) : [];
+const previous = new Map();
+const counts = new Map();
+
+function eachEntry(docs, visit) {
+  for (const doc of docs) {
+    const { namespace, clan } = doc.header;
+    for (const group of doc.groups) for (const entry of group.entries) {
+      visit(canonicalId(namespace, clan, group.path, entry.id), entry);
+    }
+  }
+}
+
+eachEntry(current, (id, entry) => previous.set(id, entry));
+eachEntry(documents, (_, entry) => counts.set(entry.id, (counts.get(entry.id) ?? 0) + 1));
+for (const doc of documents) doc.header.targetLanguage = locale;
+
+let pending = 0;
+eachEntry(documents, (id, entry) => {
+  const key = changes.has(id) ? id : entry.id;
+  const old = previous.get(id);
+  if (changes.has(key)) {
+    if (key !== id && counts.get(key) > 1) throw new Error("Ambiguous short ID " + key);
+    const target = changes.get(key);
+    if (typeof target !== "string") throw new Error("Expected an MF2 string for " + key);
+    entry.target = target;
+    entry.status = "translated";
+    changes.delete(key);
+  } else if (old) {
+    if (old.source !== entry.source && old.target !== undefined) throw new Error("Update the translation for " + id);
+    Object.assign(entry, old, { source: entry.source });
+  }
+  if (entry.target === undefined) pending++;
+});
+
+if (changes.size) throw new Error("Unknown translation keys: " + [...changes.keys()].join(", "));
+if (locale === "en-US" && pending) throw new Error("English fallback must cover every source entry");
+const files = exportCatalogs(documents, dir);
+console.log(locale, files.length, "clans,", pending, "pending translations");

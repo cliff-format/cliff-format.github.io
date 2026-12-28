@@ -1,0 +1,107 @@
+---
+title: "المحولات وواجهة سطر الأوامر"
+description: "حوّل موارد JSON وYAML وCSV وPO وXLIFF وFluent وAndroid وiOS باستخدام cliff-python 0.2.1."
+section: python
+order: 22
+updatedAt: 2026-12-28
+---
+
+اثبتوا [Python SDK](/ar/docs/1.0/python/) وإنقاذ [1.0 مثال](/ar/docs/1.0/specification/) as `zh-CN/settings.cliff`هذه الأوامر تستخدم Python `cliff-format`- استخدام بيئة افتراضية إذا تم تركيب .NET أداة تحمل نفس الاسم.
+
+## تحقق من ملف من المحطة
+
+```bash
+cliff-format parse zh-CN/settings.cliff
+cliff-format validate zh-CN/settings.cliff --check-width --check-layout --style
+cliff-format serialize zh-CN/settings.cliff --spec-version 1.0
+cliff-format convert zh-CN/settings.cliff --format po -o settings.po
+cliff-format convert settings.po --from po --format cliff -o imported.cliff
+```
+
+`parse` البصمات JSON نموذج. `validate` مخارج مع واحد على الأخطاء و لا على النصائح فقط `serialize` يكتب نصاً محضّراً للتخلّص منه `--style` الخيار يمكن أن يغير مفاتيح مطابقة. `convert` التقصير إلى CLIFF المدخلات والمدخلات JSON الناتج - الاستخدام `-f` لشكل النواتج و `-o` من أجل ملف
+
+PO والأشكال المشابهة تفتقر إلى خط النسخ، وتتحقق من الهوية والمسارات والنسخة بعد الاستيراد، وتفتقر النماذج الجديدة إلى 1.1، وتتحقق من 1.0 قيود قبل التسليم.
+
+## اختر مسار التحويل
+
+| الشكل والوظائف | البيانات والمقايضة |
+| --- | --- |
+| `to_dict` / `from_dict`, `to_json` / `from_json` | تبادل النموذج المهيكل، بما في ذلك الرأس، والمجموعات، والقيدات. |
+| `to_yaml` / `from_yaml` | صممت المرآة JSON. Install `cliff-python[converters]`. |
+| `to_csv` / `from_csv` | (إديت) يصفّون، حافظوا على أعمدة البيانات الفوقية وتحققوا من التجمعات و القيم الفارغة |
+| `to_po` / `from_po` | `msgctxt` يحمل المفتاح، ويحمل التعليقات المستخرجة سياقاً، ويحمل `#:` إشارة. |
+| `to_xliff` / `from_xliff` | دعم 2.0 و 2.1 و 2.2 - العجز إلى 2.1 - استخدام 2.2 وحدة المسرد. |
+| `to_fluent` / `from_fluent` | يستخدم تعليقات الرسائل للبيانات الوصفية ولا يجمّع ICU في المنطق الجاز. |
+| `to_android_strings` / `from_android_strings` | ويقرأ ويكتب `strings.xml` مع سياق في XML تعليقا. |
+| `to_ios_strings` / `from_ios_strings` | يقرأ ويكتب `Localizable.strings` مع تعليقات قاطعة فوق الأزواج الرئيسية/القيمة. |
+
+PO، تطوي الصادرات الملوّثة والمتنقلة الحقول الموروثة إلى القيد، وتحتفظ بالأصلية لأوصاف الرأس وهيكل المجموعات.
+
+## التحقق من رحلة ذهابا وإيابا
+
+```python
+from pathlib import Path
+import cliff_format as cf
+
+doc = cf.load("zh-CN/settings.cliff")
+snapshot = cf.from_json(cf.to_json(doc))
+assert cf.to_dict(snapshot) == cf.to_dict(doc)
+
+for name, export, restore in [
+    ("csv", cf.to_csv, cf.from_csv),
+    ("po", cf.to_po, cf.from_po),
+    ("xlf", lambda d: cf.to_xliff(d, version="2.2"), cf.from_xliff),
+]:
+    text = export(doc)
+    Path("settings." + name).write_text(text, encoding="utf-8")
+    copy = restore(text)
+    print(name, copy.spec_version, len(copy.entries()))
+    print([i.message for i in cf.validate_document(copy)])
+```
+
+قارن المصدر والترجمة والحالة حسب المعرّف القياسي. احتفظ بملف CLIFF الأصلي للدمج عند فقدان تلك الحقول في تنسيق التبادل.
+
+## سهل الاستيراد JSON أو YAML
+
+```python
+import cliff_format as cf
+
+doc = cf.from_plain_json(
+    '{"video": {"resolution": "分辨率"}}',
+    clan="settings", source_language="en-US", target_language="zh-CN",
+    entry_type="label",
+)
+doc.spec_version = "1.0"
+group, entry = doc.entries()[0]
+print(doc.canonical_id(group, entry), entry.source, entry.target)
+```
+
+التوقعات `json.settings.video.resolution video.resolution 分辨率`JSON مفاتيح أصبحت من سلسلة المصادر، وتتم تخطي الأوراق غير المزرية، وتورد نصاً حقيقياً للمصدر وسياقاً بعد الاستيراد. `from_plain_yaml` تقبل نفس حجج الكلمات الرئيسية انظر [Python API مرجعا](/ar/docs/1.0/python/api/) للتوقيعات
+
+## تحديد الخسائر في المرحلتين ذهابا وإيابا
+
+قارن PO (ب) البيانات الأصلية: بيانات الفهرس بالهوية الكاملة، وفحص الإضافات وعمليات الإزالة، ثم المقارنة بين القيم، وإعادة تحميل المصدر بحيث يُصبح السهولة JSON مثال `doc` لا يمكن أن يؤثر على المقارنة.
+
+```python
+import cliff_format as cf
+
+def catalog_rows(document):
+    return {
+        document.canonical_id(group, entry):
+            (entry.source, entry.target, entry.status)
+        for group, entry in document.entries()
+    }
+
+original = cf.load("zh-CN/settings.cliff")
+before = catalog_rows(original)
+after = catalog_rows(cf.from_po(cf.to_po(original)))
+print("removed", sorted(before.keys() - after.keys()))
+print("added", sorted(after.keys() - before.keys()))
+for key in sorted(before.keys() & after.keys()):
+    if before[key] != after[key]:
+        print(key, before[key], "->", after[key])
+```
+
+(ب) أن تكون الفريد من حيث القيمة قبل بناء القاموس، ولا تحدد مجموعات المطابقة الهوية إلا إذا عاد `final` إلى `translated`، وأن تحتفظ بتاريخ الاستعراض الأصلي، وأن تطلب من مراجع الحسابات أن يقيّم التغييرات الفعلية في الأهداف، وأن تدقّق في المصطلحات والمراجع وأنماط الرسائل على حدة.
+
+في هذه العينة `removed` يحتوي على `demo.settings.video.resolution` و `added` يحتوي على `po.imported.video.resolution`. [`from_po`](/ar/docs/1.0/python/api/converter/from_po/) تقصير في تسمية الفضاء `po` والعشائر `imported`تصاريح المرور `clan="settings"` )أ( استخدام خريطة المشروع الأصلية للتحقق من مكان الاسم والمجموعة ودخوله قبل استعادة المفتاح الكانتوني، ولا يمكن للإحصاءات ذات الصف الواحد أن تقيم تطابقا.

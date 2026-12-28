@@ -1,0 +1,86 @@
+---
+title: "ملفات RESX والمحولات"
+description: "صدّر موارد RESX المحايدة والمترجمة من CLIFF 1.2، واستورد ملفات خارجية، ثم تحقّق مما بقي بعد التحويل."
+section: dotnet
+order: 24
+updatedAt: 2026-12-28
+---
+
+الاستخدام `zh-CN/settings.cliff` من [ابدأوا](/ar/docs/getting-started/)جهزوا [.NET أداة](/ar/docs/dotnet/) لأمثلة الطرفية وحزمة المحوّلات للغة C#.
+
+```bash
+dotnet add package CliffFormat.Converters --version 1.3.0
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## الصادرات وإعادة الاستيراد RESX
+
+`Resources/settings.resx` و `Resources/settings.zh-CN.resx` - يحتوي الملف المحايد على مصادر، ويشمل الملف الخاص بالثقافة قيودا مترجمة، ولا ينتج المصدر المطابق واللغات المستهدفة سوى الملف المحايد، ولا تتخلف المفاتيح عن تحديد هويات الكانتونات.
+
+```csharp
+using System;
+using CliffFormat;
+using CliffFormat.Converters;
+
+var doc = Cliff.Load("zh-CN/settings.cliff");
+ResxExporter.ExportToDirectory(doc, "Resources", new ResxExportOptions
+{
+    BaseName = "Settings",
+    IncludeComments = true,
+    Role = ResxExportRole.Both,
+});
+var result = ResxImporter.ImportFiles(
+    "Resources/Settings.resx", "Resources/Settings.zh-CN.resx",
+    new ResxImportOptions {
+        Namespace = "demo", Clan = "settings",
+        SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+    });
+foreach (var issue in result.Diagnostics)
+    Console.WriteLine(issue);
+```
+
+الاستخدام `ResxImporter.Import` لأجل XML في دفعة، استخدم `Role = ResxExportRole.Neutral` مرة واحدة `Target` لكل ثقافة `BaseName` إلى قاعدة موارد التطبيقات. `ResourceManager` يتراجع إلى النص المحايد. ICU نمط لا يزال بحاجة إلى [الشكل غير الرسمي](/ar/docs/dotnet/runtime/).
+
+## تحويل PO وJSON وتنسيقات أخرى
+
+```bash
+cliff-format export zh-CN/settings.cliff --format po --output settings.po
+cliff-format import settings.po --format po --namespace demo --clan settings --target-language zh-CN --output imported.cliff
+cliff-format validate imported.cliff
+```
+
+```csharp
+using System.IO;
+using CliffFormat;
+using CliffFormat.Converters;
+
+IResourceConverter po = new PoResourceConverter();
+var imported = po.Read(File.ReadAllText("settings.po"), new ResourceReadOptions
+{
+    Namespace = "demo", Clan = "settings",
+    SourceLanguage = "en-US", TargetLanguage = "zh-CN",
+});
+if (!imported.Diagnostics.HasErrors() && !Cliff.Validate(imported.Document).HasErrors())
+    File.WriteAllText("settings.json", new JsonResourceConverter().Write(imported.Document));
+```
+
+`Read` يزيل تطابق الإسم والفضاء العشائري ويقسم الباقي إلى مسار جماعي و هويات الدخول `Diagnostics` بالنسبة للمفاتيح والاصطدامات المعاد تسميتها، فالقيم الوحيدة تقصر على الأهداف. `ValueIsTarget = false` لاستيراد موارد المصدر.
+
+| `--format` | السلوك التحويلي |
+| --- | --- |
+| `json`, `yaml` | أزواج أو أشياء دخول مع البيانات الفوقية. |
+| `csv` | كدمات للمفتاح، المصدر، الهدف، الولاية، النوع والسياق. |
+| `po` | `msgctxt` تحمل المفتاح، والأعلام المزيفة لا تحافظ إلا على بعض الحالات، وسجلات البلوريات غير مدعومة. |
+| `xliff` | يقرأ 1.2 و 2.x ويكتب 2.0. وحدة هويات تحمل مسارات، وتضيع هرميات المجموعات التعسفية. |
+| `fluent`, `android`, `ios` | وتستعمل الصادرات ذات القيمة الواحدة النص المصدري إذا كان الهدف مفقوداً، ويعتمد الغلوان والكولود على التعليقات للإبقاء على المفاتيح الأصلية. |
+
+`--no-comments` قطرة من البيانات الفوقية حيثما تم دعمها، وقد تفتقر أشكال التبادل إلى فتحات لـ 1.2 عملية واضحة أو شكل رسائل واضحة، والاحتفاظ بالملف الأصلي CLIFF، ومقارنة الحقول بالهوية الكانتونية بعد الاستيراد.
+
+## التحقق من الموارد المصدرة في التطبيق
+
+1. تحقق من `demo.settings.video.resolution` في الملف المحايد لـ `Resolution` ونفس المفتاح في الملف الصيني لـ “分辨率”
+2. بناء الطلب - التحقق من اسم قاعدة الموارد وثقافة الهدف - إذا ظهر النص المحايد فقط، تحقق من التجمع الساتلي والاسم الثقافي، ثم انظر ما إذا كان المصدر قد تخطي الأهداف المفقودة.
+3. أعد استيراد المورد وافحص `Diagnostics` بحثًا عن الحقول المفقودة والأسماء المتغيرة والتعارضات. طابق مع ملف العمل بالمفتاح الكامل واحتفظ بالحالات والبيانات الوصفية التي تعذّر نقلها.
+4. وللاطلاع على الرسائل الدينامية، تحقق من النمط الذي استرجعه `ResourceManager` قبل أن يتذرع بالنموذج، تحقق من الحجج، والهرب، والقواعد المحلية.
+
+(أ) إبقاء أماكن المحولات، ونسخة المدخلات، والمسارات، والتشخيصات مع الإفراج، كما أن تغيير الاستراتيجية الرئيسية يغير أيضاً تحديد هوية الطلب الذي يجب أن يطلبه. [خيارات كتابة الموارد](/ar/docs/dotnet/api/cliffformat-converters/ResourceWriteOptions/).

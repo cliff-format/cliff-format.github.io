@@ -1,0 +1,63 @@
+---
+title: "Validação e análise tolerante a erros"
+description: "Verifique CLIFF 1.2 versões ortografias, conflitos de identidade, formatos de mensagem e relatórios de reparação."
+section: reference
+order: 31
+updatedAt: 2026-12-28
+---
+
+Validar a entrada original antes da entrega para que os diagnósticos correspondam às linhas de origem. Para rascunhos escritos à mão e saída do modelo, você pode optar pela leitura tolerante. Esta tabela usa JavaScript nomes.
+
+## Escolha um ponto de entrada
+
+| API | Resultado |
+| --- | --- |
+| `parse(text)` | Verifica a sintaxe e a estrutura. Lança `CliffParseError` em caso de falha. |
+| `validate(text)` | Retorna diagnósticos, incluindo erros semânticos. |
+| `validateDocument(doc)` | Verifica o modelo após as edições. |
+| `parseTolerant(text)` | Devolve um documento e o seu registo de reparação. Os erros não resolvidos continuam a ser lançados. |
+
+## Limites de reparação em 1.2
+
+A [sete 1.1 categorias de reparação](/pt/docs/1.1/validation/) têm limites mais apertados em 1.2. Para 1.2 documentos, JavaScript 0.3.0 só corrige a ortografia da versão e então lê o corpo estritamente.
+
+| Entrada | Resultado |
+| --- | --- |
+| `cliff 1.2`, `CLIFF 1.2.0` | A leitura tolerante registra uma correção `version` para `CLIFF 1.2`. |
+| `cliff 1.2.0` | As duas alterações ortográficas não podem ser combinadas. |
+| `emotion: neutral`, `format: "mf1"` | Rejeitado. Declarações, operadores e formatos herdados são protegidos. |
+| Repetidas `target` ou `source` | Rejeitado. Use literais de texto adjacentes para a continuação. |
+| Grupo duplicado ou ID canónico | Comunique as localizações. Nunca mude o nome de nenhum dos marcadores em silêncio. |
+
+O texto literal `plain` pode incluir chaves incomparáveis. Com `mf1` ou `mf2`, tanto o código- fonte como o alvo devem passar as suas próprias verificações de sintaxe. Um reparo não pode adivinhar os campos necessários ou editar caracteres de mensagem.
+
+## Reveja reparos e leia de volta estritamente
+
+```js
+import { readFileSync } from "node:fs";
+import { hasErrors, parse, parseTolerant, serialize, validate } from "@cliff-format/core";
+
+const text = readFileSync("zh-CN/settings.cliff", "utf8");
+const input = text.replace("CLIFF 1.2", "cliff 1.2");
+const { document, corrections } = parseTolerant(input);
+for (const fix of corrections) console.log(fix.line, fix.before, fix.after);
+const canonical = serialize(document);
+if (hasErrors(validate(canonical))) throw new Error("Invalid output");
+if (serialize(parse(canonical)) !== canonical) throw new Error("Unstable output");
+```
+
+Utilizar o [início rápido](/pt/docs/getting-started/) arquivo. Espere uma correção na linha 1. Tente uma entrada com dois `target` campos para ver uma rejeição. Mantenha a entrada e log original até que a revisão esteja concluída.
+
+## Opções e limites de validação
+
+Utilização `checkWidth` e `style` para aconselhamento. `path` set, `checkLayout` promove as descobertas de disposição aos erros. Os limites aplicam- se em ambos os modos. Veja os tipos de omissão e de excepção para [JavaScript](/pt/docs/javascript/api/), [Python](/pt/docs/python/api/) e [.NET](/pt/docs/dotnet/api/).
+
+## Transforme diagnósticos em itens de trabalho
+
+1. Mantenha o arquivo original, o caminho e a versão declarada. Inspecione o texto e a linha relatados. Distingue um campo ou marcador malformado de um padrão quebrado dentro de uma string.
+2. Após ler a estrutura, verifique a semântica. Um alvo em falta torna-se um problema em combinação com `status: final`. Peça o texto ou confirme se o registro pertence novamente à extração.
+3. Colete todas as chaves e locais afetados. Encontre o passo de importação que produziu outra ocorrência. Manter apenas a última ocorrência perde um registro.
+4. Revalidar estritamente e comparar com a linha de base. Para uma edição somente de tradução, verifique fontes, IDs canônicos, caminhos e promoções não autorizadas.
+5. Relate a validade do arquivo, a integralidade da tradução e a cobertura da renderização separadamente. Um arquivo válido pode conter `initial` entradas. Os branches de mensagens não verificados ainda pertencem a um relatório de entrega.
+
+JavaScript fornece `hasErrors`, Python expõe `ADVISORY_CATEGORIES` e .NET fornece `HasErrors()`. Registre os avisos e decida em CI quais verificações para executar.

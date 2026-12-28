@@ -1,0 +1,81 @@
+---
+title: "Python SDK"
+description: "レガシーファイルを読み、CLIFF 1.0バージョンラインを保存します。"
+section: python
+order: 11
+updatedAt: 2026-12-28
+---
+
+[ブラウズ Python 0.2.1 API](/ja/docs/1.0/python/api/) · [コンバーターとCLI](/ja/docs/1.0/python/conversion/)
+
+## インストール
+
+```bash
+python -m pip install cliff-python==0.2.1
+```
+
+## 読み、シリアライズ
+
+保存する [1.0 例](/ja/docs/1.0/specification/) まず、プロジェクトのルートから実行します。
+
+```python
+import cliff_format
+doc = cliff_format.load("zh-CN/settings.cliff")
+print(cliff_format.serialize(doc))
+```
+
+最初の行は残ります `CLIFF 1.0` · [移行ガイド](/ja/docs/1.0/migration/)
+
+## ビルド中に 1.0 ファイルを保護
+
+上記の例を続けて、パスと宣言を確認します。 この SDK も 1.1 を読みます。 スタイル検索のレビューと、1.0 名を小文字の小文字に続けて、小文字、数字またはハイフンで続けてください。
+
+```python
+text = cliff_format.serialize(doc)
+issues = cliff_format.validate(text, path=doc.path, check_layout=True, style=True)
+for issue in issues:
+    print(issue.line, issue.message)
+assert all(i.category in cliff_format.ADVISORY_CATEGORIES for i in issues)
+assert cliff_format.parse(text).spec_version == "1.0"
+```
+
+## locale ディレクトリを監査する
+
+置く [サンプルファイル](/ja/docs/1.0/specification/) でん `zh-CN` 実行する `python audit.py`. スクリプトは、ファイル名の順番でファイルを処理し、読みやすいファイル全体で問題を収集します。このプロジェクトでは、すべてのエントリが翻訳を持っている必要があります。 `initial` リリース前に。
+
+```python title="audit.py"
+from pathlib import Path
+import cliff_format as cf
+
+files = sorted(Path("zh-CN").glob("*.cliff"))
+if not files:
+    raise SystemExit("No CLIFF files in zh-CN")
+
+failed = False
+for file in files:
+    text = file.read_bytes().decode("utf-8")
+    issues = cf.validate(text, path=str(file), check_layout=True)
+    for issue in issues:
+        print(file, issue.line, issue.category, issue.message)
+    if any(i.category not in cf.ADVISORY_CATEGORIES for i in issues):
+        failed = True
+        continue
+
+    doc = cf.parse(text, path=str(file))
+    if doc.spec_version != "1.0":
+        print(file, "Unexpected version", doc.spec_version)
+        failed = True
+        continue
+    for group, item in doc.entries():
+        key = doc.canonical_id(group, item)
+        print(key, item.status, item.target)
+        if item.target is None or item.status == "initial":
+            failed = True
+
+if failed:
+    raise SystemExit(1)
+```
+
+`demo.settings.video.resolution final 分辨率`を探します。 そのターゲットを削除し、その状態を`initial`に設定します。 作業ファイルは編集可能ですが、このスクリプトはコード1で終了します。 `is None`のテストは、明示的に供給された空の文字列から不在な値を意味します。
+
+読み込まれたエラーについては、パスとUTF-8のエンコーディングを調べます。 `rglob` 再帰的なトラバースのために、入力と生成されたディレクトリを言語別に保持します。大規模なプロジェクトでは、失敗したファイルを調べる前に診断を収集します。 [例外と制限](/ja/docs/1.0/python/api/).

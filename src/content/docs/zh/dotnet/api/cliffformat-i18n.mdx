@@ -1,0 +1,13 @@
+---
+title: "CliffFormat.I18n"
+description: "构建语言目录，按作用域解析键，设置回退并渲染 ICU 消息。"
+section: dotnet
+order: 31
+updatedAt: 2026-12-28
+---
+
+## 运行时配置
+
+[运行时教程](/docs/dotnet/runtime/)使用 `CliffI18nOptions` 配置目录。默认 `Locale = "en-US"`、`StrictEntryIds = true`、`Missing = CliffMissingBehavior.Key`。`FallbackLocale` 默认未配置。`EnforceMaxWidth`、`Tolerant` 和 `BidiIsolation` 默认关闭。`Aliases`、`Resources` 和 `DefaultParameters` 分别提供别名、初始文档和共享参数。
+
+`Scope` 返回 `CliffScope`，其索引器提供 `CliffMessageBuilder`。`Meta()` 取有效元数据，`Entry()` 取底层可变条目。`Missing` 可选 `Key`、`Source`、`Empty`、`Throw`。最后一种会抛出 `CliffMissingEntryException`。歧义异常 `CliffAmbiguousEntryException` 的 `Candidates` 列出匹配键。

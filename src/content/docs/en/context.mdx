@@ -1,0 +1,121 @@
+---
+title: "Context and inheritance"
+description: "Give translators the information they need at file, group and entry level."
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+“Open” can describe a state or a command. Use context to tell the translator which one appears on screen.
+
+## Three layers
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+The header sets the audience and terminology. The group describes a screen. The entry describes a specific control.
+
+## Inheritance
+
+Start with the header's optional `format`. Walk declared ancestors from the shortest path to the longest, then the current group and entry. An ancestor declared later still applies. A missing intermediate section contributes nothing.
+
+```cliff
+[video.advanced]
+context: "Advanced controls."
+
+<preview>
+source: "Play"
+context:: "Music player"
+target: "播放"
+status: translated
+```
+
+Append this section to the first file. The entry inherits `type: label` and the 14-cell limit from `[video]`. Its double colon replaces both context fragments with “Music player”. A bare `context::` clears the inherited text.
+
+An ordinary `context` joins nonempty fragments with a space. The nearest declaration wins for `type`, `emotion`, `max-width` and `format`. Clearing a field removes upstream values. Every entry still needs an effective type. See [message formats](/en/docs/icu/).
+
+<Callout title="Field order">
+Put shared fields before the first entry. After an entry marker, fields belong to that entry.
+</Callout>
+
+## Describe the decision
+
+Say what the user can do, not just what the control looks like.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## References and dependencies
+
+Use `reference` on an entry for a screenshot or code location. Use `dependency` in the header for a shared [glossary](/en/docs/glossary/). Resolve relative paths under project control.
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## Resolve a payment button step by step
+
+Keep the [quick start header](/en/docs/getting-started/) and add the following groups. The first supplies declarations only.
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+| Scope | Effective context | Type | Width |
+| --- | --- | --- | --- |
+| `checkout` | Checkout. | label | 12 |
+| `checkout.payment` | Checkout. Card payment. | label | 8 |
+| `confirm` | Checkout. Card payment. Charge the selected card. | label | 8 |
+
+Move `[checkout]` and its declarations to the end. The result should stay the same. `[checkout2]` contributes nothing. Matching uses whole, case-sensitive path segments. Omitting the child width gives 12. Writing `max-width::` removes the limit. With `context:: "Refund."` the button now reads `Refund. Charge the selected card.`. A reviewer should notice the conflicting instructions.
+
+## Identify affected entries before editing a parent
+
+Compare `format`, `context`, `type`, `emotion` and `max-width` by canonical ID before and after moving a group. Preserve explicit assignments and clears even when values agree. Recording an inherited 12 as a child constant would block the next parent update. Try this in the [review workflow](/en/docs/translation-workflow/).

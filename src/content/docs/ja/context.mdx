@@ -1,0 +1,121 @@
+---
+title: "コンテキストと継承"
+description: "翻訳者にファイル、グループ、エントリーレベルに必要な情報を入力します。"
+section: format
+order: 11
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+「Open」は状態を表すことも、操作を指示することもあります。画面上での意味を翻訳者に伝えるためにコンテキストを指定します。
+
+## 3層
+
+```cliff
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+info: "Desktop settings application for video editors."
+standard: "Use concise Simplified Chinese UI labels."
+
+[video]
+context: "Video settings screen."
+type: label
+max-width: 14
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<frameRate>
+source: "Frame rate"
+target: "帧率"
+context: "Label above the frame-rate selector."
+status: reviewed
+```
+
+ヘッダは、聴衆と用語を設定します。 グループは画面を記述します。 エントリは、特定の制御について説明します。
+
+## コンプライアンス
+
+ヘッダーのオプション `format` で開始します。 ウォークは、最短パスから最長のパスまで、現在のグループとエントリの ancestor を宣言しました。 後に宣言された ancestor は、まだ適用されます。 欠落している中間セクションは、何も貢献しません。
+
+```cliff
+[video.advanced]
+context: "Advanced controls."
+
+<preview>
+source: "Play"
+context:: "Music player"
+target: "播放"
+status: translated
+```
+
+このセクションを最初のファイルに追加します。エントリは `type: label` と 14-cell の制限を `[video]` から継承します。そのダブルコロンは、両方のコンテキストフラグメントを「音楽プレーヤー」に置き換えます。ベア `context::` は継承されたテキストをクリアします。
+
+普通の `context` スペースで非空の断片に参加します。最も近い宣言は、 `type`, `emotion`, `max-width` とりあえず `format`. フィールドをクリアすると、上流値が削除されます。すべてのエントリは、効果的なタイプを必要とします。 参照 [メッセージ形式](/ja/docs/icu/).
+
+<Callout title="フィールドオーダー">
+最初のエントリの前に共有フィールドを置きます。 エントリマーカーの後、フィールドはそのエントリに属します。
+</Callout>
+
+## 決定書を記述する
+
+ユーザーが何をできるかを言う, 制御は、のように見えるだけでなく、.
+
+```cliff
+<Open>
+source: "Open"
+target: "打开"
+type: verb
+status: reviewed
+context: "Verb on the drop-down trigger; opens the selected device."
+```
+
+## 参照と依存関係
+
+利用条件 `reference` スクリーンショットやコードの場所のエントリに. 使用 `dependency` 共有するヘッダーに [用語集](/ja/docs/glossary/). プロジェクトの制御の下で相対パスを解決して下さい。
+
+```cliff
+<emptyState>
+source: "No clips yet"
+status: initial
+reference: ["src/screens/Library.tsx:118", "docs/empty-states.md"]
+```
+
+## 決済ボタンをステップバイステップで解決
+
+保存する [クイックスタートヘッダー](/ja/docs/getting-started/) 次のグループを追加します。最初のサプライ宣言のみ。
+
+```cliff
+[checkout]
+type: label
+context: "Checkout."
+max-width: 12
+
+[checkout.payment]
+context: "Card payment."
+max-width: 8
+
+<confirm>
+source: "Confirm"
+target: "确认"
+status: translated
+context: "Charge the selected card."
+```
+
+| スコープ | 効果的なコンテキスト | タイプ: | フリガナ |
+| --- | --- | --- | --- |
+| `checkout` | チェックアウト | ラベル | 12 |
+| `checkout.payment` | チェックアウト。 カードの支払い。 | ラベル | 8 |
+| `confirm` | チェックアウト。カードの支払い。選択したカードを請求します。 | ラベル | 8 |
+
+`[checkout]` を移動し、その宣言を最後に移動します。結果は同じままでなければなりません。`[checkout2]` は何も貢献しません。一致は全体、ケースに敏感なパスセグメントを使用します。子幅を省略すると 12. 書き込み `max-width::` 限界を削除します。 `context:: "Refund."` ボタンは現在 `Refund. Charge the selected card.` を読みます。査読者は、競合する指示に気づくべきです。
+
+## 親を編集する前に影響を受けるエントリを識別する
+
+比較する `format`, `context`, `type`, `emotion` とりあえず `max-width` グループを移動する前に、グループを移動した後に、canonical ID で保存します。値が一致しても、明示的な代入を保存し、クリアします。 継承された 12 を子の定数として記録すると、次の親の更新がブロックされます。 これを試してみてください。 [ワークフローの見直し](/ja/docs/translation-workflow/).

@@ -1,0 +1,15 @@
+---
+title: "@cliff-format/json"
+description: "Преобразуйте документы в структурированный JSON, плоские карты и вложенные объекты и обратно."
+section: javascript
+order: 34
+updatedAt: 2026-12-28
+---
+
+## Импорт и экспорт
+
+[руководство по преобразованию](/ru/docs/1.1/javascript/tools/) рассматривает модель и простой JSON. `toCliJson` и `fromCliJson` сохраняют модель. `toJsonString` и `fromJsonString` обрабатывают текст. `fromFlatJson` и `fromNestedJson` возвращают `{ document, warnings }`.
+
+- Обязательно для импорта · `namespace`, `clan`, `sourceLanguage`, `targetLanguage`
+- Значения импорта по умолчанию · `valueRole: "target"`, `entryType: "sentence"`, `keySeparator: "."`, `maxDepth: 64`, `maxEntries: 1000000`. Используйте `entryStatus` для переопределения автоматического статуса.
+- Значения экспорта по умолчанию · `value: "target"`, `fallbackToSource: false`. `toFlatJson` по умолчанию использует `keyStyle: "canonical"`. Другие стили — `group-entry` и `entry`. `toNestedJson` следует пути группы.

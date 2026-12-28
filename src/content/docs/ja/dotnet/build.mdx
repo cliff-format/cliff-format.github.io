@@ -1,0 +1,113 @@
+---
+title: "ビルドとコード生成"
+description: "MSBuild、Roslyn、およびソース宣言を構成して、CLIFF 1.2のリソース、タイプされたキー、C#カタログを生成します。"
+section: dotnet
+order: 25
+updatedAt: 2026-12-28
+---
+
+コピーする [クイックスタート](/ja/docs/getting-started/) ファイルへ `Localization/zh-CN/settings.cliff`. 既存の CLIFF の文書では、リソースまたはタイプされたキーから始めます。 C# がソーステキストを所有している場合は、以下のソース宣言から始めます。
+
+## MSBuildでRESXを生成
+
+プロジェクトファイル内の `Project` にこれらの要素を追加し、`dotnet build` を実行します。
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.MSBuild" Version="1.3.0" PrivateAssets="all" />
+  <CliffResource Include="Localization/**/*.cliff" />
+</ItemGroup>
+<PropertyGroup>
+  <CliffResxOutputPath>$(IntermediateOutputPath)Resources</CliffResxOutputPath>
+  <CliffResxLogicalNamePrefix>$(RootNamespace).Resources</CliffResxLogicalNamePrefix>
+</PropertyGroup>
+```
+
+`BaseName` のファイル共有は 1 つの翻訳セットを形成します。デフォルトはクラン名です。出力ディレクトリに `settings.resx` と `settings.zh-CN.resx` を探します。各セットは 1 つのニュートラルファイルを取得します。コンフリクト、欠落キー、およびソースのドリフトはビルドに失敗します。
+
+| プロパティ | デフォルトと動作 |
+| --- | --- |
+| `CliffResxOutputPath` | デフォルトは `Resources` です。例は中間ディレクトリに書きます。 |
+| `CliffResxLogicalNamePrefix` | デフォルトで空にします。 `obj` に書くとマニフェスト名を安定させます。 |
+| `CliffResxKeyStyle` | デフォルトは `canonical` です。世界一のIDのみで `entry` を使用します。 |
+| `CliffResxIncludeComments` | デフォルトは `true` で、メタデータのコメントを保持します。 |
+| `CliffResxRemoveStale` | デフォルトは `false` です。このビルドの出力の外側に RESX ファイルを削除します。専用のフォルダーのみを使用してください。 |
+
+## Roslyn でタイプされたキーを生成
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.I18n" Version="1.3.0" />
+  <PackageReference Include="CliffFormat.I18n.Generators" Version="1.3.0" PrivateAssets="all" />
+</ItemGroup>
+```
+
+デフォルト入力は `Localization/**/*.cliff`. 別の木の使用のため `<CliffTranslation Include="Strings/**/*.cliff" />`. 建物の後で、 `CliffKeys.g.cs` 定数とネストされたクラスを供給します。この行をこの行に追加します [runtime の例](/ja/docs/dotnet/runtime/).
+
+```csharp
+string label = video[CliffFormat.Generated.CliffKeys.Settings.Video.Resolution].Render();
+```
+
+アナライザは、未知のリテラルキーの `CLF1001` を報告します。 診断がない場合は、コンパイラが追加のファイルを受け取ることを確認します。 `CliffI18n` 以下の各プロパティをプレフィックスします。
+
+| プロパティサフィックス | デフォルトおよび使用 |
+| --- | --- |
+| `Namespace`, `ClassName` | `CliffFormat.Generated`, `CliffKeys` |
+| `NestedClass`, `Accessibility` | `true`, `public`, `internal` |
+| `DefaultTranslationPath` | `Localization/**/*.cliff` |
+| `AccessorStyle` | RESX のアクセサの定数または `resources` のための `keys`。 |
+| `ResourceBaseName` | デフォルトで空の. 例 `$(RootNamespace).Resources.{clan}` |
+| `CultureProperty`, `ResourceKeyConstants` | `true`, `false` |
+
+## C#のソーステキストを宣言する
+
+```bash
+dotnet add package CliffFormat.Authoring --version 1.3.0
+```
+
+```csharp title="Strings.cs"
+using CliffFormat.Authoring;
+
+[CliffCatalog("demo", "settings", SourceLanguage = "en-US")]
+internal static class Strings
+{
+    [CliffGroup(Type = "label", Context = "Video settings")]
+    internal static class Video
+    {
+        [CliffMessage(MaxWidth = 24)]
+        public const string Resolution = "Resolution";
+    }
+}
+```
+
+インストール [.NET クリップ](/ja/docs/dotnet/), sync をプレビューし、アクセサを生成します。
+
+```bash
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --dry-run
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --output obj/CliffStrings.g.cs --class-name CliffStrings
+```
+
+メッセージタイプはグループとカタログのデフォルトをオーバーライドします。 XMLの要約は、欠落したコンテキストを供給することができます。 0の幅は設定されていません。 `Title`、`Info`、`Standard`、`Dependencies`のマップはヘッダフィールドに。 各ロケールに`--target-language`を繰り返します。 レビュアーは承認状態を所有しています。 `--prune`は、退職された宣言を削除し、デフォルトはオフにします。 生成されたファイルを`Compile`に含めて、`CoreCompile`の前に自動同期を実行します。
+
+## スタンドアローンカタログを生成
+
+```bash
+cliff-format generate Localization/zh-CN/settings.cliff --generator csharp --namespace Demo.Localization --class-name AppStrings --output obj/AppStrings.g.cs
+cliff-format generate Localization/zh-CN/settings.cliff --generator json --output obj/catalog.json
+```
+
+同じクランから複数のファイルを多言語セットで渡します。 `generate` 翻訳を消費します。 `sync` 宣言からソースを更新します。カスタムビルドでは、ドキュメントとドキュメントを組み合わせる `CliffTranslationSet.Create` そして使用して下さい [C# または JSON 発電機](/ja/docs/dotnet/api/).
+
+## クリーンなビルドを診断する
+
+`Localization/zh-CN/settings.cliff`を含む別の作業コピーから始めます。`dotnet build`を実行し、CIを有効にする前に入力検出を確認します。
+
+| シンプトム | インスペクト | ソリューション |
+| --- | --- | --- |
+| ミス RESX | `CliffResource` および出力ディレクトリ | プロジェクトファイルからパスを解決し、ビルドログに入力する |
+| 不明 `CliffKeys` | 検光子のパッケージおよび`CliffTranslation` | ジェネレータバージョンと glob をチェックします。コンパイラ生成されたファイル出力を有効にして、ソースを調べます。 |
+| 重複定数 | キーの変換をC#名に変換 | ケース、アンダースコア、ハイフン変換後の衝突を調べます。 意図的に議論 |
+| 翻訳セットが失敗する | クランをシェアするファイル | ソース言語、テキスト、正式なID、プレースホルダーを比較します。関連しない家族をチェックしてください。 |
+| 予期しないアップデート | `sync --dry-run` の違い | テキストの編集から名前を別々に見直し、承認されたバージョンを保存します。 |
+
+それぞれのアーティファクトを維持している人を決定します。コードファーストのオーサリングで、翻訳者はローカファイルでターゲットを編集します。 CLIFF をソースとして、生成された C# と RESX ファイルを再構築します。 生成されたファイルの手動変更は、次のビルドで消えます。

@@ -1,0 +1,117 @@
+---
+title: "Быстрый старт"
+description: "Создайте и проверьте файл CLIFF 1.2. Узнайте, как контекст передаётся вместе с переводом."
+section: start
+order: 1
+updatedAt: 2026-12-28
+---
+
+import Callout from "../../../components/content/Callout.astro";
+
+CLIFF расшифровывается как Contextual Localization Integrated File Format. В переводе можно указать, где появляется текст, кто его читает и какой тон нужен.
+
+## Ваш первый файл
+
+Создайте `zh-CN/settings.cliff` с таким содержимым.
+
+```cliff title="zh-CN/settings.cliff"
+CLIFF 1.2
+namespace: demo
+clan: settings
+source-language: en-US
+target-language: zh-CN
+title: "Demo settings"
+
+[video]
+context: "Video settings screen."
+type: label
+
+<resolution>
+source: "Resolution"
+target: "分辨率"
+status: final
+
+<Fullscreen>
+source: "Fullscreen"
+target: "全屏"
+status: reviewed
+context: "Toggle label on the video settings screen."
+```
+
+- Первая строка задаёт версию CLIFF.
+- Четыре обязательных поля заголовка определяют проект, семейство строк и языковую пару.
+- Группа `[video]` задаёт общие тип и контекст.
+- Каждый маркер, например `<resolution>`, начинает новую единицу перевода.
+
+> `Fullscreen` наследует тип от `[video]`. CLIFF соединяет описания группы и записи пробелом, формируя полный контекст.
+
+## Три правила
+
+1. Текст вроде `source` и `target` заключайте в кавычки. Теги вроде `type: label` пишите без кавычек.
+2. Сохраняйте квадратные скобки даже для одного значения, как в `emotion: [objective]`.
+3. Укажите для каждой записи исходный текст, действующий тип и явный статус. Только `initial` допускает отсутствие перевода.
+
+<Callout title="Границы строк" tone="note">
+Каждое поле начинается с новой строки. Завершающая запятая или точка с запятой необязательна и исчезает при канонической сериализации.
+</Callout>
+
+## Проверка с JavaScript
+
+1. **Установите парсер.** Выполните команду менеджера пакетов в каталоге проекта.
+
+   ```bash group="Package manager" tab="pnpm"
+   pnpm add @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="npm"
+   npm install @cliff-format/core@0.3.0
+   ```
+
+   ```bash group="Package manager" tab="Yarn"
+   yarn add @cliff-format/core@0.3.0
+   ```
+
+2. **Прочитайте и проверьте файл.** Сохраните скрипт как `check.mjs` рядом с каталогом `zh-CN`.
+
+   ```js title="check.mjs"
+   import { readFileSync } from "node:fs";
+   import { parse, validate } from "@cliff-format/core";
+
+   const text = readFileSync("zh-CN/settings.cliff", "utf8");
+   const issues = validate(text);
+   const optional = ["warning", "style", "extension", "correction"];
+   const errors = issues.filter(issue => !optional.includes(issue.category));
+
+   if (errors.length === 0) {
+     const document = parse(text);
+     console.log(document.groups[0]?.entries[0]?.target);
+   } else {
+     console.error(errors);
+   }
+   ```
+
+3. **Проверьте результат.** Выполните `node check.mjs`. Вы увидите `分辨率`, перевод первой записи.
+
+`parse` читает структуру. `validate` также проверяет обязательные поля, словарь, ID и синтаксис ICU.
+
+## Следующие шаги
+
+Изучите [синтаксис](/ru/docs/syntax/), [контекст](/ru/docs/context/) или [SDK JavaScript](/ru/docs/javascript/).
+
+## Внесите реальное изменение
+
+Добавьте эту запись в `[video]`. Запустите проверку до и после добавления перевода.
+
+```cliff
+<brightness>
+source: "Brightness"
+status: initial
+context: "Label next to a slider that adjusts screen brightness."
+```
+
+1. Снова выполните `node check.mjs`. Первый результат остаётся «分辨率». Новая запись наследует `type: label`, её полный ключ — `demo.settings.video.brightness`.
+2. Измените только статус на `translated` и повторите проверку. Ожидайте сообщения об отсутствии перевода. Добавьте `target: "亮度"` и проверьте снова.
+3. Замените в примере `entries[0]` на `entries[2]`, чтобы увидеть «亮度». Доступ по позиции подходит для этого фиксированного упражнения. В рабочих данных сопоставляйте записи по каноническому ID.
+4. Если первая проверка не удалась, запустите скрипт из родительского каталога `zh-CN`. Проверьте UTF-8 и декларацию `CLIFF 1.2`. Изучите первую указанную строку и предшествующий маркер группы или записи.
+
+Задайте `process.exitCode = 1` в ветке ошибки, чтобы остановить автоматическую сборку при сбое. Далее см. [установка и инструменты](/ru/docs/installation/).

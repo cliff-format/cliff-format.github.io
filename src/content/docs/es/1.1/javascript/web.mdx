@@ -1,0 +1,115 @@
+---
+title: "Navegadores, Vite y React"
+description: "Agrupar CLIFF 1.1 recursos, cambiar idiomas, transmitir mensajes y seguir traducciones desaparecidas."
+section: javascript
+order: 21
+updatedAt: 2026-12-28
+---
+
+Instalar los paquetes en un proyecto Vite. Guardar el [Inicio rápido](/es/docs/1.1/getting-started/) archivo `src/locales/zh-CN/settings.cliff`. El tiempo de funcionamiento completo que se encuentra a continuación es compatible con MF1 y MF2. `@cliff-format/i18n/lite`.
+
+```bash
+pnpm add @cliff-format/core@0.2.1 @cliff-format/i18n@0.2.1
+pnpm add -D @cliff-format/vite@0.2.1
+```
+
+## Importar un archivo o todo el catálogo
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { cliff } from "@cliff-format/vite";
+
+export default defineConfig({
+  plugins: [cliff({ dirs: ["src/locales"], dts: "src/cliff.d.ts" })],
+});
+```
+
+Iniciar Vite para generar las declaraciones. Una única importación de `.cliff` devuelve el texto crudo por defecto y expone `filePath`, `namespace`, `clan`, `locale` y `entryIds`. Utilice el módulo virtual para cargar un directorio.
+
+```ts title="src/i18n.ts"
+import { createI18n } from "@cliff-format/i18n";
+import { resources, files, type CliffCanonicalId } from "virtual:cliff";
+
+export const i18n = createI18n<CliffCanonicalId>({
+  locale: "zh-CN",
+  fallbackLocale: "en-US",
+  resources,
+  onDiagnostic: issue => console.warn(issue.code, issue.entryId),
+});
+export const video = { namespace: "demo", clan: "settings", group: "video" };
+const { t } = i18n.scope(video);
+console.log(files[0].entryIds, t("resolution").render());
+```
+
+La consola lista identificaciones canónicas e impresiones “分辨率”. Obtenga `t` de `scope`. Llamando `t("resolution")` le da un constructor. Pase `t("resolution", {})` para obtener una cadena inmediatamente. Use `demo.settings.video.resolution` si el ID corto es ambiguo.
+
+## Render un mensaje parametrizado
+
+Apéndice esta entrada a `[video]`. CLIFF 1.1 detecta cada lado de forma independiente. Omitir el campo `format`.
+
+```cliff
+<file-count>
+source: "{count, plural, one {# file} other {# files}}"
+target: "{count, plural, other {# 个文件}}"
+status: translated
+```
+
+```ts
+console.log(t("file-count", { count: 2 })); // 2 个文件
+const parts = t("file-count").renderToParts({ count: 2 });
+const off = i18n.subscribe(() => console.log(i18n.getLocale()));
+i18n.setLocale("en-US");
+off();
+```
+
+Llame `t` de nuevo después de cambiar el local. Las traducciones perdidas se remontan a través de los locales configurados y en última instancia a la fuente. Utilice `renderToParts` para manejar literales, expresiones y marcación por separado.
+
+## React
+
+En un proyecto React, montar el proveedor por encima de los componentes que traducen texto. `useTranslation` se suscribe a cambios de idioma. Use `useI18n()` por ejemplo solo.
+
+```tsx title="src/App.tsx"
+import { I18nProvider, useTranslation } from "@cliff-format/i18n/react";
+import { i18n, video } from "./i18n";
+
+function Resolution() {
+  const { t, i18n } = useTranslation(video);
+  return <button onClick={() => i18n.setLocale("zh-CN")}>
+    {t("resolution").render()}
+  </button>;
+}
+
+export default function App() {
+  return <I18nProvider i18n={i18n}><Resolution /></I18nProvider>;
+}
+```
+
+## Compruebe un archivo en el navegador
+
+Usar UTF-8 bytes de un recolector de archivos o un trabajador de módulos. Informar diagnóstico antes de usar el modelo.
+
+```ts
+import { hasErrors, parse, validate } from "@cliff-format/core";
+
+export async function readCatalog(file: File) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const issues = validate(bytes, { path: file.name });
+  if (hasErrors(issues)) return { issues };
+  return { issues, document: parse(bytes, { path: file.name }) };
+}
+```
+
+Para los navegadores sin `Intl.Segmenter`, verifique los anchos emoji en la fuente real. Si la compilación falla, fijar el recurso en el camino reportado y comprobar el [opciones de plugin y diagnósticos de tiempo de ejecución](/es/docs/1.1/javascript/api/).
+
+## Debug descomposición, falta de llaves y actualizaciones
+
+Mantenga una instancia compartida en `src/i18n.ts`. Con sólo la muestra china empaquetada, reajuste el local a `zh-CN` y compruebe las siguientes operaciones.
+
+| Medida | Observación esperada | Inspección del fracaso |
+| --- | --- | --- |
+| Buscar `resolution` bajo `video` | “分辨率” | Locale, clan e identificación en `files` |
+| Paso `demo.settings.video.resolution` | Mismo registro que el nombre corto | Ámbito, espacio de nombres y grupo |
+| Cambiar a `en-US` | Inspeccione el registro resuelto y el retroceso fuente | Recursos de inglés cargados y orden de retroceso |
+| Editar `target` y guardar | Texto actualizado después de renderizar de nuevo | Directorios, instancias y suscripciones vigiladas |
+
+Durante la depuración, conjunto `missing: "throw"` o grabar la clave, locale y el código en `onDiagnostic`. Disponer las suscripciones manuales cuando no se monta. Para la renderización del servidor, aislar el estado del idioma por solicitud así una llamada a `setLocale` no puede cambiar otra respuesta. Véase [opciones de tiempo de ejecución](/es/docs/1.1/javascript/api/i18n/I18nOptions/).

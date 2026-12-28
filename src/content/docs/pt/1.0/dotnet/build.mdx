@@ -1,0 +1,113 @@
+---
+title: "Compilação e geração de código"
+description: "Configure MSBuild, Roslyn e declarações de origem para gerar recursos, chaves digitadas e catálogos C# para CLIFF 1.0."
+section: dotnet
+order: 25
+updatedAt: 2026-12-28
+---
+
+Copiar a [Exemplo 1.0](/pt/docs/1.0/specification/) arquivo para `Localization/zh-CN/settings.cliff`. Para os CLIFF documentos existentes, comece com recursos ou chaves digitadas. Se C# possui o texto fonte, comece com as declarações de origem abaixo.
+
+## Gerar RESX com MSBuild
+
+Adicione estes elementos dentro `Project` no arquivo do projeto e execute `dotnet build`.
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.MSBuild" Version="1.2.0" PrivateAssets="all" />
+  <CliffResource Include="Localization/**/*.cliff" />
+</ItemGroup>
+<PropertyGroup>
+  <CliffResxOutputPath>$(IntermediateOutputPath)Resources</CliffResxOutputPath>
+  <CliffResxLogicalNamePrefix>$(RootNamespace).Resources</CliffResxLogicalNamePrefix>
+</PropertyGroup>
+```
+
+O compartilhamento de arquivos `BaseName` forma um conjunto de traduções. O padrão é o nome do clã. Procure por `settings.resx` e `settings.zh-CN.resx` no diretório de saída. Cada conjunto recebe um arquivo neutro. Conflitos, chaves faltando e deriva de origem falham na compilação.
+
+| Propriedade | Predefinições e comportamento |
+| --- | --- |
+| `CliffResxOutputPath` | O padrão é `Resources`. O exemplo escreve no diretório intermediário. |
+| `CliffResxLogicalNamePrefix` | Vazio por omissão. Estabiliza os nomes dos manifestos ao escrever em `obj`. |
+| `CliffResxKeyStyle` | Por omissão, `canonical`. Use o `entry` apenas para IDs curtos e únicos no mundo. |
+| `CliffResxIncludeComments` | O padrão é `true` e retém comentários de metadados. |
+| `CliffResxRemoveStale` | O padrão é `false`. Habilitando-o para remover RESX arquivos fora das saídas desta compilação. Use apenas uma pasta dedicada. |
+
+## Gerar chaves digitadas com Roslyn
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CliffFormat.I18n" Version="1.2.0" />
+  <PackageReference Include="CliffFormat.I18n.Generators" Version="1.2.0" PrivateAssets="all" />
+</ItemGroup>
+```
+
+A entrada padrão é `Localization/**/*.cliff`. Para outro uso de árvore `<CliffTranslation Include="Strings/**/*.cliff" />`. Após a construção, `CliffKeys.g.cs` fornece constantes planas e classes aninhadas. Adicione esta linha ao [exemplo de tempo de execução](/pt/docs/1.0/dotnet/runtime/).
+
+```csharp
+string label = video[CliffFormat.Generated.CliffKeys.Settings.Video.Resolution].Render();
+```
+
+O analisador relata `CLF1001` para chaves literais desconhecidas. Se não aparecer nenhum diagnóstico, confirme que o compilador recebe arquivos adicionais. Prefixe cada propriedade abaixo com `CliffI18n`.
+
+| Sufixo da propriedade | Predefinição e uso |
+| --- | --- |
+| `Namespace`, `ClassName` | `CliffFormat.Generated`, `CliffKeys` |
+| `NestedClass`, `Accessibility` | `true`, `public` ou `internal` |
+| `DefaultTranslationPath` | `Localization/**/*.cliff` |
+| `AccessorStyle` | `keys` para constantes ou `resources` para acessores RESX. |
+| `ResourceBaseName` | Vazio por omissão. Exemplo `$(RootNamespace).Resources.{clan}` |
+| `CultureProperty`, `ResourceKeyConstants` | `true`, `false` |
+
+## Declare o texto fonte em C#
+
+```bash
+dotnet add package CliffFormat.Authoring --version 1.2.0
+```
+
+```csharp title="Strings.cs"
+using CliffFormat.Authoring;
+
+[CliffCatalog("demo", "settings", SourceLanguage = "en-US")]
+internal static class Strings
+{
+    [CliffGroup(Type = "label", Context = "Video settings")]
+    internal static class Video
+    {
+        [CliffMessage(MaxWidth = 24)]
+        public const string Resolution = "Resolution";
+    }
+}
+```
+
+Instalar o [.NET CLI](/pt/docs/1.0/dotnet/), visualizar a sincronização e, em seguida, gerar acessórios. O SDK cria novos arquivos como 1.1. Verifique a versão e identificadores para a entrega legado.
+
+```bash
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --dry-run
+cliff-format sync Strings.cs --root Localization --target-language zh-CN --output obj/CliffStrings.g.cs --class-name CliffStrings
+```
+
+O tipo de mensagem substitui os padrões do grupo e do catálogo. XML resumos podem fornecer o contexto em falta. Uma largura de 0 é desativada. `Title`, `Info`, `Standard` e `Dependencies` mapeiam os campos de cabeçalho. Repita `--target-language` para cada localidade. Os revisores possuem os estados de aprovação. `--prune` remove as declarações aposentadas e os padrões de desativação. Inclua o arquivo gerado em `Compile` e execute a sincronização automatizada antes de `CoreCompile`.
+
+## Gerar um catálogo independente
+
+```bash
+cliff-format generate Localization/zh-CN/settings.cliff --generator csharp --namespace Demo.Localization --class-name AppStrings --output obj/AppStrings.g.cs
+cliff-format generate Localization/zh-CN/settings.cliff --generator json --output obj/catalog.json
+```
+
+Passe vários arquivos do mesmo clã para um conjunto multilingue. `generate` consome traduções. `sync` actualiza as fontes das declarações. Para compilações personalizadas combinar documentos com `CliffTranslationSet.Create` e utilizar o [Geradores C# ou JSON](/pt/docs/1.0/dotnet/api/).
+
+## Diagnose uma compilação limpa
+
+Comece a partir de uma cópia de trabalho separada contendo `Localization/zh-CN/settings.cliff`. Execute `dotnet build` e verifique a descoberta de entrada antes de habilitar o CI.
+
+| Sintoma | Inspecionar | Resolução |
+| --- | --- | --- |
+| Faltando RESX | `CliffResource` e diretório de saída | Resolver os caminhos do ficheiro do projecto e encontrar a entrada nos registos de compilação |
+| Desconhecido `CliffKeys` | Pacote Analisador e `CliffTranslation` | Verificar a versão e o glob do gerador. Activar a saída do ficheiro gerado pelo compilador para inspeccionar a fonte |
+| Duplicar as constantes | Conversão de chaves para nomes C# | Inspecionar colisões após caso, sublinhar e conversão de hífen. Desambiguar deliberadamente |
+| Falha no conjunto de traduções | Arquivos compartilhando um clã | Compare a língua de origem, texto, IDs canónicos e espaços. Verifique se existem famílias não relacionadas |
+| Actualizações inesperadas | `sync --dry-run` diferenças | A revisão muda de nome separadamente das edições de texto e preserva versões aprovadas |
+
+Decida quem mantém cada artefato. Com a primeira criação de código, os tradutores editam os alvos em arquivos locais. Com CLIFF como fonte, reconstrua os arquivos gerados em C# e RESX. Mudanças manuais para os arquivos gerados desaparecem na próxima compilação.

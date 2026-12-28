@@ -1,0 +1,30 @@
+---
+import ControlSurface from "./ControlSurface.astro";
+import Icon from "../Icon.astro";
+interface Props { label: string; items: {title:string; body:string}[]; index?:number }
+const {label,items,index=0}=Astro.props;
+---
+<ControlSurface>
+  <div class="kit-steps">
+    <div role="group" aria-label={label}>
+      {items.map(({title},i)=><button type="button" aria-current={i===index?"step":undefined} data-complete={i < index || undefined}>
+        <span><Icon name="check" /><span>{i+1}</span></span>{title}
+      </button>)}
+    </div>
+    <div aria-live="polite">{items.map(({body},i)=><p hidden={i!==index}>{body}</p>)}</div>
+  </div>
+</ControlSurface>
+<script>
+  for (const root of document.querySelectorAll(".kit-steps")) {
+    const buttons = root.querySelectorAll("button");
+    const panels = root.querySelectorAll("p");
+    buttons.forEach((button,index)=>button.addEventListener("click",()=>{
+      buttons.forEach((other,i)=>{
+        other.toggleAttribute("data-complete", i < index);
+        other.ariaCurrent = i===index ? "step" : null;
+        panels[i].hidden = i!==index;
+      });
+      root.dispatchEvent(new CustomEvent("step-change",{bubbles:true,detail:index}));
+    }));
+  }
+</script>

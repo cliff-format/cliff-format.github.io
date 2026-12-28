@@ -1,0 +1,54 @@
+---
+import Icon from "../Icon.astro";
+import VerticalTabs from "../ui/VerticalTabs.astro";
+import ScrollButtons from "../ui/ScrollButtons.astro";
+import LensGlass from "../../lib/lens-glass/LensGlass.astro";
+import { pageLocale, t } from "../../i18n";
+const locale = pageLocale(Astro.url);
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  compact?: boolean;
+}
+
+const { headings, compact } = Astro.props;
+const Panel = compact ? "details" : "div";
+const visible = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{visible.length > 0 && (
+  <div class:list={[compact && "docs-mobile docs-mobile-toc"]} data-pagefind-ignore>
+    <Panel>
+      {compact ? (
+        <summary class="toc-title">
+          <LensGlass inline class="nav-disclosure" radius="tool">
+            <Icon name="lines" />{t(locale, "docs-toc")}<Icon name="chevronDown" />
+          </LensGlass>
+        </summary>
+      ) : (
+        <p class="toc-title"><Icon name="lines" />{t(locale, "docs-toc")}</p>
+      )}
+      <div class="toc-scroll-pane scroll-edge-frame">
+        <nav class="article-toc" aria-label={t(locale, "docs-toc")} data-article-toc>
+          <VerticalTabs>
+            <ol class="toc-list">
+              {visible.map((heading, index) => (
+                <li class:list={["toc-item", `toc-depth-${heading.depth}`]}>
+                  <a href={`#${heading.slug}`} aria-current={index === 0 ? "location" : undefined}>
+                    <span class="track-label">{heading.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </VerticalTabs>
+        </nav>
+        <ScrollButtons {locale} />
+      </div>
+    </Panel>
+  </div>
+)}

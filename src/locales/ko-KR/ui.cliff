@@ -1,0 +1,1355 @@
+CLIFF 1.2
+namespace: cliff
+clan: ui
+source-language: zh-CN
+target-language: ko-KR
+format: mf2
+title: "컨트롤 및 UI 참조"
+
+[categories]
+type: label
+
+<ui-inputs>
+source: "输入与选择"
+target: "입력 및 선택"
+status: translated
+
+<ui-pickers>
+source: "日期、时间与颜色"
+target: "날짜, 시간 및 색상"
+status: translated
+
+<ui-structure>
+source: "导航与布局"
+target: "탐색 및 레이아웃"
+status: translated
+
+<ui-overlays>
+source: "菜单与抽屉"
+target: "메뉴 및 서랍"
+status: translated
+
+<ui-display-kit>
+source: "数据展示"
+target: "데이터 표시"
+status: translated
+
+<ui-variants>
+source: "常用控件与状态"
+target: "일반 컨트롤 및 상태"
+status: translated
+
+[inputs]
+type: label
+
+<ui-number>
+source: "数字输入框与步进器"
+target: "숫자 입력란 및 스테퍼"
+status: translated
+
+<ui-quantity>
+source: "条目数量"
+target: "항목 수"
+status: translated
+
+<ui-precision>
+source: "小数位数"
+target: "소수 자릿수"
+status: translated
+
+<ui-increase>
+source: "增加"
+target: "증가"
+status: translated
+
+<ui-decrease>
+source: "减少"
+target: "감소"
+status: translated
+
+<ui-password>
+source: "密码输入框"
+target: "비밀번호 입력란"
+status: translated
+
+<ui-sample-password>
+source: "示例密码"
+target: "예시 비밀번호"
+status: translated
+
+<ui-show>
+source: "显示 · {$label}"
+target: "표시 · {$label}"
+status: translated
+
+<ui-hide>
+source: "隐藏 · {$label}"
+target: "숨기기 · {$label}"
+status: translated
+
+<ui-upload>
+source: "文件上传"
+target: "파일 업로드"
+status: translated
+
+<ui-choose-file>
+source: "点选或拖入文件，仅在本地预览"
+target: "파일을 선택하거나 끌어 놓으세요. 미리 보기는 로컬에서만 표시됩니다."
+status: translated
+
+<ui-clear>
+source: "清空"
+target: "지우기"
+status: translated
+
+<ui-segments>
+source: "分段选择器"
+target: "분할 선택기"
+status: translated
+
+<ui-source-text>
+source: "原文"
+target: "원문"
+status: translated
+
+<ui-target-text>
+source: "译文"
+target: "번역문"
+status: translated
+
+<ui-compare-text>
+source: "对照"
+target: "비교"
+status: translated
+
+<ui-range>
+source: "双端滑块"
+target: "범위 슬라이더"
+status: translated
+
+<ui-quality>
+source: "匹配度"
+target: "일치도"
+status: translated
+
+<ui-minimum>
+source: "最小值"
+target: "최솟값"
+status: translated
+
+<ui-maximum>
+source: "最大值"
+target: "최댓값"
+status: translated
+
+<ui-rating>
+source: "评分"
+target: "평점"
+status: translated
+
+[pickers]
+type: label
+
+<ui-combo>
+source: "组合框与多选下拉框"
+target: "콤보 상자 및 다중 선택 목록"
+status: translated
+
+<ui-locale>
+source: "语言"
+target: "언어"
+status: translated
+
+<ui-filter-list>
+source: "输入或选择语言"
+target: "언어 입력 또는 선택"
+status: translated
+
+<ui-no-results>
+source: "没有匹配的选项"
+target: "일치하는 옵션 없음"
+status: translated
+
+<ui-multi>
+source: "选择格式"
+target: "형식 선택"
+status: translated
+
+<ui-date-time>
+source: "日期与时间选择器"
+target: "날짜 및 시간 선택기"
+status: translated
+
+<ui-date>
+source: "日期"
+target: "날짜"
+status: translated
+
+<ui-time>
+source: "时间"
+target: "시간"
+status: translated
+
+<ui-calendar>
+source: "日历"
+target: "달력"
+status: translated
+
+<ui-prev-month>
+source: "上个月"
+target: "이전 달"
+status: translated
+
+<ui-next-month>
+source: "下个月"
+target: "다음 달"
+status: translated
+
+<ui-today>
+source: "今天"
+target: "오늘"
+status: translated
+
+<ui-hour>
+source: "小时"
+target: "시간"
+status: translated
+
+<ui-minute>
+source: "分钟"
+target: "분"
+status: translated
+
+<ui-done>
+source: "完成"
+target: "완료"
+status: translated
+
+<ui-picker>
+source: "颜色选择器"
+target: "색상 선택기"
+status: translated
+
+<ui-hue>
+source: "色相"
+target: "색조"
+status: translated
+
+<ui-saturation>
+source: "饱和度"
+target: "채도"
+status: translated
+
+<ui-brightness>
+source: "明度"
+target: "명도"
+status: translated
+
+[navigation]
+type: label
+
+<ui-pagination>
+source: "分页器"
+target: "페이지 탐색"
+status: translated
+
+<ui-previous>
+source: "上一页"
+target: "이전 페이지"
+status: translated
+
+<ui-next>
+source: "下一页"
+target: "다음 페이지"
+status: translated
+
+<ui-steps>
+source: "步骤条"
+target: "단계 표시줄"
+status: translated
+
+<ui-import>
+source: "导入"
+target: "가져오기"
+status: translated
+
+<ui-translate>
+source: "翻译"
+target: "번역"
+status: translated
+
+<ui-review>
+source: "审核"
+target: "검토"
+status: translated
+
+<ui-import-note>
+source: "选择一个 CLIFF 文件，读取原文和上下文。"
+target: "CLIFF 파일을 선택해 원문과 문맥을 읽으세요."
+status: translated
+
+<ui-translate-note>
+source: "对照上下文填写译文。"
+target: "문맥을 참고해 번역문을 입력하세요."
+status: translated
+
+<ui-review-note>
+source: "检查术语和占位符，确认后导出。"
+target: "용어와 자리표시자를 확인한 후 내보내세요."
+status: translated
+
+[layout]
+type: label
+
+<ui-tree>
+source: "树形菜单"
+target: "트리 메뉴"
+status: translated
+
+<ui-accordion>
+source: "折叠面板"
+target: "접이식 패널"
+status: translated
+
+<ui-divider>
+source: "分隔线"
+target: "구분선"
+status: translated
+
+<ui-split>
+source: "可调分栏"
+target: "조절 가능한 분할 창"
+status: translated
+
+<ui-resize-layout>
+source: "调整分栏宽度"
+target: "분할 창 너비 조절"
+status: translated
+
+[overlays]
+type: label
+
+<ui-drawer>
+source: "抽屉"
+target: "서랍"
+status: translated
+
+<ui-left>
+source: "左侧"
+target: "왼쪽"
+status: translated
+
+<ui-right>
+source: "右侧"
+target: "오른쪽"
+status: translated
+
+<ui-popover>
+source: "通用气泡"
+target: "팝오버"
+status: translated
+
+<ui-context-menu>
+source: "右键菜单"
+target: "상황에 맞는 메뉴"
+status: translated
+
+<ui-context-open>
+source: "右键或轻触打开"
+target: "마우스 오른쪽 버튼을 클릭하거나 탭하여 열기"
+status: translated
+
+<ui-metadata>
+source: "文件信息"
+target: "파일 정보"
+status: translated
+
+<ui-identity>
+source: "头像、徽标与标签"
+target: "아바타, 로고 및 태그"
+status: translated
+
+<ui-remove-tag>
+source: "移除标签"
+target: "태그 제거"
+status: translated
+
+<ui-restore>
+source: "恢复"
+target: "복원"
+status: translated
+
+<ui-shortcut>
+source: "快捷键标签"
+target: "단축키 레이블"
+status: translated
+
+[feedback]
+type: label
+
+<ui-skeleton>
+source: "骨架屏"
+target: "스켈레톤 화면"
+status: translated
+
+<ui-empty>
+source: "空状态"
+target: "빈 상태"
+status: translated
+
+<ui-no-drafts>
+source: "暂无草稿"
+target: "아직 초안 없음"
+status: translated
+
+<ui-draft-help>
+source: "导入文件后，可以在这里查看草稿。"
+target: "파일을 가져오면 여기에서 초안을 볼 수 있습니다."
+status: translated
+
+[states]
+type: label
+
+<ui-button-group>
+source: "按钮组、切换与分裂按钮"
+target: "버튼 그룹, 토글 및 분할 버튼"
+status: translated
+
+<ui-more>
+source: "更多操作"
+target: "추가 작업"
+status: translated
+
+<ui-button-states>
+source: "按钮状态与主要操作"
+target: "버튼 상태 및 기본 작업"
+status: translated
+
+<ui-danger>
+source: "重置示例"
+target: "예제 초기화"
+status: translated
+
+<ui-reset-note>
+source: "下方输入框将恢复初始值，已输入的内容会丢失。"
+target: "아래 입력란이 초기화되며 입력한 내용은 사라집니다."
+status: translated
+
+<ui-input-states>
+source: "输入状态与辅助说明"
+target: "입력 상태 및 도움말"
+status: translated
+
+<ui-readonly>
+source: "只读"
+target: "읽기 전용"
+status: translated
+
+<ui-required>
+source: "必填"
+target: "필수"
+status: translated
+
+<ui-invalid>
+source: "格式错误"
+target: "잘못된 형식"
+status: translated
+
+<ui-valid>
+source: "格式正确"
+target: "올바른 형식"
+status: translated
+
+<ui-help-text>
+source: "使用小写字母和点分隔名称。"
+target: "소문자를 사용하고 이름을 점으로 구분하세요."
+status: translated
+
+<ui-selection-states>
+source: "选择状态"
+target: "선택 상태"
+status: translated
+
+<ui-mixed>
+source: "部分选中"
+target: "부분 선택"
+status: translated
+
+<ui-checked-disabled>
+source: "选中且禁用"
+target: "선택됨 및 비활성화됨"
+status: translated
+
+<ui-unselected>
+source: "请选择"
+target: "선택하세요"
+status: translated
+
+<ui-slider-steps>
+source: "滑块边界与步进"
+target: "슬라이더 범위 및 간격"
+status: translated
+
+<ui-increment>
+source: "步长"
+target: "간격"
+status: translated
+
+<ui-headings>
+source: "标题层级"
+target: "제목 수준"
+status: translated
+
+[tools]
+type: label
+
+<ui-tools-theme>
+source: "工具按钮与主题切换"
+target: "도구 버튼 및 테마 전환"
+status: translated
+
+<ui-glass-link>
+source: "可点击卡片"
+target: "클릭 가능한 카드"
+status: translated
+
+<ui-reading-tools>
+source: "阅读进度与滚动控件"
+target: "읽기 진행률 및 스크롤 컨트롤"
+status: translated
+
+<ui-paging>
+source: "单向翻页与文章翻页"
+target: "단방향 페이지 이동 및 글 탐색"
+status: translated
+
+<ui-text-menu>
+source: "文字菜单与文档搜索"
+target: "텍스트 메뉴 및 문서 검색"
+status: translated
+
+<ui-format-label>
+source: "格式"
+target: "형식"
+status: translated
+
+<ui-select-all>
+source: "全选"
+target: "모두 선택"
+status: translated
+
+<ui-open-docs>
+source: "阅读文档"
+target: "문서 읽기"
+status: translated
+
+<ui-actions-extra>
+source: "组合按钮"
+target: "복합 버튼"
+status: translated
+
+<ui-copy-icon>
+source: "复制 {$icon}"
+target: "{$icon} 복사"
+status: translated
+
+[dialogs]
+type: label
+
+<ui-notifications>
+source: "提示与进度"
+target: "알림 및 진행률"
+status: translated
+
+<ui-tooltip>
+source: "工具提示"
+target: "도구 설명"
+status: translated
+
+<ui-toast>
+source: "轻提示"
+target: "토스트 알림"
+status: translated
+
+<ui-dialogs>
+source: "对话框"
+target: "대화 상자"
+status: translated
+
+<ui-spinner>
+source: "加载指示器"
+target: "로딩 표시기"
+status: translated
+
+<ui-progress>
+source: "进度条"
+target: "진행률 표시줄"
+status: translated
+
+<ui-above>
+source: "上方提示"
+target: "위쪽 도구 설명"
+status: translated
+
+<ui-below>
+source: "下方提示"
+target: "아래쪽 도구 설명"
+status: translated
+
+<ui-tip-example>
+source: "按 T 切换深浅色模式。"
+target: "T 키로 밝은 모드와 어두운 모드를 전환하세요."
+status: translated
+
+<ui-tip-example-search>
+source: "按 Ctrl + K 打开搜索。"
+target: "Ctrl + K를 눌러 검색을 여세요."
+status: translated
+
+<ui-success>
+source: "成功"
+target: "성공"
+status: translated
+
+<ui-error>
+source: "错误"
+target: "오류"
+status: translated
+
+<ui-close>
+source: "关闭"
+target: "닫기"
+status: translated
+
+<ui-cancel>
+source: "取消"
+target: "취소"
+status: translated
+
+<ui-confirm>
+source: "确认"
+target: "확인"
+status: translated
+
+<ui-okay>
+source: "知道了"
+target: "알겠습니다"
+status: translated
+
+<ui-saved>
+source: "草稿已保存。"
+target: "초안이 저장되었습니다."
+status: translated
+
+<ui-offline>
+source: "连接已中断，请检查网络。"
+target: "연결이 끊겼습니다. 네트워크를 확인하세요."
+status: translated
+
+<ui-unfinished>
+source: "还有 3 条译文待审核。"
+target: "검토할 번역이 3개 남았습니다."
+status: translated
+
+<ui-queued>
+source: "已加入导出队列。"
+target: "내보내기 대기열에 추가했습니다."
+status: translated
+
+<ui-modal>
+source: "普通弹窗"
+target: "일반 모달"
+status: translated
+
+<ui-confirm-dialog>
+source: "确认框"
+target: "확인 대화 상자"
+status: translated
+
+<ui-alert>
+source: "警告框"
+target: "경고 상자"
+status: translated
+
+<ui-export-title>
+source: "导出译文？"
+target: "번역문을 내보낼까요?"
+status: translated
+
+<ui-export-body>
+source: "仅导出审核通过的 24 条译文。"
+target: "승인된 번역 24개만 내보냅니다."
+status: translated
+
+<ui-save-title>
+source: "保存失败"
+target: "저장 실패"
+status: translated
+
+<ui-review-title>
+source: "审核进度"
+target: "검토 진행률"
+status: translated
+
+<ui-loading>
+source: "加载中"
+target: "불러오는 중"
+status: translated
+
+<ui-checking>
+source: "正在校验文件"
+target: "파일 검증 중"
+status: translated
+
+<ui-translating>
+source: "翻译进度"
+target: "번역 진행률"
+status: translated
+
+<ui-preparing>
+source: "正在准备导出"
+target: "내보내기 준비 중"
+status: translated
+
+[reference]
+type: label
+
+<ui-title>
+source: "控件规范"
+target: "컨트롤 명세"
+status: translated
+
+<ui-intro>
+source: "按类型比较控件的尺寸、颜色和状态，展开示例复制 Astro 代码。"
+target: "유형별로 컨트롤의 크기, 색상, 상태를 비교하고 예제를 열어 Astro 코드를 복사하세요."
+status: translated
+
+<ui-horizontal>
+source: "横向标签栏"
+target: "가로 탭 막대"
+status: translated
+
+<ui-vertical>
+source: "竖向标签栏"
+target: "세로 탭 막대"
+status: translated
+
+<ui-breadcrumb>
+source: "面包屑"
+target: "탐색 경로"
+status: translated
+
+<ui-trigger>
+source: "搜索按钮"
+target: "검색 버튼"
+status: translated
+
+<ui-select>
+source: "下拉选择"
+target: "드롭다운 선택"
+status: translated
+
+<ui-choices>
+source: "单选按钮"
+target: "라디오 버튼"
+status: translated
+
+<ui-checkboxes>
+source: "复选框"
+target: "체크박스"
+status: translated
+
+<ui-switches>
+source: "开关"
+target: "스위치"
+status: translated
+
+<ui-sliders>
+source: "滑块"
+target: "슬라이더"
+status: translated
+
+<ui-autosave>
+source: "自动保存"
+target: "자동 저장"
+status: translated
+
+<ui-preview>
+source: "预览"
+target: "미리 보기"
+status: translated
+
+<ui-volume>
+source: "音量"
+target: "볼륨"
+status: translated
+
+<ui-panel>
+source: "玻璃卡片"
+target: "유리 카드"
+status: translated
+
+<ui-feedback>
+source: "状态反馈"
+target: "상태 피드백"
+status: translated
+
+<ui-patterns>
+source: "组合示例"
+target: "조합 예제"
+status: translated
+
+<ui-copy>
+source: "复制链接"
+target: "링크 복사"
+status: translated
+
+[components]
+type: label
+
+<ui-primitives>
+source: "基础控件"
+target: "기본 컨트롤"
+status: translated
+
+<ui-foundations>
+source: "设计基础"
+target: "디자인 기초"
+status: translated
+
+<ui-button-spec>
+source: "中性色与品牌色"
+target: "중성색 및 브랜드 색상"
+status: translated
+
+<ui-tab-spec>
+source: "方向"
+target: "방향"
+status: translated
+
+<ui-tab-spacing>
+source: "每个标签左右建议各留 20 px，让文字和图标避开滑块边缘的强折射区，防止字形扭曲。"
+target: "각 탭 양쪽에 20px씩 여백을 두어 슬라이더 가장자리의 강한 굴절로 텍스트와 아이콘이 왜곡되지 않게 하세요."
+status: translated
+
+<ui-tab-cards>
+source: "容器与标签"
+target: "컨테이너 및 레이블"
+status: translated
+
+<ui-menu-roomy>
+source: "空间充足 · 玻璃原位展开"
+target: "공간 충분 · 유리가 제자리에서 확장"
+status: translated
+
+<ui-menu-compact>
+source: "空间不足 · 菜单独立弹出"
+target: "공간 부족 · 메뉴가 별도로 열림"
+status: translated
+
+<ui-code>
+source: "查看代码"
+target: "코드 보기"
+status: translated
+
+<ui-actions>
+source: "按钮"
+target: "버튼"
+status: translated
+
+<ui-buttons>
+source: "尺寸与颜色"
+target: "크기 및 색상"
+status: translated
+
+<ui-tools>
+source: "图标与禁用状态"
+target: "아이콘 및 비활성 상태"
+status: translated
+
+<ui-navigation>
+source: "导航"
+target: "탐색"
+status: translated
+
+<ui-tabs>
+source: "标签栏"
+target: "탭 막대"
+status: translated
+
+<ui-filter>
+source: "博客标签与搜索"
+target: "블로그 태그 및 검색"
+status: translated
+
+<ui-docs>
+source: "文档目录与版本切换"
+target: "문서 목차 및 버전 전환"
+status: translated
+
+<ui-pager>
+source: "翻页导航"
+target: "페이지 탐색"
+status: translated
+
+<ui-forms>
+source: "表单控件"
+target: "양식 컨트롤"
+status: translated
+
+<ui-standalone>
+source: "独立样式 · 页面背景"
+target: "독립 스타일 · 페이지 배경"
+status: translated
+
+<ui-no-nesting>
+source: "禁止卡片嵌套"
+target: "카드 중첩 금지"
+status: translated
+
+<ui-inset>
+source: "内嵌样式 · 透镜玻璃"
+target: "내장 스타일 · 렌즈 글라스"
+status: translated
+
+<ui-search-field>
+source: "搜索框"
+target: "검색창"
+status: translated
+
+<ui-fields>
+source: "单行与多行输入"
+target: "한 줄 및 여러 줄 입력"
+status: translated
+
+<ui-hint>
+source: "说明"
+target: "설명"
+status: translated
+
+<ui-disabled>
+source: "不可用"
+target: "사용 불가"
+status: translated
+
+<ui-cards>
+source: "容器与标签"
+target: "컨테이너 및 레이블"
+status: translated
+
+<ui-surfaces>
+source: "字段标签"
+target: "필드 레이블"
+status: translated
+
+[content]
+type: label
+
+<ui-article>
+source: "文章卡片"
+target: "글 카드"
+status: translated
+
+<ui-sdk>
+source: "开发库链接"
+target: "SDK 링크"
+status: translated
+
+<ui-reading>
+source: "内容与提示"
+target: "콘텐츠 및 안내"
+status: translated
+
+<ui-walkthrough>
+source: "步骤与分组代码"
+target: "단계 및 코드 그룹"
+status: translated
+
+<ui-descriptions>
+source: "列表与缩进引用"
+target: "목록 및 인용 들여쓰기"
+status: translated
+
+<ui-file-tree>
+source: "文件树"
+target: "파일 트리"
+status: translated
+
+<ui-prose>
+source: "代码与表格"
+target: "코드 및 표"
+status: translated
+
+<ui-notes>
+source: "提示块"
+target: "안내 블록"
+status: translated
+
+<ui-note>
+source: "信息"
+target: "정보"
+status: translated
+
+<ui-tip>
+source: "提示"
+target: "팁"
+status: translated
+
+<ui-important>
+source: "重要"
+target: "중요"
+status: translated
+
+<ui-caution>
+source: "注意"
+target: "주의"
+status: translated
+
+<ui-contrast>
+source: "切换主题后，检查文字与背景的对比度。"
+target: "테마를 전환한 후 텍스트와 배경의 대비를 확인하세요."
+status: translated
+
+<ui-data-loss>
+source: "覆盖文件前，请先备份原文和译文。"
+target: "파일을 덮어쓰기 전에 원문과 번역문을 백업하세요."
+status: translated
+
+<ui-warning>
+source: "警告"
+target: "경고"
+status: translated
+
+<ui-neutral>
+source: "每组控件共用一层玻璃。"
+target: "각 컨트롤 그룹은 유리 레이어 하나를 공유합니다."
+status: translated
+
+<ui-focus>
+source: "按 Tab 键查看键盘焦点。"
+target: "Tab 키를 눌러 키보드 초점을 확인하세요."
+status: translated
+
+<ui-avoid>
+source: "卡片内的控件共用外层玻璃，避免重复折射。"
+target: "카드 안의 컨트롤은 바깥 유리를 공유해 중복 굴절을 피합니다."
+status: translated
+
+<ui-example>
+source: "示例与校验"
+target: "예제 및 검증"
+status: translated
+
+[foundations]
+type: label
+
+<ui-tokens>
+source: "颜色与尺寸"
+target: "색상 및 크기"
+status: translated
+
+<ui-type>
+source: "文字与图标"
+target: "텍스트 및 아이콘"
+status: translated
+
+<ui-text-layers>
+source: "玻璃上的文字"
+target: "유리 위 텍스트"
+status: translated
+
+<ui-engraved>
+source: "表面刻印"
+target: "표면 각인"
+status: translated
+
+<ui-engraved-note>
+source: "卡片自带的文字刻在玻璃表面，不受折射影响。竖向菜单和目录的滑块始终以相同强度折射亚克力轨道。只有滑块覆盖的文字在起步时逐渐折射，减速时恢复清晰，停稳后回到玻璃上方。"
+target: "카드 고유의 텍스트는 유리 표면에 새겨져 굴절의 영향을 받지 않습니다. 세로 메뉴와 목차의 슬라이더는 항상 같은 강도로 아크릴 트랙을 굴절시킵니다. 슬라이더가 덮은 텍스트만 출발할 때 점차 굴절되고 감속할 때 선명해지며 멈추면 유리 위로 돌아옵니다."
+status: translated
+
+<ui-embedded>
+source: "玻璃下方"
+target: "유리 아래"
+status: translated
+
+<ui-embedded-note>
+source: "背景、时间轴和亚克力轨道上的文字只在玻璃覆盖处发生折射。代码、行号、表头和单元格都嵌在玻璃下方。工具栏、复制按钮和滚动条留在玻璃表面。"
+target: "배경, 타임라인, 아크릴 트랙의 텍스트는 유리가 덮은 부분에서만 굴절됩니다. 코드, 줄 번호, 표 머리글과 셀은 유리 아래에 있습니다. 도구 모음, 복사 버튼, 스크롤 막대는 표면에 남습니다."
+status: translated
+
+<ui-icons>
+source: "点击图标复制用法。"
+target: "아이콘을 클릭해 사용법을 복사하세요."
+status: translated
+
+<ui-toolbar>
+source: "页眉、页脚与弹窗"
+target: "머리글, 바닥글 및 팝업"
+status: translated
+
+<ui-shell>
+source: "页面布局与搜索弹窗"
+target: "페이지 레이아웃 및 검색 팝업"
+status: translated
+
+<ui-palette>
+source: "颜色"
+target: "색상"
+status: translated
+
+<ui-shape>
+source: "圆角"
+target: "모서리 둥글기"
+status: translated
+
+<ui-font>
+source: "字号"
+target: "글꼴 크기"
+status: translated
+
+<ui-dialog>
+source: "打开搜索"
+target: "검색 열기"
+status: translated
+
+<ui-outline>
+source: "本页目录"
+target: "이 페이지의 목차"
+status: translated
+
+<ui-status>
+source: "翻译状态"
+target: "번역 상태"
+status: translated
+
+<ui-glass>
+source: "透镜玻璃"
+target: "렌즈 글라스"
+status: translated
+
+<ui-promo>
+source: "品牌面板"
+target: "브랜드 패널"
+status: translated
+
+<ui-menu>
+source: "下拉菜单"
+target: "드롭다운 메뉴"
+status: translated
+
+<ui-command>
+source: "复制命令"
+target: "명령 복사"
+status: translated
+
+<ui-label>
+source: "名称"
+target: "이름"
+status: translated
+
+<ui-active>
+source: "启用"
+target: "활성화"
+status: translated
+
+<ui-optics>
+source: "透镜玻璃对比"
+target: "렌즈 글라스 비교"
+status: translated
+
+[cursors]
+type: label
+
+<ui-cursors>
+source: "光标"
+target: "커서"
+status: translated
+
+<ui-cursor-arrow>
+source: "普通箭头"
+target: "일반 화살표"
+status: translated
+
+<ui-cursor-pointer>
+source: "点击"
+target: "클릭"
+status: translated
+
+<ui-cursor-text>
+source: "文本选择"
+target: "텍스트 선택"
+status: translated
+
+<ui-cursor-grab>
+source: "抓取"
+target: "잡기"
+status: translated
+
+<ui-cursor-grabbing>
+source: "拖拽中"
+target: "끌고 있음"
+status: translated
+
+<ui-cursor-resize>
+source: "纵向缩放"
+target: "세로 크기 조절"
+status: translated
+
+<ui-cursor-drag-corner>
+source: "拖动右下角"
+target: "오른쪽 아래 모서리 끌기"
+status: translated
+
+<ui-cursor-group-general>
+source: "通用与导航"
+target: "일반 및 탐색"
+status: translated
+
+<ui-cursor-group-selection>
+source: "选择"
+target: "선택"
+status: translated
+
+<ui-cursor-group-dragging>
+source: "拖放与移动"
+target: "끌기 및 이동"
+status: translated
+
+<ui-cursor-group-resizing>
+source: "调整大小"
+target: "크기 조절"
+status: translated
+
+<ui-cursor-group-status>
+source: "等待与缩放"
+target: "대기 및 크기 조절"
+status: translated
+
+<ui-cursor-wait>
+source: "等待沙漏"
+target: "대기 모래시계"
+status: translated
+
+<ui-cursor-hover>
+source: "移到这里"
+target: "여기로 포인터 이동"
+status: translated
+
+<ui-cursor-click>
+source: "点击切换"
+target: "클릭하여 전환"
+status: translated
+
+<ui-cursor-select>
+source: "拖选这段文字"
+target: "끌어서 이 텍스트 선택"
+status: translated
+
+<ui-cursor-hover-slider>
+source: "移到滑块上"
+target: "슬라이더 위로 이동"
+status: translated
+
+<ui-cursor-drag>
+source: "按住并拖动"
+target: "누른 채 끌기"
+status: translated
+
+[optics]
+type: label
+
+<ui-before>
+source: "基础玻璃"
+target: "기본 유리"
+status: translated
+
+<ui-after>
+source: "折射玻璃"
+target: "굴절 유리"
+status: translated
+
+<ui-compare-note>
+source: "拖动滑块查看折射和色散。选择「纯色」，移动鼠标观察高光在边缘收窄。"
+target: "슬라이더를 끌어 굴절과 분산을 확인하세요. ‘단색’을 선택하고 마우스를 움직여 가장자리에서 하이라이트가 좁아지는 모습을 보세요."
+status: translated
+
+<ui-scene>
+source: "背景"
+target: "배경"
+status: translated
+
+<ui-wave>
+source: "光带"
+target: "빛의 띠"
+status: translated
+
+<ui-grid>
+source: "网格"
+target: "격자"
+status: translated
+
+<ui-plain>
+source: "纯色"
+target: "단색"
+status: translated
+
+<ui-slide>
+source: "移动背景"
+target: "배경 이동"
+status: translated
+
+<ui-zoom>
+source: "放大玻璃边缘"
+target: "유리 가장자리 확대"
+status: translated
+
+<ui-view-curvature>
+source: "查看 SDF 权重"
+target: "SDF 가중치 보기"
+status: translated
+
+<ui-curvature>
+source: "SDF 曲率权重"
+target: "SDF 곡률 가중치"
+status: translated
+
+<ui-curvature-note>
+source: "权重取决于边缘距离和法线变化率。白色表示高斯平滑最强，黑色保留细节。"
+target: "가중치는 가장자리 거리와 법선 변화율에 따라 달라집니다. 흰색은 가우스 평활화가 가장 강하고 검은색은 세부를 보존합니다."
+status: translated
+
+<ui-view-normals>
+source: "查看玻璃法线"
+target: "유리 법선 보기"
+status: translated
+
+<ui-normals>
+source: "表面法线"
+target: "표면 법선"
+status: translated
+
+<ui-normal-note>
+source: "折射和高光共用这组法线。红、绿、蓝分别表示向右、向上和朝向观察者的分量。"
+target: "굴절과 하이라이트는 이 법선을 공유합니다. 빨강, 초록, 파랑은 각각 오른쪽, 위쪽, 관찰자 방향 성분입니다."
+status: translated
+
+<ui-aa-only>
+source: "仅对比抗锯齿"
+target: "안티앨리어싱만 비교"
+status: translated
+
+<ui-aa-off>
+source: "未平滑"
+target: "평활화 안 됨"
+status: translated
+
+<ui-aa-on>
+source: "边缘抗锯齿"
+target: "가장자리 안티앨리어싱"
+status: translated
+
+<ui-fallback>
+source: "当前环境使用简化材质。请在支持背景折射的 Chromium 浏览器中开启透明效果后对比。"
+target: "현재 환경은 단순화된 재질을 사용합니다. 렌즈 글라스를 지원하는 Chromium 브라우저에서 투명 효과를 켜고 비교하세요."
+status: translated

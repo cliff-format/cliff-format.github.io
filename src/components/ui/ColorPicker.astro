@@ -1,0 +1,77 @@
+---
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import SlideTrack from "./SlideTrack.astro";
+import ControlSurface from "./ControlSurface.astro";
+import { t, pageLocale } from "@/i18n";
+interface Props { label: string; name?: string; value?: string }
+const { label, name, value="#00C853" } = Astro.props;
+const tr = (key:string) => t(pageLocale(Astro.url),"ui-"+key);
+---
+<ControlSurface class="kit-color-pane">
+  <div class="kit-color" role="group" aria-label={label}>
+    <div class="color-plane" aria-hidden="true"><LensGlass inline control class="color-point" radius="copy" /></div>
+    <SlideTrack kind="range"><input type="range" min="0" max="359" aria-label={tr("hue")} /></SlideTrack>
+    <div class="kit-color-value">
+      <span></span>
+      <input type="text" {value} {name} aria-label={label} maxlength="7" spellcheck="false" pattern={"#[a-fA-F0-9]{6}"} />
+    </div>
+    <div class="kit-color-axes">
+      <label>{tr("saturation")}<SlideTrack kind="range"><input type="range" min="0" max="100" /></SlideTrack></label>
+      <label>{tr("brightness")}<SlideTrack kind="range"><input type="range" min="0" max="100" /></SlideTrack></label>
+    </div>
+  </div>
+</ControlSurface>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>(".kit-color")) {
+    const [hue,hex,sat,brightness] = root.querySelectorAll("input");
+    const plane = root.querySelector<HTMLElement>(".color-plane")!;
+    const paint = (emit:boolean) => {
+      const h = hue.valueAsNumber/60, s = sat.valueAsNumber/100, v = brightness.valueAsNumber/100;
+      if (emit) {
+        const channel = (n:number) => {
+          const k = (n+h)%6;
+          const c = v - v*s*Math.max(0, Math.min(k,4-k,1));
+          return Math.round(c*255).toString(16).padStart(2,"0");
+        };
+        hex.value = "#"+[5,3,1].map(channel).join("").toUpperCase();
+      }
+      for (const range of [hue,sat,brightness]) {
+        range.parentElement!.style.setProperty("--position", String(range.valueAsNumber / Number(range.max)));
+      }
+      root.style.setProperty("--hue", hue.value);
+      root.style.setProperty("--sat", sat.value+"%");
+      root.style.setProperty("--darkness", (100-brightness.valueAsNumber)+"%");
+      root.style.setProperty("--swatch", hex.value);
+      if (emit) hex.dispatchEvent(new Event("change",{bubbles:true}));
+    };
+    const parse = () => {
+      if (!/^#[0-9a-f]{6}$/i.test(hex.value)) return;
+      const [r,g,b] = [1,3,5].map(i=>parseInt(hex.value.slice(i,i+2),16)/255);
+      const max = Math.max(r,g,b), delta = max - Math.min(r,g,b);
+      if (delta) {
+        const sector = max===r ? (g-b)/delta : max===g ? 2+(b-r)/delta : 4+(r-g)/delta;
+        hue.value = String(Math.round(sector*60+360)%360);
+      }
+      sat.value = String(max ? delta/max*100 : 0);
+      brightness.value = String(max*100);
+      paint(false);
+    };
+    const move = (e: PointerEvent) => {
+      const box = plane.getBoundingClientRect();
+      sat.value = String((e.clientX-box.left)/box.width*100);
+      brightness.value = String((box.bottom-e.clientY)/box.height*100);
+      paint(true);
+    };
+    plane.addEventListener("pointerdown",e=>{
+      if (e.button !== 0 || !e.isPrimary) return;
+      plane.setPointerCapture(e.pointerId);
+      move(e);
+    });
+    plane.addEventListener("pointermove",e=>{ if (plane.hasPointerCapture(e.pointerId)) move(e); });
+    for (const field of [hue,sat,brightness]) field.addEventListener("input",()=>paint(true));
+    hex.addEventListener("input",parse);
+    hex.addEventListener("blur",()=>{if(!hex.validity.valid || !hex.value) hex.value=root.style.getPropertyValue("--swatch");});
+    hex.form?.addEventListener("reset",()=>requestAnimationFrame(parse));
+    parse();
+  }
+</script>

@@ -1,0 +1,15 @@
+---
+import LensGlass from "../../lib/lens-glass/LensGlass.astro";
+import { insideGlass } from "../../lib/lens-glass/context";
+
+interface Props { label: string }
+const inset = insideGlass.getStore();
+const Surface = inset ? Fragment : LensGlass;
+const surface = inset ? {} : { class: "ui-field-glass", radius: "inset", inline: true, control: true } as const;
+---
+<label class="ui-field">
+  <span>{Astro.props.label}</span>
+  <Surface {...surface}>
+    <slot />
+  </Surface>
+</label>

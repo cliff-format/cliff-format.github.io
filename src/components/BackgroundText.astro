@@ -1,5 +1,5 @@
 ---
-// Random glyphs from the ten site languages form the decorative text weave.
+// Random multilingual glyphs form the decorative text weave.
 // The field is rotated -20deg in graphite.css and the rows alternate direction.
 const GLYPHS = [
   ..."ŞÜÆĘØŒĞĄÅÑÇß",
@@ -19,33 +19,20 @@ function seeded(seed: number): () => number {
   };
 }
 
-// The field moves 8.5–29 px/s. Twenty samples a second keep the fastest
-// visible row under 1.5 px per step and stop the glass backdrop from
-// re-rasterizing on every display frame; the drift still reads as continuous.
-const DRIFT_FPS = 20;
-
 const random = seeded(0xc11ff);
 const rows = Array.from({ length: 80 }, (_, row) => {
   const length = 44 + (row % 4) * 6;
-  const text = Array.from({ length }, () => GLYPHS[Math.floor(random() * GLYPHS.length)]).join("");
-  // Four repeats keep one copy wider than the 4K field. The fixed-cell font
-  // gives every glyph the same advance, so plain text keeps the 1.636em grid
-  // without spans.
-  return text.repeat(4);
+  return Array.from({ length }, () => GLYPHS[Math.floor(random() * GLYPHS.length)]).join("");
 });
 ---
 
 <div class="bd-text" aria-hidden="true" dir="ltr">
   {
     rows.map((text, index) => {
-      const duration = 260 + index * 10;
+      // Travel one run instead of four at the same speed.
+      const duration = (260 + index * 10) / 4;
       return (
-        <div class="text-row" style={`--dur:${duration}s;--drift-steps:${duration * DRIFT_FPS}`}>
-          <div class="text-track">
-            <span class="text-copy">{text}</span>
-            <span class="text-copy" aria-hidden="true">{text}</span>
-          </div>
-        </div>
+        <div class="text-track" style={`--dur:${duration}s;--cells:${text.length}`} data-run={text}></div>
       );
     })
   }

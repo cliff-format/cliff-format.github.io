@@ -1,0 +1,32 @@
+CLIFF 1.2
+namespace: demo
+clan: scenes
+source-language: en-US
+target-language: zh-CN
+
+[player]
+context: "Music player"
+type: label
+
+<play>
+source: "Play"
+target: "播放"
+status: translated
+
+[console]
+context: "Video game"
+type: verb
+
+<play>
+source: "Play"
+target: "游玩"
+status: translated
+
+[theater]
+context: "Stage production"
+type: noun
+
+<play>
+source: "Play"
+target: "戏剧"
+status: translated

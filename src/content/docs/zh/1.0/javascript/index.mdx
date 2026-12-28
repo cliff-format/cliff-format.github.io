@@ -1,0 +1,76 @@
+---
+title: "JavaScript SDK"
+description: "读取旧版文件并保留 CLIFF 1.0 版本行。"
+section: javascript
+order: 10
+updatedAt: 2026-12-28
+---
+
+[JavaScript 0.2.1 API 参考](/docs/1.0/javascript/api/) · [浏览器、Vite 与 React](/docs/1.0/javascript/web/) · [JSON 转换与批量翻译](/docs/1.0/javascript/tools/)
+
+## 安装
+
+```bash
+pnpm add @cliff-format/core@0.2.1
+```
+
+## 读取与序列化
+
+先保存[基础格式示例](/docs/1.0/specification/)，然后从项目根目录运行以下代码。
+
+```js
+import { readFileSync } from "node:fs";
+import { parse, serialize } from "@cliff-format/core";
+const doc = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+console.log(serialize(doc));
+```
+
+输出的首行仍为 `CLIFF 1.0` · [升级指南](/docs/1.0/migration/)
+
+## 在构建中保护旧版文件
+
+接着上面的示例，检查路径与版本。这个 SDK 也支持 1.1，风格提示需要人工核对。对 1.0 文件，只使用小写字母开头的名称，其余字符限小写字母、数字和连字符。
+
+```js
+import { hasErrors, validate } from "@cliff-format/core";
+
+const text = serialize(doc);
+const issues = validate(text, { path: "zh-CN/settings.cliff", checkLayout: true, style: true });
+if (hasErrors(issues) || parse(text).specVersion !== "1.0") throw new Error("Check 1.0 output");
+console.log(issues);
+```
+
+## 把校验接到发布脚本
+
+用 [`settings.cliff` 示例](/docs/1.0/specification/)作为输入。把下面的文件放在项目根目录，用 `node check-release.mjs` 运行。这个项目约定只发布已审校或已定稿的条目。
+
+```js title="check-release.mjs"
+import { readFileSync as readText } from "node:fs";
+import * as cli from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const raw = readText(path, "utf8");
+const findings = cli.validate(raw, { path, checkLayout: true, style: true });
+for (const issue of findings) {
+  console.log(path, issue.line, issue.category, issue.message);
+}
+if (cli.hasErrors(findings)) throw new Error("Invalid catalog");
+
+const catalog = cli.parse(raw);
+if (catalog.specVersion !== "1.0") throw new Error("Unexpected edition");
+for (const section of catalog.groups) {
+  for (const item of section.entries) {
+    const key = cli.canonicalId(
+      catalog.header.namespace, catalog.header.clan, section.path, item.id,
+    );
+    console.log(key, item.status, item.target);
+    if (item.status !== "final" && item.status !== "reviewed") {
+      process.exitCode = 1;
+    }
+  }
+}
+```
+
+你应该能看到 `demo.settings.video.resolution final 分辨率`。把这个条目的状态改为 `translated` 后，文件仍可通过格式校验，进程退出码会变成 1。这样可以把“文件有错”和“还没审完”分开处理。
+
+读取错误通常从工作目录和编码查起。结构错误检查报错行前面的组和条目。只有风格建议时，保留已有合法 ID，避免因自动改名导致翻译失配。参见[诊断分类](/docs/1.0/javascript/api/core/ValidationIssue/)。

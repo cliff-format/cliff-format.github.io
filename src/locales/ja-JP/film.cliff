@@ -1,0 +1,156 @@
+CLIFF 1.2
+namespace: cliff
+clan: film
+source-language: zh-CN
+target-language: ja-JP
+format: mf2
+title: "製品紹介動画"
+
+[controls]
+type: label
+
+<film-watch>
+source: "观看短片"
+target: "短編を見る"
+status: translated
+
+<film-skip>
+source: "跳过"
+target: "スキップ"
+status: translated
+
+<film-pause>
+source: "暂停"
+target: "一時停止"
+status: translated
+
+<film-resume>
+source: "继续播放"
+target: "再生を再開"
+status: translated
+
+<film-sound-on>
+source: "开启声音"
+target: "音声をオン"
+status: translated
+
+<film-sound-off>
+source: "静音"
+target: "ミュート"
+status: translated
+
+[captions]
+type: label
+
+<film-in-player>
+source: "音乐播放器"
+target: "音楽プレーヤー"
+status: translated
+
+<film-in-game>
+source: "游戏菜单"
+target: "ゲームメニュー"
+status: translated
+
+<film-diff>
+source: "逐行写，逐行审。"
+target: "一行ずつ書き、一行ずつ確認。"
+status: translated
+
+<film-changed>
+source: "只改了审校状态，译文保持不变。"
+target: "レビュー状態のみを変更し、訳文はそのままです。"
+status: translated
+
+<film-measure>
+source: "输入 Token 对比"
+target: "入力トークンの比較"
+status: translated
+
+<film-fewer>
+source: "CLIFF 的输入 Token 比 PO 少"
+target: "CLIFF は PO より入力トークンが少ない"
+status: translated
+
+<film-sample>
+source: "含上下文 · 16 份文件 · 392 个条目"
+target: "文脈付き · 16 ファイル · 392 項目"
+status: translated
+
+<film-check>
+source: "交付前，先校验。"
+target: "納品前に検証。"
+status: translated
+
+<film-syntax>
+source: "MF1 缺少右花括号"
+target: "MF1 に閉じ波括弧がありません"
+status: translated
+
+<film-valid>
+source: "校验通过"
+target: "検証成功"
+status: translated
+
+<film-sdk>
+source: "一份文件，三套 SDK。"
+target: "1 ファイル、3 つの SDK。"
+status: translated
+
+<film-branch>
+source: "一条消息，多种结果。"
+target: "1 つのメッセージ、複数の結果。"
+status: translated
+
+<film-branch-detail>
+source: "MF2 按邮件数量选择分支。"
+target: "MF2 はメール数に応じて分岐を選びます。"
+status: translated
+
+<film-inherit>
+source: "写一次，一组共用。"
+target: "一度書けばグループで共有。"
+status: translated
+
+<film-inherit-detail>
+source: "条目继承类型和宽度，上下文逐层合并。"
+target: "項目は型と幅を継承し、文脈は階層ごとに統合されます。"
+status: translated
+
+<film-width>
+source: "按显示宽度，检查译文。"
+target: "表示幅で訳文を確認。"
+status: translated
+
+<film-width-detail>
+source: "这里每个汉字占两格。"
+target: "ここでは漢字 1 文字が 2 桁を占めます。"
+status: translated
+
+<film-over>
+source: "超出宽度"
+target: "幅を超過"
+status: translated
+
+<film-fit>
+source: "宽度合适"
+target: "幅は適切"
+status: translated
+
+<film-stages>
+source: "从提取，到定稿。"
+target: "抽出から確定まで。"
+status: translated
+
+<film-stages-detail>
+source: "译文和状态会变，条目 ID 保持不变。"
+target: "訳文と状態が変わっても項目 ID は変わりません。"
+status: translated
+
+[accessibility]
+type: label
+
+<film-summary>
+source: "Play 在播放器里译为“播放”，在游戏菜单里译为“游玩”。用 Git 逐行审查改动。对比 392 个含上下文的条目，CLIFF 比 PO 少用 22.9% 的输入 Token。校验 MF1 括号，用 MF2 按邮件数量选择提示语。工具栏的条目继承分组规则，交付前按显示格数检查译文。从提取到定稿，条目 ID 保持不变。JavaScript、Python 和 .NET 都能读取同一份文件。"
+target: "Play はプレーヤーでは「再生」、ゲームメニューでは「プレイ」と訳します。Git で変更を行単位で確認します。文脈付きの 392 項目の比較では、CLIFF の入力トークンは PO より 22.9% 少なくなります。MF1 の括弧を検証し、MF2 でメール数に応じた文言を選びます。ツールバーの項目はグループの規則を継承します。納品前に表示幅を確認します。抽出から確定まで ID は変わりません。JavaScript、Python、.NET は同じファイルを読み取れます。"
+status: translated

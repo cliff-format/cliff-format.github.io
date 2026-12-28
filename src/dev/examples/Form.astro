@@ -1,0 +1,11 @@
+---
+import Field from "@/components/ui/Field.astro";
+import Textarea from "@/components/ui/Textarea.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+---
+<div class="ui-fields">
+  <Field label={t(locale, "ui-label")}><input value="player.action" /></Field>
+  <Field label={t(locale, "ui-hint")}><Textarea rows={2} placeholder="context" /></Field>
+  <Field label={t(locale, "ui-disabled")}><input disabled value="UTF-8" /></Field>
+</div>

@@ -1,0 +1,34 @@
+---
+import Dropdown from "./Dropdown.astro";
+import Button from "./Button.astro";
+import Icon from "../Icon.astro";
+import LensGlass from "@/lib/lens-glass/LensGlass.astro";
+import { LANGUAGE_NAMES, LOCALES, localize, t, type Locale } from "../../i18n";
+interface Props { locale: Locale; dialogId?: string }
+const { locale, dialogId } = Astro.props;
+const label = t(locale, "lang-switch");
+const options = LOCALES.map(lang => ({
+  lang, href: localize(lang, Astro.url.pathname), label: LANGUAGE_NAMES[lang],
+}));
+---
+{dialogId ? (
+  <dialog id={dialogId} class="ui-dialog mobile-languages" aria-labelledby={dialogId + "-title"} closedby="any">
+    <LensGlass class="feedback-pane" radius="dialog">
+      <form method="dialog" class="mobile-language-title">
+        <h2 id={dialogId + "-title"}>{label}</h2>
+        <Button type="submit" iconOnly aria-label={t(locale, "ui-close")}><Icon name="x" /></Button>
+      </form>
+      <ul class="lang-list">
+        {options.map(option => (
+          <li><a href={option.href} lang={option.lang} hreflang={option.lang}
+            aria-current={option.lang === locale ? "true" : undefined}>
+            <bdi>{option.label}</bdi>
+            {option.lang === locale && <Icon name="check" />}
+          </a></li>
+        ))}
+      </ul>
+    </LensGlass>
+  </dialog>
+) : (
+  <Dropdown id="lang-menu" {label} current={LANGUAGE_NAMES[locale]} globe {options} />
+)}

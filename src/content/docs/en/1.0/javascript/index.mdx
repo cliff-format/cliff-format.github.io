@@ -1,0 +1,76 @@
+---
+title: "JavaScript SDK"
+description: "Read legacy files and preserve the CLIFF 1.0 version line."
+section: javascript
+order: 10
+updatedAt: 2026-12-28
+---
+
+[Browse the JavaScript 0.2.1 API](/en/docs/1.0/javascript/api/) · [Browsers, Vite and React](/en/docs/1.0/javascript/web/) · [JSON and batch translation](/en/docs/1.0/javascript/tools/)
+
+## Install
+
+```bash
+pnpm add @cliff-format/core@0.2.1
+```
+
+## Read and serialize
+
+Save the [1.0 example](/en/docs/1.0/specification/) first. Run this from the project root.
+
+```js
+import { readFileSync } from "node:fs";
+import { parse, serialize } from "@cliff-format/core";
+const doc = parse(readFileSync("zh-CN/settings.cliff", "utf8"));
+console.log(serialize(doc));
+```
+
+The first line remains `CLIFF 1.0` · [Migration guide](/en/docs/1.0/migration/)
+
+## Protect 1.0 files during builds
+
+Continue the example above to check paths and declarations. This SDK also reads 1.1. Review style findings and keep 1.0 names to a lowercase initial letter followed by lowercase letters, digits or hyphens.
+
+```js
+import { hasErrors, validate } from "@cliff-format/core";
+
+const text = serialize(doc);
+const issues = validate(text, { path: "zh-CN/settings.cliff", checkLayout: true, style: true });
+if (hasErrors(issues) || parse(text).specVersion !== "1.0") throw new Error("Check 1.0 output");
+console.log(issues);
+```
+
+## Gate a release in Node.js
+
+Start with the [`settings.cliff` example](/en/docs/1.0/specification/). Save this file in the project root and run `node check-release.mjs`. The sample project accepts reviewed and final entries for release.
+
+```js title="check-release.mjs"
+import { readFileSync as readText } from "node:fs";
+import * as cli from "@cliff-format/core";
+
+const path = "zh-CN/settings.cliff";
+const raw = readText(path, "utf8");
+const findings = cli.validate(raw, { path, checkLayout: true, style: true });
+for (const issue of findings) {
+  console.log(path, issue.line, issue.category, issue.message);
+}
+if (cli.hasErrors(findings)) throw new Error("Invalid catalog");
+
+const catalog = cli.parse(raw);
+if (catalog.specVersion !== "1.0") throw new Error("Unexpected edition");
+for (const section of catalog.groups) {
+  for (const item of section.entries) {
+    const key = cli.canonicalId(
+      catalog.header.namespace, catalog.header.clan, section.path, item.id,
+    );
+    console.log(key, item.status, item.target);
+    if (item.status !== "final" && item.status !== "reviewed") {
+      process.exitCode = 1;
+    }
+  }
+}
+```
+
+Look for `demo.settings.video.resolution final 分辨率`. Change its status to `translated`. The format is still valid, but the process now exits with code 1. This separates a malformed document from work awaiting review.
+
+For read failures, check the working directory and encoding. For structural errors, inspect the group and entry above the reported line. Preserve valid existing IDs when a style suggestion appears. See [diagnostic fields](/en/docs/1.0/javascript/api/core/ValidationIssue/).

@@ -1,66 +1,47 @@
 ---
-import CodeCard from "../CodeCard.astro";
+import Action from "../ui/Action.astro";
 import Icon from "../Icon.astro";
+import IntroFilm from "../IntroFilm.astro";
+import FileShowcase from "../FileShowcase.astro";
 import GlassButton from "../GlassButton.astro";
-import { t, type Locale } from "../../i18n";
-
-interface Props {
-  locale: Locale;
-}
-
+import TitleLine from "../TitleLine.astro";
+import Tabs from "../ui/Tabs.astro";
+import { RELEASE } from "../../lib/routes";
+import { t, localize, type Locale } from "../../i18n";
+interface Props { locale: Locale }
 const { locale } = Astro.props;
+const line = (n: number) => t(locale, "hero-title-" + n).replace(/,$/, "");
 ---
-
-<section class="hero wrap" id="format">
-  <div class="hero-copy">
-    <a
-      class="announce"
-      href="https://github.com/cliff-format/cliff/blob/main/CHANGELOG.md"
-      target="_blank"
-      rel="noreferrer"
-    >
-      <span class="announce-dot" aria-hidden="true"></span>
-      <span>{t(locale, "hero-announce")}</span>
-      <span class="announce-sep" aria-hidden="true"></span>
-      <span class="announce-link">{t(locale, "hero-announce-link")}</span>
-      <Icon name="arrowRight" class="ico announce-arrow" />
-    </a>
-    <h1 class="hero-title">
-      <span>{t(locale, "hero-title-1")}</span>
-      <span class="accent">{t(locale, "hero-title-2")}</span>
-    </h1>
-    <p class="lede">{t(locale, "hero-lede")}</p>
-    <div class="actions">
-      <GlassButton brand>
-        <a
-          class="btn btn-primary"
-          href="https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.1.0.md"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <span class="btn__label">{t(locale, "hero-action-spec")}</span>
-          <Icon name="arrowRight" />
-        </a>
-      </GlassButton>
-      <GlassButton>
-        <a class="btn btn-ghost" href="https://github.com/cliff-format">
-          <Icon name="github" />
-          <span class="btn__label">{t(locale, "hero-action-github")}</span>
-        </a>
-      </GlassButton>
+<IntroFilm {locale} />
+<section class="launch" id="format">
+  <FileShowcase />
+  <div class="launch-copy">
+    <GlassButton radius="tool">
+      <a class="release-link" href={localize(locale,"/docs/specification/")} dir="ltr">
+        CLIFF {RELEASE}<Icon name="arrowRight" />
+      </a>
+    </GlassButton>
+    <h1 class="product-title"><TitleLine text={line(1)} /><wbr />{locale === "zh-CN" || locale === "ja-JP" ? "" : " "}<TitleLine text={line(2)} /></h1>
+    <p>{t(locale,"play-description")}</p>
+    <div class="launch-actions">
+      <Action brand href={localize(locale,"/docs/getting-started/")}>{t(locale,"site-footer-quickstart")}</Action>
+      <Action class="replay" data-replay aria-haspopup="dialog" aria-controls="intro-film">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2Q3 0 5 1L15 7Q16 8 15 9L5 15Q3 16 3 14Z"/></svg>
+        {t(locale, "film-watch")}
+      </Action>
     </div>
-    <ul class="proof">
-      <li><span class="proof-dot" aria-hidden="true"></span>{t(locale, "hero-proof-version")}</li>
-      <li>{t(locale, "hero-proof-license")}</li>
-      <li>{t(locale, "hero-proof-tested")}</li>
-    </ul>
   </div>
-
-  <figure class="hero-figure">
-    <CodeCard locale={locale} />
-    <figcaption class="figure-note">
-      <span><b>100%</b> {t(locale, "hero-figure-context")}</span>
-      <span><b>11.1%</b> {t(locale, "hero-figure-tokens")}</span>
-    </figcaption>
-  </figure>
+  <a class="dive" href="#context" aria-label={t(locale,"play-chapters")}><Icon name="chevronDown" /></a>
 </section>
+<div class="chapter-dock wrap">
+  <Tabs label={t(locale,"play-chapters")} items={[
+    {label:t(locale,"play-context"),href:"#context",icon:"layers"},
+    {label:t(locale,"play-structure"),href:"#structure",icon:"code"},
+    {label:t(locale,"play-check"),href:"#checks",icon:"check"},
+    {label:t(locale,"play-compare"),href:"#compare",icon:"lines"},
+    {label:t(locale,"play-workflow"),href:"#lifecycle",icon:"workflow"},
+  ]} />
+</div>
+<script>
+  import "../../scripts/overview";
+</script>

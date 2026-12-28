@@ -1,0 +1,91 @@
+---
+title: "JSON 转换与批量翻译"
+description: "将键值表导入 CLIFF 1.2，保留上下文，按完整 ID 合并服务端返回的译文。"
+section: javascript
+order: 22
+updatedAt: 2026-12-28
+---
+
+在 Node.js 项目中安装这三个包。下文的转换可以离线运行，只有最后的翻译示例会向服务商发送数据。
+
+```bash
+pnpm add @cliff-format/core@0.3.0 @cliff-format/json@0.3.0 @cliff-format/translate@0.3.0
+```
+
+## 从键值表创建待译文件
+
+把 `video.resolution` 拆成组和条目。原文表要传 `valueRole: "source"`，这样会得到缺少译文的 `initial` 条目。默认的 `"target"` 把键当作原文，值当作译文。
+
+```js title="import.mjs"
+import { writeFileSync } from "node:fs";
+import { serialize, validate, hasErrors } from "@cliff-format/core";
+import { fromFlatJson, toNestedJson } from "@cliff-format/json";
+
+const { document, warnings } = fromFlatJson(
+  { "video.resolution": "Resolution" },
+  {
+    namespace: "demo", clan: "settings",
+    sourceLanguage: "en-US", targetLanguage: "zh-CN",
+    entryType: "label", valueRole: "source",
+  },
+);
+const text = serialize(document);
+if (warnings.length || hasErrors(validate(text))) throw new Error("Check imported keys");
+writeFileSync("pending.cliff", text);
+console.log(toNestedJson(document, { value: "source" }).video.resolution);
+```
+
+运行 `node import.mjs`，应输出 `Resolution`。用 `warnings` 核对每个名称规范化或去重结果，防止翻译记忆失配。层级对象用 `fromNestedJson`，键值对数组用 `buildDocumentFromEntries`。只导出局部 ID 时，先检查不同组的同名键。
+
+## 保留可编辑的元数据
+
+扁平和嵌套 JSON 只传递键值。编辑器交换文档时，用 `toCliJson` 和 `fromCliJson` 处理对象，或用下面的字符串接口保留版本、头部、分组、条目和扩展字段。行号、修复日志和注释不属于交换内容。
+
+```js
+import { toJsonString, fromJsonString } from "@cliff-format/json";
+
+const snapshot = toJsonString(document, 2);
+const restored = fromJsonString(snapshot);
+console.log(restored.specVersion); // 1.2
+```
+
+## 翻译并检查结果
+
+仅在服务端或构建机上运行。设置 `DEEPSEEK_API_KEY`，确认可以把文件交给服务商后，再运行 `node translate.mjs`。把新结果写入单独的文件，便于逐项审校。
+
+```js title="translate.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { createDeepSeekTranslator } from "@cliff-format/translate";
+import { parse, validate, hasErrors } from "@cliff-format/core";
+
+const translator = createDeepSeekTranslator({ apiKey: process.env.DEEPSEEK_API_KEY });
+const result = await translator.translate(readFileSync("pending.cliff", "utf8"), {
+  overwrite: "initial",
+  batchSize: 50,
+  onProgress: ({ batch, totalBatches }) => console.log(batch, totalBatches),
+});
+console.log(result.usage, result.issues, result.corrections);
+if (result.untranslated.length || result.structuralChanges.length ||
+    hasErrors(validate(result.cliff)) || parse(result.cliff).specVersion !== "1.2") {
+  console.error(result.untranslated, result.structuralChanges);
+  process.exitCode = 1;
+} else {
+  writeFileSync("review.cliff", result.cliff);
+}
+```
+
+每批按完整 ID 匹配，只复制译文和状态。默认跳过 `reviewed` 和 `final`，`overwrite: "all"` 会允许覆盖它们。要带术语表，把文档文本通过 `glossary` 显式传入。`dependency` 中的路径不会自动读取。调用失败时可按[异常类型](/docs/javascript/api/)区分配置、网络、响应语法和校验问题。
+
+## 合并前核对输入和输出
+
+导入示例应生成 `demo.settings.video.resolution`，原文是 `Resolution`，初始状态为 `initial`。回稿里应能查到相同的完整键和原文，译文由服务商返回，状态为 `translated`。即使 `untranslated` 为空，也要确认是否因筛选条件导致没有选中任何条目。
+
+| 结果 | 下一步 |
+| --- | --- |
+| `warnings` 包含改名 | 按原始键保存映射。不同键映射到同一名称时让项目负责人确认 |
+| `structuralChanges` 非空 | 暂停写回，逐项比较变动的组、条目和原文 |
+| `corrections` 非空 | 查看行号、原值和修复后结果，确认没有改变消息含义 |
+| `untranslated` 非空 | 只重试未完成的条目，保留其头部、分组及术语 |
+| 响应超时或无法校验 | 留下原始输入和批次号，检查请求配置、上限及返回格式 |
+
+生产中把每次候选文件存入独立目录。记录批次、用量和受影响的键，日志中不要写入密钥。用 [`TranslationResult`](/docs/javascript/api/translate/TranslationResult/) 核对返回字段。

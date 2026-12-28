@@ -1,0 +1,103 @@
+---
+title: "Laufzeit und Kataloge"
+description: "Verwenden Sie CliffFormat.I18n 1.2.0 für Locale Fallback, ICU Rendering und Authoring mehrsprachige CLIFF 1.0 Kataloge."
+section: dotnet
+order: 23
+updatedAt: 2026-12-28
+---
+
+Installieren Sie das Runtime-Paket und setzen `zh-CN/settings.cliff` aus dem [Beispiel 1.0](/de/docs/1.0/specification/) im Arbeitsverzeichnis.
+
+```bash
+dotnet add package CliffFormat.I18n --version 1.2.0
+```
+
+## Anwendungsbereich und Fallback
+
+```csharp title="Program.cs"
+using System;
+using System.Collections.Generic;
+using CliffFormat.I18n;
+
+var i18n = new CliffI18n(new CliffI18nOptions
+{
+    Locale = "zh-CN",
+    FallbackLocale = "en-US",
+    Missing = CliffMissingBehavior.Throw,
+    EnforceMaxWidth = true,
+    OnDiagnostic = issue => Console.WriteLine(issue.Code),
+});
+i18n.AddFile("zh-CN/settings.cliff");
+var video = i18n.Scope("demo", "settings", "video");
+Console.WriteLine(video["resolution"].Render());
+Console.WriteLine(video["resolution"].Meta().Context);
+```
+
+Die erste Zeile druckt “分辨率”. Um einen Baum zu laden, verwenden Sie `AddDirectory("Localization")`. Rufen Sie `SetLocale` auf und rendern Sie nach dem Wechsel der Sprachen erneut. Lookup versucht das aktive Gebietsschema, `FallbackLocale` und die Ausgangssprache, bevor Sie `Missing` anwenden. Ein leeres Legacy-Ziel fällt auf seine Quelle zurück.
+
+`Scope` erfordert den Namensraum und den Clan. Die Gruppe ist optional. In diesem Bereich identifizieren `resolution`, `video.resolution` und `demo.settings.video.resolution` denselben Eintrag. `StrictEntryIds` weist mehrdeutige Suffixe standardmäßig zurück. Locale-Tags ignorieren den Fall. IDs sind fallsensibel.
+
+## Plurale und Formatierung
+
+Die Nachricht an `[video]` anhängen und das Programm erneut ausführen. Die beiden Seiten erkennen ICU unabhängig voneinander.
+
+```cliff
+<items>
+source: "{count, plural, one {# item} other {# items}}"
+target: "{count, plural, other {# 项}}"
+status: translated
+```
+
+```csharp
+var values = new Dictionary<string, object?> { ["count"] = 2 };
+Console.WriteLine(video["items"].Render(values)); // 2 项
+```
+
+Für eigenständige Nachrichten gibt `Format` eine Zeichenfolge und `FormatToParts` eine Liste von `MessagePart` Werten zurück. MF1 unterstützt Plural und Select. MF2 unterstützt Funktionen und Match-Zweige. `IcuFunctionRegistry.CreateDefault()` bis `IcuFunctions` zuweisen, bevor Projektfunktionen registriert werden. `BidiIsolation` zur Isolierung interpolierter Werte in bidirektionalem Text festlegen.
+
+## Prüfung des Übersetzungsfortschritts
+
+```csharp
+var missing = i18n.Query(new CliffEntryQuery
+{
+    Namespace = "demo",
+    Clan = "settings",
+    Locale = "zh-CN",
+    Target = CliffTargetPresence.Missing,
+});
+Console.WriteLine(missing.Count);
+Console.WriteLine(i18n.ByStatus("final", video).Count);
+Console.WriteLine(i18n.Untranslated(video).Count);
+```
+
+Verwenden Sie `StatusCounts(video)` zum Zählen von Zuständen und `Diagnostics()` zum Überprüfen von Fallback-, fehlenden Schlüssel- und Breitenbefunden. Isolate schreibt in Multithread-Diensten oder erstellen Sie Pro-Thread-Instanzen.
+
+## Autor und Merger Kataloge
+
+```csharp
+var catalog = new CliffCatalogSetBuilder("demo", "settings", "en-US");
+catalog.Group("video", group => group
+    .Type("label")
+    .Entry("resolution")
+        .Source("Resolution")
+        .Target("zh-CN", "分辨率")
+        .Target("ja-JP", "解像度"));
+catalog.WriteTo("Localization");
+```
+
+Dies schreibt `settings.cliff` in drei Locale-Ordnern unter `Localization`. Dieser Builder erstellt standardmäßig 1.1 Dateien. Für die 1.0-Lieferung bearbeiten Sie bestehende 1.0-Modelle, behalten ihre Versionszeilen bei und überprüfen Sie jede Ausgabe. `CliffCatalogBuilder` Merging speichert ausgelassene Einträge und schützt standardmäßig überprüfte und endgültige Ziele. `OverwriteReviewed`. Für Quellendeklarationen siehe [Build Integration](/de/docs/1.0/dotnet/build/).
+
+## Verfolgen Sie einen unerwarteten Fallback
+
+Diese Kontrollen werden `Program.cs` Die erste Schleife zeigt die im aktuellen Bereich sichtbaren Tasten, die zweite druckt die von dieser Instanz erzeugte Diagnose.
+
+```csharp
+foreach (var id in i18n.EntryIds(video))
+    Console.WriteLine(id);
+foreach (var finding in i18n.Diagnostics())
+    Console.WriteLine($"{finding.Code} {finding.Locale} {finding.EntryId}");
+```
+
+Wenn ein Schlüssel fehlt, prüfen Sie Pfade, Kopfzeilen, Gruppe und Rechtschreibung. Wenn der Schlüssel existiert, aber seine Quelle wiedergibt, prüfen Sie den aktuellen Locale-Record, Fallback-Records und Argumente. Rufen Sie nach dem Wechsel der Sprache erneut `Render` auf. Zuvor zurückgegebene Zeichenfolgen behalten ihre Werte bei.
+
+Ein Webdienst kann eine schreibgeschützte Ressourcenquelle gemeinsam nutzen. veränderliche Lokale, Standardwerte und Diagnosen pro Anforderung isolieren. Bindungen nach Änderungen der Desktopsprache aktualisieren. Bevor ein Fallback-Wert beibehalten wird, überprüfen Sie, ob ein Übersetzer ihn tatsächlich bereitgestellt hat. Durch das Rendern eines Fallbacks wird kein übersetzter Zustand hergestellt.

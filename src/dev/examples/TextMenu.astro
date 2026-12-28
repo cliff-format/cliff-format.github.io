@@ -1,0 +1,12 @@
+---
+import Dropdown from "@/components/ui/Dropdown.astro";
+import SearchTrigger from "@/components/ui/SearchTrigger.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="actions">
+  <Dropdown id="catalog-menu" label={tr("navigation")} current={tr("overlays")}
+    options={["inputs","pickers","overlays"].map((key,i)=>({label:tr(key),href:"#"+key,hint:["07","08","10"][i]}))} />
+  <SearchTrigger {locale} docs />
+</div>

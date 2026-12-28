@@ -1,0 +1,10 @@
+---
+import ComboBox from "@/components/ui/ComboBox.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<div class="kit-combos">
+  <ComboBox label={tr("locale")} name="locale" options={["中文", "English", "日本語", "Français", "한국어"]} />
+  <ComboBox multiple name="format" label={tr("multi")} options={["CLIFF", "JSON", "YAML", "CSV"]} selected={["CLIFF","JSON"]} />
+</div>

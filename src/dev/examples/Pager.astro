@@ -1,0 +1,13 @@
+---
+import Pager from "@/components/ui/Pager.astro";
+import { getDocs } from "@/lib/content";
+import { docsHref } from "@/lib/routes";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const docs = await getDocs(locale);
+const link = (i: number, key: string) => ({
+  href: docsHref(docs[i].slug, locale), title: docs[i].data.title, label: t(locale, key),
+});
+---
+<Pager label={t(locale, "docs-pager")}
+  previous={link(0, "docs-prev")} next={link(2, "docs-next")} />

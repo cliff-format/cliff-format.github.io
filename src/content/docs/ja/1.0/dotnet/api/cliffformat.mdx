@@ -1,0 +1,68 @@
+---
+title: "CliffFormat"
+description: "ファイルを読み、検証し、翻訳を比較し、継承、用語集と診断で作業します。"
+section: dotnet
+order: 30
+updatedAt: 2026-12-28
+---
+
+## 読書と検証
+
+| メソッド | 結果と使用 |
+| --- | --- |
+| `Cliff.Parse(text, options)`, `Cliff.Load(path, options)` | `CliffDocument` を返します。読み込みは UTF-8 を読み、ファイルパスを記録します。 |
+| `Cliff.LoadAll(paths)`, `Cliff.LoadDirectory(directory)` | 読み取り専用リストを返します。 ディレクトリは、再帰的 `*.cliff` の検索にデフォルトで表示されます。 |
+| `Cliff.ParseTolerant(text, options)` | 報告された修理を適用し、 `CliffFormatException` を未解決のエラーをスローします。 |
+| `Cliff.Validate(text)`, `Cliff.Validate(document)` | `IReadOnlyList<CliffDiagnostic>` を返します。 テキストの積み過ぎは最初にパースし、構文のエラーで投げることができます。 |
+| `Cliff.ValidateProject(documents)` | 1つのプロジェクトでファイル全体でcanonical IDの衝突をチェックします。 |
+| `Cliff.ValidateTranslationSet(documents)` | 不足しているキー、ローカルの重複、ソースのドリフト、プレースホルダの差については言語の variant をチェックします。 |
+| `Cliff.Serialize(document, options)` | キャノンテキストを返します。 `CliffSerializeOptions.PreserveDeclaredVersion` のデフォルトは `true` です。 |
+
+SDK のデフォルトは 1.1 です。`SpecVersion = CliffVersion.V1_0` を新しいモデルに設定し、小文字の識別子を使用し、ファイルレイアウトに合わせます。SDK のインポートステップとして許容読み取りを扱います。最終 1.0 ファイルを厳密に読みます。
+
+### オプションと例外をパースする
+
+```csharp
+using System;
+using CliffFormat;
+
+try
+{
+    var doc = Cliff.Load("zh-CN/settings.cliff", new CliffParseOptions
+    {
+        Tolerant = false,
+        CollisionBehavior = CliffCollisionBehavior.Reject,
+        MaxEntries = 5000,
+    });
+    foreach (var fix in doc.Repairs)
+        Console.WriteLine($"{fix.Line} {fix.Category} {fix.Before} -> {fix.After}");
+    var group = doc.Groups[0];
+    var entry = group.Entries[0];
+    Console.WriteLine(group.GetEffectiveContext(entry));
+}
+catch (CliffFormatException error)
+{
+    Console.Error.WriteLine($"{error.Line} {error.Column} {error.Code} {error.Message}");
+    throw;
+}
+```
+
+`Tolerant` デフォルトは false です。`CollisionBehavior` デフォルトは `Disambiguate` です。`Reject` を使用して、衝突を中止します。例外は `Repairs` 以前の値を保持します。`CliffLimits` は、これらのデフォルトを定義します。
+
+| `CliffParseOptions` | デフォルト |
+| --- | --- |
+| `MaxDocumentBytes` | 16 ミブ |
+| `MaxLines` | 1,000,000 |
+| `MaxLineLength` | 65,536 |
+| `MaxStringLength` | 1,048,576 |
+| `MaxGroupPathSegments` | 32 |
+| `MaxListItems` | 1,024 |
+| `MaxEntries` | 100,000 |
+
+### 診断と継承
+
+`CheckWidth`, `CheckStyle` とりあえず `CheckLayout` お問い合わせ `CliffValidateOptions` デフォルトは false です。最初の 2 は警告を追加します。最後にレイアウトの不一致をエラーに促進します。 `IcuArguments` 供給の幅のサンプル。 `HasErrors()` 検出する `CliffSeverity.Error`. ディスプレイ `Code`, `Message`, `Line` とりあえず `Column` それぞれの発見のために。
+
+`CliffGroup.GetEffectiveType`, `GetEffectiveContext`, `GetEffectiveEmotions`, `GetEffectiveMaxWidth` はエントリを受け入れます。 点名エクスプレスパス。 各グループは、独自のデフォルトを提供します。
+
+利用条件 `CliffGlossaryMerger.Merge(existing, incoming)` 用語集について。 観点 `HasConflicts` とりあえず `Diagnostics` 返された文章を書く前に `Document`.

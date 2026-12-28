@@ -1,0 +1,1355 @@
+CLIFF 1.2
+namespace: cliff
+clan: ui
+source-language: zh-CN
+target-language: de-DE
+format: mf2
+title: "Referenz für Steuerelemente und UI"
+
+[categories]
+type: label
+
+<ui-inputs>
+source: "输入与选择"
+target: "Eingabe und Auswahl"
+status: translated
+
+<ui-pickers>
+source: "日期、时间与颜色"
+target: "Datum, Uhrzeit und Farbe"
+status: translated
+
+<ui-structure>
+source: "导航与布局"
+target: "Navigation und Layout"
+status: translated
+
+<ui-overlays>
+source: "菜单与抽屉"
+target: "Menüs und Schubladen"
+status: translated
+
+<ui-display-kit>
+source: "数据展示"
+target: "Datenanzeige"
+status: translated
+
+<ui-variants>
+source: "常用控件与状态"
+target: "Häufige Steuerelemente und Zustände"
+status: translated
+
+[inputs]
+type: label
+
+<ui-number>
+source: "数字输入框与步进器"
+target: "Zahlenfeld mit Schrittregler"
+status: translated
+
+<ui-quantity>
+source: "条目数量"
+target: "Anzahl der Einträge"
+status: translated
+
+<ui-precision>
+source: "小数位数"
+target: "Dezimalstellen"
+status: translated
+
+<ui-increase>
+source: "增加"
+target: "Erhöhen"
+status: translated
+
+<ui-decrease>
+source: "减少"
+target: "Verringern"
+status: translated
+
+<ui-password>
+source: "密码输入框"
+target: "Passwortfeld"
+status: translated
+
+<ui-sample-password>
+source: "示例密码"
+target: "Beispielpasswort"
+status: translated
+
+<ui-show>
+source: "显示 · {$label}"
+target: "Anzeigen · {$label}"
+status: translated
+
+<ui-hide>
+source: "隐藏 · {$label}"
+target: "Ausblenden · {$label}"
+status: translated
+
+<ui-upload>
+source: "文件上传"
+target: "Datei-Upload"
+status: translated
+
+<ui-choose-file>
+source: "点选或拖入文件，仅在本地预览"
+target: "Datei auswählen oder hierher ziehen. Die Vorschau bleibt lokal."
+status: translated
+
+<ui-clear>
+source: "清空"
+target: "Leeren"
+status: translated
+
+<ui-segments>
+source: "分段选择器"
+target: "Segmentauswahl"
+status: translated
+
+<ui-source-text>
+source: "原文"
+target: "Ausgangstext"
+status: translated
+
+<ui-target-text>
+source: "译文"
+target: "Übersetzung"
+status: translated
+
+<ui-compare-text>
+source: "对照"
+target: "Vergleich"
+status: translated
+
+<ui-range>
+source: "双端滑块"
+target: "Bereichsregler"
+status: translated
+
+<ui-quality>
+source: "匹配度"
+target: "Übereinstimmung"
+status: translated
+
+<ui-minimum>
+source: "最小值"
+target: "Minimum"
+status: translated
+
+<ui-maximum>
+source: "最大值"
+target: "Maximum"
+status: translated
+
+<ui-rating>
+source: "评分"
+target: "Bewertung"
+status: translated
+
+[pickers]
+type: label
+
+<ui-combo>
+source: "组合框与多选下拉框"
+target: "Kombinationsfeld und Mehrfachauswahl"
+status: translated
+
+<ui-locale>
+source: "语言"
+target: "Sprache"
+status: translated
+
+<ui-filter-list>
+source: "输入或选择语言"
+target: "Sprache eingeben oder auswählen"
+status: translated
+
+<ui-no-results>
+source: "没有匹配的选项"
+target: "Keine passenden Optionen"
+status: translated
+
+<ui-multi>
+source: "选择格式"
+target: "Format auswählen"
+status: translated
+
+<ui-date-time>
+source: "日期与时间选择器"
+target: "Datums- und Zeitauswahl"
+status: translated
+
+<ui-date>
+source: "日期"
+target: "Datum"
+status: translated
+
+<ui-time>
+source: "时间"
+target: "Uhrzeit"
+status: translated
+
+<ui-calendar>
+source: "日历"
+target: "Kalender"
+status: translated
+
+<ui-prev-month>
+source: "上个月"
+target: "Vorheriger Monat"
+status: translated
+
+<ui-next-month>
+source: "下个月"
+target: "Nächster Monat"
+status: translated
+
+<ui-today>
+source: "今天"
+target: "Heute"
+status: translated
+
+<ui-hour>
+source: "小时"
+target: "Stunde"
+status: translated
+
+<ui-minute>
+source: "分钟"
+target: "Minute"
+status: translated
+
+<ui-done>
+source: "完成"
+target: "Fertig"
+status: translated
+
+<ui-picker>
+source: "颜色选择器"
+target: "Farbauswahl"
+status: translated
+
+<ui-hue>
+source: "色相"
+target: "Farbton"
+status: translated
+
+<ui-saturation>
+source: "饱和度"
+target: "Sättigung"
+status: translated
+
+<ui-brightness>
+source: "明度"
+target: "Helligkeit"
+status: translated
+
+[navigation]
+type: label
+
+<ui-pagination>
+source: "分页器"
+target: "Seitennavigation"
+status: translated
+
+<ui-previous>
+source: "上一页"
+target: "Vorherige Seite"
+status: translated
+
+<ui-next>
+source: "下一页"
+target: "Nächste Seite"
+status: translated
+
+<ui-steps>
+source: "步骤条"
+target: "Schrittanzeige"
+status: translated
+
+<ui-import>
+source: "导入"
+target: "Importieren"
+status: translated
+
+<ui-translate>
+source: "翻译"
+target: "Übersetzen"
+status: translated
+
+<ui-review>
+source: "审核"
+target: "Prüfen"
+status: translated
+
+<ui-import-note>
+source: "选择一个 CLIFF 文件，读取原文和上下文。"
+target: "Wählen Sie eine CLIFF-Datei, um Ausgangstext und Kontext zu lesen."
+status: translated
+
+<ui-translate-note>
+source: "对照上下文填写译文。"
+target: "Tragen Sie die Übersetzung anhand des Kontexts ein."
+status: translated
+
+<ui-review-note>
+source: "检查术语和占位符，确认后导出。"
+target: "Prüfen Sie Begriffe und Platzhalter und exportieren Sie nach der Bestätigung."
+status: translated
+
+[layout]
+type: label
+
+<ui-tree>
+source: "树形菜单"
+target: "Baummenü"
+status: translated
+
+<ui-accordion>
+source: "折叠面板"
+target: "Akkordeon"
+status: translated
+
+<ui-divider>
+source: "分隔线"
+target: "Trennlinie"
+status: translated
+
+<ui-split>
+source: "可调分栏"
+target: "Verstellbare Spalten"
+status: translated
+
+<ui-resize-layout>
+source: "调整分栏宽度"
+target: "Spaltenbreite anpassen"
+status: translated
+
+[overlays]
+type: label
+
+<ui-drawer>
+source: "抽屉"
+target: "Schublade"
+status: translated
+
+<ui-left>
+source: "左侧"
+target: "Links"
+status: translated
+
+<ui-right>
+source: "右侧"
+target: "Rechts"
+status: translated
+
+<ui-popover>
+source: "通用气泡"
+target: "Popover"
+status: translated
+
+<ui-context-menu>
+source: "右键菜单"
+target: "Kontextmenü"
+status: translated
+
+<ui-context-open>
+source: "右键或轻触打开"
+target: "Zum Öffnen rechtsklicken oder antippen"
+status: translated
+
+<ui-metadata>
+source: "文件信息"
+target: "Dateiinformationen"
+status: translated
+
+<ui-identity>
+source: "头像、徽标与标签"
+target: "Avatare, Logos und Tags"
+status: translated
+
+<ui-remove-tag>
+source: "移除标签"
+target: "Tag entfernen"
+status: translated
+
+<ui-restore>
+source: "恢复"
+target: "Wiederherstellen"
+status: translated
+
+<ui-shortcut>
+source: "快捷键标签"
+target: "Tastenkürzel"
+status: translated
+
+[feedback]
+type: label
+
+<ui-skeleton>
+source: "骨架屏"
+target: "Skeleton-Ansicht"
+status: translated
+
+<ui-empty>
+source: "空状态"
+target: "Leerzustand"
+status: translated
+
+<ui-no-drafts>
+source: "暂无草稿"
+target: "Noch keine Entwürfe"
+status: translated
+
+<ui-draft-help>
+source: "导入文件后，可以在这里查看草稿。"
+target: "Importieren Sie eine Datei, um hier Entwürfe anzuzeigen."
+status: translated
+
+[states]
+type: label
+
+<ui-button-group>
+source: "按钮组、切换与分裂按钮"
+target: "Schaltflächengruppen, Umschalter und geteilte Schaltflächen"
+status: translated
+
+<ui-more>
+source: "更多操作"
+target: "Weitere Aktionen"
+status: translated
+
+<ui-button-states>
+source: "按钮状态与主要操作"
+target: "Schaltflächenzustände und Hauptaktionen"
+status: translated
+
+<ui-danger>
+source: "重置示例"
+target: "Beispiel zurücksetzen"
+status: translated
+
+<ui-reset-note>
+source: "下方输入框将恢复初始值，已输入的内容会丢失。"
+target: "Die folgenden Felder werden zurückgesetzt. Ihre Eingaben gehen verloren."
+status: translated
+
+<ui-input-states>
+source: "输入状态与辅助说明"
+target: "Eingabezustände und Hilfetexte"
+status: translated
+
+<ui-readonly>
+source: "只读"
+target: "Schreibgeschützt"
+status: translated
+
+<ui-required>
+source: "必填"
+target: "Erforderlich"
+status: translated
+
+<ui-invalid>
+source: "格式错误"
+target: "Ungültiges Format"
+status: translated
+
+<ui-valid>
+source: "格式正确"
+target: "Gültiges Format"
+status: translated
+
+<ui-help-text>
+source: "使用小写字母和点分隔名称。"
+target: "Verwenden Sie Kleinbuchstaben und trennen Sie Namensteile durch Punkte."
+status: translated
+
+<ui-selection-states>
+source: "选择状态"
+target: "Auswahlzustände"
+status: translated
+
+<ui-mixed>
+source: "部分选中"
+target: "Teilweise ausgewählt"
+status: translated
+
+<ui-checked-disabled>
+source: "选中且禁用"
+target: "Ausgewählt und deaktiviert"
+status: translated
+
+<ui-unselected>
+source: "请选择"
+target: "Bitte auswählen"
+status: translated
+
+<ui-slider-steps>
+source: "滑块边界与步进"
+target: "Reglergrenzen und Schrittweite"
+status: translated
+
+<ui-increment>
+source: "步长"
+target: "Schrittweite"
+status: translated
+
+<ui-headings>
+source: "标题层级"
+target: "Überschriftenebenen"
+status: translated
+
+[tools]
+type: label
+
+<ui-tools-theme>
+source: "工具按钮与主题切换"
+target: "Werkzeugschaltflächen und Designwechsel"
+status: translated
+
+<ui-glass-link>
+source: "可点击卡片"
+target: "Klickbare Karte"
+status: translated
+
+<ui-reading-tools>
+source: "阅读进度与滚动控件"
+target: "Lesefortschritt und Scrollsteuerung"
+status: translated
+
+<ui-paging>
+source: "单向翻页与文章翻页"
+target: "Einseitige und artikelweise Navigation"
+status: translated
+
+<ui-text-menu>
+source: "文字菜单与文档搜索"
+target: "Textmenü und Dokumentationssuche"
+status: translated
+
+<ui-format-label>
+source: "格式"
+target: "Format"
+status: translated
+
+<ui-select-all>
+source: "全选"
+target: "Alles auswählen"
+status: translated
+
+<ui-open-docs>
+source: "阅读文档"
+target: "Dokumentation lesen"
+status: translated
+
+<ui-actions-extra>
+source: "组合按钮"
+target: "Kombinierte Schaltflächen"
+status: translated
+
+<ui-copy-icon>
+source: "复制 {$icon}"
+target: "{$icon} kopieren"
+status: translated
+
+[dialogs]
+type: label
+
+<ui-notifications>
+source: "提示与进度"
+target: "Hinweise und Fortschritt"
+status: translated
+
+<ui-tooltip>
+source: "工具提示"
+target: "Kurzinfo"
+status: translated
+
+<ui-toast>
+source: "轻提示"
+target: "Toast-Benachrichtigung"
+status: translated
+
+<ui-dialogs>
+source: "对话框"
+target: "Dialogfeld"
+status: translated
+
+<ui-spinner>
+source: "加载指示器"
+target: "Ladeanzeige"
+status: translated
+
+<ui-progress>
+source: "进度条"
+target: "Fortschrittsbalken"
+status: translated
+
+<ui-above>
+source: "上方提示"
+target: "Hinweis oben"
+status: translated
+
+<ui-below>
+source: "下方提示"
+target: "Hinweis unten"
+status: translated
+
+<ui-tip-example>
+source: "按 T 切换深浅色模式。"
+target: "Drücken Sie T, um zwischen hellem und dunklem Modus zu wechseln."
+status: translated
+
+<ui-tip-example-search>
+source: "按 Ctrl + K 打开搜索。"
+target: "Drücken Sie Ctrl + K, um die Suche zu öffnen."
+status: translated
+
+<ui-success>
+source: "成功"
+target: "Erfolg"
+status: translated
+
+<ui-error>
+source: "错误"
+target: "Fehler"
+status: translated
+
+<ui-close>
+source: "关闭"
+target: "Schließen"
+status: translated
+
+<ui-cancel>
+source: "取消"
+target: "Abbrechen"
+status: translated
+
+<ui-confirm>
+source: "确认"
+target: "Bestätigen"
+status: translated
+
+<ui-okay>
+source: "知道了"
+target: "Verstanden"
+status: translated
+
+<ui-saved>
+source: "草稿已保存。"
+target: "Entwurf gespeichert."
+status: translated
+
+<ui-offline>
+source: "连接已中断，请检查网络。"
+target: "Verbindung unterbrochen. Prüfen Sie Ihr Netzwerk."
+status: translated
+
+<ui-unfinished>
+source: "还有 3 条译文待审核。"
+target: "Noch 3 Übersetzungen warten auf Prüfung."
+status: translated
+
+<ui-queued>
+source: "已加入导出队列。"
+target: "Zur Exportwarteschlange hinzugefügt."
+status: translated
+
+<ui-modal>
+source: "普通弹窗"
+target: "Standarddialog"
+status: translated
+
+<ui-confirm-dialog>
+source: "确认框"
+target: "Bestätigungsdialog"
+status: translated
+
+<ui-alert>
+source: "警告框"
+target: "Warnungsdialog"
+status: translated
+
+<ui-export-title>
+source: "导出译文？"
+target: "Übersetzungen exportieren?"
+status: translated
+
+<ui-export-body>
+source: "仅导出审核通过的 24 条译文。"
+target: "Nur die 24 freigegebenen Übersetzungen werden exportiert."
+status: translated
+
+<ui-save-title>
+source: "保存失败"
+target: "Speichern fehlgeschlagen"
+status: translated
+
+<ui-review-title>
+source: "审核进度"
+target: "Prüffortschritt"
+status: translated
+
+<ui-loading>
+source: "加载中"
+target: "Wird geladen"
+status: translated
+
+<ui-checking>
+source: "正在校验文件"
+target: "Datei wird validiert"
+status: translated
+
+<ui-translating>
+source: "翻译进度"
+target: "Übersetzungsfortschritt"
+status: translated
+
+<ui-preparing>
+source: "正在准备导出"
+target: "Export wird vorbereitet"
+status: translated
+
+[reference]
+type: label
+
+<ui-title>
+source: "控件规范"
+target: "Steuerelement-Spezifikation"
+status: translated
+
+<ui-intro>
+source: "按类型比较控件的尺寸、颜色和状态，展开示例复制 Astro 代码。"
+target: "Vergleichen Sie Größe, Farbe und Zustand der Steuerelemente nach Typ. Klappen Sie Beispiele auf, um Astro-Code zu kopieren."
+status: translated
+
+<ui-horizontal>
+source: "横向标签栏"
+target: "Horizontale Registerleiste"
+status: translated
+
+<ui-vertical>
+source: "竖向标签栏"
+target: "Vertikale Registerleiste"
+status: translated
+
+<ui-breadcrumb>
+source: "面包屑"
+target: "Brotkrümelnavigation"
+status: translated
+
+<ui-trigger>
+source: "搜索按钮"
+target: "Suchschaltfläche"
+status: translated
+
+<ui-select>
+source: "下拉选择"
+target: "Dropdown-Auswahl"
+status: translated
+
+<ui-choices>
+source: "单选按钮"
+target: "Optionsfelder"
+status: translated
+
+<ui-checkboxes>
+source: "复选框"
+target: "Kontrollkästchen"
+status: translated
+
+<ui-switches>
+source: "开关"
+target: "Schalter"
+status: translated
+
+<ui-sliders>
+source: "滑块"
+target: "Schieberegler"
+status: translated
+
+<ui-autosave>
+source: "自动保存"
+target: "Automatisch speichern"
+status: translated
+
+<ui-preview>
+source: "预览"
+target: "Vorschau"
+status: translated
+
+<ui-volume>
+source: "音量"
+target: "Lautstärke"
+status: translated
+
+<ui-panel>
+source: "玻璃卡片"
+target: "Glaskarte"
+status: translated
+
+<ui-feedback>
+source: "状态反馈"
+target: "Statusmeldungen"
+status: translated
+
+<ui-patterns>
+source: "组合示例"
+target: "Kombinationsbeispiele"
+status: translated
+
+<ui-copy>
+source: "复制链接"
+target: "Link kopieren"
+status: translated
+
+[components]
+type: label
+
+<ui-primitives>
+source: "基础控件"
+target: "Grundelemente"
+status: translated
+
+<ui-foundations>
+source: "设计基础"
+target: "Designgrundlagen"
+status: translated
+
+<ui-button-spec>
+source: "中性色与品牌色"
+target: "Neutrale Farben und Markenfarben"
+status: translated
+
+<ui-tab-spec>
+source: "方向"
+target: "Ausrichtung"
+status: translated
+
+<ui-tab-spacing>
+source: "每个标签左右建议各留 20 px，让文字和图标避开滑块边缘的强折射区，防止字形扭曲。"
+target: "Empfohlen sind je 20 px Abstand links und rechts pro Tab. So bleiben Text und Symbole außerhalb der starken Brechung am Reglerrand und die Zeichen unverzerrt."
+status: translated
+
+<ui-tab-cards>
+source: "容器与标签"
+target: "Container und Beschriftungen"
+status: translated
+
+<ui-menu-roomy>
+source: "空间充足 · 玻璃原位展开"
+target: "Genug Platz · Glas öffnet sich an Ort und Stelle"
+status: translated
+
+<ui-menu-compact>
+source: "空间不足 · 菜单独立弹出"
+target: "Zu wenig Platz · Menü öffnet sich separat"
+status: translated
+
+<ui-code>
+source: "查看代码"
+target: "Code anzeigen"
+status: translated
+
+<ui-actions>
+source: "按钮"
+target: "Schaltflächen"
+status: translated
+
+<ui-buttons>
+source: "尺寸与颜色"
+target: "Größen und Farben"
+status: translated
+
+<ui-tools>
+source: "图标与禁用状态"
+target: "Symbole und deaktivierte Zustände"
+status: translated
+
+<ui-navigation>
+source: "导航"
+target: "Navigation"
+status: translated
+
+<ui-tabs>
+source: "标签栏"
+target: "Registerleiste"
+status: translated
+
+<ui-filter>
+source: "博客标签与搜索"
+target: "Blog-Tags und Suche"
+status: translated
+
+<ui-docs>
+source: "文档目录与版本切换"
+target: "Dokumentationsverzeichnis und Versionswechsel"
+status: translated
+
+<ui-pager>
+source: "翻页导航"
+target: "Seitennavigation"
+status: translated
+
+<ui-forms>
+source: "表单控件"
+target: "Formularelemente"
+status: translated
+
+<ui-standalone>
+source: "独立样式 · 页面背景"
+target: "Eigenständiger Stil · Seitenhintergrund"
+status: translated
+
+<ui-no-nesting>
+source: "禁止卡片嵌套"
+target: "Keine verschachtelten Karten"
+status: translated
+
+<ui-inset>
+source: "内嵌样式 · 透镜玻璃"
+target: "Eingebetteter Stil · Linsenglas"
+status: translated
+
+<ui-search-field>
+source: "搜索框"
+target: "Suchfeld"
+status: translated
+
+<ui-fields>
+source: "单行与多行输入"
+target: "Ein- und mehrzeilige Eingabe"
+status: translated
+
+<ui-hint>
+source: "说明"
+target: "Beschreibung"
+status: translated
+
+<ui-disabled>
+source: "不可用"
+target: "Nicht verfügbar"
+status: translated
+
+<ui-cards>
+source: "容器与标签"
+target: "Container und Beschriftungen"
+status: translated
+
+<ui-surfaces>
+source: "字段标签"
+target: "Feldbeschriftungen"
+status: translated
+
+[content]
+type: label
+
+<ui-article>
+source: "文章卡片"
+target: "Artikelkarte"
+status: translated
+
+<ui-sdk>
+source: "开发库链接"
+target: "SDK-Links"
+status: translated
+
+<ui-reading>
+source: "内容与提示"
+target: "Inhalte und Hinweise"
+status: translated
+
+<ui-walkthrough>
+source: "步骤与分组代码"
+target: "Schritte und Codegruppen"
+status: translated
+
+<ui-descriptions>
+source: "列表与缩进引用"
+target: "Listen und eingerückte Zitate"
+status: translated
+
+<ui-file-tree>
+source: "文件树"
+target: "Dateibaum"
+status: translated
+
+<ui-prose>
+source: "代码与表格"
+target: "Code und Tabellen"
+status: translated
+
+<ui-notes>
+source: "提示块"
+target: "Hinweisblöcke"
+status: translated
+
+<ui-note>
+source: "信息"
+target: "Information"
+status: translated
+
+<ui-tip>
+source: "提示"
+target: "Tipp"
+status: translated
+
+<ui-important>
+source: "重要"
+target: "Wichtig"
+status: translated
+
+<ui-caution>
+source: "注意"
+target: "Beachten"
+status: translated
+
+<ui-contrast>
+source: "切换主题后，检查文字与背景的对比度。"
+target: "Prüfen Sie nach dem Designwechsel den Kontrast zwischen Text und Hintergrund."
+status: translated
+
+<ui-data-loss>
+source: "覆盖文件前，请先备份原文和译文。"
+target: "Sichern Sie Ausgangstext und Übersetzung, bevor Sie die Datei überschreiben."
+status: translated
+
+<ui-warning>
+source: "警告"
+target: "Warnung"
+status: translated
+
+<ui-neutral>
+source: "每组控件共用一层玻璃。"
+target: "Jede Gruppe von Steuerelementen nutzt eine Glasschicht."
+status: translated
+
+<ui-focus>
+source: "按 Tab 键查看键盘焦点。"
+target: "Drücken Sie Tab, um den Tastaturfokus zu sehen."
+status: translated
+
+<ui-avoid>
+source: "卡片内的控件共用外层玻璃，避免重复折射。"
+target: "Steuerelemente in Karten nutzen das äußere Glas, um doppelte Brechung zu vermeiden."
+status: translated
+
+<ui-example>
+source: "示例与校验"
+target: "Beispiele und Validierung"
+status: translated
+
+[foundations]
+type: label
+
+<ui-tokens>
+source: "颜色与尺寸"
+target: "Farben und Größen"
+status: translated
+
+<ui-type>
+source: "文字与图标"
+target: "Text und Symbole"
+status: translated
+
+<ui-text-layers>
+source: "玻璃上的文字"
+target: "Text auf Glas"
+status: translated
+
+<ui-engraved>
+source: "表面刻印"
+target: "Oberflächenprägung"
+status: translated
+
+<ui-engraved-note>
+source: "卡片自带的文字刻在玻璃表面，不受折射影响。竖向菜单和目录的滑块始终以相同强度折射亚克力轨道。只有滑块覆盖的文字在起步时逐渐折射，减速时恢复清晰，停稳后回到玻璃上方。"
+target: "Der eigene Kartentext ist auf der Glasoberfläche eingraviert und bleibt unverändert. Die Regler vertikaler Menüs und Verzeichnisse brechen das Acrylband stets gleich stark. Nur überdeckter Text wird beim Anfahren zunehmend gebrochen, beim Abbremsen wieder klar und liegt nach dem Stillstand wieder über dem Glas."
+status: translated
+
+<ui-embedded>
+source: "玻璃下方"
+target: "Unter dem Glas"
+status: translated
+
+<ui-embedded-note>
+source: "背景、时间轴和亚克力轨道上的文字只在玻璃覆盖处发生折射。代码、行号、表头和单元格都嵌在玻璃下方。工具栏、复制按钮和滚动条留在玻璃表面。"
+target: "Text auf Hintergrund, Zeitachse und Acrylband wird nur unter Glas gebrochen. Code, Zeilennummern, Tabellenköpfe und Zellen liegen unter dem Glas. Werkzeugleisten, Kopier- und Scrollschaltflächen bleiben auf der Oberfläche."
+status: translated
+
+<ui-icons>
+source: "点击图标复制用法。"
+target: "Klicken Sie auf ein Symbol, um seine Verwendung zu kopieren."
+status: translated
+
+<ui-toolbar>
+source: "页眉、页脚与弹窗"
+target: "Kopfzeile, Fußzeile und Dialoge"
+status: translated
+
+<ui-shell>
+source: "页面布局与搜索弹窗"
+target: "Seitenlayout und Suchdialog"
+status: translated
+
+<ui-palette>
+source: "颜色"
+target: "Farbe"
+status: translated
+
+<ui-shape>
+source: "圆角"
+target: "Eckenradius"
+status: translated
+
+<ui-font>
+source: "字号"
+target: "Schriftgröße"
+status: translated
+
+<ui-dialog>
+source: "打开搜索"
+target: "Suche öffnen"
+status: translated
+
+<ui-outline>
+source: "本页目录"
+target: "Auf dieser Seite"
+status: translated
+
+<ui-status>
+source: "翻译状态"
+target: "Übersetzungsstatus"
+status: translated
+
+<ui-glass>
+source: "透镜玻璃"
+target: "Linsenglas"
+status: translated
+
+<ui-promo>
+source: "品牌面板"
+target: "Markenbereich"
+status: translated
+
+<ui-menu>
+source: "下拉菜单"
+target: "Dropdown-Menü"
+status: translated
+
+<ui-command>
+source: "复制命令"
+target: "Befehl kopieren"
+status: translated
+
+<ui-label>
+source: "名称"
+target: "Name"
+status: translated
+
+<ui-active>
+source: "启用"
+target: "Aktivieren"
+status: translated
+
+<ui-optics>
+source: "透镜玻璃对比"
+target: "Linsenglas vergleichen"
+status: translated
+
+[cursors]
+type: label
+
+<ui-cursors>
+source: "光标"
+target: "Zeiger"
+status: translated
+
+<ui-cursor-arrow>
+source: "普通箭头"
+target: "Normaler Pfeil"
+status: translated
+
+<ui-cursor-pointer>
+source: "点击"
+target: "Klicken"
+status: translated
+
+<ui-cursor-text>
+source: "文本选择"
+target: "Textauswahl"
+status: translated
+
+<ui-cursor-grab>
+source: "抓取"
+target: "Greifen"
+status: translated
+
+<ui-cursor-grabbing>
+source: "拖拽中"
+target: "Wird gezogen"
+status: translated
+
+<ui-cursor-resize>
+source: "纵向缩放"
+target: "Vertikal skalieren"
+status: translated
+
+<ui-cursor-drag-corner>
+source: "拖动右下角"
+target: "Untere rechte Ecke ziehen"
+status: translated
+
+<ui-cursor-group-general>
+source: "通用与导航"
+target: "Allgemein und Navigation"
+status: translated
+
+<ui-cursor-group-selection>
+source: "选择"
+target: "Auswahl"
+status: translated
+
+<ui-cursor-group-dragging>
+source: "拖放与移动"
+target: "Ziehen und Verschieben"
+status: translated
+
+<ui-cursor-group-resizing>
+source: "调整大小"
+target: "Größe ändern"
+status: translated
+
+<ui-cursor-group-status>
+source: "等待与缩放"
+target: "Warten und Skalieren"
+status: translated
+
+<ui-cursor-wait>
+source: "等待沙漏"
+target: "Wartecursor"
+status: translated
+
+<ui-cursor-hover>
+source: "移到这里"
+target: "Zeiger hierher bewegen"
+status: translated
+
+<ui-cursor-click>
+source: "点击切换"
+target: "Zum Umschalten klicken"
+status: translated
+
+<ui-cursor-select>
+source: "拖选这段文字"
+target: "Diesen Text durch Ziehen markieren"
+status: translated
+
+<ui-cursor-hover-slider>
+source: "移到滑块上"
+target: "Zeiger über den Regler bewegen"
+status: translated
+
+<ui-cursor-drag>
+source: "按住并拖动"
+target: "Gedrückt halten und ziehen"
+status: translated
+
+[optics]
+type: label
+
+<ui-before>
+source: "基础玻璃"
+target: "Basisglas"
+status: translated
+
+<ui-after>
+source: "折射玻璃"
+target: "Brechendes Glas"
+status: translated
+
+<ui-compare-note>
+source: "拖动滑块查看折射和色散。选择「纯色」，移动鼠标观察高光在边缘收窄。"
+target: "Ziehen Sie den Regler, um Brechung und Dispersion zu sehen. Wählen Sie „Einfarbig“ und bewegen Sie die Maus, um die schmaler werdenden Glanzlichter am Rand zu beobachten."
+status: translated
+
+<ui-scene>
+source: "背景"
+target: "Hintergrund"
+status: translated
+
+<ui-wave>
+source: "光带"
+target: "Lichtband"
+status: translated
+
+<ui-grid>
+source: "网格"
+target: "Raster"
+status: translated
+
+<ui-plain>
+source: "纯色"
+target: "Einfarbig"
+status: translated
+
+<ui-slide>
+source: "移动背景"
+target: "Hintergrund verschieben"
+status: translated
+
+<ui-zoom>
+source: "放大玻璃边缘"
+target: "Glasrand vergrößern"
+status: translated
+
+<ui-view-curvature>
+source: "查看 SDF 权重"
+target: "SDF-Gewichte anzeigen"
+status: translated
+
+<ui-curvature>
+source: "SDF 曲率权重"
+target: "SDF-Krümmungsgewicht"
+status: translated
+
+<ui-curvature-note>
+source: "权重取决于边缘距离和法线变化率。白色表示高斯平滑最强，黑色保留细节。"
+target: "Das Gewicht hängt vom Randabstand und der Änderungsrate der Normalen ab. Weiß zeigt die stärkste Gauß-Glättung, Schwarz bewahrt Details."
+status: translated
+
+<ui-view-normals>
+source: "查看玻璃法线"
+target: "Glasnormalen anzeigen"
+status: translated
+
+<ui-normals>
+source: "表面法线"
+target: "Oberflächennormalen"
+status: translated
+
+<ui-normal-note>
+source: "折射和高光共用这组法线。红、绿、蓝分别表示向右、向上和朝向观察者的分量。"
+target: "Brechung und Glanzlichter nutzen dieselben Normalen. Rot, Grün und Blau stehen für die Komponenten nach rechts, oben und zum Betrachter."
+status: translated
+
+<ui-aa-only>
+source: "仅对比抗锯齿"
+target: "Nur Kantenglättung vergleichen"
+status: translated
+
+<ui-aa-off>
+source: "未平滑"
+target: "Ungeglättet"
+status: translated
+
+<ui-aa-on>
+source: "边缘抗锯齿"
+target: "Kantenglättung"
+status: translated
+
+<ui-fallback>
+source: "当前环境使用简化材质。请在支持背景折射的 Chromium 浏览器中开启透明效果后对比。"
+target: "Diese Umgebung nutzt ein vereinfachtes Material. Aktivieren Sie Transparenz in einem Chromium-Browser mit Unterstützung für Linsenglas, um zu vergleichen."
+status: translated

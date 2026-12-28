@@ -1,0 +1,176 @@
+CLIFF 1.2
+namespace: cliff
+clan: blog
+source-language: zh-CN
+target-language: pt-BR
+format: mf2
+title: "Blog"
+
+[listing]
+type: label
+
+<blog-name>
+source: "CLIFF 博客"
+target: "Blog do CLIFF"
+status: translated
+
+<blog-description>
+source: "CLIFF 的设计理念、1.0 至 1.2 版本发布记录和宽容解析器的实现思路。"
+target: "Ideias de design do CLIFF, histórico das versões 1.0 a 1.2 e implementação do analisador tolerante."
+status: translated
+
+<blog-heading>
+source: "写本地化，"
+target: "Escrevemos localização,"
+status: translated
+
+<blog-heading-end>
+source: "也写格式本身。"
+target: "e também o próprio formato."
+status: translated
+
+<blog-lede>
+source: "从一词多义的界面文案出发，看 CLIFF 如何记录翻译语境、演进语法，以及处理模型写错的文件。"
+target: "A partir de textos de interface com vários sentidos, veja como o CLIFF registra o contexto, evolui a sintaxe e trata arquivos incorretos escritos por modelos."
+status: translated
+
+<blog-subscribe>
+source: "订阅与统计"
+target: "Assinatura e estatísticas"
+status: translated
+
+<blog-posts>
+source: "{$count :number} 篇文章"
+target: ".input {$count :number}\n.match $count\none {{{$count} artigo}}\n* {{{$count} artigos}}"
+status: translated
+
+<blog-featured>
+source: "封面文章"
+target: "Artigo em destaque"
+status: translated
+
+<blog-read>
+source: "阅读文章"
+target: "Ler artigo"
+status: translated
+
+<blog-tags>
+source: "文章标签"
+target: "Tags dos artigos"
+status: translated
+
+<blog-all>
+source: "全部文章"
+target: "Todos os artigos"
+status: translated
+
+<blog-filter>
+source: "按标签浏览"
+target: "Navegar por tag"
+status: translated
+
+<blog-every>
+source: "全部"
+target: "Todos"
+status: translated
+
+<blog-empty>
+source: "订阅 RSS，获取更多文章。"
+target: "Assine o RSS para receber mais artigos."
+status: translated
+
+<blog-tag>
+source: "博客标签"
+target: "Tags do blog"
+status: translated
+
+[article]
+type: label
+
+<blog-share>
+source: "如果这篇文章对你有帮助，可以把它留给下一个需要的人。"
+target: "Se este artigo ajudou você, compartilhe com quem precisar."
+status: translated
+
+<blog-copy>
+source: "复制链接"
+target: "Copiar link"
+status: translated
+
+<blog-copied>
+source: "已复制链接"
+target: "Link copiado"
+status: translated
+
+<blog-page>
+source: "文章翻页"
+target: "Paginação de artigos"
+status: translated
+
+<blog-older>
+source: "更早的一篇"
+target: "Artigo mais antigo"
+status: translated
+
+<blog-newer>
+source: "较新的一篇"
+target: "Artigo mais recente"
+status: translated
+
+<blog-return>
+source: "返回全部文章"
+target: "Voltar a todos os artigos"
+status: translated
+
+<blog-related>
+source: "继续阅读"
+target: "Continue lendo"
+status: translated
+
+<blog-more>
+source: "同一主题下的更多文章。"
+target: "Mais artigos sobre o mesmo tema."
+status: translated
+
+<blog-team>
+source: "CLIFF 团队"
+target: "Equipe CLIFF"
+status: translated
+
+[tags]
+type: label
+
+<tag-design>
+source: "设计"
+target: "Design"
+status: translated
+
+<tag-release>
+source: "版本发布"
+target: "Lançamento"
+status: translated
+
+<tag-spec>
+source: "规范"
+target: "Especificação"
+status: translated
+
+<tag-icu>
+source: "ICU"
+target: "ICU"
+status: translated
+
+<tag-ai>
+source: "AI"
+target: "IA"
+status: translated
+
+<tag-practice>
+source: "实践"
+target: "Prática"
+status: translated
+
+<tag-tooling>
+source: "工具"
+target: "Ferramentas"
+status: translated

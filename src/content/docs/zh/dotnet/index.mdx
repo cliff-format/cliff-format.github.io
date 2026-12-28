@@ -1,0 +1,95 @@
+---
+title: .NET 与 NuGet
+description: 用 CliffFormat 1.3.0 读取和校验 CLIFF 文件，按需接入运行时、RESX 导出和 MSBuild。
+section: dotnet
+order: 22
+updatedAt: 2026-12-28
+---
+
+[.NET 1.3.0 API 参考](/docs/dotnet/api/) · [运行时与多语言目录](/docs/dotnet/runtime/) · [RESX 与格式转换](/docs/dotnet/conversion/) · [构建与代码生成](/docs/dotnet/build/)
+
+## 安装核心包
+
+在项目目录执行以下命令。NuGet 库版本为 1.3.0，支持 CLIFF 1.0、1.1 和 1.2。核心库面向 .NET Standard 2.0 和 .NET 10。
+
+```bash
+dotnet add package CliffFormat --version 1.3.0
+```
+
+## 读取、校验与序列化
+
+把[快速开始](/docs/getting-started/)的示例放在运行目录下的 `zh-CN/settings.cliff`。以下代码可放进控制台项目的 `Program.cs`。
+
+```csharp
+using System;
+using CliffFormat;
+
+var document = Cliff.Load("zh-CN/settings.cliff");
+var diagnostics = Cliff.Validate(document, new CliffValidateOptions
+{
+    CheckWidth = true,
+    CheckLayout = true,
+    CheckStyle = true,
+});
+foreach (var issue in diagnostics)
+    Console.WriteLine(issue);
+
+if (diagnostics.HasErrors()) return 1;
+Console.WriteLine(document.Header.Clan);
+Console.WriteLine(Cliff.Serialize(document));
+return 0;
+```
+
+`Cliff.Load` 读取 UTF-8 文件并记录路径。内存中的字符串使用 `Cliff.Parse(text)`。严格解析可能在语法错误处抛出异常。解析成功后，`HasErrors()` 可区分阻断构建的错误和风格提示。用 `Cliff.ValidateProject(documents)` 检查跨文件 ID 冲突。
+
+## 选择集成方式
+
+| NuGet 包 | 适用场景 |
+| --- | --- |
+| `CliffFormat.I18n` | 运行时查询、语言回退和 ICU 消息 |
+| `CliffFormat.Converters` | 导入或导出 RESX、JSON、PO 和 XLIFF |
+| `CliffFormat.MSBuild` | 构建时生成中性与各语言的 RESX |
+| `CliffFormat.I18n.Generators` | 生成强类型的资源访问器 |
+
+## 从终端导出 RESX
+
+以下示例需要 .NET 10 运行时。首次使用时安装 CLI 工具，再校验并导出。
+
+```bash
+dotnet tool install --global CliffFormat.Cli --version 1.3.0
+cliff-format validate zh-CN/settings.cliff
+cliff-format export zh-CN/settings.cliff --format resx --output Resources
+```
+
+## 在构建里检查整个目录
+
+在独立控制台项目中，用下列内容替换 `Program.cs`，将[样例文件](/docs/getting-started/)放在项目目录下。执行 `dotnet run`，先逐个检查布局和字段，再检查同一目标语言中跨文件的冲突。
+
+```csharp title="Program.cs"
+using System;
+using CliffFormat;
+
+var files = Cliff.LoadDirectory("zh-CN");
+if (files.Count == 0) return 1;
+var failed = false;
+foreach (var file in files)
+{
+    var issues = Cliff.Validate(file, new CliffValidateOptions
+    {
+        CheckLayout = true,
+        CheckStyle = true,
+    });
+    foreach (var issue in issues)
+        Console.WriteLine($"{file.Path}({issue.Line},{issue.Column}) {issue.Code} {issue.Message}");
+    failed |= issues.HasErrors();
+}
+
+var project = Cliff.ValidateProject(files);
+foreach (var issue in project) Console.WriteLine(issue);
+Console.WriteLine(files.Count);
+return failed || project.HasErrors() ? 1 : 0;
+```
+
+只有样例文件时，最后一行应为 `1`，退出码为 0。没有输入时返回 1，以免空目录被误当成已检查。读取期间的编码、语法和文件系统异常会中断加载。需要收齐每个文件的异常时，先遍历文件并逐个调用 `Cliff.Load`，记录异常后再检查成功读取的文档。
+
+另一种任务是核对平行译本。把同一命名空间和家族下的不同语言交给 `Cliff.ValidateTranslationSet`，检查缺键、原文和占位符。不要把各语言正常复用的完整 ID 当作同一语言内的重复键。参见[校验重载](/docs/dotnet/api/cliffformat/Cliff/)。

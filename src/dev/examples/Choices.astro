@@ -1,0 +1,12 @@
+---
+import Choice from "@/components/ui/Choice.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const group = `lang-${crypto.randomUUID()}`;
+---
+<fieldset class="choice-group">
+  <legend class="sr-only">{t(locale, "lang-switch")}</legend>
+  <Choice kind="radio" name={group} value="zh" checked>中文</Choice>
+  <Choice kind="radio" name={group} value="en">English</Choice>
+  <Choice kind="radio" name={group} value="disabled" disabled>{t(locale, "ui-disabled")}</Choice>
+</fieldset>

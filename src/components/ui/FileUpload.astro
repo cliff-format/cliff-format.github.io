@@ -1,0 +1,35 @@
+---
+import ControlSurface from "./ControlSurface.astro";
+import Icon from "../Icon.astro";
+import { pageLocale, t } from "@/i18n";
+interface Props { name?: string; label: string; multiple?: boolean; accept?: string }
+const { name, label, multiple, accept } = Astro.props;
+const locale = pageLocale(Astro.url);
+---
+<ControlSurface class="kit-file">
+  <label>
+    <Icon name="file" />
+    <span>{label}</span>
+    <input type="file" {name} {multiple} {accept} />
+  </label>
+  <output></output>
+  <button type="button" hidden>{t(locale,"ui-clear")}</button>
+</ControlSurface>
+<script>
+  for (const area of document.querySelectorAll(".kit-file")) {
+    const input = area.querySelector("input")!;
+    const clear = area.querySelector("button")!;
+    const sync = () => {
+      const files = Array.from(input.files ?? []);
+      area.querySelector("output")!.textContent = files.map(file => file.name).join(" · ");
+      clear.hidden = !files.length;
+    };
+    clear.addEventListener("click", () => {
+      input.value = "";
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      input.focus();
+    });
+    input.addEventListener("change", sync);
+    input.form?.addEventListener("reset", () => requestAnimationFrame(sync));
+  }
+</script>

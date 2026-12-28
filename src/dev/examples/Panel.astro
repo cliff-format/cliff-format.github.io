@@ -1,0 +1,10 @@
+---
+import Card from "@/components/ui/Card.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+---
+<Card>
+  <div class="ui-card-body">
+    <p>{t(locale, "ui-neutral")}</p>
+  </div>
+</Card>

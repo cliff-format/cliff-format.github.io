@@ -1,0 +1,91 @@
+---
+title: "JSON and batch translation"
+description: "Import keys into CLIFF 1.2, retain metadata and merge server translations by canonical ID."
+section: javascript
+order: 22
+updatedAt: 2026-12-28
+---
+
+Install these packages in a Node.js project. The conversion steps run offline. Only the last example sends data to a provider.
+
+```bash
+pnpm add @cliff-format/core@0.3.0 @cliff-format/json@0.3.0 @cliff-format/translate@0.3.0
+```
+
+## Turn a string map into a translation job
+
+Split `video.resolution` into a group and an entry. Set `valueRole: "source"` to import source text with `initial` status and no target. The default, `"target"`, treats the key as the source and the value as the translation.
+
+```js title="import.mjs"
+import { writeFileSync } from "node:fs";
+import { serialize, validate, hasErrors } from "@cliff-format/core";
+import { fromFlatJson, toNestedJson } from "@cliff-format/json";
+
+const { document, warnings } = fromFlatJson(
+  { "video.resolution": "Resolution" },
+  {
+    namespace: "demo", clan: "settings",
+    sourceLanguage: "en-US", targetLanguage: "zh-CN",
+    entryType: "label", valueRole: "source",
+  },
+);
+const text = serialize(document);
+if (warnings.length || hasErrors(validate(text))) throw new Error("Check imported keys");
+writeFileSync("pending.cliff", text);
+console.log(toNestedJson(document, { value: "source" }).video.resolution);
+```
+
+Run `node import.mjs` and expect `Resolution`. Check `warnings` for renamed keys and collisions before matching translation memories. Use `fromNestedJson` for objects and `buildDocumentFromEntries` for key/value arrays. Check for duplicate short IDs before exporting entry-only keys.
+
+## Preserve editable metadata
+
+Flat and nested JSON carry keys and values only. For editors, use `toCliJson` and `fromCliJson` for objects, or these string helpers to keep the version, header, groups, entries and extensions. Comments, line numbers and repair logs are outside the exchange model.
+
+```js
+import { toJsonString, fromJsonString } from "@cliff-format/json";
+
+const snapshot = toJsonString(document, 2);
+const restored = fromJsonString(snapshot);
+console.log(restored.specVersion); // 1.2
+```
+
+## Translate and inspect the result
+
+Run this on a server or build machine. Set `DEEPSEEK_API_KEY` and verify that the document may be sent to the provider before running `node translate.mjs`. Write the result separately for review.
+
+```js title="translate.mjs"
+import { readFileSync, writeFileSync } from "node:fs";
+import { createDeepSeekTranslator } from "@cliff-format/translate";
+import { parse, validate, hasErrors } from "@cliff-format/core";
+
+const translator = createDeepSeekTranslator({ apiKey: process.env.DEEPSEEK_API_KEY });
+const result = await translator.translate(readFileSync("pending.cliff", "utf8"), {
+  overwrite: "initial",
+  batchSize: 50,
+  onProgress: ({ batch, totalBatches }) => console.log(batch, totalBatches),
+});
+console.log(result.usage, result.issues, result.corrections);
+if (result.untranslated.length || result.structuralChanges.length ||
+    hasErrors(validate(result.cliff)) || parse(result.cliff).specVersion !== "1.2") {
+  console.error(result.untranslated, result.structuralChanges);
+  process.exitCode = 1;
+} else {
+  writeFileSync("review.cliff", result.cliff);
+}
+```
+
+Each batch matches canonical IDs and merges only target and status. The default skips `reviewed` and `final`. Use `overwrite: "all"` only to replace them deliberately. Pass glossary text through `glossary` explicitly. Paths in `dependency` are never fetched automatically. The [API reference](/en/docs/javascript/api/) distinguishes configuration, HTTP, response parsing and validation failures.
+
+## Inspect the input and result before merging
+
+The import produces `demo.settings.video.resolution` with source `Resolution` and status `initial`. Find the same canonical key and source in the reply with a proposed target and `translated` status. An empty `untranslated` list can also mean the selection matched no entries. Check the selected batch.
+
+| Result | Action |
+| --- | --- |
+| Renames in `warnings` | Keep the mapping from original keys. Review collisions |
+| Nonempty `structuralChanges` | Stop writing and compare groups, entries and sources |
+| Nonempty `corrections` | Inspect line numbers and values before and after each repair |
+| Nonempty `untranslated` | Retry only missing items with their header, groups and terms |
+| Timeout or invalid response | Retain the input and batch ID. Check limits, settings and response format |
+
+Keep each candidate in its own directory. Record batch numbers, usage and affected keys. Keep credentials out of logs. Check the returned fields on [`TranslationResult`](/en/docs/javascript/api/translate/TranslationResult/).

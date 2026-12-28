@@ -1,0 +1,18 @@
+---
+import Field from "@/components/ui/Field.astro";
+import Textarea from "@/components/ui/Textarea.astro";
+import { pageLocale, t } from "@/i18n";
+const locale = pageLocale(Astro.url);
+const tr = (key: string) => t(locale, "ui-" + key);
+---
+<form class="ui-fields" id="input-examples">
+  <Field label={tr("readonly")}><input readonly value="CLIFF 1.2" /></Field>
+  <Field label={tr("required")+" *"}><input required aria-describedby="sample-help" placeholder="player.play" /></Field>
+  <div>
+    <Field label={tr("invalid")}><input pattern={"[a-z]+(\\.[a-z]+)*"} value="Player Play" aria-describedby="sample-help" /></Field>
+    <small id="sample-help">{tr("help-text")}</small>
+  </div>
+  <Field label={tr("valid")}><input pattern={"[a-z]+(\\.[a-z]+)*"} value="player.play" /></Field>
+  <Field label={tr("readonly")}><Textarea readonly rows={2}>Music player</Textarea></Field>
+  <Field label={tr("disabled")}><Textarea disabled rows={2}>player.cliff</Textarea></Field>
+</form>
