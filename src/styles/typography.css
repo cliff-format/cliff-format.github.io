@@ -50,6 +50,12 @@ pre {
   color: var(--accent-text);
 }
 
+.not-found-code {
+  font-size: clamp(7rem, min(24vw, 20svh), 12rem);
+  line-height: 1;
+  letter-spacing: -.035em;
+}
+.not-found h1,
 .section-head h2,
 .cta-panel h2 {
   font-size: var(--fs-heading);
@@ -342,8 +348,7 @@ h2 em {
 .ui-tabs a,
 .copy-link,
 .blog-hero-links,
-.text-link,
-.not-found-links {
+.text-link {
   font-size: var(--fs-ui);
   line-height: var(--lh-ui);
 }

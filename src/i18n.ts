@@ -6,6 +6,17 @@ export * from "./lib/locales";
 
 export const { t, message } = createSiteCatalog(resources.map(text => parse(text)));
 
+// Each static page can suggest any supported language. Render these labels
+// once per catalog load so documentation pages share the same payload.
+export const languageSuggestions = Object.fromEntries(LOCALES.map(code => [code, {
+  title: t(code, "lang-switch"),
+  message: t(code, "lang-available"),
+  accept: t(code, "lang-accept"),
+  keep: t(code, "lang-keep"),
+  close: t(code, "ui-close"),
+}]));
+export const languageSuggestionsJson = JSON.stringify(languageSuggestions);
+
 function pathLocale(path: string): Locale {
   return localeFromPrefix(path.split("/", 2)[1]) ?? DEFAULT_LOCALE;
 }

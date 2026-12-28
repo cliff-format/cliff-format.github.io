@@ -92,6 +92,21 @@ source: "中文"
 target: "Chino"
 status: translated
 
+<lang-available>
+source: "此页面提供中文版本。"
+target: "Esta página está disponible en español."
+status: translated
+
+<lang-accept>
+source: "切换至中文"
+target: "Cambiar a español"
+status: translated
+
+<lang-keep>
+source: "保留当前语言"
+target: "Mantener idioma actual"
+status: translated
+
 [meta]
 type: sentence
 
@@ -256,19 +271,14 @@ source: "页面未找到"
 target: "Página no encontrada"
 status: translated
 
-<error-heading>
-source: "这里没有"
-target: "Aquí no está"
-status: translated
-
-<error-end>
-source: "你要找的页面。"
-target: "la página que buscas."
-status: translated
-
 <error-description>
-source: "链接可能已经移动，或者地址里有一个拼写错误。可以回首页，也可以直接查阅文档。"
-target: "Es posible que el enlace haya cambiado de lugar o que la dirección tenga un error. Vuelve al inicio o consulta la documentación."
+source: "页面可能已移动，或网址有误。"
+target: "Puede que la página se haya movido o que la URL sea incorrecta."
+status: translated
+
+<error-recovery>
+source: "请返回首页或查阅文档。"
+target: "Vuelve al inicio o consulta la documentación."
 status: translated
 
 <error-home>

@@ -8,7 +8,9 @@ import japaneseUrl from "../../assets/fonts/CliffJapanese.woff2?url";
 import hangulUrl from "../../assets/fonts/CliffHangul.woff2?url";
 import chaptersUrl from "../styles/chapters.css?url";
 import BackgroundText from "../components/BackgroundText.astro";
-import { CONTENT_LOCALES, DEFAULT_LOCALE, LOCALE_PREFIX, localize, t, type Locale } from "../i18n";
+import LanguagePreference from "../components/LanguagePreference.astro";
+import LanguageSuggestion from "../components/LanguageSuggestion.astro";
+import { CONTENT_LOCALES, DEFAULT_LOCALE, localize, t, type Locale } from "../i18n";
 import { absoluteUrl, SITE_URL } from "../lib/routes";
 import { organizationLd, serializeJsonLd, type JsonLd } from "../lib/seo";
 
@@ -92,23 +94,7 @@ const schemas = [
       html[data-theme="dark"] { color-scheme: dark; background: #0e0f10; }
       html[data-theme="light"] { color-scheme: light; background: #f7f7f7; }
     </style>
-    {home && <script is:inline define:vars={{ prefixes: LOCALE_PREFIX }}>
-      // GitHub Pages serves static HTML. Negotiate only the unprefixed home URL.
-      if (location.pathname === "/") {
-        let saved;
-        try { saved = localStorage.getItem("cliff-locale"); }
-        catch { try { saved = sessionStorage.getItem("cliff-locale"); } catch {} }
-        const codes = Object.keys(prefixes);
-        const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
-        const preferred = preferences.map(lang => lang.toLowerCase().split(/[-_]/)[0])
-          .map(base => codes.find(code => code.split("-")[0] === base)).find(Boolean);
-        const locale = codes.includes(saved) ? saved : preferred || "en-US";
-        if (prefixes[locale]) {
-          document.documentElement.style.visibility = "hidden";
-          location.replace("/" + prefixes[locale] + "/" + location.search + location.hash);
-        }
-      }
-    </script>}
+    {home && <LanguagePreference />}
     <script is:inline>
       // Resolve the theme before first paint so the page never flashes.
       (() => {
@@ -144,7 +130,10 @@ const schemas = [
           try { first = !sessionStorage.getItem("cliff-film-v1"); } catch {}
         }
         const autoplay = first && !location.hash && !matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches;
-        if (location.hash === "#intro" || autoplay) root.classList.add("in-film");
+        if (location.hash === "#intro" || autoplay) {
+          if (root.dataset.suggestLocale) root.setAttribute("data-intro-pending", "");
+          else root.classList.add("in-film");
+        }
       }
     </script>}
     {import.meta.env.DEV
@@ -218,6 +207,8 @@ const schemas = [
     <BrandFilters />
     <Optics shared={Astro.url.pathname.includes("/api/")} />
     <a class="skip-link" href="#main">{t(locale, "nav-skip")}</a>
+    {!noindex && !home && <LanguagePreference />}
+    {!noindex && <LanguageSuggestion {locale} />}
     <div class="backdrop" aria-hidden="true">
       <!-- Blend grain with the static canvas before the moving rows. -->
       <div class="bd bd-grain"></div>

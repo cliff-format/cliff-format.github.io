@@ -87,14 +87,12 @@ for (const index of document.querySelectorAll<HTMLElement>("[data-api-index]")) 
 // Fields are documented on the owning type. Keep a field selected across
 // editions only when that version of the type still declares it.
 if (document.querySelector("[data-api-detail]")) {
-  const switches = document.querySelectorAll<HTMLAnchorElement>(
-    "[data-version-rail] a[data-version], #lang-menu a[hreflang], #mobile-lang-menu a[hreflang]"
-  );
+  const switches = document.querySelectorAll<HTMLAnchorElement>("[data-version-rail] a[data-version]");
   function keepField() {
     const id = location.hash.slice(1);
     const field = document.getElementById(id)?.hasAttribute("data-api-field");
     for (const a of switches) {
-      const present = !a.dataset.version || a.dataset.availableFields?.split(" ").includes(id);
+      const present = a.dataset.availableFields?.split(" ").includes(id);
       a.hash = field && present ? id : "";
     }
   }

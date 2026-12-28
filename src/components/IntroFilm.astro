@@ -233,11 +233,19 @@ const sdks = [
       root.classList.remove("in-film");
       document.querySelector("[data-replay]")?.focus({ preventScroll: true });
     });
-    if (!root.classList.contains("in-film")) return;
-    if (location.hash === "#intro") history.replaceState(history.state, "", location.pathname + location.search);
-    film.showModal();
-    try { localStorage.setItem("cliff-film-v1", "1"); }
-    catch { try { sessionStorage.setItem("cliff-film-v1", "1"); } catch {} }
+    function openFilm() {
+      root.removeAttribute("data-intro-pending");
+      if (location.hash && location.hash !== "#intro") return;
+      if (location.hash === "#intro") history.replaceState(history.state, "", location.pathname + location.search);
+      root.classList.add("in-film");
+      film.showModal();
+      try { localStorage.setItem("cliff-film-v1", "1"); }
+      catch { try { sessionStorage.setItem("cliff-film-v1", "1"); } catch {} }
+      film.dispatchEvent(new Event("cliff:film-open"));
+    }
+    if (root.hasAttribute("data-intro-pending")) {
+      document.addEventListener("cliff:language-resolved", openFilm, { once: true });
+    } else if (root.classList.contains("in-film")) openFilm();
   })();
 </script>
 <script>

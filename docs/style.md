@@ -337,6 +337,11 @@ Use [the shared menu handlers](../src/scripts/language-menu.ts) for
 pointer and keyboard alignment. Measure the trigger before opening and
 update its position when the viewport or container changes.
 
+Use the shared [Dialog](../src/components/ui/Dialog.astro) for language
+suggestions. Set its language and text direction to the suggested locale.
+Keep the current language selected by default. Distinguish an explicit
+choice from dismissing the dialog with the close button or Esc.
+
 The documentation version switcher sits above the chapter list. Drag it left
 for the archive or right for the current version. The lens follows the
 pointer, pulls the scale along, and resists dragging past either end. Release
@@ -485,9 +490,22 @@ version selector to those controls.
   transparency with solid surfaces. Browsers without continuous corners use
   circular corners. Browsers without SVG backdrop filters use the blur fallback.
 
+### Page not found
+
+Center the [404 content](../src/views/NotFound.astro) in the available
+viewport. Leave room for the mobile dock. Use the heading gradient for the
+status code and the shared `Action` and `SearchTrigger` components for navigation.
+Translate the explanation and next step separately in the `site` catalog
+as `error-description` and `error-recovery`. Start each in its own paragraph
+so long translations can wrap independently.
+
 ### Homepage film
 
 Play the 56-second film on the first unanchored visit to a homepage.
+Resolve any language suggestion before opening the film. When visitors
+keep the current language or click the close button, request audio during
+that gesture. After a language switch, the destination page requests playback.
+
 Record `cliff-film-v1` when the dialog opens. Respect reduced motion, forced
 colors and `?static=1`. Keep chapter links at their destinations. Use
 `#intro` or **Watch film** to replay the film.

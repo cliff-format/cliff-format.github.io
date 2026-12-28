@@ -28,11 +28,22 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the development site](http://localhost:4321/). On the first visit,
-the homepage uses the browser's first supported language. Choose a language
-to save a preference. Chinese uses `/`. The other languages use `/en/`,
+Open [the development site](http://localhost:4321/).
+
+### Language selection and playback
+
+On the first visit, the site keeps the requested URL. If the browser's
+first supported language differs from the page language, a dialog offers
+to switch before the film starts. Switching, keeping the current language
+or using the language menu saves the choice. Close the dialog or press Esc
+to dismiss suggestions for the rest of the tab session.
+
+Chinese uses `/`. The other languages use `/en/`,
 `/ja/`, `/ko/`, `/ar/`, `/es/`, `/fr/`, `/pt/`, `/ru/` and `/de/`.
-Explicit language prefixes take priority on direct visits.
+Only visits to `/` without a fragment automatically follow a saved choice.
+For example, with English saved, `/?t=light` opens `/en/?t=light`, while
+`/#context` stays on the Chinese page and offers English. Switching keeps
+the documentation version, query string and fragment.
 
 The 56-second product film plays on the first homepage visit. Select
 **Watch film** or append `#intro` to replay it. Use the pause button or
@@ -74,7 +85,9 @@ while you drag a slider.
 
 The production build also serves `/sitemap-index.xml`, `/robots.txt`, public
 share images under `/og/`, the Pagefind index under `/pagefind/`, and the
-GitHub Pages fallback at `/404.html`.
+GitHub Pages fallback at `/404.html`. Each other language has a dedicated
+error page such as `/en/404/`. Error pages skip language suggestions and
+provide localized home, documentation and search controls.
 
 ## Repository layout
 

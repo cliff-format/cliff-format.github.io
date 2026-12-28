@@ -1,0 +1,31 @@
+---
+import { LOCALE_PREFIX } from "../lib/locales";
+---
+<script is:inline define:vars={{ prefixes: LOCALE_PREFIX }}>
+  const root = document.documentElement;
+  const codes = Object.keys(prefixes);
+  let saved, dismissed;
+  try { saved = localStorage.getItem("cliff-locale"); } catch {}
+  try {
+    saved ||= sessionStorage.getItem("cliff-locale");
+    dismissed = sessionStorage.getItem("cliff-locale-dismissed");
+  } catch {}
+  if (!codes.includes(saved)) saved = null;
+
+  // Only an explicit choice can redirect a visit to the bare homepage.
+  if (location.pathname === "/" && !location.hash && saved && prefixes[saved]) {
+    root.style.visibility = "hidden";
+    location.replace("/" + prefixes[saved] + "/" + location.search);
+  } else if (!dismissed) {
+    const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+    let preferred = saved;
+    if (!preferred) {
+      for (const language of languages) {
+        const base = language.toLowerCase().split(/[-_]/, 1)[0];
+        preferred = codes.find(code => code.split("-", 1)[0] === base);
+        if (preferred) break;
+      }
+    }
+    if (preferred && preferred !== root.lang) root.dataset.suggestLocale = preferred;
+  }
+</script>
