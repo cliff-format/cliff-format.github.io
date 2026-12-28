@@ -437,14 +437,23 @@ const broken = [];
 const anchors = new Map();
 const fragments = [];
 const checkedRoutes = new Set();
+// V8 can keep the entire page alive for a single captured substring.
+// Copy only the strings needed after the current page has been checked.
+const copyText = text => Buffer.from(text).toString();
 for (const full of pages) {
   if (redirectFiles.has(full)) continue;
   const html = await read(path.relative(dist, full));
   if (/^(?:[a-z]{2}\/)?(?:docs|blog)\//.test(path.relative(dist, full).split(path.sep).join("/"))) {
-    anchors.set(full, new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1])));
+    const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(match => copyText(match[1])));
+    anchors.set(full, ids);
     for (const [, href, route, hash] of html.matchAll(/\shref="((\/[^"?#]*)?#([^"]+))"/g)) {
-      const target = route ? path.join(dist, route, "index.html") : full;
-      fragments.push({ full, target, href, id: decodeURIComponent(hash) });
+      const id = decodeURIComponent(hash);
+      if (!route) {
+        if (!ids.has(id)) broken.push(`${href} in ${path.relative(dist, full)}`);
+        continue;
+      }
+      const target = path.join(dist, route, "index.html");
+      fragments.push({ full, target, href: copyText(href), id: copyText(id) });
     }
   }
   const head = html.slice(0, html.indexOf("</head>"));
@@ -458,7 +467,7 @@ for (const full of pages) {
     if (!href.startsWith("/") || href.startsWith("//")) continue;
     const clean = href.split(/[?#]/)[0];
     if (checkedRoutes.has(clean)) continue;
-    checkedRoutes.add(clean);
+    checkedRoutes.add(copyText(clean));
     if (clean.startsWith("/_astro/")) {
       if (!existsSync(path.join(dist, clean.slice(1))))
         broken.push(`${href} in ${path.relative(dist, full)}`);
