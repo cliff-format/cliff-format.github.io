@@ -7,7 +7,7 @@ import Card from "../../components/ui/Card.astro";
 import Tabs from "../../components/ui/Tabs.astro";
 import Heading from "../../components/ui/Heading.astro";
 import Icon from "../../components/Icon.astro";
-import { pageLocale, t } from "../../i18n";
+import { localePath, pageLocale, t } from "../../i18n";
 import { directoryDocs, getDocs, groupDocs } from "../../lib/content";
 import { docsHref, docVersion, LATEST } from "../../lib/routes";
 import { breadcrumbLd, collectionPageLd, websiteLd } from "../../lib/seo";
@@ -24,9 +24,9 @@ const description = tr(legacy ? "old" : "about");
 const name = tr("name") + " · " + version;
 const sdk = docs.filter(doc => doc.slug === doc.data.section);
 ---
-<DocsLayout title={name} {description} image={legacy ? "/og/" + (locale !== "zh-CN" ? "en-" : "") + "docs-1.0-specification.png" : undefined}
+<DocsLayout title={name} description={`${name} — ${description}`} image={legacy ? "/og/" + (locale !== "zh-CN" ? "en-" : "") + "docs-1.0-specification.png" : undefined}
   jsonLd={[websiteLd(locale), collectionPageLd({name, description, path: href()},locale),
-    breadcrumbLd([{name, path: href()}])]}>
+    breadcrumbLd([{ name: "CLIFF", path: localePath(locale) }, { name, path: href() }])]}>
   <div class="docs-landing">
     <div class="docs-shell docs-shell--landing">
       <DocsNavigation {groups} {sdk} />

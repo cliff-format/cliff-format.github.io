@@ -80,6 +80,11 @@ const schemas = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {home && locale === DEFAULT_LOCALE && <>
+      <meta name="google-site-verification" content="txz4dUaOFXMYV8kJqf4vuqyaX1zr49yYR7qckNRzLjM" />
+      <meta name="msvalidate.01" content="7720CA7E328B7E7E4448F33B52CC0093" />
+      <meta name="yandex-verification" content="f1ca019a4f160a8e" />
+    </>}
     <link rel="preload" href={smileySansUrl} as="font" type="font/woff2" crossorigin fetchpriority="high" />
     {supplement && <link rel="preload" href={supplement} as="font" type="font/woff2" crossorigin />}
     <meta name="theme-color" content="#0e0f10" />
@@ -176,9 +181,9 @@ const schemas = [
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     {
-      alternates.map((alternate) => (
+      !noindex && alternates.map((alternate) => (
         <link rel="alternate" hreflang={alternate.hrefLang} href={alternate.href} />
       ))
     }

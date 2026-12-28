@@ -24,7 +24,11 @@ const description = tr("description");
   nav="blog"
   {title}
   {description}
-  jsonLd={[websiteLd(locale), collectionPageLd({ name: tr("name"), description, path: blogHref("",locale) }, locale), breadcrumbLd([{ name: t(locale,"site-nav-blog"), path: blogHref("",locale) }])]}
+  jsonLd={[
+    websiteLd(locale),
+    collectionPageLd({ name: title, description, path: blogHref("", locale) }, locale),
+    breadcrumbLd([{ name: "CLIFF", path: localize(locale, "/") }, { name: t(locale, "site-nav-blog"), path: blogHref("", locale) }]),
+  ]}
 >
   <div class="blog-home" data-pagefind-body>
     <header class="blog-hero wrap">

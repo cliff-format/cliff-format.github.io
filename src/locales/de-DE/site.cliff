@@ -96,13 +96,13 @@ status: translated
 type: sentence
 
 <meta-title>
-source: "CLIFF — 上下文，就是格式"
-target: "CLIFF — Kontext ist das Format"
+source: "CLIFF — 保留翻译上下文的本地化文件格式"
+target: "CLIFF — Dateiformat für Lokalisierung mit Kontext"
 status: translated
 
 <meta-description>
-source: "CLIFF 是一个上下文优先、逐行书写的本地化工作文件格式，覆盖完整本地化生命周期。译者读得懂，模型改得动，校验一次通过。"
-target: "CLIFF ist ein kontextorientiertes, zeilenweise geschriebenes Arbeitsdateiformat für Lokalisierung, das den gesamten Lokalisierungszyklus abdeckt. Lesbar für Übersetzer, bearbeitbar für Modelle, in einem Durchlauf validiert."
+source: "CLIFF 把原文、译文、上下文和校验规则写在同一份纯文本文件中。通过交互示例了解 .cliff 语法，使用 JavaScript、Python 或 .NET SDK 解析、校验和转换翻译文件。"
+target: "Speichern Sie Originaltext, Übersetzung, Kontext und Prüfregeln in einer .cliff-Datei. Entdecken Sie Beispiele und SDKs für JavaScript, Python und .NET."
 status: translated
 
 [footer]

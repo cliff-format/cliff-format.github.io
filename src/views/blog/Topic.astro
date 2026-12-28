@@ -15,7 +15,8 @@ const { slug, label } = Astro.props as {slug:string; label:string};
 const all = await getPosts(locale);
 const posts = all.filter((post) => post.data.tags.some((tag) => tag === slug));
 const title = `${label} — ${tr("name")}`;
-const description = tr("description");
+const count = t(locale, "blog-posts", { count: posts.length });
+const description = `${label} · ${count} — ${posts.slice(0, 2).map(post => post.data.title).join(" · ")}`;
 const breadcrumbItems = [{ name: t(locale,"site-nav-blog"), href: blogHref("",locale) }, { name: `#${label}` }];
 ---
 
@@ -34,7 +35,7 @@ const breadcrumbItems = [{ name: t(locale,"site-nav-blog"), href: blogHref("",lo
     <header class="tag-hero">
       <p class="hero-kicker">{tr("tag")}</p>
       <h1 class="section-title">#{label}</h1>
-      <p class="lede">{description} · {t(locale, "blog-posts", { count: posts.length })}</p>
+      <p class="lede">{tr("description")} · {count}</p>
     </header>
     <BlogTools posts={all} current={slug} />
     <div class="post-grid">

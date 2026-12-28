@@ -93,7 +93,14 @@ export default defineConfig({
         },
       },
     },
-    sitemap({ filter: (page) => !/\/(?:og|pagefind|api-navigation)\//.test(page) && !(new URL(page).pathname in redirects) }),
+    sitemap({
+      filter(page) {
+        const { pathname } = new URL(page);
+        return !/^\/(?:og|pagefind|api-navigation)\//.test(pathname)
+          && !/\/404(?:\.html|\/)?$/.test(pathname)
+          && !(pathname in redirects);
+      },
+    }),
   ],
   vite: {
     // Astro emits these cursor endpoints after Vite processes the stylesheet.
