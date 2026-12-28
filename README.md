@@ -323,6 +323,23 @@ a second terminal.
 The [deployment workflow](.github/workflows/deploy.yml) checks, builds, and
 tests the site before publishing `dist/` to GitHub Pages.
 
+### Notify search engines
+
+Keep the Google, Bing, and Yandex verification tags in the root homepage.
+Submit `https://cliff-format.github.io/sitemap-index.xml` to each service.
+
+To enable [IndexNow](https://www.indexnow.org/documentation), set the
+`INDEXNOW_KEY` repository secret to 32 random lowercase hexadecimal characters.
+The workflow publishes the required verification file and a public
+`/indexnow-pages.json` manifest of sitemap paths and content hashes.
+The first deployment announces the localized homepages. Later deployments
+compare the previous and current manifests and submit only new, changed,
+or removed URLs after the new revision is live.
+
+Run `node --test scripts/indexnow.test.mjs` to test without sending requests.
+Check the Deploy log for submission results. A notification failure does
+not roll back the site or replay failed batches on the next deployment.
+
 ## References
 
 - [Site design and component guide](docs/style.md)

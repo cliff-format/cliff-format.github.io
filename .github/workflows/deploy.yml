@@ -29,6 +29,11 @@ jobs:
       - run: pnpm check
       - run: pnpm build
       - run: pnpm test
+      - run: node --test scripts/indexnow.test.mjs
+      - name: Prepare IndexNow manifest and verification file
+        run: node scripts/indexnow.mjs prepare
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: dist
@@ -40,5 +45,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - name: Read the previous published manifest
+        id: snapshot
+        continue-on-error: true
+        run: node scripts/indexnow.mjs snapshot
       - id: deployment
         uses: actions/deploy-pages@v5.0.1
+      - name: Notify IndexNow after publication
+        if: steps.snapshot.outcome == 'success' && steps.deployment.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs submit
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
