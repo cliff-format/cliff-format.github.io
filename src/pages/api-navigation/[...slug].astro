@@ -15,4 +15,5 @@ interface Props { locale: Locale; sdk: Sdk; version: Version }
 const { locale, version, sdk } = Astro.props;
 const directory = await apiDirectory(sdk, locale, version);
 ---
+<meta name="robots" content="noindex" />
 <TreeGroups nodes={treeNodes(directory)} />

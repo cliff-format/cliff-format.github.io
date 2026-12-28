@@ -104,6 +104,7 @@ async function checkApiPages(overview, base, sdk, snapshot, version, locale) {
   const tree = overview.match(/<section[^>]*data-api-tree[\s\S]*?<\/section>/)?.[0];
   assert.ok(tree, file + " missing API directory");
   const shared = await read("api-navigation/" + locale + "/" + version + "/" + sdk + "/index.html");
+  assert.ok(shared.includes('<meta name="robots" content="noindex"'), file + " navigation fragment");
   for (const markup of [tree, shared]) {
     assert.ok(markup.includes("tree-branch") && markup.includes("vertical-track") && markup.includes("track-lens"), file);
   }
@@ -268,6 +269,16 @@ for (const locale of LOCALES) {
   assert.ok(existsSync(path.join(dist, file)), `missing home page: ${file}`);
   const html = await read(file);
   assert.match(html, /<title>[^<]+<\/title>/, `${file}: title`);
+  const head = html.slice(0, html.indexOf("</head>"));
+  for (const name of ["google-site-verification", "msvalidate.01", "yandex-verification"]) {
+    const marker = `<meta name="${name}" content="`;
+    assert.equal(head.split(marker).length - 1, prefix ? 0 : 1, `${file}: ${name}`);
+    if (!prefix) {
+      const token = head.split(marker)[1].split('"')[0];
+      assert.match(token, /^[\w-]+$/, name + " verification value");
+      assert.ok(head.indexOf(marker) < head.indexOf("location.replace"), name + " before redirect");
+    }
+  }
   assert.ok(html.includes(`<html lang="${locale}" dir="${locale === "ar" ? "rtl" : "ltr"}"`));
   assert.match(html, /CLIFF 1\.2\.0/);
   assert.equal((html.match(/name="play-metric"/g) ?? []).length, 4, file + ": benchmark views");
@@ -389,11 +400,19 @@ for (const prefix of locales) {
     assert.ok(list.includes(`href="/${prefix}blog/${slug}/"`), slug + " in blog");
   }
 }
-const sitemapFiles =
-  (await readFile(path.join(dist, "sitemap-index.xml"), "utf8")).match(/<loc>([^<]+)<\/loc>/g) ?? [];
+const origin = "https://cliff-format.github.io";
+assert.ok((await read("robots.txt")).includes(`Sitemap: ${origin}/sitemap-index.xml`));
+const locations = xml => Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
+const sitemapFiles = locations(await read("sitemap-index.xml"));
 assert.ok(sitemapFiles.length > 0, "sitemap index has a child sitemap");
-const sitemapName = new URL(sitemapFiles[0].replace(/<\/?loc>/g, "")).pathname.slice(1);
-const sitemap = await read(sitemapName);
+const sitemap = (await Promise.all(sitemapFiles.map(url => {
+  assert.equal(new URL(url).origin, origin);
+  return read(new URL(url).pathname.slice(1));
+}))).join("\n");
+const urls = locations(sitemap);
+const remaining = new Set(urls);
+assert.equal(remaining.size, urls.length, "duplicate sitemap URLs");
+const previews = new Set((await readdir(path.join(dist, "og"))).map(name => origin + "/og/" + name));
 const redirectFiles = new Set();
 for (const prefix of ["", "en/"]) {
   for (const folder of ["", "1.0/", "1.1/"]) {
@@ -457,6 +476,38 @@ for (const full of pages) {
     }
   }
   const head = html.slice(0, html.indexOf("</head>"));
+  const route = "/" + path.relative(dist, full).split(path.sep).join("/").replace(/index\.html$/, "");
+  if (/\/404(?:\.html|\/)$/.test(route)) {
+    assert.ok(head.includes('name="robots" content="noindex'), route);
+    assert.ok(!head.includes('rel="canonical"') && !head.includes("hreflang="), route);
+  } else {
+    const url = origin + route;
+    assert.ok(remaining.delete(url), "missing sitemap URL " + url);
+    assert.ok(head.includes(`rel="canonical" href="${url}"`), route);
+    assert.ok(head.includes('name="robots" content="index, follow'), route);
+    assert.match(head, /<title>[^<]+<\/title>/, route);
+    assert.match(head, /<meta name="description" content="[^"]+"/, route);
+    assert.ok(head.includes(`property="og:url" content="${url}"`), route);
+    const image = head.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert.ok(previews.has(image), "missing preview " + image + " for " + route);
+    const suffix = route.replace(/^\/(?:[a-z]{2}\/)?/, "");
+    const alternates = [...head.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)];
+    assert.equal(alternates.length, LOCALES.length + 1, route);
+    const links = new Map(alternates.map(([, lang, href]) => [lang, href]));
+    for (const [i, lang] of LOCALES.entries()) {
+      assert.equal(links.get(lang), origin + "/" + locales[i] + suffix, route + " " + lang);
+    }
+    assert.equal(links.get("x-default"), origin + "/" + suffix, route);
+    for (const [, json] of head.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)) {
+      const schema = JSON.parse(json);
+      if (schema["@type"] === "BreadcrumbList") {
+        assert.ok(schema.itemListElement.length >= 2, route);
+        assert.equal(schema.itemListElement.at(-1).item, url, route);
+      }
+      if (schema.mainEntityOfPage) assert.equal(schema.mainEntityOfPage, url, route);
+      if (schema.image) assert.equal(schema.image, image, route);
+    }
+  }
   assert.ok(head.includes(`rel="stylesheet" href="/_astro/${appSheet}"`), `missing blocking CSS in ${full}`);
   assert.ok(head.includes("cliff-theme"), `missing early theme in ${full}`);
   assert.ok(head.includes(`rel="preload" href="${fontUrl}" as="font" type="font/woff2" crossorigin`),
@@ -477,6 +528,8 @@ for (const full of pages) {
     if (!existsSync(target)) broken.push(`${href} in ${path.relative(dist, full)}`);
   }
 }
+assert.equal(remaining.size, 0, "unexpected sitemap URLs: " + [...remaining].slice(0, 5).join(", "));
+console.log("SEO checks:", urls.length, "canonical URLs with matching language links");
 for (const { full, target, href, id } of fragments) {
   if (!anchors.get(target)?.has(id)) broken.push(`${href} in ${path.relative(dist, full)}`);
 }

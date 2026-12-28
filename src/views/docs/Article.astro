@@ -53,6 +53,9 @@ const headings = entry ? entrySections(entry, locale) : [
 ];
 const title = `${heading}${entry ? " · " + entry.page.title : ""} — ${tr("name")} · ${version}`;
 const description = entry?.part.purpose ?? doc.data.description;
+const summary = entry
+  ? `${entry.name} · ${entry.page.title} · CLIFF ${version} — ${description}`
+  : version === LATEST ? description : `CLIFF ${version} — ${description}`;
 const trail = [{ name: t(locale,"site-nav-docs"), path: href() }];
 if (currentSdk && doc.slug !== currentSdk) trail.push({ name: tr(currentSdk), path: href(currentSdk) });
 if (directory) trail.push({ name: "API", path: directory.home });
@@ -64,13 +67,13 @@ if (entry) trail.push({ name: entry.member ? entry.name.slice(entry.item.name.le
 <DocsLayout
   {title}
   hasToc={headings.some(({ depth }) => depth === 2 || depth === 3)}
-  {description}
+  description={summary}
   type="article"
   section={tr(doc.data.section)}
   modifiedTime={doc.data.updatedAt}
   {image}
   jsonLd={[
-    techArticleLd({ ...doc.data, title: heading, description, slug, image, section: tr(doc.data.section) }, locale, version),
+    techArticleLd({ ...doc.data, title: heading, description: summary, slug, image, section: tr(doc.data.section) }, locale, version),
     breadcrumbLd(trail),
   ]}
 >

@@ -11,6 +11,8 @@ async function attachDirectory(tree: HTMLElement) {
       if (!response.ok) throw Error("Missing API directory");
       const fragment = document.createElement("template");
       fragment.innerHTML = await response.text();
+      // The standalone navigation response is noindex. Keep its metadata out of the article.
+      fragment.content.querySelector('meta[name="robots"]')?.remove();
       if (!fragment.content.querySelector(".tree-branch")) throw Error("Invalid API directory");
       menu.replaceChildren(fragment.content);
     } catch {

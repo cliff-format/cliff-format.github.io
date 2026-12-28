@@ -96,13 +96,13 @@ status: translated
 type: sentence
 
 <meta-title>
-source: "CLIFF — 上下文，就是格式"
-target: "CLIFF — 文脈が、フォーマット。"
+source: "CLIFF — 保留翻译上下文的本地化文件格式"
+target: "CLIFF — 翻訳の文脈を保つローカライズ用ファイル形式"
 status: translated
 
 <meta-description>
-source: "CLIFF 是一个上下文优先、逐行书写的本地化工作文件格式，覆盖完整本地化生命周期。译者读得懂，模型改得动，校验一次通过。"
-target: "CLIFF は文脈を優先し、1 行ずつ書くローカライズ用ワークファイル形式です。ローカライズのライフサイクル全体をカバーします。翻訳者が読め、モデルが編集でき、検証は一度で通ります。"
+source: "CLIFF 把原文、译文、上下文和校验规则写在同一份纯文本文件中。通过交互示例了解 .cliff 语法，使用 JavaScript、Python 或 .NET SDK 解析、校验和转换翻译文件。"
+target: "CLIFF は原文、訳文、文脈、検証ルールを 1 つのテキストファイルにまとめます。例を試しながら .cliff の構文や JavaScript、Python、.NET 向け SDK の使い方を学べます。"
 status: translated
 
 [footer]
