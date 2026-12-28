@@ -244,6 +244,36 @@ async function checkFilm(page) {
   assert.ok(await audio.evaluate(el => el.paused));
 }
 
+async function checkNotFound(page, code) {
+  const prefix = home(code);
+  await page.goto(origin + prefix + (code === "zh-CN" ? "404.html" : "404/"));
+  const section = page.locator(".not-found");
+  assert.equal(await page.locator("#language-suggestion").count(), 0);
+  assert.equal(await section.locator(".lede p").count(), 2);
+  assert.deepEqual(await section.locator(".actions a").evaluateAll(links => links.map(a => a.pathname)),
+    [prefix, prefix + "docs/"]);
+  for (const width of [1266, 320]) {
+    await page.setViewportSize({ width, height:830 });
+    await page.evaluate(() => document.fonts.ready);
+    const metrics = await section.evaluate(el => {
+      const title = el.querySelector("h1").getBoundingClientRect();
+      const search = el.querySelector(".search-glass").getBoundingClientRect();
+      return {
+        centerX: title.left + title.width / 2,
+        centerY: (title.top + search.bottom) / 2,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        lines: [...el.querySelectorAll(".lede p")].map(p =>
+          Math.round(p.offsetHeight / parseFloat(getComputedStyle(p).lineHeight))),
+      };
+    });
+    assert.ok(Math.abs(metrics.centerX - width / 2) < 1 && metrics.overflow <= 1, code + " 404 layout");
+    if (width === 1266) assert.ok(Math.abs(metrics.centerY - 415) < 1, code + " 404 vertical alignment");
+    if (width === 1266 || code === "zh-CN") assert.deepEqual(metrics.lines, [1, 1], code + " 404 copy");
+  }
+  await section.locator("[data-search-open]").click();
+  await page.locator("#site-search:modal").waitFor();
+}
+
 // Hold back only the below-the-fold CSS. Autoplay and the skip control
 // must still be ready, and replay must reuse the decoded homepage assets.
 async function checkWarmup() {
@@ -285,6 +315,22 @@ try {
   await checkWarmup();
   for (const code of LOCALES) {
     const page = await open(code === "ar" ? "ar-EG" : code, desktop, "/?t=light");
+    if (code !== "zh-CN") {
+      const suggestion = page.locator("#language-suggestion:modal");
+      await suggestion.waitFor();
+      assert.equal(page.url(), origin + "/?t=light");
+      assert.equal(await suggestion.getAttribute("lang"), code);
+      assert.equal(await suggestion.getAttribute("dir"), code === "ar" ? "rtl" : "ltr");
+      assert.equal(await page.locator("[data-film]:modal").count(), 0);
+      assert.equal(await page.evaluate(() => localStorage.getItem("cliff-film-v1")), null);
+      await page.setViewportSize({ width:320, height:640 });
+      assert.ok(await suggestion.evaluate(el => {
+        const body = el.querySelector(".ui-dialog-body");
+        return getComputedStyle(el, "::backdrop").backdropFilter !== "none" &&
+          body.scrollWidth <= body.clientWidth + 1 && body.scrollHeight <= body.clientHeight + 1;
+      }), code + " language dialog fits on mobile");
+      await suggestion.locator('[value="confirm"]').click();
+    }
     await page.waitForURL(origin + home(code) + "?t=light");
     const dialog = page.locator("[data-film]:modal");
     await dialog.waitFor();
@@ -330,11 +376,12 @@ try {
       });
       if (issues.length) errors.push([code, width, issues]);
     }
+    await checkNotFound(page, code);
     await page.close();
   }
 
   for (const touch of [false, true]) {
-    const page = await open(touch ? "ja-JP" : "zh-CN", touch ? mobile : desktop, "/", touch);
+    const page = await open(touch ? "ja-JP" : "zh-CN", touch ? mobile : desktop, touch ? "/ja/" : "/", touch);
     const dialog = page.locator("[data-film]");
     const pause = dialog.locator("[data-pause]");
     await checkFilm(page);
@@ -367,6 +414,7 @@ try {
     assert.ok(await dialog.isHidden());
     await page.goto(origin+"/fr/");
     assert.ok(await dialog.isHidden());
+    await page.click("[data-lang-close]");
     await page.locator('input[name="play-context"]').nth(2).check();
     await page.locator('[data-output="theater"]').waitFor();
     await page.check('input[name="play-format"][value="mf1"]');
@@ -413,7 +461,39 @@ try {
     await page.close();
   }
 
-  const page = await open("it-IT",desktop,"/?t=dark#context");
+  for (const action of ["keep", "close", "escape"]) {
+    const visit = await open("en-GB", mobile, "/", true);
+    const prompt = visit.locator("#language-suggestion:modal");
+    await prompt.waitFor();
+    if (action === "escape") await visit.keyboard.press("Escape");
+    else await prompt.locator(action === "keep" ? '[value="cancel"]' : "[data-lang-close]").tap();
+    await visit.locator("[data-film]:modal [data-pause]").waitFor();
+    if (action !== "escape") await visit.waitForFunction(() => !document.querySelector("[data-film] audio").paused);
+    assert.equal(await visit.evaluate(() => localStorage.getItem("cliff-locale")), action === "keep" ? "zh-CN" : null);
+    await visit.reload();
+    assert.equal(visit.url(), origin + "/");
+    assert.ok(await visit.locator("#language-suggestion").isHidden());
+    assert.ok(await visit.locator("[data-film]").isHidden());
+    await visit.close();
+  }
+
+  const blocked = await browser.newPage({ locale:"zh-CN", viewport:desktop });
+  await blocked.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.dataset.blocked) return play.call(this);
+      this.dataset.blocked = "true";
+      return Promise.reject(new DOMException("Autoplay blocked", "NotAllowedError"));
+    };
+  });
+  await blocked.goto(origin + "/");
+  await blocked.locator('[data-film]:modal:not([data-sound-on]) audio[data-blocked]').waitFor({state:"attached"});
+  await blocked.click("[data-sound]");
+  await blocked.waitForFunction(() => !document.querySelector("[data-film] audio").paused);
+  await blocked.close();
+
+  const page = await open("en-GB",desktop,"/?t=dark#context");
+  await page.click('#language-suggestion [value="confirm"]');
   await page.waitForURL(origin+"/en/?t=dark#context");
   assert.equal(await page.locator("dialog:modal").count(),0);
   // Let the native hash navigation finish before returning to the header.
@@ -421,7 +501,15 @@ try {
   await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
   await page.locator(".lang-btn:visible").click();
   await page.locator('#lang-menu [lang="ko-KR"]').click();
-  await page.waitForURL(origin+"/ko/");
+  await page.waitForURL(origin+"/ko/?t=dark#context");
+  await page.goto(origin+"/#context");
+  await page.locator('#language-suggestion[lang="ko-KR"]').waitFor();
+  assert.equal(page.url(), origin+"/#context");
+  await page.goto(origin+"/fr/docs/1.0/python/?t=light#example");
+  await page.locator('#language-suggestion[lang="ko-KR"] [value="confirm"]').click();
+  await page.waitForURL(origin+"/ko/docs/1.0/python/?t=light#example");
+  await page.goto(origin+"/?t=light",{waitUntil:"commit"});
+  await page.waitForURL(origin+"/ko/?t=light");
   await page.locator("[data-skip]").click();
   await page.goto(origin+"/",{waitUntil:"commit"});
   await page.waitForURL(origin+"/ko/");
@@ -447,7 +535,7 @@ try {
   await reduced.locator("[data-replay]:focus").waitFor();
   await reduced.close();
   assert.deepEqual(errors,[]);
-  console.log("Overview, language negotiation, replay, context swaps, keyboard and mobile interactions passed.");
+  console.log("Overview, language selection, 404 pages, playback, keyboard and mobile interactions passed.");
 } finally {
   await browser.close();
 }

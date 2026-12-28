@@ -83,14 +83,67 @@ export function initSelectMenus(): void {
   }
 }
 
+function rememberLocale(lang: string) {
+  try { localStorage.setItem("cliff-locale", lang); }
+  catch { try { sessionStorage.setItem("cliff-locale", lang); } catch {} }
+  try { sessionStorage.removeItem("cliff-locale-dismissed"); } catch {}
+}
+
+function suggestLanguage(links: HTMLAnchorElement[]) {
+  const root = document.documentElement;
+  const dialog = document.querySelector<HTMLDialogElement>("#language-suggestion");
+  const target = links.find(link => link.lang === root.dataset.suggestLocale);
+  if (!dialog || !target || !dialog.showModal) return;
+  const message = dialog.querySelector<HTMLElement>("[data-languages]")!;
+  const copy = JSON.parse(message.dataset.languages!)[target.lang];
+  dialog.lang = target.lang;
+  dialog.dir = target.lang === "ar" ? "rtl" : "ltr";
+  dialog.querySelector("h3")!.textContent = copy.title;
+  message.querySelector("span")!.textContent = copy.message;
+  dialog.querySelector('[value="confirm"] .btn__label')!.textContent = copy.accept;
+  dialog.querySelector('[value="cancel"] .btn__label')!.textContent = copy.keep;
+  const close = dialog.querySelector<HTMLButtonElement>("[data-lang-close]")!;
+  close.setAttribute("aria-label", copy.close);
+
+  const stay = (remember: boolean) => {
+    if (remember) rememberLocale(root.lang);
+    else {
+      try { sessionStorage.setItem("cliff-locale-dismissed", "1"); } catch {}
+    }
+    delete root.dataset.suggestLocale;
+    if (dialog.open) dialog.close("stay");
+    document.dispatchEvent(new Event("cliff:language-resolved"));
+  };
+  close.addEventListener("click", () => stay(false));
+  dialog.addEventListener("submit", event => {
+    if (event.submitter?.getAttribute("value") === "confirm") return;
+    // Start the film within the same user gesture as the language choice.
+    event.preventDefault();
+    stay(true);
+  });
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue === "confirm") {
+      rememberLocale(target.lang);
+      location.assign(target.href);
+    } else if (dialog.returnValue !== "stay") stay(false);
+  });
+  dialog.showModal();
+}
+
 /** Expand the trigger glass to the left when its container has room. */
 export function initLanguageMenu(): void {
-  for (const link of document.querySelectorAll<HTMLAnchorElement>(".lang-list a[lang]")) {
-    link.addEventListener("click", () => {
-      try { localStorage.setItem("cliff-locale", link.lang); }
-      catch { try { sessionStorage.setItem("cliff-locale", link.lang); } catch {} }
-    });
-  }
+  const languages = [...document.querySelectorAll<HTMLAnchorElement>("#lang-menu a[lang], #mobile-lang-menu a[lang]")];
+  const updateLinks = () => {
+    for (const link of languages) {
+      link.search = location.search;
+      link.hash = location.hash;
+    }
+  };
+  updateLinks();
+  window.addEventListener("hashchange", updateLinks);
+  document.querySelector("[data-film]")?.addEventListener("cliff:film-open", updateLinks);
+  for (const link of languages) link.addEventListener("click", () => rememberLocale(link.lang));
+  suggestLanguage(languages);
   for (const trigger of document.querySelectorAll<HTMLButtonElement>(".ui-dropdown")) {
     const menu = document.getElementById(trigger.getAttribute("popovertarget") ?? "");
     const dropdown = trigger.closest<HTMLElement>(".dropdown");

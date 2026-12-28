@@ -1499,29 +1499,40 @@ html:not(.js) .search-glass {
 /* 404 --------------------------------------------------------------- */
 
 .not-found {
-  max-width: var(--wrap);
-  padding-block: clamp(3rem, 8vw, 6.5rem) var(--section-y);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100svh - var(--docs-head-height));
+  padding-block: 2rem calc(2rem + var(--docs-head-height) + var(--dock-clearance, 0px));
+  text-align: center;
+}
+.not-found-code {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 1rem;
+  padding-inline: .08em;
+  color: var(--accent-text);
+}
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  .not-found-code {
+    background: var(--heading-ramp) text;
+    -webkit-text-fill-color: transparent;
+  }
 }
 .not-found .lede {
-  max-width: 36rem;
+  max-width: 40rem;
+  margin-top: .875rem;
   color: var(--text-2);
+  text-wrap: balance;
 }
-.not-found-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 1.5rem;
-  color: var(--muted);
+.not-found .actions,
+.not-found .search-glass {
+  width: min(100%, 24rem);
 }
-.not-found-links a,
-.not-found-links button {
-  color: var(--text-2);
-  transition: color var(--dur-1) var(--ease-out);
-}
-.not-found-links a:hover,
-.not-found-links button:hover {
-  color: var(--text);
+.not-found .actions {
+  justify-content: center;
+  margin-block: 1.75rem 1rem;
 }
 
 /* Responsive -------------------------------------------------------- */

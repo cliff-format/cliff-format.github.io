@@ -76,6 +76,18 @@ status: initial
 source: "中文"
 status: initial
 
+<lang-available>
+source: "此页面提供中文版本。"
+status: initial
+
+<lang-accept>
+source: "切换至中文"
+status: initial
+
+<lang-keep>
+source: "保留当前语言"
+status: initial
+
 [meta]
 type: sentence
 
@@ -210,16 +222,12 @@ type: label
 source: "页面未找到"
 status: initial
 
-<error-heading>
-source: "这里没有"
-status: initial
-
-<error-end>
-source: "你要找的页面。"
-status: initial
-
 <error-description>
-source: "链接可能已经移动，或者地址里有一个拼写错误。可以回首页，也可以直接查阅文档。"
+source: "页面可能已移动，或网址有误。"
+status: initial
+
+<error-recovery>
+source: "请返回首页或查阅文档。"
 status: initial
 
 <error-home>

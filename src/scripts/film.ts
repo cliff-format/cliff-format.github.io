@@ -566,11 +566,11 @@ function warmOverview() {
   else setTimeout(decode, 200);
 }
 
-// The native dialog already shows Play. Let the compositor upload its
-// first layers before advancing either clock on a cold visit.
-function startPlayback(firstOpen: boolean) {
+// Allow a cold autoplay to paint its first frame. A click should start
+// the music immediately while the browser still recognizes the gesture.
+function startPlayback(deferStart: boolean) {
   setSound(!mutedByUser && !music.error);
-  if (!firstOpen || document.hidden) return syncPlayback();
+  if (!deferStart || document.hidden) return syncPlayback();
   const openingClock = clock;
   preparing = true;
   // Backwards fill shows the first pose while the animations stay active.
@@ -585,8 +585,7 @@ function startPlayback(firstOpen: boolean) {
   requestAnimationFrame(ready);
 }
 
-function play() {
-  const firstOpen = film.open;
+function play(deferStart = false) {
   root.classList.add("in-film", "film-running");
   window.scrollTo({ top: 0, behavior: "instant" });
   if (!film.open) film.showModal();
@@ -609,7 +608,7 @@ function play() {
   clock.id = "film-clock";
   clock.onfinish = () => film.close();
   music.preload = "auto";
-  startPlayback(firstOpen);
+  startPlayback(deferStart);
   warmOverview();
 }
 
@@ -639,8 +638,9 @@ matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", event 
   if (event.matches && film.open) film.close();
 });
 if (typeof film.showModal === "function" && typeof film.animate === "function") {
-  replay.addEventListener("click", play);
-  if (film.open) play();
+  replay.addEventListener("click", () => play());
+  if (film.open) play(!navigator.userActivation?.isActive);
+  else if (root.hasAttribute("data-intro-pending")) film.addEventListener("cliff:film-open", () => play(), { once: true });
 } else {
   replay.closest<HTMLElement>(".replay")!.hidden = true;
 }
