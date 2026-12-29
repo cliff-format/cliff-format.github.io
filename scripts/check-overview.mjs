@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import { chromium } from "./browser.mjs";
 import { readCatalogs } from "./catalogs.mjs";
-import { LOCALES, LOCALE_PREFIX } from "../src/lib/locales.ts";
+import { LOCALES, localePath } from "../src/lib/locales.ts";
 
 const origin = "http://127.0.0.1:" + (process.env.PORT ?? 4173);
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const errors = [];
-const home = code => "/" + (LOCALE_PREFIX[code] ? LOCALE_PREFIX[code] + "/" : "");
 async function open(locale, viewport, path = "/", touch = false) {
-  const page = await browser.newPage({ locale, viewport, hasTouch:touch, isMobile:touch });
+  const page = await browser.newPage({
+    locale, viewport, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 3 : 1,
+  });
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => {
     if (m.type() === "error") errors.push([page.url(),m.location().url,m.text()]);
@@ -83,6 +84,17 @@ async function checkRefraction(page) {
   await stripes.evaluate(el => el.remove());
 }
 
+// Perspective changes the homogeneous divisor across a tilted plane.
+// A rotation on its own leaves opposite edges parallel.
+async function checkPerspective(plane) {
+  assert.ok(await plane.evaluate(el => {
+    const style = getComputedStyle(el);
+    const m = new DOMMatrix(style.transform);
+    const variation = Math.abs(m.m14) * el.offsetWidth + Math.abs(m.m24) * el.offsetHeight;
+    return variation > .001 && (parseFloat(style.scale) || 1) * devicePixelRatio <= 1.001;
+  }), "keep perspective and native text resolution on " + plane);
+}
+
 async function checkFilm(page) {
   const dialog = page.locator("[data-film]");
   const pause = dialog.locator("[data-pause]");
@@ -119,7 +131,7 @@ async function checkFilm(page) {
     const shot = dialog.locator(selector);
     assert.ok(await shot.evaluate(el => {
       const box = el.getBoundingClientRect();
-      return el.checkVisibility({opacityProperty:true}) && box.top >= 0 && box.bottom <= innerHeight &&
+      return el.checkVisibility({opacityProperty:true, visibilityProperty:true}) && box.top >= 0 && box.bottom <= innerHeight &&
         box.left >= 0 && box.right <= innerWidth;
     }), selector + " at " + ms);
     return shot;
@@ -132,6 +144,10 @@ async function checkFilm(page) {
   }), "keep the film wordmark in the top left without adding a control");
   const player = await onScreen(1700,".film-words [data-scene=player]");
   assert.equal(await player.innerText(),"播放");
+  await checkPerspective(dialog.locator(".film-opening"));
+  assert.ok(await page.locator(".film-tree, .launch, .backdrop").evaluateAll(elements =>
+    elements.length === 3 && elements.every(el => getComputedStyle(el).visibility === "hidden" && el.offsetWidth > 0)),
+    "the opening keeps the hidden editor and page laid out for camera measurements");
   const game = await onScreen(3450,".film-words [data-scene=console]");
   assert.equal(await game.innerText(),"游玩");
   // The title stays visible until the editor has painted the same word.
@@ -149,27 +165,43 @@ async function checkFilm(page) {
   const size = () => rig.evaluate(el => [el.offsetWidth, el.offsetHeight, getComputedStyle(el).scale]);
   const initial = await size();
   // A lower backing scale could hide stutter while softening the type.
-  const [width, , scale] = initial;
-  const backingWidth = width * await page.evaluate(() => devicePixelRatio);
-  const displayWidth = backingWidth * Number(scale);
+  const [backingWidth, , scale] = initial;
+  const displayWidth = backingWidth * Number(scale) * await page.evaluate(() => devicePixelRatio);
   const minimum = Math.min(2.25 * displayWidth, 2048 - displayWidth / 8);
   assert.ok(backingWidth + 1 >= minimum, "retain the close-up text resolution");
+  assert.ok(backingWidth <= Math.max(2048, displayWidth) + 1, "bound the extra raster work during zooms");
+  assert.ok(await rig.evaluate(el => {
+    const lens = getComputedStyle(el.querySelector(".film-glass"), "::before");
+    const pane = el.offsetWidth * Number(getComputedStyle(el).scale);
+    const sampling = parseFloat(lens.width) * devicePixelRatio / pane;
+    return Math.abs(sampling - Math.min(2, devicePixelRatio)) < .02 &&
+      Math.abs(parseFloat(lens.width) * new DOMMatrix(lens.transform).a - el.offsetWidth) < 1;
+  }), "scale only the soft refraction pass and keep it aligned with the editor");
   for (const ms of [5040, 5090]) {
     await onScreen(ms, ".film-word");
     assert.deepEqual(await size(), initial, "keep the editor backing size stable through the pullback");
   }
-  const clip = await target.boundingBox();
-  const pixels = await sharp(await page.screenshot({clip})).raw().toBuffer();
-  let green = 0;
-  for (let i = 0; i < pixels.length; i += 3) {
-    if (pixels[i + 1] > 194 && pixels[i + 1] - pixels[i] > 42) green++;
+  // A blank tile can still pass DOM visibility and text checks.
+  async function checkGreenText(line) {
+    const clip = await line.boundingBox();
+    const pixels = await sharp(await page.screenshot({clip})).removeAlpha().raw().toBuffer();
+    let green = 0;
+    for (let i = 0; i < pixels.length; i += 3) {
+      if (pixels[i + 1] > 194 && pixels[i + 1] - pixels[i] > 42) green++;
+    }
+    assert.ok(green > pixels.length / 300, "paint the text for " + await line.innerText());
   }
-  assert.ok(green > pixels.length / 300, "the lower half of the editor must paint the translation");
+  await checkGreenText(target);
   if (!await page.evaluate(() => navigator.maxTouchPoints)) await checkRefraction(page);
   await seek(6800);
+  await checkPerspective(rig);
   await checkRefraction(page);
   const diff = await onScreen(7550,".film-diff");
   assert.match(await diff.innerText(),/status: translated[\s\S]+status: reviewed/);
+  await checkGreenText(diff.locator("ins"));
+  assert.ok(await dialog.locator(".film-match, .film-tree, .film-entry, .film-delivery").evaluateAll(pages =>
+    pages.length === 4 && pages.every(el => getComputedStyle(el).visibility === "hidden")),
+    "defer later pages during the Git shot");
   const metric = await onScreen(13300, ".film-metric h2");
   assert.match(await metric.innerText(),/22\.9%/);
   assert.deepEqual(await dialog.locator(".film-bars span").allTextContents(),["61,484","47,375"]);
@@ -218,6 +250,10 @@ async function checkFilm(page) {
   assert.ok(await brand.evaluate(el => el.checkVisibility({ opacityProperty: true })), "keep the wordmark through the SDK shot");
   const pane = await rig.boundingBox();
   const landing = await page.locator(".file-stage").boundingBox();
+  assert.ok(await page.locator(".file-excerpt").evaluate(el => {
+    const lens = getComputedStyle(el.closest(".file-glass"), "::before");
+    return el.checkVisibility({visibilityProperty:true}) && Number(getComputedStyle(el).zIndex) > Number(lens.zIndex);
+  }), "the file's first and last lines stay above the refracting rim");
   for (const key of ["x", "y", "width", "height"]) {
     assert.ok(Math.abs(pane[key] - landing[key]) < 2, "align the glass with the live file on " + key);
   }
@@ -240,12 +276,13 @@ async function checkFilm(page) {
   assert.ok(await dialog.isHidden());
   const after = await file.boundingBox();
   assert.ok(Math.abs(before.x-after.x) < 1 && Math.abs(before.y-after.y) < 1, "the file settles in place");
+  await checkPerspective(file);
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains("in-film")), false);
   assert.ok(await audio.evaluate(el => el.paused));
 }
 
 async function checkNotFound(page, code) {
-  const prefix = home(code);
+  const prefix = localePath(code);
   await page.goto(origin + prefix + (code === "zh-CN" ? "404.html" : "404/"));
   const section = page.locator(".not-found");
   assert.equal(await page.locator("#language-suggestion").count(), 0);
@@ -331,7 +368,7 @@ try {
       }), code + " language dialog fits on mobile");
       await suggestion.locator('[value="confirm"]').click();
     }
-    await page.waitForURL(origin + home(code) + "?t=light");
+    await page.waitForURL(origin + localePath(code) + "?t=light");
     const dialog = page.locator("[data-film]:modal");
     await dialog.waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"),code);
@@ -366,6 +403,10 @@ try {
       const issues = await page.evaluate(async () => {
         await new Promise(requestAnimationFrame);
         const failures = [];
+        const ui = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        for (const el of document.querySelectorAll(".nav-tab, .chapter-tabs a, .kit-segments label, .launch-actions .btn")) {
+          if (el.offsetWidth && parseFloat(getComputedStyle(el).fontSize) < ui) failures.push(["small control", el.textContent]);
+        }
         for (const el of document.querySelectorAll(".head-nav, .nav-tab, .chapter-tabs, .launch h1, .sdk-strip, .snippet, .kit-segments, .benchmark, .launch-actions, .product-copy, .file-map, .mail-stage, .width-lab, .compare-pane, .quality ul, .review-notes, .flow-track")) {
           const box = el.getBoundingClientRect();
           if (box.width && (box.left < -1 || box.right > innerWidth+1 || el.scrollWidth > el.clientWidth+2))

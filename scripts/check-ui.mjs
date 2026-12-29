@@ -1,6 +1,7 @@
 // Run against the development server. The production build excludes both routes.
 import assert from "node:assert/strict";
 import { chromium } from "./browser.mjs";
+import { pathLocale } from "../src/lib/locales.ts";
 import { readFile } from "node:fs/promises";
 import { validate } from "@cliff-format/core";
 import sharp from "sharp";
@@ -1658,7 +1659,7 @@ try {
   assert.ok(index.ok, "Pagefind index returned HTTP " + index.status);
   assert.ok((await index.json()).languages, "Pagefind index includes language metadata");
   for (const route of ["/ui/", "/en/ui/"]) {
-    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const page = await browser.newPage({ locale: pathLocale(route), reducedMotion: "reduce" });
     page.setDefaultTimeout(8000);
     page.on("pageerror", error => errors.push(error.message));
     await page.addInitScript(() => {
@@ -1849,7 +1850,7 @@ try {
   // Check the live lens at fractional and high pixel densities.
   for (const [width, dpr] of [[1015, 1.25], [1035, 2]]) {
     const page = await browser.newPage({
-      viewport: { width, height: 1020 }, deviceScaleFactor: dpr, reducedMotion: "reduce",
+      locale: "zh-CN", viewport: { width, height: 1020 }, deviceScaleFactor: dpr, reducedMotion: "reduce",
     });
     await page.goto(base + "/ui/?t=dark", { waitUntil: "networkidle" });
     await checkCalloutEdges(page);

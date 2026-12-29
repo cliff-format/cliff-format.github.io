@@ -10,6 +10,11 @@ const errors = [];
 async function newPage(options = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: "zh-CN", ...options });
   const page = await context.newPage();
+  // These checks switch between localized URLs in the same tab. Keep the
+  // requested page when the language prompt appears. Overview tests both choices.
+  await page.addLocatorHandler(page.locator("#language-suggestion:modal"), async dialog => {
+    await dialog.locator("[data-lang-close]").click();
+  });
   page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(`console: ${message.text()}`);
@@ -645,7 +650,8 @@ async function checkGlass(page) {
   assert.ok(await languages.evaluate(dialog => dialog.matches(":modal")));
   assert.ok(Math.abs(list.y + list.height / 2 - 422) < 1);
   assert.equal(await languages.locator("[aria-current]").getAttribute("lang"), "zh-CN");
-  assert.equal(await languages.locator('a[lang="en-US"]').getAttribute("href"), "/en/docs/getting-started/");
+  assert.equal(await languages.locator('a[lang="en-US"]').evaluate(link => link.href),
+    base + "/en/docs/getting-started/?static=1");
   await page.keyboard.press("Escape");
   await languages.waitFor({ state: "hidden" });
   assert.ok(await menu.isVisible());
@@ -1327,7 +1333,7 @@ async function checkGlass(page) {
 // A horizontal touch drag selects a version without interfering with vertical scrolling.
 {
   const { context, page } = await newPage({
-    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+    locale: "en-US", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
   });
   const input = await context.newCDPSession(page);
   await page.goto(base + "/en/docs/python/");

@@ -72,6 +72,17 @@ export function initGlassMotion() {
 
   // Static previews still benefit from the motion filter during a scroll.
   if (preview) return;
+  // Keep distant panels out of the compositor. Restore the lens ahead of
+  // the scroll without hiding the panel, its text or its controls.
+  const nearby = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      target.toggleAttribute("data-glass-offscreen", !isIntersecting);
+    }
+  }, { rootMargin: "800px 0px" });
+  document.querySelectorAll(
+    ".lens-glass:is(.card-pane, .glass-card, .prose-pane, .prose-note, .foot-backdrop):not(dialog *, [popover] *)",
+  ).forEach(el => nearby.observe(el));
+
   const readingSize = new ResizeObserver(entries => {
     for (const { target, contentRect: { width, height } } of entries) {
       target.toggleAttribute("data-large-reading-pane", Math.min(width, height) >= 112 && width * height >= 56000);

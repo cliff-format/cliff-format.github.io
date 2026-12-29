@@ -21,7 +21,7 @@ const sdks = [
 ---
 <FilmLens />
 <div class="film-sky" aria-hidden="true">
-  <div class="film-silk"><i><span></span></i><i><span></span></i><i><span></span></i></div>
+  <div class="film-silk"><i></i><i></i><i></i></div>
 </div>
 <dialog id="intro-film" data-film dir="ltr" lang={messageLanguage(locale, "film-diff")}
   aria-label="CLIFF" aria-describedby="film-summary" data-pagefind-ignore autofocus>
@@ -229,6 +229,14 @@ const sdks = [
   (() => {
     const root = document.documentElement;
     const film = document.getElementById("intro-film");
+    // A perspective transform can rasterize a plane at one pixel per CSS
+    // pixel. Size the opening and the live file before their first paint.
+    function fitPlanes() {
+      const ratio = window.devicePixelRatio;
+      document.body.style.setProperty("--plane-density", String(Math.max(1, ratio)));
+      matchMedia("(resolution: " + ratio + "dppx)").addEventListener("change", fitPlanes, { once: true });
+    }
+    fitPlanes();
     film.addEventListener("close", () => {
       root.classList.remove("in-film");
       document.querySelector("[data-replay]")?.focus({ preventScroll: true });

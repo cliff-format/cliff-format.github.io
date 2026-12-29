@@ -5,7 +5,8 @@
 .in-film .file-stage { z-index: 3; will-change: transform, opacity; }
 .in-film .file-body { will-change: transform; }
 .in-film .site-head, .in-film .launch-copy { z-index: 0; }
-.in-film:not(.film-running) :is(.site-head, .launch) { visibility: hidden; }
+.in-film:not(.film-running) :is(.site-head, .launch, .backdrop),
+.in-film :is(.launch ~ *, .site-foot) { visibility: hidden; }
 /* The brand filter needs an opaque backdrop while its parent enters. */
 html.in-film .launch-actions .lg-btn-brand > .lg-overlay-bg { background-color: var(--brand); }
 html:not(.in-film) .film-sky,
@@ -51,48 +52,54 @@ html:not(.film-running) :is(.film-context, .film-meaning > :not(.film-key)) { vi
   background: radial-gradient(ellipse at 28% 9%, #073032, transparent 62%),
     radial-gradient(ellipse at 81% 78%, #062039, transparent 58%);
 }
+/* Composite only the colored band. Keep its pivot, travel and gradient
+   in the full ellipse's coordinates so the camera path stays unchanged. */
 .film-silk i {
+  --ellipse-height: max(146%, 100% + 50vw);
+  --band: .7;
+  --pivot: calc(100% - 50% / var(--band));
   position: absolute;
+  inset: 50% min(-23%, -30dvh) auto;
+  height: calc(var(--ellipse-height) * var(--band));
+  translate: 0 calc(-1 * var(--pivot));
   will-change: transform, opacity;
-  inset: min(-23%, -25vw) min(-23%, -30dvh);
   rotate: -23deg;
-}
-.film-silk i:nth-child(2) { rotate: -22deg; }
-.film-silk i:nth-child(3) { rotate: 21deg; }
-/* Move the full layer, but rasterize only the part of the ellipse that
-   has color. Size the gradient and its mask in the original coordinates. */
-.film-silk span {
-  position: absolute;
-  inset: 30% 0 0;
+  transform-origin: 50% var(--pivot);
   background-image: radial-gradient(ellipse 55% 50% at 59% 84%, transparent 48%, #073c4d42 72%,
     #00877396 89%, #2bf5bbb3 98.5%, #bdfff3db 99.7%, #24efc32a 100.15%, transparent 102%);
   mask-image: linear-gradient(96deg, #0000 3%, #000 32%, #000c 54%, #0000 89%);
   background-position: bottom;
   mask-position: bottom;
-  background-size: 100% calc(100% / .7);
-  mask-size: 100% calc(100% / .7);
+  background-size: 100% calc(100% / var(--band));
+  mask-size: 100% calc(100% / var(--band));
 }
-html:not(.film-running) .film-silk i { opacity: .46; transform: translateY(11%) rotate(9deg) scale(1.2); }
-html:not(.film-running) .film-silk i:nth-child(2) { transform: translateY(-11%) rotate(9deg) scale(1.2); }
-.film-silk i:nth-child(2) span {
-  inset: 0 0 25%;
+html:not(.film-running) .film-silk i {
+  opacity: .46;
+  transform: translateY(calc(var(--start, 11%) / var(--band))) rotate(9deg) scale(1.2);
+}
+.film-silk i:nth-child(2) {
+  --band: .75;
+  --start: -11%;
+  --pivot: calc(50% / var(--band));
+  rotate: -22deg;
   background-image: radial-gradient(ellipse 62% 45% at 52% 18%, transparent 52%, #13417240 74%,
     #408aff78 94%, #9fefffa8 99.6%, #408aff10 100.2%, transparent 102%);
   mask-image: linear-gradient(110deg, transparent 24%, #000 69%, #0004 90%);
 }
-.film-silk i:nth-child(2) span, .film-silk i:nth-child(2) span::after {
+.film-silk i:nth-child(2), .film-silk i:nth-child(2)::after {
   background-position: top;
   mask-position: top;
-  background-size: 100% calc(100% / .75);
-  mask-size: 100% calc(100% / .75);
+  background-size: 100% calc(100% / var(--band));
+  mask-size: 100% calc(100% / var(--band));
 }
-.film-silk i:nth-child(3) span {
+.film-silk i:nth-child(3) {
+  rotate: 21deg;
   background-image: radial-gradient(ellipse 52% 54% at 60% 87%, transparent 32%, #007a9b52 75%,
     #00a8bd69 93%, #b9fffda1 99.8%, transparent 100.2%);
   mask-image: linear-gradient(115deg, #0000 17%, #000 42%, #0008 62%, #0000 86%);
 }
 /* Narrow specular ridges make the bend of the broad moving bands readable. */
-.film-silk i:nth-child(2) span::after {
+.film-silk i:nth-child(2)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -134,7 +141,18 @@ html:not(.film-running) .film-silk i:nth-child(2) { transform: translateY(-11%) 
   font-size: 2.65em;
   color: #e0ebf1;
 }
-.film-opening { z-index: 1; transform: var(--opening); }
+/* Size both faces at native density. Inverse scaling preserves their
+   projected size and the camera's landing position. */
+.film-frame > .film-opening, .file-body {
+  --density: var(--plane-density, 1);
+  inset: calc(50% - 50% * var(--density));
+  font-size: calc(1em * var(--density));
+  scale: calc(1 / var(--density));
+}
+.film-opening {
+  z-index: 1;
+  transform: var(--opening);
+}
 /* Prepare the opening and the editor on the same frame as the lens. */
 .film-opening, .film-words strong, .film-context > div, .film-pointer { will-change: transform, opacity; }
 .film-shadow, .film-glass > .lg-frost, .film-glass > .lg-overlay-bg, .film-diff { will-change: opacity; }
@@ -178,12 +196,12 @@ html:not(.film-running) .film-silk i:nth-child(2) { transform: translateY(-11%) 
 }
 @media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
   html[data-refraction] #intro-film .film-glass::before {
-    width: calc(100% / var(--density, 1));
-    height: calc(100% / var(--density, 1));
+    width: calc(100% / var(--lens-scale, 1));
+    height: calc(100% / var(--lens-scale, 1));
     mask-image: none;
     transform-origin: top left;
-    transform: scale(var(--density, 1));
-    border-radius: calc(var(--radius-card) / var(--density, 1));
+    transform: scale(var(--lens-scale, 1));
+    border-radius: calc(var(--radius-card) / var(--lens-scale, 1));
     backdrop-filter: url(#cliff-film-lens);
   }
 }
@@ -603,7 +621,7 @@ html[dir="rtl"] .film-brand { direction: rtl; }
   .film-frame .film-note p { position: absolute; top: 79%; }
   .film-frame .film-aside p { font-size: 4.22em; max-width: 20em; }
   .film-frame .film-aside h2 { font-size: 8.7em; }
-  .film-silk i { inset: -24% -60%; }
+  .film-silk i { --ellipse-height: 148%; inset-inline: -60%; }
 }
 @media (max-height: 530px) and (orientation: landscape) {
   .film-frame { font-size: min(.84vw, 1.29dvh); margin-block: 6dvh auto; }

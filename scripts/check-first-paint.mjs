@@ -2,6 +2,7 @@
 // Use the preview server for public pages and the dev server for /ui/.
 import assert from "node:assert/strict";
 import { chromium } from "./browser.mjs";
+import { pathLocale } from "../src/lib/locales.ts";
 
 const site = route => "http://127.0.0.1:" + (process.env.PORT ?? (route.endsWith("/ui/") ? 4321 : 4173));
 const browser = await chromium.launch({ channel: "msedge", headless: true });
@@ -144,7 +145,7 @@ async function verify(route, width) {
   const sidebar = width > 900 && (route.endsWith("/ui/") || route.endsWith("/docs/getting-started/"));
   const title = home ? "[data-film]:modal .film-key, html:not(.in-film) .launch h1" : "h1";
   const page = await browser.newPage({
-    locale: route === "/" ? "zh-CN" : "en-US",
+    locale: pathLocale(route),
     viewport: { width, height: 850 }, deviceScaleFactor: width === 390 ? 2 : 1,
     reducedMotion: home ? "no-preference" : "reduce",
   });
