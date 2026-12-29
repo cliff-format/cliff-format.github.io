@@ -8,6 +8,7 @@ function createDemo(track: HTMLElement) {
   const stage = track.querySelector<HTMLElement>(".demo-stage")!;
   const controls = [...stage.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
   const notes = [...stage.querySelectorAll("details")];
+  const scroller = stage.querySelector<HTMLElement>(".file-blocks, .review-notes .field-notes, .flow-track");
   const steps = [...stage.querySelectorAll<HTMLElement>(".step")];
   const panels = stage.querySelectorAll<HTMLElement>("[data-panel]");
   const outputs = stage.querySelectorAll<HTMLElement>("[data-output]");
@@ -23,6 +24,30 @@ function createDemo(track: HTMLElement) {
   let current = -1;
   let pinnedTop = 0;
   let distance = 0;
+
+  function revealBlock(behavior: ScrollBehavior) {
+    if (!scroller || scroller.scrollHeight <= scroller.clientHeight) return;
+    const block = scroller.children[current] as HTMLElement;
+    const inset = Math.max(12, (scroller.clientHeight - block.offsetHeight) / 2);
+    scroller.scrollTo({top:block.offsetTop - inset, behavior});
+  }
+
+  if (scroller) {
+    let previousHeight = 0;
+    new ResizeObserver(() => {
+      const height = scroller.clientHeight;
+      if (height < previousHeight && current >= 0) {
+        const block = scroller.children[current] as HTMLElement;
+        const top = block.offsetTop - scroller.scrollTop;
+        const bottom = top + block.offsetHeight;
+        // Follow a visible selection as the toolbar returns, but don't undo a manual scroll.
+        if (top >= 0 && bottom <= previousHeight + 1 && bottom > height) {
+          revealBlock("instant");
+        }
+      }
+      previousHeight = height;
+    }).observe(scroller);
+  }
 
   function show(index: number) {
     if (current === index) return;
@@ -43,6 +68,7 @@ function createDemo(track: HTMLElement) {
       step.toggleAttribute("data-current", i === index);
       step.toggleAttribute("data-done", i < index);
     });
+    revealBlock(animate() ? "smooth" : "instant");
     if (preview) preview.dataset.scene = outputs[index].dataset.output;
     for (const group of [outputs,examples,units]) {
       group.forEach((item,i) => item.hidden = i !== index);
@@ -78,15 +104,17 @@ function createDemo(track: HTMLElement) {
   const focal = stage.querySelector<HTMLElement>(".kit-segments, .field-notes, .flow-track")!;
   function measure() {
     const box = stage.getBoundingClientRect();
-    distance = Math.max(0, track.getBoundingClientRect().height - box.height);
-    const excess = Math.max(0, box.height - innerHeight);
+    // Only the spacer defines scroll travel. The card can grow as browser chrome retracts.
+    distance = parseFloat(getComputedStyle(track, "::after").height) || 0;
+    const space = innerHeight - box.height;
     // Ignore entrance transforms while measuring the resting position.
     let offset = 0;
     for (let el: HTMLElement | null = focal; el && el !== stage; el = el.offsetParent as HTMLElement | null) {
       offset += el.offsetTop;
     }
     const room = Math.max(0, offset - 88);
-    pinnedTop = -Math.min(excess, room);
+    // Center stages that don't use the full viewport.
+    pinnedTop = space > 0 ? space / 2 : Math.max(space, -room);
     stage.style.setProperty("--pin-top", pinnedTop + "px");
     schedule();
   }

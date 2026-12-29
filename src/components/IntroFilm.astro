@@ -10,6 +10,10 @@ import "../styles/film.css";
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const copy = (key: string) => t(locale, "film-" + key);
+// Use the Chinese clause boundaries as layout cues in the film only.
+const caption = (key: string) => locale === "zh-CN"
+  ? copy(key).replace(/。$/, "").split("，")
+  : [copy(key)];
 const [cliff, po] = benchmark;
 const saving = ((1 - cliff[1] / po[1]) * 100).toFixed(1);
 const number = new Intl.NumberFormat("en-US");
@@ -53,16 +57,16 @@ const sdks = [
       </div>
     </div>
     <div class="film-note film-edit" dir="auto">
-      <h2>{copy("diff")}</h2>
-      <p>{copy("changed")}</p>
+      <h2>{caption("diff").map(line => <span>{line}</span>)}</h2>
+      <p>{caption("changed").map(line => <span>{line}</span>)}</p>
     </div>
     <div class="film-note film-validation" dir="auto">
-      <h2>{copy("check")}</h2>
+      <h2>{caption("check").map(line => <span>{line}</span>)}</h2>
     </div>
     {["branch","inherit","width","stages"].map(key => (
       <div class="film-note film-aside" data-film-note={key} dir="auto">
-        <h2>{copy(key)}</h2>
-        <p>{copy(key+"-detail")}</p>
+        <h2>{caption(key).map(line => <span>{line}</span>)}</h2>
+        <p>{caption(key+"-detail").map(line => <span>{line}</span>)}</p>
       </div>
     ))}
     <div class="film-rig" style={{"--bar-x": (22 * cliff[1] / po[1] - 11) + "em"}}>
@@ -187,7 +191,7 @@ const sdks = [
           </div>
         </div>
         <div class="film-delivery">
-          <h2 dir="auto">{copy("sdk")}</h2>
+          <h2 dir="auto">{caption("sdk").map(line => <span>{line}</span>)}</h2>
           <div class="film-sdks">
             {sdks.map(([file, name]) => (
               <div>
