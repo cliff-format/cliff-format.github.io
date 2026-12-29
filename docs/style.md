@@ -535,6 +535,10 @@ The `film` clan groups the player controls in `[controls]`, captions in
 entries at `status: initial` without a `target` so they fall back to English.
 The four status labels use the `[lifecycle]` group in the `home` clan.
 
+Keep punctuation in the translated strings. For Chinese film captions,
+use commas to separate phrases and omit the final period on screen.
+Keep each phrase together and check both portrait and landscape layouts.
+
 Use plain speaker, pause or play, and skip icons with localized accessible
 names. Keep the 44 px targets transparent. The timing-only animation on
 the dialog drives playback without a visible progress bar.
@@ -604,6 +608,8 @@ layers over 360 ms, starting at 55.04 seconds for the hero and 55.4 seconds
 for the dock. Use the live navigation lens with rim smoothing until the
 film closes. Restore the resting lens on both completion and skip.
 
+### Homepage chapters
+
 Keep the chapter dock immediately after the hero so the browser can
 lay out the file and headline together while the HTML streams. The context
 tour reuses the same SVG devices. Keep manual scene selection available
@@ -614,6 +620,24 @@ On narrow screens, keep navigation, chapter tabs, segmented controls and
 action labels at least 1 rem. Reduce horizontal spacing first. Allow long
 mobile navigation labels and rows of action buttons to wrap. Check all
 ten languages at 320 CSS pixels with `pnpm test:browser`.
+
+At 600 CSS pixels and below, center each pinned chapter between the
+navigation bars. Keep the scroll distance per step tied to the small
+viewport (`svh`). Let the card grow with the visible viewport (`dvh`) when
+the browser toolbar retracts. Scroll long examples inside the card.
+
+- In **Structure**, use the segmented control to select a file block.
+  Keep the selected block visible when the toolbar returns. Preserve a
+  manual scroll if the reader has moved away from that block.
+- In **Compare**, keep the translucent file bar above the scrolling code.
+  Draw the bottom fade separately. A mask on the scroll container can
+  prevent Edge from blurring the text behind the bar.
+- Balance short Chinese paragraphs at phrase boundaries. Check for
+  punctuation at the start of a line and very short final lines.
+
+Run `pnpm test:browser` against the production preview. On a phone,
+expand and collapse the browser toolbar while a chapter is pinned.
+Check that its title stays visible and the selected step stays the same.
 
 ## Lens Glass
 

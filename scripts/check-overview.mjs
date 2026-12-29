@@ -124,6 +124,12 @@ async function checkFilm(page, touch) {
   const dialog = page.locator("[data-film]");
   const pause = dialog.locator("[data-pause]");
   await pause.waitFor();
+  if (await dialog.evaluate(el => el.matches(":lang(zh)"))) {
+    const title = dialog.locator('[data-film-note="inherit"] h2 span');
+    assert.deepEqual(await title.allTextContents(), ["写一次", "一组共用"]);
+    assert.ok(await dialog.locator(".film-note, .film-delivery h2").evaluateAll(notes =>
+      notes.every(note => !/[，。]/.test(note.textContent))));
+  }
   if (touch) await pause.tap();
   else await page.keyboard.press("Space");
   await page.locator("[data-film][data-paused]").waitFor();
@@ -504,7 +510,9 @@ try {
     assert.equal(await page.locator('[data-example-format="mf1"] p').innerText(),"Hello, CLIFF");
     await page.check('input[name="play-format"][value="mf2"]');
     assert.equal(await page.locator('[data-example-format="mf2"] p').innerText(),"Hello, CLIFF");
-    await page.locator(".anatomy summary").last().click();
+    if (touch) await page.locator('input[name="play-structure"]').last().check();
+    else await page.locator(".anatomy summary").last().click();
+    assert.ok(await page.locator(".anatomy details p").last().isVisible());
     assert.equal(await page.locator(".anatomy details[open]").count(),1);
     assert.equal(await page.locator(".file-map .full-id").innerText(), "demo.inbox.mail.toolbar.reply");
     for (const [index,text] of ["收件箱为空","3 封新邮件","12 封新邮件"].entries()) {

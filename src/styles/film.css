@@ -234,6 +234,7 @@ html:not(.film-running) .film-silk i {
 }
 .film-frame .film-validation { inset: 0 0 0 auto; width: 30em; }
 .film-frame .film-note h2 { font-size: 8.3em; }
+.film-note:lang(zh) :is(h2,p) > span { display: block; word-break: keep-all; }
 .film-note p { line-height: 1.45; }
 #intro-film:not(:lang(zh)) .film-note h2 { font-size: 5.9em; }
 .film-rig {
@@ -562,6 +563,7 @@ html:not(.film-running) .film-silk i {
   text-align: center;
 }
 .film-delivery h2 { font-size: 2.18em; text-shadow: none; }
+.film-delivery h2:lang(zh) { display: flex; justify-content: center; gap: .55em; }
 #intro-film:not(:lang(zh)) .film-delivery h2 { font-size: 1.84em; }
 .film-sdks {
   display: grid;
@@ -630,6 +632,7 @@ html[dir="rtl"] .film-brand { direction: rtl; }
   }
   #intro-film:not(:lang(zh)) .film-note h2 { font-size: 7.8em; }
   .film-frame .film-note p { position: absolute; top: 79%; }
+  .film-frame .film-note:lang(zh) { padding-top: 7em; }
   .film-frame .film-aside p { font-size: 4.22em; max-width: 20em; }
   .film-frame .film-aside h2 { font-size: 8.7em; }
   .film-silk i { --ellipse-height: 148%; inset-inline: -60%; }

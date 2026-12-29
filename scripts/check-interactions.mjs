@@ -957,7 +957,7 @@ async function checkGlass(page) {
   for (const panel of [".snippet", ".file-map", ".format-pane", ".width-pane", ".compare-pane", ".benchmark-pane", ".lifecycle-panel"]) {
     assert.equal(await page.locator(panel + " > .card-pane.lens-glass").count(), 1, panel + " uses the shared card");
   }
-  assert.equal(await page.locator(".home-mode .kit-segments > .lens-glass.track-lens").count(), 6);
+  assert.equal(await page.locator(".home-mode .kit-segments > .lens-glass.track-lens").count(), 7);
   const fadingPanes = await page.locator(".chapter-tabs, .launch-copy, .format-lab, .benchmark, .home-mode .card-pane").evaluateAll(
     panes => panes.filter(pane => pane.getAnimations().some(animation =>
       animation.effect.getKeyframes().some(frame => "opacity" in frame),

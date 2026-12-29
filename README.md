@@ -282,7 +282,7 @@ the application modules and fonts.
 | `pnpm preview:phone` | Show a QR code and collect [film timings from a phone](docs/style.md#test-on-a-phone) on the local network. |
 | `pnpm test` | Check locale coverage and built pages, including links, RSS, sitemap, hreflang, and SEO metadata. Run it after the build. |
 | `pnpm test:locales` | Test API language switching, search and mobile layout in all ten languages. |
-| `pnpm test:browser` | Test language selection, first visits, playback, search, reading progress, theme controls, mobile navigation and glass components. |
+| `pnpm test:browser` | Test language selection, first visits, playback, [homepage chapters](docs/style.md#homepage-chapters), search, reading progress, theme controls, mobile navigation and glass components. |
 | `pnpm test:ui` | Check both development catalogs in Edge. Start `pnpm dev` first. Set `PORT` if the server uses a port other than 4321. |
 | `pnpm measure:ui` | Measure loading, idle CPU and scrolling on the development catalog. |
 | `pnpm measure:film` | Measure the first frame and frame intervals during the [homepage film](docs/style.md#measure-film-playback). |
