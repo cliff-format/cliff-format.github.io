@@ -7,8 +7,18 @@
 .in-film .site-head, .in-film .launch-copy { z-index: 0; }
 .in-film:not(.film-running) :is(.site-head, .launch, .backdrop),
 .in-film :is(.launch ~ *, .site-foot) { visibility: hidden; }
-/* The brand filter needs an opaque backdrop while its parent enters. */
-html.in-film .launch-actions .lg-btn-brand > .lg-overlay-bg { background-color: var(--brand); }
+/* The solid brand color covers the tint filter. Keep the refracting rim above it. */
+html.in-film .launch-actions .lg-btn-brand > .lg-overlay-bg {
+  background-color: var(--brand);
+  backdrop-filter: none;
+}
+@media (pointer: coarse) {
+  /* The whole dock moves during the reveal, even when its selection stays put. */
+  .in-film .site-head .track-lens {
+    --lg-lens: var(--lg-live);
+    --lg-motion: var(--lg-live);
+  }
+}
 html:not(.in-film) .film-sky,
 #intro-film:not([open]),
 html:not(.film-running) #intro-film .film-frame > :not(.film-opening) {
@@ -141,8 +151,8 @@ html:not(.film-running) .film-silk i {
   font-size: 2.65em;
   color: #e0ebf1;
 }
-/* Size both faces at native density. Inverse scaling preserves their
-   projected size and the camera's landing position. */
+/* Inverse scaling preserves the projected size and landing position
+   when the desktop layout uses extra pixels for perspective. */
 .film-frame > .film-opening, .file-body {
   --density: var(--plane-density, 1);
   inset: calc(50% - 50% * var(--density));
@@ -244,6 +254,7 @@ html:not(.film-running) .film-silk i {
   --chart: 1.22;
   --push: 1;
 }
+#intro-film[data-native-size] .film-rig { --density: 1; }
 .film-glass { width: 100%; height: 100%; }
 .film-diff, .film-metric, .film-review {
   position: absolute;

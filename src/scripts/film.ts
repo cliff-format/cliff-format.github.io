@@ -6,6 +6,7 @@ const product = document.querySelector<HTMLElement>(".launch .file-stage")!;
 const sky = document.querySelector<HTMLElement>(".film-sky")!;
 const tracks: Animation[] = [];
 const duration = 56;
+const editorExit = 52.24;
 const out = "cubic-bezier(.16, .85, .27, 1)";
 const sweep = "cubic-bezier(.7, 0, .23, 1)";
 const drift = "ease-in-out";
@@ -102,17 +103,19 @@ function frameScene() {
   // mid-shot font-size change can expose unpainted tiles in Chromium.
   const style = getComputedStyle(rig);
   const unit = parseFloat(style.fontSize) * (parseFloat(style.scale) || 1);
-  // Under perspective the layout width sets the raster resolution. Start
-  // at native density and use any space left up to 2048 px for close-ups.
+  // Keep the editor at CSS size on touch devices, including close-ups.
+  // On desktop, use spare resolution up to 2048 px for the camera push.
   const ratio = Math.max(1, devicePixelRatio);
+  const nativeSize = film.hasAttribute("data-native-size");
+  const planeDensity = nativeSize ? 1 : ratio;
   const pixels = 26 * unit * ratio;
   const oversampling = Math.floor(2048 / pixels * 8) / 8;
-  const density = ratio * Math.max(1, Math.min(2.25, oversampling));
+  const density = nativeSize ? 1 : ratio * Math.max(1, Math.min(2.25, oversampling));
   rig.style.setProperty("--density", String(density));
   pin(intro, word, "word");
   pin(rig, rig.querySelector(".film-word")!, "target");
   pin(rig, rig.querySelector(".film-repair strong")!, "brace", true);
-  const wordSize = parseFloat(getComputedStyle(word).fontSize) / ratio;
+  const wordSize = parseFloat(getComputedStyle(word).fontSize) / planeDensity;
   intro.style.setProperty("--handoff", String(2.2 * unit / wordSize));
   // The soft backdrop needs at most two samples per CSS pixel. Keep the
   // displacement and blur in screen units, independent of the text layer.
@@ -222,7 +225,7 @@ function camera() {
     // Hold the transform until the pane is covered. Finishing it while
     // visible makes Chromium rasterize the editor again at its final size.
     [51.67, file], [duration, file]);
-  onStage(rig, 0, 52.24);
+  onStage(rig, 0, editorExit);
 }
 
 function edit() {
@@ -469,11 +472,29 @@ function frameFile(density: number) {
   rig.style.setProperty("--file-aspect", String(x / y));
 }
 
+// Only the background displacement lives on ::before. Leave the glass tint,
+// highlights and text in place while the file moves across the fading sky.
+function revealLenses(selector: string, start: number) {
+  if (!film.hasAttribute("data-native-size") || !root.hasAttribute("data-refraction") ||
+      typeof KeyframeEffect === "undefined" || !("pseudoElement" in KeyframeEffect.prototype)) return;
+  document.querySelectorAll(selector).forEach(pane => {
+    tracks.push(pane.animate([
+      { visibility: "hidden", opacity: 0 },
+      { visibility: "visible", opacity: 1 },
+    ], { pseudoElement: "::before", delay: start * 1000, duration: 360, fill: "backwards", easing: drift }));
+  });
+}
+
 function land() {
   addEventListener("resize", frameScene);
+  film.addEventListener("cliff:film-resize", frameScene);
   onStage(".launch", 49.8);
   onStage(".backdrop", 51.9);
+  // Prepare the button lenses after the file takes over, before the sky fades.
+  onStage(".launch-copy", editorExit);
   onStage(".site-head", 52.5);
+  revealLenses(".launch-copy .lens-glass", 55.04);
+  revealLenses(".site-head :is(.track-lens, .mobile-more)", 55.4);
   const centered = "translateY(var(--film-lift))";
   // Keep both surfaces composited behind the film. Exact zero or one can
   // let Chromium discard the covered tiles until the first frame of the fade.
@@ -660,6 +681,7 @@ film.addEventListener("close", () => {
   for (const animation of tracks) animation.cancel();
   tracks.length = 0;
   removeEventListener("resize", frameScene);
+  film.removeEventListener("cliff:film-resize", frameScene);
   product.style.removeProperty("--film-lift");
   film.removeAttribute("data-paused");
   root.classList.remove("film-running");

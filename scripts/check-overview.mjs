@@ -86,20 +86,45 @@ async function checkRefraction(page) {
 
 // Perspective changes the homogeneous divisor across a tilted plane.
 // A rotation on its own leaves opposite edges parallel.
-async function checkPerspective(plane) {
-  assert.ok(await plane.evaluate(el => {
+async function checkPerspective(plane, touch) {
+  assert.ok(await plane.evaluate((el, touch) => {
     const style = getComputedStyle(el);
     const m = new DOMMatrix(style.transform);
     const variation = Math.abs(m.m14) * el.offsetWidth + Math.abs(m.m24) * el.offsetHeight;
-    return variation > .001 && (parseFloat(style.scale) || 1) * devicePixelRatio <= 1.001;
-  }), "keep perspective and native text resolution on " + plane);
+    const scale = Number(style.scale);
+    return variation > .001 && (touch ? scale === 1 : scale * devicePixelRatio <= 1.001);
+  }, touch), "keep perspective and the expected backing scale on " + plane);
 }
 
-async function checkFilm(page) {
+async function checkRestingNavigation(page) {
+  // A pointer or focus transition can keep motion sampling active after close.
+  const lens = page.locator(".site-head .head-nav .track-lens:not([data-glass-motion])");
+  await lens.waitFor({ state: "attached" });
+  assert.ok(await lens.evaluate(el => getComputedStyle(el, "::before").backdropFilter.includes("#cliff-lens-button")),
+    "restore the resting navigation lens");
+}
+
+async function checkLandingLenses(page, touch, time) {
+  const layers = await page.evaluate(() => {
+    const visible = selector => getComputedStyle(document.querySelector(selector), "::before").visibility === "visible";
+    return {
+      file: visible(".file-glass"),
+      buttons: visible(".launch-actions .lens-glass"),
+      dock: visible(".site-head .track-lens"),
+    };
+  });
+  assert.deepEqual(layers, {
+    file: true,
+    buttons: !touch || time > 55040,
+    dock: !touch || time > 55400,
+  }, "stagger only the refracting layers at " + time + " ms");
+}
+
+async function checkFilm(page, touch) {
   const dialog = page.locator("[data-film]");
   const pause = dialog.locator("[data-pause]");
   await pause.waitFor();
-  if (await page.evaluate(() => navigator.maxTouchPoints)) await pause.tap();
+  if (touch) await pause.tap();
   else await page.keyboard.press("Space");
   await page.locator("[data-film][data-paused]").waitFor();
   const audio = dialog.locator("audio");
@@ -144,7 +169,7 @@ async function checkFilm(page) {
   }), "keep the film wordmark in the top left without adding a control");
   const player = await onScreen(1700,".film-words [data-scene=player]");
   assert.equal(await player.innerText(),"播放");
-  await checkPerspective(dialog.locator(".film-opening"));
+  await checkPerspective(dialog.locator(".film-opening"), touch);
   assert.ok(await page.locator(".film-tree, .launch, .backdrop").evaluateAll(elements =>
     elements.length === 3 && elements.every(el => getComputedStyle(el).visibility === "hidden" && el.offsetWidth > 0)),
     "the opening keeps the hidden editor and page laid out for camera measurements");
@@ -164,12 +189,16 @@ async function checkFilm(page) {
   const rig = dialog.locator(".film-rig");
   const size = () => rig.evaluate(el => [el.offsetWidth, el.offsetHeight, getComputedStyle(el).scale]);
   const initial = await size();
-  // A lower backing scale could hide stutter while softening the type.
   const [backingWidth, , scale] = initial;
-  const displayWidth = backingWidth * Number(scale) * await page.evaluate(() => devicePixelRatio);
-  const minimum = Math.min(2.25 * displayWidth, 2048 - displayWidth / 8);
-  assert.ok(backingWidth + 1 >= minimum, "retain the close-up text resolution");
-  assert.ok(backingWidth <= Math.max(2048, displayWidth) + 1, "bound the extra raster work during zooms");
+  if (touch) {
+    assert.equal(Number(scale), 1, "avoid enlarged editor tiles on touch devices");
+    assert.ok(backingWidth <= page.viewportSize().width, "keep the portrait editor within the CSS viewport");
+  } else {
+    const displayWidth = backingWidth * Number(scale) * await page.evaluate(() => devicePixelRatio);
+    const minimum = Math.min(2.25 * displayWidth, 2048 - displayWidth / 8);
+    assert.ok(backingWidth + 1 >= minimum, "retain the close-up text resolution");
+    assert.ok(backingWidth <= Math.max(2048, displayWidth) + 1, "bound the extra raster work during zooms");
+  }
   assert.ok(await rig.evaluate(el => {
     const lens = getComputedStyle(el.querySelector(".film-glass"), "::before");
     const pane = el.offsetWidth * Number(getComputedStyle(el).scale);
@@ -192,9 +221,9 @@ async function checkFilm(page) {
     assert.ok(green > pixels.length / 300, "paint the text for " + await line.innerText());
   }
   await checkGreenText(target);
-  if (!await page.evaluate(() => navigator.maxTouchPoints)) await checkRefraction(page);
+  if (!touch) await checkRefraction(page);
   await seek(6800);
-  await checkPerspective(rig);
+  await checkPerspective(rig, touch);
   await checkRefraction(page);
   const diff = await onScreen(7550,".film-diff");
   assert.match(await diff.innerText(),/status: translated[\s\S]+status: reviewed/);
@@ -247,6 +276,8 @@ async function checkFilm(page) {
     el.querySelector(".lg-content[data-embedded] [data-glass-code]") &&
     getComputedStyle(el,"::before").backdropFilter.includes(el.matches(".film-glass") ? "#cliff-film-lens" : "#cliff-live-panel"))));
   await seek(51700);
+  const copy = page.locator(".launch-copy");
+  assert.ok(await copy.isHidden(), "defer the button lenses while the editor hands off to the file");
   assert.ok(await brand.evaluate(el => el.checkVisibility({ opacityProperty: true })), "keep the wordmark through the SDK shot");
   const pane = await rig.boundingBox();
   const landing = await page.locator(".file-stage").boundingBox();
@@ -258,9 +289,17 @@ async function checkFilm(page) {
     assert.ok(Math.abs(pane[key] - landing[key]) < 2, "align the glass with the live file on " + key);
   }
   const headerBrand = page.locator(".site-head .brand img:visible");
+  const navLens = page.locator(".site-head .head-nav .track-lens");
+  await seek(52900);
+  assert.ok(await copy.isVisible(), "prepare the buttons before the sky fades");
+  const navFilter = await navLens.evaluate(el => getComputedStyle(el, "::before").backdropFilter);
+  assert.ok(navFilter.includes(touch ? "#cliff-live-button" : "#cliff-lens-button"));
+  assert.ok(navFilter.includes("#cliff-aa-button"));
+  assert.ok(await page.locator(".launch-actions .lg-frost").first().isVisible(), "keep the glass finish while moving");
   const start = await brand.boundingBox();
-  for (const ms of [53400, 54100, 55100, 55900]) {
+  for (const ms of [53400, 54100, 55100, 55600, 55900]) {
     await seek(ms);
+    await checkLandingLenses(page, touch, ms);
     if (await headerBrand.isVisible()) {
       const header = await headerBrand.boundingBox();
       for (const key of ["x", "y", "width", "height"]) {
@@ -276,8 +315,9 @@ async function checkFilm(page) {
   assert.ok(await dialog.isHidden());
   const after = await file.boundingBox();
   assert.ok(Math.abs(before.x-after.x) < 1 && Math.abs(before.y-after.y) < 1, "the file settles in place");
-  await checkPerspective(file);
+  await checkPerspective(file, touch);
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains("in-film")), false);
+  await checkRestingNavigation(page);
   assert.ok(await audio.evaluate(el => el.paused));
 }
 
@@ -425,7 +465,7 @@ try {
     const page = await open(touch ? "ja-JP" : "zh-CN", touch ? mobile : desktop, touch ? "/ja/" : "/", touch);
     const dialog = page.locator("[data-film]");
     const pause = dialog.locator("[data-pause]");
-    await checkFilm(page);
+    await checkFilm(page, touch);
     await page.click("[data-replay]");
     await pause.waitFor();
     await page.waitForFunction(() => {
@@ -445,12 +485,14 @@ try {
     assert.ok(await dialog.locator("audio").evaluate(el => el.paused));
     await page.keyboard.press("Escape");
     await page.locator("[data-replay]:focus").waitFor();
+    await checkRestingNavigation(page);
     assert.ok(await dialog.locator("audio").evaluate(el => el.paused));
     await page.click("[data-replay]");
     await pause.waitFor();
     assert.equal(await page.evaluate(() => scrollY), 0);
     await dialog.locator("[data-skip]").click();
     await page.locator("[data-replay]:focus").waitFor();
+    await checkRestingNavigation(page);
     await page.reload();
     assert.ok(await dialog.isHidden());
     await page.goto(origin+"/fr/");

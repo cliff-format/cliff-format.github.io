@@ -567,10 +567,15 @@ inherited context and width checks. The SDK renders the counts and measures
 the Chinese text. Keep the ID visible as the status changes from `initial`
 to `final`. An initial translation can omit `target`.
 
-Use perspective for the opening, editor and final file. Size each plane
-at the display's pixel density and apply the inverse scale before painting.
-Keep the backing size fixed during zooms. Oversample the editor up to
-2,048 pixels wide, preserving native resolution on wider displays.
+Use perspective for the opening, editor and final file. Keep the backing
+size fixed during zooms. On devices with a coarse primary pointer, keep
+all three planes at their CSS dimensions. Enlarging the layers and scaling
+them back down can leave rectangular gaps in text and backgrounds on Android.
+Keep the backdrop sampling limit independent of the text scale.
+
+On desktop, size the planes at the display's pixel density and apply
+the inverse scale. Oversample the editor up to 2,048 pixels wide,
+preserving native resolution on wider displays.
 Match the space below the command pair to the side insets. Limit camera
 pushes in portrait orientation.
 
@@ -590,6 +595,14 @@ before revealing the file. Project the wordmark and code with the rest
 of the face. Keep them above the refracting rim so the first and last
 lines remain straight. Check the transition in both themes and in portrait
 orientation. Leave the SDK links as the last actions before the footer.
+
+Prepare the hero buttons after the editor leaves at 52.24 seconds and
+before the sky fades at 52.91 seconds. On touch screens, keep the file
+lens active throughout the transition. Leave the tint, frost, highlights
+and labels on the controls while they move. Fade in only their refracting
+layers over 360 ms, starting at 55.04 seconds for the hero and 55.4 seconds
+for the dock. Use the live navigation lens with rim smoothing until the
+film closes. Restore the resting lens on both completion and skip.
 
 Keep the chapter dock immediately after the hero so the browser can
 lay out the file and headline together while the HTML streams. The context
@@ -1072,6 +1085,34 @@ page loading and preparation. Compare the 95th percentile and longest
 frame interval for the opening, pullback and Git edit on the same machine.
 Run `pnpm test:browser` to check text visibility, alignment and refraction
 during the pullback and after the camera settles.
+
+### Test on a phone
+
+1. Connect the computer and phone to the same trusted private network.
+   Run `pnpm build` after source changes. If you only need the film,
+   `pnpm build:astro` skips search indexing and packing.
+2. Run `pnpm preview:phone`. It serves the built homepage and its assets
+   on port 4176. If the computer has multiple network adapters, select
+   the address the phone can reach with `--host 192.168.1.10`. Substitute
+   the computer's LAN address. Use `--port` to change the port.
+3. Scan the terminal QR code or `shots/phone-preview.png` in the browser
+   you want to test. Watch the opening text, Git diff and chart for missing
+   regions. Let the film finish to include the transition to the homepage.
+   Skip to send a partial report. Closing the tab can lose the samples.
+4. Read the summary in the terminal. Each run writes a separate
+   `shots/phone-film-<timestamp>.json`. If the connection drops, use the
+   download link on the phone. Stop the server with Ctrl+C.
+
+The probe records viewport size, pixel density, browser versions, animation
+callback times, playback events and long tasks when supported. It records
+no screen or audio. Only the local preview injects the probe.
+
+Compare the mean and 95th percentile of animation callback intervals on
+the same device. The landing starts at 49.8 seconds. The `fade` row isolates
+the busiest part of the landing, from 52.91 to 55.36 seconds. The summary
+excludes gaps after a pause or a switch to another tab. Regular callbacks
+can coincide with missing pixels. Use a separate screen recording to
+confirm visual defects on the device.
 
 ## Measure glass and menu motion
 
