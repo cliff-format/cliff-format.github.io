@@ -229,14 +229,21 @@ const sdks = [
   (() => {
     const root = document.documentElement;
     const film = document.getElementById("intro-film");
-    // A perspective transform can rasterize a plane at one pixel per CSS
-    // pixel. Size the opening and the live file before their first paint.
+    // Enlarged perspective layers can lose tiles on phones. Use CSS
+    // dimensions for all three planes when touch is the primary input.
+    const touch = matchMedia("(pointer: coarse)");
+    let resolution;
     function fitPlanes() {
       const ratio = window.devicePixelRatio;
-      document.body.style.setProperty("--plane-density", String(Math.max(1, ratio)));
-      matchMedia("(resolution: " + ratio + "dppx)").addEventListener("change", fitPlanes, { once: true });
+      film.toggleAttribute("data-native-size", touch.matches);
+      document.body.style.setProperty("--plane-density", String(touch.matches ? 1 : Math.max(1, ratio)));
+      resolution?.removeEventListener("change", fitPlanes);
+      resolution = matchMedia("(resolution: " + ratio + "dppx)");
+      resolution.addEventListener("change", fitPlanes);
+      film.dispatchEvent(new Event("cliff:film-resize"));
     }
     fitPlanes();
+    touch.addEventListener("change", fitPlanes);
     film.addEventListener("close", () => {
       root.classList.remove("in-film");
       document.querySelector("[data-replay]")?.focus({ preventScroll: true });

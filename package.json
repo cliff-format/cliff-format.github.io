@@ -10,6 +10,7 @@
     "build:astro": "astro build",
     "build:og": "node scripts/build-og.mjs",
     "preview": "astro preview",
+    "preview:phone": "node scripts/preview-phone.mjs",
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "test": "node scripts/check-locales.mjs && node scripts/check-content.mjs && node scripts/verify-site.mjs",
     "test:locales": "node scripts/check-localized-pages.mjs",
@@ -35,8 +36,10 @@
     "@cliff-format/vite": "^0.3.0",
     "@tailwindcss/vite": "^4.3.5",
     "playwright": "^1.66.1",
+    "sirv": "^3.0.2",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.1.2",
-    "typescript-compiler": "npm:typescript@^6.0.3"
+    "typescript-compiler": "npm:typescript@^6.0.3",
+    "uqr": "^0.1.3"
   }
 }
