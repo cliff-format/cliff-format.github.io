@@ -37,3 +37,17 @@ export async function localizedPaths<T extends { params: object }>(paths: (local
 export const LOCALE_PREFIX = Object.fromEntries(
   LOCALES.map(locale => [locale, locale === DEFAULT_LOCALE ? "" : locale.split("-")[0]]),
 ) as Record<Locale, string>;
+
+export function localePath(locale: Locale): string {
+  const prefix = LOCALE_PREFIX[locale];
+  return prefix ? `/${prefix}/` : "/";
+}
+
+/** Resolve a route prefix such as "en" back to a locale. */
+export function localeFromPrefix(prefix: string): Locale | undefined {
+  return LOCALES.find(locale => LOCALE_PREFIX[locale] === prefix);
+}
+
+export function pathLocale(path: string): Locale {
+  return localeFromPrefix(path.split("/", 2)[1]) ?? DEFAULT_LOCALE;
+}

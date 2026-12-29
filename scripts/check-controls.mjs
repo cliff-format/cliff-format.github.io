@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { chromium } from "./browser.mjs";
+import { pathLocale } from "../src/lib/locales.ts";
 
 // A clipped backdrop can render black even when the green filter is active.
 async function checkRatingColors(group, score) {
@@ -20,7 +21,9 @@ const errors = [];
 try {
   for (const [width, path, theme] of [[1360,"/ui/","dark"], [360,"/en/ui/","light"]]) {
     const mobile = width < 600;
-    const page = await browser.newPage({ viewport:{width, height:920}, reducedMotion:"reduce", hasTouch:mobile });
+    const page = await browser.newPage({
+      locale: pathLocale(path), viewport: { width, height: 920 }, reducedMotion: "reduce", hasTouch: mobile,
+    });
     page.setDefaultTimeout(12000);
     page.on("pageerror", err => errors.push(err.message));
     await page.goto(base + path + "?t=" + theme + "#inputs", {waitUntil:"networkidle",timeout:60000});

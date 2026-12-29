@@ -16,7 +16,8 @@
 
 This repository hosts the official website for CLIFF, the Contextual
 Localization Integrated File Format. It provides an interactive introduction
-with versioned guides, API references and articles in ten languages. Astro builds static pages for GitHub Pages from CLIFF catalogs and MDX.
+with versioned guides, API references and articles in ten languages.
+Astro builds static pages for GitHub Pages from CLIFF catalogs and MDX.
 
 ## Quick start
 
@@ -49,8 +50,10 @@ The 56-second product film plays on the first homepage visit. Select
 **Watch film** or append `#intro` to replay it. Use the pause button or
 press Space to pause and resume. If the browser blocks autoplay with audio,
 select the speaker icon to join the soundtrack at the current frame.
-Select the skip icon or press Escape to open the overview immediately. Chapter links, reduced motion, forced colors and
-`?static=1` bypass autoplay.
+Select the skip icon or press Escape to open the overview immediately.
+Chapter links, reduced motion, forced colors and `?static=1` bypass autoplay.
+
+### UI reference
 
 During development, open the [Chinese UI reference](http://localhost:4321/ui/)
 or the [English UI reference](http://localhost:4321/en/ui/). Compare individual
@@ -275,22 +278,26 @@ the application modules and fonts.
 | --- | --- |
 | `pnpm check` | Run Astro and TypeScript diagnostics. |
 | `pnpm build` | Render, index and pack the site into `dist/`. |
-| `pnpm preview` | Serve the built site locally. |
+| `pnpm preview --port 4173` | Serve the built site on the port used by the browser tests. |
 | `pnpm test` | Check locale coverage and built pages, including links, RSS, sitemap, hreflang, and SEO metadata. Run it after the build. |
-| `pnpm test:locales` | Test API language switching, search and mobile layout in all ten languages. Start `pnpm preview` first. |
+| `pnpm test:locales` | Test API language switching, search and mobile layout in all ten languages. |
 | `pnpm test:browser` | Test language selection, first visits, playback, search, reading progress, theme controls, mobile navigation and glass components. |
 | `pnpm test:ui` | Check both development catalogs in Edge. Start `pnpm dev` first. Set `PORT` if the server uses a port other than 4321. |
 | `pnpm measure:ui` | Measure loading, idle CPU and scrolling on the development catalog. |
+| `pnpm measure:film` | Measure the first frame and frame intervals during the [homepage film](docs/style.md#measure-film-playback). |
 | `node scripts/measure-glass.mjs` | Compare edge smoothing and pixel error against a 6× reference render. |
 | `node scripts/measure-drag.mjs` | Measure menu and slider frame intervals and check that background text keeps moving. |
 | `pnpm measure:scroll` | Measure scrolling in a production preview. See [the rendering checks](docs/style.md#measure-scrolling). |
 | `pnpm build:og` | Generate the static social share images from content metadata. |
 
-Use `pnpm dev` for the UI catalog and the two
-[glass benchmarks](docs/style.md#measure-glass-and-menu-motion). These checks
-use port `4321` by default. For `pnpm test:locales`, `pnpm test:browser`, and `pnpm measure:scroll`,
-run `pnpm build` and keep `pnpm preview` running in a separate terminal on
-port `4173`. Set `PORT` to match the server if you use another port.
+Keep the appropriate server running in a separate terminal.
+
+- Use `pnpm dev` on port 4321 for `test:ui`, `measure:ui` and the
+  [glass benchmarks](docs/style.md#measure-glass-and-menu-motion).
+- After `pnpm build`, use `pnpm preview --port 4173` for `test:locales`,
+  `test:browser`, `measure:film` and `measure:scroll`.
+
+If you choose another port, set `PORT` in the terminal that runs the checks.
 
 Install Microsoft Edge before running browser checks. The frozen install includes
 Playwright. To override it, set `PLAYWRIGHT_PATH` to the absolute path of a
@@ -327,14 +334,16 @@ pnpm install --frozen-lockfile
 pnpm check
 pnpm build
 pnpm test
-pnpm preview
+node --test scripts/indexnow.test.mjs
+pnpm preview --port 4173
 ```
 
 While the preview runs, run `pnpm test:locales` and `pnpm test:browser` in
 a second terminal.
 
-The [deployment workflow](.github/workflows/deploy.yml) checks, builds, and
-tests the site before publishing `dist/` to GitHub Pages.
+Pushing to `main` triggers the [deployment workflow](.github/workflows/deploy.yml).
+It runs the build and static checks, then publishes `dist/` to GitHub Pages.
+Run the browser checks locally before merging.
 
 ### Notify search engines
 

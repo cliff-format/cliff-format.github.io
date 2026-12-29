@@ -549,11 +549,14 @@ Keep its camera ancestors free of opacity animations. Even a keyframe
 with opacity set to 1 can isolate the lens from the moving background.
 [FilmLens.astro](../src/lib/lens-glass/FilmLens.astro) displaces the
 background across the pane. Keep the code and cursor above the filter.
-The overview test compares pixels with and without the lens during the
-pullback and after the camera settles. Run `pnpm measure:film` against
-a production preview on port 4173 to measure cold frame intervals.
-Compare runs on the same machine. The script starts a fresh browser for
-each run and reports the opening, the pullback and the Git edit separately.
+Cap only the blurred backdrop at two samples per CSS pixel on each axis.
+Adjust the blur and displacement to preserve their size on screen. Render
+text, icons, and highlights separately at the display's resolution.
+
+Keep the first editor ready when playback starts. Show each incoming
+page half a second before it slides into view. Hide outgoing pages with
+`visibility` so the camera can still measure them after a rotation.
+Crop the moving background bands to the visible part of each gradient.
 
 Overlap the opening word and the editor target at 4.45 seconds. Use the two
 diff highlights as the token bars and carry the end of the CLIFF bar
@@ -564,30 +567,40 @@ inherited context and width checks. The SDK renders the counts and measures
 the Chinese text. Keep the ID visible as the status changes from `initial`
 to `final`. An initial translation can omit `target`.
 
-Choose the text resolution when the viewport changes. Keep the backing
-size fixed during zooms. Limit oversampling to 2,048 device pixels across
-the pane. Keep the lower inset under the command pair equal to the side
-insets. Limit camera pushes in portrait orientation.
+Use perspective for the opening, editor and final file. Size each plane
+at the display's pixel density and apply the inverse scale before painting.
+Keep the backing size fixed during zooms. Oversample the editor up to
+2,048 pixels wide, preserving native resolution on wider displays.
+Match the space below the command pair to the side insets. Limit camera
+pushes in portrait orientation.
 
-Preload Smiley Sans for the opening. During autoplay, load
-[chapter styles](../src/styles/chapters.css) without blocking the film.
+Preload Smiley Sans for the opening. If the first four frames of a cold
+autoplay take over 125 ms, allow an extra 125 ms to rasterize the opening
+before starting the clock. Start immediately on a user gesture.
+
+During autoplay, load [chapter styles](../src/styles/chapters.css) without
+blocking the film. Apply them immediately on direct links or early skips.
 Use the browser's font and image caches to prepare Field Sans and the
 logos while the main thread is idle. The build rasterizes the Python logo
 for the SDK shot to keep gradient rendering off the playback path.
-Apply chapter styles immediately
-on direct links or early skips.
 
 Keep the file in [FileShowcase.astro](../src/components/FileShowcase.astro)
 mounted while the camera pulls back into the overview. Fade the film lens
-before revealing the file to avoid refracting its text. Check the transition
-in both themes and in portrait orientation. Leave the SDK links as the
-last actions before the footer.
+before revealing the file. Project the wordmark and code with the rest
+of the face. Keep them above the refracting rim so the first and last
+lines remain straight. Check the transition in both themes and in portrait
+orientation. Leave the SDK links as the last actions before the footer.
 
 Keep the chapter dock immediately after the hero so the browser can
 lay out the file and headline together while the HTML streams. The context
 tour reuses the same SVG devices. Keep manual scene selection available
 when reduced motion disables scroll effects. Visitors without JavaScript
 can read the overview and download the example.
+
+On narrow screens, keep navigation, chapter tabs, segmented controls and
+action labels at least 1 rem. Reduce horizontal spacing first. Allow long
+mobile navigation labels and rows of action buttons to wrap. Check all
+ten languages at 320 CSS pixels with `pnpm test:browser`.
 
 ## Lens Glass
 
@@ -807,8 +820,10 @@ from the edge. Apply it to embedded reading panes when the shorter
 side is at least 112 CSS pixels and the area is at least 56,000 square CSS
 pixels. Reduced motion and `?static=1` disable drift and the half-resolution rim.
 
-[The motion handler](../src/lib/lens-glass/motion.ts) observes only panes
-that need to switch filters. It prepares them within 100 px of the viewport
+[The motion handler](../src/lib/lens-glass/motion.ts) suspends refraction on
+large panels more than 800 px above or below the viewport. Keep their
+content in place and leave dialogs, popovers and static previews alone.
+For controls that switch filters, prepare them within 100 px of the viewport
 for dragging, scrolling, transitions and menu expansion. Restore full
 sampling 160 ms after scrolling stops. A single jump to an anchor keeps
 the still filter.
@@ -1044,6 +1059,19 @@ Keep static reflections in CSS. Mount the pointer effect on demand.
   For a paired comparison, set `PORT=4339,4321` with one version on each
   port. The script reverses the order on alternate runs. Set `RUNS=4` to
   give both versions two turns going first.
+
+## Measure film playback
+
+Run `pnpm build`, then start `pnpm preview --port 4173`. In another
+terminal, run `pnpm measure:film`. Each of the three runs starts a fresh
+browser. Set `RUNS` to change the sample count or `MOBILE=1` to emulate
+a 400 × 690 CSS pixel viewport at 3× density.
+
+The first frame time starts when the playback clock starts. It excludes
+page loading and preparation. Compare the 95th percentile and longest
+frame interval for the opening, pullback and Git edit on the same machine.
+Run `pnpm test:browser` to check text visibility, alignment and refraction
+during the pullback and after the camera settles.
 
 ## Measure glass and menu motion
 

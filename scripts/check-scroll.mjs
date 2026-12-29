@@ -17,6 +17,11 @@ try {
     await page.waitForSelector(".demo-stage[data-step]");
     const stages = page.locator(".demo-track");
     assert.equal(await stages.count(), 9);
+    const compare = page.locator("#compare");
+    const pane = compare.locator(".card-pane").first();
+    await pane.and(page.locator("[data-glass-offscreen]")).waitFor({ state: "visible" });
+    assert.equal(await pane.evaluate(el => getComputedStyle(el, "::before").content), "none",
+      "suspend the distant filter while keeping the panel visible");
     for (const track of await stages.all()) {
       const id = await track.getAttribute("id");
       const n = Number(await track.getAttribute("data-steps"));
@@ -61,11 +66,14 @@ try {
         Number(getComputedStyle(meter).opacity) === Number(ids.includes(meter.closest(".demo-track").id))
       ), expected, {timeout:2500});
     }
-    const compare = page.locator("#compare");
     await compare.evaluate(track=>track.scrollIntoView({behavior:"instant"}));
     const radio = compare.locator("input").last();
     await radio.check();
     await page.waitForTimeout(480);
+    assert.ok(await pane.evaluate(el => {
+      const lens = getComputedStyle(el, "::before");
+      return lens.content !== "none" && lens.backdropFilter.includes("#cliff-live-panel");
+    }), "restore the panel lens before it scrolls into view");
     assert.ok(await radio.isChecked());
     assert.ok(await compare.locator('[data-panel="xlf"]').isVisible());
     if (width >= 390) {

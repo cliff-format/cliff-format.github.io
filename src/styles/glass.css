@@ -80,6 +80,9 @@ html[data-theme="dark"] {
   }
   html:not([data-refraction]) .lens-glass { --lg-fallback: blur(0.7px); }
 }
+@media screen {
+  .lens-glass[data-glass-offscreen]::before { content: none; }
+}
 /* Keep the same sampling pattern and rim smoothing while scrolling over drifting text. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
   [data-refraction]:where(:not([data-static])) .lens-glass:where(:not(.slide-thumb, .track-lens))::before,

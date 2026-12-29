@@ -43,7 +43,7 @@ function lighting() {
   sky.querySelectorAll("i").forEach((layer, i) => {
     const d = i === 1 ? -1 : 1;
     const light = (y: number, angle: number, scale: number, opacity = 1) =>
-      pose(`translateY(${y * d}%) rotate(${angle}deg) scale(${scale})`, opacity);
+      pose(`translateY(calc(${y * d}% / var(--band))) rotate(${angle}deg) scale(${scale})`, opacity);
     track(layer,
       [0, light(11, 9, 1.2, .46), drift],
       [2.7, light(0, 0, 1.04), sweep], [4, light(-10, -25, 1.12, .64), drift],
@@ -69,6 +69,17 @@ const hold = "steps(1, end)";
 const rig = film.querySelector<HTMLElement>(".film-rig")!;
 const stage = film.querySelector<HTMLElement>(".film-frame")!;
 const lens = document.querySelector("#cliff-film-lens feDisplacementMap")!;
+const blur = document.querySelector<SVGFEGaussianBlurElement>("#cliff-film-lens feGaussianBlur")!;
+
+// Keep layout available for the camera, but paint only the current shot and
+// its incoming layers. Opacity alone can retain tiles for the entire film.
+function onStage(target: Element | string, enter: number, exit = duration) {
+  const beats: Beat[] = [];
+  if (enter > 0) beats.push([0, { visibility: "hidden" }, hold]);
+  beats.push([enter, { visibility: "visible" }, hold]);
+  if (exit < duration) beats.push([exit, { visibility: "hidden" }]);
+  track(target, ...beats);
+}
 
 // Work in untransformed coordinates. The same point drives the camera and
 // the cursor, even when a font loads late or the phone changes orientation.
@@ -91,20 +102,32 @@ function frameScene() {
   // mid-shot font-size change can expose unpainted tiles in Chromium.
   const style = getComputedStyle(rig);
   const unit = parseFloat(style.fontSize) * (parseFloat(style.scale) || 1);
-  const pixels = 26 * unit * devicePixelRatio;
-  const density = Math.max(1, Math.min(2.25, Math.floor(2048 / pixels * 8) / 8));
+  // Under perspective the layout width sets the raster resolution. Start
+  // at native density and use any space left up to 2048 px for close-ups.
+  const ratio = Math.max(1, devicePixelRatio);
+  const pixels = 26 * unit * ratio;
+  const oversampling = Math.floor(2048 / pixels * 8) / 8;
+  const density = ratio * Math.max(1, Math.min(2.25, oversampling));
   rig.style.setProperty("--density", String(density));
   pin(intro, word, "word");
   pin(rig, rig.querySelector(".film-word")!, "target");
   pin(rig, rig.querySelector(".film-repair strong")!, "brace", true);
-  intro.style.setProperty("--handoff", String(2.2 * unit / parseFloat(getComputedStyle(word).fontSize)));
-  // Reassigning the same scale invalidates the entire filtered surface.
-  const bend = String(Math.round(15.4 * unit * .38));
+  const wordSize = parseFloat(getComputedStyle(word).fontSize) / ratio;
+  intro.style.setProperty("--handoff", String(2.2 * unit / wordSize));
+  // The soft backdrop needs at most two samples per CSS pixel. Keep the
+  // displacement and blur in screen units, independent of the text layer.
+  const stretch = Math.max(1, ratio / 2);
+  rig.style.setProperty("--lens-scale", String(density * stretch));
+  const bend = String(Math.round(15.4 * unit * .38 / stretch));
+  const sigma = Math.fround(.8 / stretch);
+  // Reassigning a filter attribute invalidates the whole surface.
   if (lens.getAttribute("scale") !== bend) lens.setAttribute("scale", bend);
+  if (blur.stdDeviationX.baseVal !== sigma) blur.setStdDeviation(sigma, sigma);
   frameFile(density);
 }
 
 function opening() {
+  onStage(".film-opening", 0, 4.6);
   const towards = (x: number, yaw: number, roll: number, zoom: number) =>
     `perspective(140em) translate(${x}em, 0em) rotateY(${yaw}deg) rotateZ(${roll}deg) scale(${zoom}) translate(0px, 0px)`;
   const centered = (scale: string) =>
@@ -199,7 +222,7 @@ function camera() {
     // Hold the transform until the pane is covered. Finishing it while
     // visible makes Chromium rasterize the editor again at its final size.
     [51.67, file], [duration, file]);
-  track(rig, [52.22, { visibility: "visible" }, hold], [52.24, { visibility: "hidden" }]);
+  onStage(rig, 0, 52.24);
 }
 
 function edit() {
@@ -223,6 +246,7 @@ function edit() {
   track(".film-glass > .lg-frost", ...reveal);
   // Hold the matching word in both layers for a few frames. This keeps
   // a readable target through the cut even if a layer takes a frame to paint.
+  onStage(".film-diff", 0, 8.55);
   track(".film-diff",
     [4.33, { opacity: primed }, drift], [4.49, { opacity: 1 }],
     [8, { opacity: 1 }, drift], [8.49, { opacity: 0 }]);
@@ -247,6 +271,8 @@ function edit() {
 }
 
 function compare() {
+  onStage(".film-bars", 0, 15.5);
+  onStage(".film-metric", 8.5, 15.5);
   rig.querySelectorAll<HTMLElement>(".film-bars > div").forEach((row, i) => {
     const start = i ? 6.21 : 6;
     const beat = i ? 10.48 : 9.48;
@@ -277,6 +303,7 @@ function compare() {
 }
 
 function validate() {
+  onStage(".film-caret", 10.5, 18.8);
   track(".film-review", [15.4, { opacity: 0 }], [16.16, { opacity: 1 }]);
   // The end of the shorter bar becomes the insertion point in welcome.cliff.
   const atBar = (height: number, opacity = 1) => pose(`translate(var(--bar-x), 4.11em) scaleY(${height})`, opacity);
@@ -391,8 +418,10 @@ function fitAndRelease() {
 
 // Use a shared motion curve at both sides of a seam. Adjacent pages
 // move together inside the glass, so two code samples never overlap.
-function turnPages(selectors: string[], turns: [number, number][]) {
+function turnPages(selectors: string[], turns: [number, number][], enter: number, exit: number) {
   selectors.forEach((selector, i) => {
+    // Give the next page time to rasterize just before it slides into view.
+    onStage(selector, i ? turns[i - 1][0] - .5 : enter, turns[i]?.[1] ?? exit);
     const frames: Beat[] = [];
     if (i > 0) {
       const [start, end] = turns[i - 1];
@@ -408,8 +437,8 @@ function turnPages(selectors: string[], turns: [number, number][]) {
 
 function deliver() {
   turnPages([".film-review", ".film-match", ".film-tree", ".film-entry", ".film-delivery"],
-    [[19.54, 20.53], [27.78, 28.72], [35.65, 36.58], [47.07, 48.1]]);
-  turnPages([".film-width", ".film-stages"], [[41.83, 42.79]]);
+    [[19.54, 20.53], [27.78, 28.72], [35.65, 36.58], [47.07, 48.1]], 14.9, 51.8);
+  turnPages([".film-width", ".film-stages"], [[41.83, 42.79]], 35.15, 48.1);
   track(".film-delivery h2", [47.52, pose("translateY(.6em)", .001)], [47.98, pose("none")],
     [50.14, pose("none"), easeIn], [50.65, pose("translateY(-1.3em)", 0)]);
   // The pane changes aspect ratio as it becomes the file. Counter the
@@ -442,6 +471,9 @@ function frameFile(density: number) {
 
 function land() {
   addEventListener("resize", frameScene);
+  onStage(".launch", 49.8);
+  onStage(".backdrop", 51.9);
+  onStage(".site-head", 52.5);
   const centered = "translateY(var(--film-lift))";
   // Keep both surfaces composited behind the film. Exact zero or one can
   // let Chromium discard the covered tiles until the first frame of the fade.
@@ -577,9 +609,18 @@ function startPlayback(deferStart: boolean) {
   // Pausing here would make the browser recreate layers on the first beat.
   for (const animation of tracks) animation.currentTime = -duration * 1000;
   let frames = 0;
+  // A slow first paint can leave high-density tiles queued after the
+  // fourth frame. Give that work one short window before starting the
+  // shared clock. Gestures and a responsive compositor skip this wait.
+  const settleMs = 125;
+  const started = performance.now();
+  let settleUntil = 0;
   function ready() {
     if (!film.open || clock !== openingClock || !preparing) return;
-    if (++frames < 4) requestAnimationFrame(ready);
+    const now = performance.now();
+    frames++;
+    if (frames === 4 && now - started > settleMs) settleUntil = now + settleMs;
+    if (frames < 4 || now < settleUntil) requestAnimationFrame(ready);
     else syncPlayback();
   }
   requestAnimationFrame(ready);
@@ -612,6 +653,7 @@ function play(deferStart = false) {
   warmOverview();
 }
 
+// Clear the visibility tracks before the inline close handler restores focus.
 film.addEventListener("close", () => {
   preparing = false;
   music.pause();
@@ -621,7 +663,7 @@ film.addEventListener("close", () => {
   product.style.removeProperty("--film-lift");
   film.removeAttribute("data-paused");
   root.classList.remove("film-running");
-});
+}, { capture: true });
 pause.addEventListener("click", () => {
   film.toggleAttribute("data-paused");
   syncPlayback();

@@ -1,7 +1,7 @@
 import { parse } from "@cliff-format/core";
 import { resources } from "virtual:cliff";
 import { createSiteCatalog } from "./lib/catalog";
-import { DEFAULT_LOCALE, LOCALES, LOCALE_PREFIX, type Locale } from "./lib/locales";
+import { DEFAULT_LOCALE, LOCALES, localePath, pathLocale, type Locale } from "./lib/locales";
 export * from "./lib/locales";
 
 export const { t, message } = createSiteCatalog(resources.map(text => parse(text)));
@@ -17,10 +17,6 @@ export const languageSuggestions = Object.fromEntries(LOCALES.map(code => [code,
 }]));
 export const languageSuggestionsJson = JSON.stringify(languageSuggestions);
 
-function pathLocale(path: string): Locale {
-  return localeFromPrefix(path.split("/", 2)[1]) ?? DEFAULT_LOCALE;
-}
-
 export function pageLocale(url: URL): Locale {
   return pathLocale(url.pathname);
 }
@@ -35,14 +31,4 @@ export function localize(locale: Locale, path: string): string {
 // including when an untranslated entry falls back to another catalog.
 export function messageLanguage(locale: Locale, id: string) {
   return message(locale, id).meta().targetLanguage;
-}
-
-export function localePath(locale: Locale): string {
-  const prefix = LOCALE_PREFIX[locale];
-  return prefix.length === 0 ? "/" : `/${prefix}/`;
-}
-
-/** Resolve a route prefix such as "en" back to a locale. */
-export function localeFromPrefix(prefix: string): Locale | undefined {
-  return LOCALES.find((locale) => LOCALE_PREFIX[locale] === prefix);
 }

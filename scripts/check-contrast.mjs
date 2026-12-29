@@ -72,7 +72,7 @@ function samples(scope) {
 }
 
 async function check(theme) {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const page = await browser.newPage({ locale: "zh-CN", viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   await page.goto(base + "/ui/?static=1&t=" + theme);
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({ content: `
