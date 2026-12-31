@@ -17,6 +17,7 @@ const locale = head.locale ?? DEFAULT_LOCALE;
 
 <BaseLayout {...head} locale={locale}>
   <Header locale={locale} current={nav} />
+  <slot name="intro" />
   <main id="main" class={mainClass}>
     <slot />
   </main>

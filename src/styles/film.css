@@ -5,8 +5,10 @@
 .in-film .file-stage { z-index: 3; will-change: transform, opacity; }
 .in-film .file-body { will-change: transform; }
 .in-film .site-head, .in-film .launch-copy { z-index: 0; }
-.in-film:not(.film-running) :is(.site-head, .launch, .backdrop),
-.in-film :is(.launch ~ *, .site-foot) { visibility: hidden; }
+/* The opaque sky covers the localized copy. Only the file and floating
+   controls can overlap it before the final reveal. */
+.in-film:not(.film-running) :is(.site-head, .file-stage, .backdrop),
+.in-film .chapter-dock { visibility: hidden; }
 /* The solid brand color covers the tint filter. Keep the refracting rim above it. */
 html.in-film .launch-actions .lg-btn-brand > .lg-overlay-bg {
   background-color: var(--brand);

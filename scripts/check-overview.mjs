@@ -176,9 +176,9 @@ async function checkFilm(page, touch) {
   const player = await onScreen(1700,".film-words [data-scene=player]");
   assert.equal(await player.innerText(),"播放");
   await checkPerspective(dialog.locator(".film-opening"), touch);
-  assert.ok(await page.locator(".film-tree, .launch, .backdrop").evaluateAll(elements =>
+  assert.ok(await page.locator(".film-tree, .file-stage, .backdrop").evaluateAll(elements =>
     elements.length === 3 && elements.every(el => getComputedStyle(el).visibility === "hidden" && el.offsetWidth > 0)),
-    "the opening keeps the hidden editor and page laid out for camera measurements");
+    "keep the editor and file laid out for camera measurements");
   const game = await onScreen(3450,".film-words [data-scene=console]");
   assert.equal(await game.innerText(),"游玩");
   // The title stays visible until the editor has painted the same word.
@@ -283,7 +283,7 @@ async function checkFilm(page, touch) {
     getComputedStyle(el,"::before").backdropFilter.includes(el.matches(".film-glass") ? "#cliff-film-lens" : "#cliff-live-panel"))));
   await seek(51700);
   const copy = page.locator(".launch-copy");
-  assert.ok(await copy.isHidden(), "defer the button lenses while the editor hands off to the file");
+  assert.ok(await copy.isVisible(), "keep the localized introduction rendered behind the sky");
   assert.ok(await brand.evaluate(el => el.checkVisibility({ opacityProperty: true })), "keep the wordmark through the SDK shot");
   const pane = await rig.boundingBox();
   const landing = await page.locator(".file-stage").boundingBox();
@@ -421,6 +421,9 @@ try {
     assert.equal(await page.locator("#lang-menu a").count(),10);
     assert.equal(await page.locator("#mobile-lang-menu a").count(),10);
     await dialog.locator("[data-pause]").waitFor();
+    assert.ok(await page.locator("main h1, .launch-copy > p, #context .tour-title > p").evaluateAll(nodes =>
+      nodes.length === 3 && nodes.every(node => node.checkVisibility({ visibilityProperty: true, opacityProperty: true }))),
+      code + " keeps the localized text rendered during autoplay");
     for (const [width,height] of [[1440,800],[1024,640],[390,844],[600,360]]) {
       await page.setViewportSize({width,height});
       const bounds = await dialog.boundingBox();

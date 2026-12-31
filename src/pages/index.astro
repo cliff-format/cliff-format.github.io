@@ -1,19 +1,6 @@
 ---
-import SiteLayout from "../layouts/SiteLayout.astro";
 import HomeSections from "../components/HomeSections.astro";
-import { homeAlternates } from "../lib/routes";
-import { softwareLd, websiteLd } from "../lib/seo";
-import { t, type Locale } from "../i18n";
-
-const locale: Locale = "zh-CN";
+import { DEFAULT_LOCALE } from "../i18n";
 ---
 
-<SiteLayout
-  {locale}
-  nav="home"
-  bodyClass="home-mode"
-  alternates={homeAlternates()}
-  jsonLd={[websiteLd(locale), softwareLd(t(locale, "meta-description"))]}
->
-  <HomeSections {locale} />
-</SiteLayout>
+<HomeSections locale={DEFAULT_LOCALE} />

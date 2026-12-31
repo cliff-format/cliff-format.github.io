@@ -25,7 +25,7 @@ const description = tr("description");
   {title}
   {description}
   jsonLd={[
-    websiteLd(locale),
+    websiteLd(),
     collectionPageLd({ name: title, description, path: blogHref("", locale) }, locale),
     breadcrumbLd([{ name: "CLIFF", path: localize(locale, "/") }, { name: t(locale, "site-nav-blog"), path: blogHref("", locale) }]),
   ]}

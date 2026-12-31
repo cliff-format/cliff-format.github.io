@@ -1,5 +1,5 @@
 /** JSON-LD builders for search engines and social crawlers. */
-import { t, type Locale } from "../i18n";
+import { LOCALES, localePath, t, type Locale } from "../i18n";
 import { absoluteUrl, RELEASE, SITE_URL, blogHref, docsHref, type Version } from "./routes";
 
 export type JsonLd = Record<string, unknown>;
@@ -22,15 +22,29 @@ export function organizationLd(): JsonLd {
   };
 }
 
-export function websiteLd(locale: string): JsonLd {
+export function websiteLd(): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     name: "CLIFF",
     url: `${SITE_URL}/`,
-    inLanguage: locale,
+    inLanguage: LOCALES,
     publisher: { "@id": organizationId },
+  };
+}
+
+export function homePageLd(locale: Locale, name: string, description: string): JsonLd {
+  const url = absoluteUrl(localePath(locale));
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name,
+    description,
+    inLanguage: locale,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
   };
 }
 

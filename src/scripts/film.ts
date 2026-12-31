@@ -488,10 +488,8 @@ function revealLenses(selector: string, start: number) {
 function land() {
   addEventListener("resize", frameScene);
   film.addEventListener("cliff:film-resize", frameScene);
-  onStage(".launch", 49.8);
+  onStage(product, 49.8);
   onStage(".backdrop", 51.9);
-  // Prepare the button lenses after the file takes over, before the sky fades.
-  onStage(".launch-copy", editorExit);
   onStage(".site-head", 52.5);
   revealLenses(".launch-copy .lens-glass", 55.04);
   revealLenses(".site-head :is(.track-lens, .mobile-more)", 55.4);
