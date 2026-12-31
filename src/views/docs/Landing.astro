@@ -25,7 +25,7 @@ const name = tr("name") + " · " + version;
 const sdk = docs.filter(doc => doc.slug === doc.data.section);
 ---
 <DocsLayout title={name} description={`${name} — ${description}`} image={legacy ? "/og/" + (locale !== "zh-CN" ? "en-" : "") + "docs-1.0-specification.png" : undefined}
-  jsonLd={[websiteLd(locale), collectionPageLd({name, description, path: href()},locale),
+  jsonLd={[websiteLd(), collectionPageLd({name, description, path: href()},locale),
     breadcrumbLd([{ name: "CLIFF", path: localePath(locale) }, { name, path: href() }])]}>
   <div class="docs-landing">
     <div class="docs-shell docs-shell--landing">

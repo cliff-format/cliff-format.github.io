@@ -263,6 +263,7 @@ for (const example of ["player", "play", "inbox"]) {
       ["Music player", "Video game", "Stage production"]);
   }
 }
+const homeDescriptions = new Set();
 for (const locale of LOCALES) {
   const prefix = LOCALE_PREFIX[locale] ? LOCALE_PREFIX[locale] + "/" : "";
   const file = `${prefix}index.html`;
@@ -294,7 +295,22 @@ for (const locale of LOCALES) {
   assert.equal((html.match(/name="play-export"/g) ?? []).length, 4, file + ": format comparisons");
   assert.equal((html.match(/name="play-count"/g) ?? []).length, 3, file + ": MF2 counts");
   assert.equal((html.match(/name="play-width"/g) ?? []).length, 2, file + ": width examples");
-  assert.match(html, /rel="canonical" href="https:\/\/cliff-format\.github\.io\//, `${file}: canonical`);
+  const url = "https://cliff-format.github.io/" + prefix;
+  const canonical = [...head.matchAll(/rel="canonical" href="([^"]+)"/g)];
+  assert.deepEqual(canonical.map(match => match[1]), [url], file + ": canonical");
+  const schemas = [...head.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
+    .map(match => JSON.parse(match[1]));
+  const page = schemas.find(schema => schema["@type"] === "WebPage");
+  const site = schemas.find(schema => schema["@type"] === "WebSite");
+  assert.equal(page.url, url, file + ": localized homepage URL");
+  assert.equal(page.inLanguage, locale, file + ": homepage language");
+  assert.equal(page.isPartOf["@id"], site["@id"], file + ": shared website");
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main && !main.includes('id="intro-film"'), file + ": keep the film outside main");
+  assert.equal((main.match(/<h1\b/g) ?? []).length, 1, file + ": one main heading");
+  const intro = main.match(/<\/h1>\s*<p>([^<]+)<\/p>/)?.[1];
+  assert.ok(intro && !homeDescriptions.has(intro), file + ": distinct localized introduction");
+  homeDescriptions.add(intro);
   assert.match(
     html,
     /property="og:image" content="https:\/\/cliff-format\.github\.io\/og\/(?:en-)?default\.png"/,
