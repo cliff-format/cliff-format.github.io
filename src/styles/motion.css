@@ -35,11 +35,14 @@ html.js:not([data-static]) #review details[open] > :not(summary) {animation:step
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   html.js:not([data-static]) {
     &:not(.in-film) .launch .file-stage {
-      scale:calc(1 + var(--depth) * .44);
+      scale:calc(1 + var(--depth) * .16);
       rotate:calc(5deg * var(--depth));
-      translate:0 calc(9svh * var(--depth));
+      translate:0 calc(-2svh * var(--depth));
     }
-    &:not(.in-film) .launch-copy {opacity:clamp(0,1.35 - var(--depth) * 2,1);}
+    /* Fading the whole container isolates the glass buttons from their backdrop. */
+    &:not(.in-film) .launch-copy > :is(.product-title, p) {
+      opacity: clamp(0, 1.35 - var(--depth) * 2, 1);
+    }
     html.js:not([data-static]) .auto-track .demo-stage {padding-block:clamp(4.5rem,10svh,8rem);}
     html.js:not([data-static]) .auto-track .demo-stage h2 {font-size:clamp(1.8rem,min(4.6vw,7svh),6rem);}
     #context {--stride:clamp(25rem,70svh,58rem);}
