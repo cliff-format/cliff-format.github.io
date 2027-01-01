@@ -1,4 +1,5 @@
 ---
+import AutoPlay from "../AutoPlay.astro";
 import Segmented from "../ui/Segmented.astro";
 import ScrollStage from "./ScrollStage.astro";
 import { inbox } from "../../lib/film-inbox";
@@ -6,7 +7,7 @@ import { t, type Locale } from "../../i18n";
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 ---
-<ScrollStage class="mail-story showcase-block" id="inbox" steps={inbox.outputs.length}>
+<ScrollStage auto class="mail-story showcase-block" id="inbox" steps={inbox.outputs.length}>
   <div class="tour-title" data-reveal>
     <h2>{t(locale,"mail-title")}</h2>
     <p>{t(locale,"mail-body")}</p>
@@ -16,7 +17,10 @@ const { locale } = Astro.props;
       <code class="mail-branch">
         {inbox.branches.map((line, i) => <span data-branch={i}>{line}</span>)}
       </code>
-      <Segmented name="play-count" label={t(locale,"mail-title")} options={inbox.outputs.map(({n}) => "n = "+n)} />
+      <div class="auto-controls">
+        <Segmented name="play-count" label={t(locale,"mail-title")} options={inbox.outputs.map(({n}) => "n = "+n)} />
+        <AutoPlay {locale} />
+      </div>
     </div>
     <div class="mail-preview" aria-live="polite">
       {inbox.outputs.map(({n,text},i) => (

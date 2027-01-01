@@ -124,5 +124,5 @@ status: initial
 type: label
 
 <film-summary>
-source: "Play 在播放器里译为“播放”，在游戏菜单里译为“游玩”。用 Git 逐行审查改动。对比 392 个含上下文的条目，CLIFF 比 PO 少用 22.9% 的输入 Token。校验 MF1 括号，用 MF2 按邮件数量选择提示语。工具栏的条目继承分组规则，交付前按显示格数检查译文。从提取到定稿，条目 ID 保持不变。JavaScript、Python 和 .NET 都能读取同一份文件。"
+source: "Play 在播放器里译为“播放”，在游戏菜单里译为“游玩”。Git 显示审校状态的变化。MF2 按邮件数量选择提示语，“回复”刚好占四格。对比 392 个含上下文的条目，CLIFF 比 PO 少用 22.9% 的输入 Token。CLIFF Translation Kit 并行翻译官网。独立审校发现英文误译，返修后，英日文档沿用各自的界面译名。三套 SDK 读取同一份文件。"
 status: initial

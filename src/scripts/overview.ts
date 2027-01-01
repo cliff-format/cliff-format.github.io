@@ -1,3 +1,4 @@
+import { createReel, scenePosition } from "./reel";
 const root = document.documentElement;
 const motion = matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
 const animate = () => motion.matches && !root.dataset.static;
@@ -6,10 +7,10 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
 function createDemo(track: HTMLElement) {
   const stage = track.querySelector<HTMLElement>(".demo-stage")!;
-  const controls = [...stage.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+  const controls = track.id === "lifecycle" ? [] : [...stage.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
   const notes = [...stage.querySelectorAll("details")];
-  const scroller = stage.querySelector<HTMLElement>(".file-blocks, .review-notes .field-notes, .flow-track");
-  const steps = [...stage.querySelectorAll<HTMLElement>(".step")];
+  const scroller = stage.querySelector<HTMLElement>(".file-blocks");
+  const reel = track.id === "lifecycle" ? createReel(stage,seek,animate,motion) : null;
   const panels = stage.querySelectorAll<HTMLElement>("[data-panel]");
   const outputs = stage.querySelectorAll<HTMLElement>("[data-output]");
   const examples = stage.querySelectorAll<HTMLElement>("[data-code-scene]");
@@ -20,7 +21,7 @@ function createDemo(track: HTMLElement) {
     bar:row.querySelector("i")!, values:row.querySelectorAll<HTMLElement>("[data-percent]"),
   }));
   const count = Number(track.dataset.steps);
-  const meter = stage.querySelector<HTMLElement>(".demo-progress")!;
+  const meter = stage.querySelector<HTMLElement>(".demo-progress");
   let current = -1;
   let pinnedTop = 0;
   let distance = 0;
@@ -64,13 +65,14 @@ function createDemo(track: HTMLElement) {
       radio.dispatchEvent(new Event("change", {bubbles:true}));
     }
     if (notes.length) notes[index].open = true;
-    steps.forEach((step,i) => {
-      step.toggleAttribute("data-current", i === index);
-      step.toggleAttribute("data-done", i < index);
-    });
+
     revealBlock(animate() ? "smooth" : "instant");
     if (preview) preview.dataset.scene = outputs[index].dataset.output;
-    for (const group of [outputs,examples,units]) {
+    outputs.forEach((item,i) => {
+      item.hidden = false;
+      item.setAttribute("aria-hidden", String(i !== index));
+    });
+    for (const group of [examples,units]) {
       group.forEach((item,i) => item.hidden = i !== index);
     }
     // Stack variants in one grid area so the tallest one reserves the space.
@@ -91,7 +93,7 @@ function createDemo(track: HTMLElement) {
     show(index);
     if (!animate() || !distance) return;
     const top = track.getBoundingClientRect().top - pinnedTop;
-    window.scrollBy({top: top + (index + .5) * distance / count, behavior:"instant"});
+    window.scrollBy({top: top + (index + .5) * distance / count, behavior:reel ? "smooth" : "instant"});
   }
   controls.forEach((radio,i) => radio.addEventListener("input", () => seek(i)));
   notes.forEach((note,i) => note.querySelector("summary")!.addEventListener("click", event => {
@@ -100,12 +102,26 @@ function createDemo(track: HTMLElement) {
     seek(i);
   }));
 
+  // Timed examples use the same controls but have no scroll travel.
+  if (track.classList.contains("auto-track")) {
+    show(0);
+    return;
+  }
+
   // Keep the interactive part below the chapter bar when the entire stage is too tall.
-  const focal = stage.querySelector<HTMLElement>(".kit-segments, .field-notes, .flow-track")!;
+  const focal = stage.querySelector<HTMLElement>(".kit-segments, .field-notes, .delivery")!;
   function measure() {
     const box = stage.getBoundingClientRect();
     // Only the spacer defines scroll travel. The card can grow as browser chrome retracts.
     distance = parseFloat(getComputedStyle(track, "::after").height) || 0;
+    // Keep the device wipe aligned with the boundary between the full-page backdrops.
+    if (preview) {
+      const output = outputs[0].parentElement!;
+      const bounds = output.getBoundingClientRect();
+      output.style.setProperty("--wipe-top", (bounds.top - box.top) + "px");
+      output.style.setProperty("--wipe-bottom", (box.bottom - bounds.top - outputs[0].offsetHeight) + "px");
+      output.style.setProperty("--wipe-height",box.height + "px");
+    }
     const space = innerHeight - box.height;
     // Ignore entrance transforms while measuring the resting position.
     let offset = 0;
@@ -119,17 +135,33 @@ function createDemo(track: HTMLElement) {
     schedule();
   }
   const resize = new ResizeObserver(measure);
+  if (preview) resize.observe(preview);
   resize.observe(stage);
   resize.observe(track);
 
+  let lastApproach = "";
+  let lastPosition = -1;
+  motion.addEventListener("change", () => { lastPosition = -1; });
   function render(top: number) {
-    if (!animate() || distance <= 0) return;
+    const approach = clamp((top - pinnedTop) / innerHeight).toFixed(3);
+    if (approach !== lastApproach) {
+      stage.style.setProperty("--approach", approach);
+      lastApproach = approach;
+    }
+    if (distance <= 0) return;
     const travel = pinnedTop - top;
-    stage.toggleAttribute("data-pinned", travel >= 0 && travel <= distance);
+    // Fragment navigation rounds fractional chapter offsets to a scroll pixel.
+    stage.toggleAttribute("data-pinned", travel >= -0.5 && travel <= distance + 0.5);
     const position = clamp(travel / distance);
-    show(Math.min(count - 1, Math.floor(position * count)));
-    meter.style.setProperty("--position", (position * count).toFixed(3));
+    const index = Math.min(count - 1, Math.floor(position * count));
+    if (position === lastPosition && current === index) return;
+    lastPosition = position;
+    reel?.(position);
+    if (preview) stage.style.setProperty("--scene",scenePosition(position,count).toFixed(4));
+    show(index);
+    meter?.style.setProperty("--position", (position * count).toFixed(3));
   }
+  if (preview) show(0);
   return {track, measure, render};
 }
 
@@ -137,7 +169,7 @@ let frame = 0;
 function schedule() {
   if (!frame) frame = requestAnimationFrame(update);
 }
-const demos = [...document.querySelectorAll<HTMLElement>(".demo-track")].map(createDemo);
+const demos = [...document.querySelectorAll<HTMLElement>(".demo-track, .auto-track")].map(createDemo).filter(demo => demo !== undefined);
 function update() {
   frame = 0;
   if (!animate()) return;

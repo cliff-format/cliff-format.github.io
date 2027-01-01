@@ -1,5 +1,6 @@
 /* Full-bleed product stage. Keep the shared header and native scroll. */
 .home-mode {
+  --small-viewport: 100svh;
   --field-width: min(88vw, 106rem);
   --page-pad: calc((100vw - var(--field-width)) / 2);
 }
@@ -10,13 +11,13 @@
 .launch:not(:has(+ .chapter-dock)) { display: none; }
 .launch {
   --depth: 0;
-  min-height: max(45rem, 100svh);
+  min-height: max(45rem, var(--small-viewport));
   position: relative;
   overflow: clip;
   display: grid;
   grid-template-rows: auto 1fr;
   text-align: center;
-  padding-top: max(7.6rem, 16svh);
+  padding-top: max(7.6rem, 13svh);
 }
 .launch-copy {
   position: relative;
@@ -25,7 +26,7 @@
   justify-items: center;
   padding-inline: 4vw;
 }
-.release-link, .launch-actions, .product-copy a, .snippet a, .output p, .sdk-strip a {
+.release-link, .launch-actions, .product-copy > a, .snippet a, .output p {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36,7 +37,7 @@
   font: .9rem/1 var(--font-mono);
   padding: .55rem .9rem;
 }
-.release-link .ico, .product-copy a .ico, .snippet-bar .ico { width: 1.05rem; height: 1.05rem; }
+.release-link .ico, .product-copy > a .ico, .snippet-bar .ico { width: 1.05rem; height: 1.05rem; }
 .launch h1 {
   font-size: clamp(4.25rem,min(8.5vw,13svh),11rem);
   line-height: 1.1;
@@ -82,7 +83,7 @@
   align-self: center;
   justify-self: center;
   margin: 5.4svh 0 7.7svh;
-  font-size: min(.67vw, .95svh, 12px);
+  font-size: min(.75vw, 1.04svh, 13px);
   width: 100em;
   height: 29em;
   pointer-events: none;
@@ -225,13 +226,13 @@
 }
 @media (max-width: 600px) {
   .home-mode { --field-width: 88vw; }
-  .launch { padding-top: max(4rem,11svh); min-height: max(41rem,100svh); padding-bottom: var(--dock-clearance); }
+  .launch { padding-top: max(4rem,11svh); min-height: max(41rem,var(--small-viewport)); padding-bottom: var(--dock-clearance); }
   .launch h1 { font-size: clamp(2.6rem, 10vw, 4rem); max-width: 94vw; }
   .launch-copy > p { font-size: 1.13rem; }
   .launch-actions .btn { padding-inline: 1rem; }
   .launch-actions { gap: .75rem; flex-wrap: wrap; }
   .launch .dive { display: none; }
-  .file-stage { font-size: .855vw; height: 45em; margin: 5svh 0; }
+  .file-stage { font-size: .91vw; height: 45em; margin: 5svh 0; }
   .file-body { transform: perspective(160em) rotateX(7deg) rotateY(-6deg) rotateZ(-4deg); }
   .file-glass > .lg-content { grid-template-columns: 35% auto; }
   .file-brand img { width: 85%; }

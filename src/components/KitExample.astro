@@ -1,0 +1,287 @@
+---
+import { t, type Locale } from "../i18n";
+import Icon from "./Icon.astro";
+import LensGlass from "../lib/lens-glass/LensGlass.astro";
+import { kitRoles } from "../lib/kit-roles";
+
+interface Props { locale: Locale; film?: boolean }
+const { locale, film = false } = Astro.props;
+const roles = ["coordinator", "translator", "mcp", "reviewer"] as const;
+const languages = ["en-US", "ja-JP"] as const;
+// Each wire ends at the rim of a glass tile. Leave the labels and symbols clear.
+const send = "M420 61V92";
+const scan = "M420 286V309";
+const dispatch = "M352 203 207 278";
+// Share the endpoints between each straight wire and its two sockets.
+const links = [
+  [[219,329], [327,382]],
+  [[513,382], [621,329]],
+].map(ports => ({ ports, d: "M" + ports.map(point => point.join(" ")).join(" ") }));
+const [{ d: submit }, { d: read }] = links;
+const report = "M633 278 488 203";
+const save = ["M355 413 238 474Q218 484 218 502V512", "M485 413 602 474Q622 484 622 502V512"];
+const routes = [
+  [send, scan, ...save],
+  [dispatch, submit, ...save],
+  [read, report],
+  [dispatch, submit, save[0], read],
+  [scan, ...save],
+];
+---
+<div class="kit-example" dir="ltr">
+  <svg class="wires" viewBox="0 0 840 656" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    {Array.from(new Set(routes.flat())).map(d => <path d={d} />)}
+    {links.map(({ports}) => ports.map(([x,y]) => <circle cx={x} cy={y} r="4" />))}
+    {routes.map((paths,i) => (
+      <g data-phase={i} data-active={i === 0 || undefined}>
+        {paths.map(d => <path d={d} class={d === save[1] ? "japanese" : undefined} pathLength="1" />)}
+        {links.map(({ports,d}) => paths.includes(d) && ports.map(([x,y]) => <circle cx={x} cy={y} r="4" />))}
+        {paths.includes(scan) && <polyline points="412 302 420 310 428 302" />}
+        {save.map((d,j) => paths.includes(d) &&
+          <circle class={j ? "japanese" : undefined} cx={j ? 485 : 355} cy="413" r="4" />)}
+        {paths.map(d => <path class="packet" d={d} pathLength="1" />)}
+      </g>
+    ))}
+  </svg>
+  <div class="request">
+    <LensGlass class="command-glass" radius="card">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>
+      <span dir="auto">{t(locale,"kit-request")}</span>
+      <Icon name="arrowRight" />
+    </LensGlass>
+  </div>
+  {roles.map(role => (
+    <div class="node" data-role={role} data-active={kitRoles[0].includes(role) || undefined}>
+      <div class="plinth">
+        <i></i>
+        <LensGlass class="crystal" radius="card"><span class="reflection"></span></LensGlass>
+      </div>
+      <div class="emblem" aria-hidden="true">
+        {role === "coordinator" && <img src={film ? "/logos/cliff-logo-dark.svg" : "/logos/cliff-logo-light.svg"} alt="" />}
+        {role === "translator" && <><i>文</i><i>A</i></>}
+        {role === "mcp" && (
+          <svg class="stack" viewBox="0 0 64 64">
+            {[28,14,0].map(y => <path transform={`translate(0 ${y})`} d="M4 18 32 4 60 18 32 32Z"/>)}
+          </svg>
+        )}
+        {role === "reviewer" && <svg viewBox="0 0 64 64"><circle cx="27" cy="27" r="21"/><path d="m43 43 14 14M17 27l7 7 13-14"/></svg>}
+      </div>
+      <span class="agent-name" dir="auto">{t(locale,"kit-"+role)}</span>
+    </div>
+  ))}
+  <div class="files">
+    {languages.map((lang,j) => (
+      <LensGlass class="resource" radius="card">
+        {routes.map((_,i) => (
+          <div class="outputs" data-phase={i} data-active={i === 0 || undefined}>
+            <svg class="paper" viewBox="0 0 64 84" aria-hidden="true">
+              <path class="leaf" transform="rotate(-13 29 60)" d="M11 9h37v63H11Q6 72 6 67V14Q6 9 11 9Z" />
+              <path class="leaf" transform="rotate(-6 26 60)" d="M14 6h37v66H14Q9 72 9 67V11Q9 6 14 6Z" />
+              <path class="page" d="M20 6H44L60 22V68Q60 75 53 75H20Q14 75 14 69V12Q14 6 20 6Z"/>
+              <path class="fold" d="M44 6V17Q44 22 49 22H60Z"/>
+              <path d="M23 30h17M23 37h28M23 44h19" />
+              <path class="suffix" d={i===4 ? "M22 64V54l6 6 6-6v10M46 54v10m-5-5 5 5 5-5" : "m29 54-6 5 6 5m16-10 6 5-6 5m-6-12-4 14"}/>
+            </svg>
+            <code><span>{lang}</span> / {i === 4 ? "installation.mdx" : "site.cliff"}</code>
+            <div>
+              <b lang={i === 0 ? "zh-CN" : lang}>{i === 0 ? t("zh-CN","site-footer-quickstart") :
+                i < 3 && !j ? "Fast launch" : t(lang,"site-footer-quickstart")}</b>
+              {i === 0 && <small>source</small>}
+              {i === 1 && <svg class="status" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-1L21 7l-4-4L5 15Zm10-14 4 4"/></svg>}
+              {i === 2 && !j && <Icon name="warning" />}
+              {(i > 2 || (i === 2 && j === 1)) && <Icon name="check" />}
+            </div>
+          </div>
+        ))}
+      </LensGlass>
+    ))}
+  </div>
+</div>
+<style>
+  .kit-example {
+    --mint: light-dark(#00683f,#78ffc0);
+    --ice: light-dark(#075d94,#85dfff);
+    --issue: light-dark(#994000,#ffc37e);
+    --wire: light-dark(#22595050,#b2dfe044);
+    --shine: light-dark(#fff9,#ffffff32);
+    position: relative;
+    width: 100%;
+    aspect-ratio: 840 / 656;
+    margin-inline: auto;
+    container-type: inline-size;
+    text-align: center;
+  }
+  .kit-example::before,.kit-example::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse,black 26%,transparent 74%);
+  }
+  .kit-example::before {
+    background: radial-gradient(ellipse at 50% 35%, #00ffa324, transparent 58%),
+      radial-gradient(ellipse at 24% 69%,#29a3fc24,transparent 50%);
+  }
+  .kit-example::after {
+    background: radial-gradient(circle, currentColor 1px,transparent 1.3px) 0 0 / 4.4cqw 2.6cqw;
+    opacity: .16;
+    z-index: 0;
+  }
+  .wires { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--wire); stroke-width: 2.5; }
+  .wires g { stroke: var(--mint); stroke-width: 3; stroke-linecap: round; }
+  .wires polyline { stroke-linejoin: round; }
+  .wires circle { fill: light-dark(white,#06202a); stroke-width: 3.5; }
+  .wires g[data-phase="1"] { stroke: var(--ice); }
+  .wires g[data-phase="2"] { stroke: var(--issue); }
+  .packet { stroke: light-dark(#00a667,white); stroke-width: 6; stroke-dasharray: .065 1; stroke-dashoffset: -.9; }
+  .request,.node,.files { position: absolute; z-index: 1; }
+  .request { inset: 0 9% auto; display: grid; justify-items: center; }
+  .request :global(.command-glass) { --radius-card: 6cqw; max-width: 100%; }
+  .request :global(.lg-content) {
+    display: flex; align-items: center; gap: 1em;
+    padding: .58em .8em .58em .95em; line-height: 1.2; font-size: max(12px,2.97cqw);
+  }
+  .request svg, .emblem svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .request svg { width: 1.13em; height: 1.13em; flex: none; }
+  .request :global(.ico) { width: 1.3em; height: 1.3em; background: var(--mint); color: light-dark(white,#062a1e); padding: .15em; border-radius: 50%; transform: rotate(-90deg); flex: none; }
+  .node { --signal: var(--mint); --size: 16.8cqw; left: 50%; top: 25%; width: 0; height: 0; }
+  [data-role="coordinator"] { --size: 19.6cqw; }
+  [data-role="translator"] { top: 45.58%; left: 17.26%; --signal: var(--ice); }
+  [data-role="reviewer"] { top: 45.58%; left: 82.74%; --signal: light-dark(#6647a0,#c8b3ff); }
+  [data-role="mcp"] { top: 57.32%; }
+  .plinth,.emblem,.agent-name { position: absolute; translate: -50% -50%; }
+  .plinth { width: var(--size); aspect-ratio: 1; transform: scaleY(.54) rotate(45deg); }
+  .plinth i,.plinth :global(.crystal) {
+    position: absolute; inset: 0; width: 100%; height: 100%; --radius-card: 3.9cqw; border-radius: var(--radius-card);
+    corner-shape: var(--corner);
+  }
+  .plinth i {
+    transform: translate(16%,16%);
+    background: linear-gradient(125deg,var(--shine),transparent 48%,var(--shine)),
+      color-mix(in srgb,var(--signal) 10%,transparent);
+    box-shadow: inset 0 0 .65cqw var(--shine), 1cqw 1cqw 2cqw #0004;
+  }
+  .plinth i::after {
+    content: ""; position: absolute; inset: 0; translate: -6% -6%; corner-shape: inherit; border-radius: inherit;
+    box-shadow: inset -.22cqw -.22cqw .42cqw var(--signal),.25cqw .25cqw .9cqw var(--signal);
+    opacity: .52;
+  }
+  .plinth :global(.crystal) {
+    --lg-tint: light-dark(#effffb47,#15323b36);
+    --lift: inset .1cqw .1cqw .1cqw #fffc,inset -.1cqw -.1cqw .22cqw #ffffffa8,.6cqw .6cqw 1cqw #00172247;
+  }
+  .reflection {
+    position: absolute; inset: 0;
+    background: linear-gradient(122deg,#fff7,transparent 27%,transparent 46%,#ffffff1f 50%,transparent 74%),
+      radial-gradient(closest-side,color-mix(in srgb,var(--signal) 34%,transparent),transparent);
+  }
+  .plinth :global(.lg-content) { height: 100%; }
+  .node[data-active] .plinth i::after { opacity: 1; }
+  .emblem {
+    top: calc(-.19 * var(--size)); width: calc(.4 * var(--size)); aspect-ratio: 1;
+    color: var(--signal); filter: drop-shadow(0 .6cqw .8cqw color-mix(in srgb,var(--signal) 38%,transparent));
+  }
+  .emblem svg { width: 100%; height: 100%; stroke-width: 4; }
+  .emblem .stack { stroke-width: 3.4; fill: light-dark(#d7f9ec,#0c3935); }
+  .stack path:last-child { fill: color-mix(in srgb, var(--signal) 38%, light-dark(white,#0c3935)); }
+  .emblem img { width: 100%; height: 100%; object-fit: contain; }
+  :global(html[data-theme="dark"] .kit-preview) .emblem img { content: url("/logos/cliff-logo-dark.svg"); }
+  .emblem i {
+    position: absolute; left: 0; top: 0; width: 62%; height: 62%; display: grid; place-items: center;
+    background: light-dark(#eefaff,#153346); border: 1px solid; border-radius: .25em; line-height: 1;
+    font-style: normal; font-size: 3.1cqw;
+  }
+  .emblem i+i { inset: auto 0 0 auto; }
+  .agent-name {
+    top: calc(.47 * var(--size) + 2.5cqw);
+    white-space: nowrap; line-height: 1.15; font-size: max(13px,3.1cqw);
+    text-shadow: 0 0 .24em light-dark(white,#061016),0 0 .16em light-dark(white,#061016);
+  }
+  .node[data-active] .agent-name { color: var(--signal); }
+  .files { inset: 78% 3.2% 1%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2.6cqw; }
+  .files :global(.resource) {
+    --lane: var(--mint);
+    --radius-card: 2.85cqw;
+    --lg-tint: linear-gradient(110deg,color-mix(in srgb,var(--lane) 14%,transparent),transparent 62%),var(--glass-tint);
+    width: 100%;
+  }
+  .files :global(.resource:last-child) { --lane: var(--ice); }
+  :global(.kit-preview) .files :global(.resource:first-child:has([data-phase="2"][data-active])) { --lane: var(--issue); }
+  .files :global(.lg-content) { display: grid; height: 100%; align-items: center; }
+  .files :global(.lg-content)::before,.files :global(.lg-content)::after {
+    content: "";
+    position: absolute;
+    left: 12%; top: 0; width: 76%; height: .32cqw;
+    background: linear-gradient(90deg,transparent,var(--lane) 42%,var(--lane) 58%,transparent);
+    box-shadow: 0 .25cqw 1.6cqw color-mix(in srgb,var(--lane) 60%,transparent);
+  }
+  .files :global(.lg-content)::after {
+    left: 50%; width: 1.25cqw; height: 1.25cqw; translate: -50% -45%; border-radius: 50%;
+    background: light-dark(var(--lane),white); box-shadow: 0 0 2cqw .45cqw var(--lane);
+  }
+  .outputs {
+    grid-area: 1/1;
+    display: grid;
+    grid-template-columns: 8.5cqw minmax(0,1fr);
+    align-items: center;
+    gap: 1.05cqw 1.9cqw;
+    padding-inline: 1.95cqw 2.25cqw;
+    text-align: left;
+    line-height: 1.2;
+  }
+  .paper,.status { fill: none; stroke: var(--lane); stroke-linejoin: round; stroke-linecap: round; }
+  .paper { grid-row: 1/3; width: 100%; stroke-width: 1.4; overflow: visible; filter: drop-shadow(0 .45cqw .65cqw #00162144); }
+  .leaf { fill: color-mix(in srgb,var(--lane) 24%,transparent); opacity: .68; }
+  .page { fill: light-dark(#ffffffeb,#17282eec); }
+  .fold { fill: var(--lane); }
+  .suffix { stroke-width: 2.4; }
+  .outputs code { font-size: 2.06cqw; white-space: nowrap; letter-spacing: -.055em; }
+  .outputs code span { color: var(--lane); }
+  .outputs div { display: flex; align-items: center; justify-content: space-between; font-size: 3.38cqw; }
+  .outputs :global(.ico), .status { width: .94em; height: .94em; flex: none; color: var(--lane); }
+  .status { stroke-width: 1.8; }
+  .outputs small {
+    font: .59em/1.3 var(--font-mono);
+    border-bottom: 1px solid var(--lane);
+    color: var(--lane);
+  }
+  .outputs[data-phase="0"] b { color: inherit; }
+  .outputs b { white-space: nowrap; font-weight: 400; color: var(--lane); }
+  .outputs[data-phase="2"] b:lang(en) { text-decoration: line-through; }
+  .outputs[data-phase="4"] b { text-decoration: underline; text-underline-offset: .14em; }
+  .wires g .japanese { stroke: var(--ice); }
+  [data-phase] { visibility: hidden; }
+  :global(.kit-preview) [data-active] { visibility: visible; }
+  :global(.kit-preview) .kit-example:has([data-phase="2"][data-active]) [data-role="reviewer"] { --signal: var(--issue); }
+  :global(.film-kit) .kit-example { color: #fbfdff; --glass-rim: inset 0 0 .5cqw #e8ffff8a,inset 0 1px 1px #fff9; }
+  :global(.film-kit) .kit-example :global(.lens-glass:not(.crystal)) { --glass-tint: #02162785; }
+  :global(.film-kit) .wires { --wire: #cbefff70; }
+  @media (prefers-reduced-motion:no-preference) {
+    :global(html:not([data-static]) .kit-preview) .node { transition: color .6s; }
+    :global(html:not([data-static]) .kit-preview) .plinth i::after { transition: opacity .55s; }
+    :global(html:not([data-static]) .kit-preview) .node[data-active] .emblem { animation: float 2.2s ease-in-out infinite alternate; }
+    :global(html:not([data-static]) .kit-preview) g[data-active] path { animation: connect .8s ease-out both; }
+    :global(html:not([data-static]) .kit-preview) g[data-active] .packet { animation: transfer 2.4s ease-in-out infinite; }
+    :global(html:not([data-static]) .kit-preview) .outputs[data-active] { animation: write .54s .43s both; }
+    :global(html:not([data-static]) .kit-preview) .outputs[data-active] .paper { animation: unfold .72s .4s both; transform-origin: 50% 85%; }
+  }
+  @keyframes float { to { transform: translateY(-.7cqw); } }
+  @keyframes transfer { 0% { stroke-dashoffset: .07; } 85%,100% { stroke-dashoffset: -.97; } }
+  @keyframes connect { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  @keyframes unfold { from { transform: translateY(6%) rotate(-9deg); } }
+  @keyframes write { from { opacity: 0; transform: translateY(12%); } }
+  @container (max-width: 490px) {
+    .request { inset-inline: 0; }
+    .request :global(.lg-content) { gap: .5em; padding: .42em .55em; }
+    .files { inset-inline: 0; bottom: -3%; }
+    .files :global(.resource:first-child .lg-content)::after { left: 53.3%; }
+    .files :global(.resource:last-child .lg-content)::after { left: 46.7%; }
+    .outputs { grid-template-columns: 5.5cqw 1fr; gap: .8cqw; padding-inline: 1.45cqw; }
+    .outputs .paper { grid-row: 1; width: 4.65cqw; }
+    .outputs div { grid-column: 1/3; }
+    .outputs code { font-size: 2.72cqw; }
+
+    .outputs div { margin-top: .32em; font-size: 4.2cqw; gap: 0; }
+    .agent-name { font-size: max(11.5px,3.56cqw); }
+  }
+</style>

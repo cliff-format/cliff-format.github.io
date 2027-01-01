@@ -1,0 +1,52 @@
+---
+title: "Apresentamos o CLIFF Translation Kit"
+description: "Nossas ferramentas para agentes de tradução de CLIFF incluem revisão independente. Experimente com o link que aparece no rodapé do site e no guia de instalação."
+publishedAt: "2027-01-01"
+updatedAt: "2027-01-01"
+author: "Equipe CLIFF"
+tags: ["release","ai","tooling"]
+---
+
+Lançamos o [CLIFF Translation Kit 1.3.0](https://github.com/cliff-format/cliff-translation-kit/releases/tag/v1.3.0). No seu cliente de IA, os agentes podem traduzir e revisar recursos CLIFF junto com a documentação em Markdown ou MDX.
+
+## Um link em dois lugares
+
+O guia pede que você clique em “Quick start”, mas o rodapé mostra “Fast launch”. Qual link você escolheria?
+
+O arquivo em inglês `en-US/site.cliff` traz uma pista.
+
+```text
+context: "Link to the first tutorial on the CLIFF website."
+```
+
+Na [demonstração](/pt/#translation-kit), escolhemos “Fast launch” de propósito para a primeira versão. A expressão sugere que um aplicativo abre mais rápido. Um agente de revisão independente compara o original em chinês com o contexto e vê que o link abre o primeiro tutorial. Ele pede a troca para “Quick start”. O guia usa a mesma expressão.
+
+## Por que separar a validação e a revisão
+
+Salvamos “Fast launch” no exemplo em inglês. A validação não emitiu nenhum aviso. Esta foi a única alteração.
+
+```diff
+-status: initial
++target: "Fast launch"
++status: translated
+```
+
+O arquivo é válido, mas o texto cria uma expectativa errada. Uma ferramenta detecta argumentos ausentes e textos que ultrapassam a largura definida. Entender o que o leitor espera ao clicar exige interpretar o contexto. Dividimos o trabalho em três etapas.
+
+1. **Ler o contexto.** O servidor MCP local envia ao tradutor o campo `type: label` herdado do grupo e o contexto da entrada. Mesmo que a frase se repita, esta tradução pertence a <code>cliff.<wbr />site.<wbr />footer.<wbr />site-footer-quickstart</code>.
+2. **Alterar uma entrada.** O servidor verifica o lote e a versão do arquivo antes de aplicar a tradução pelo ID completo. Se você editar o original durante a tradução, o agente precisará ler o arquivo novamente para preservar sua alteração.
+3. **Revisar o texto salvo.** Outro agente compara o resultado com o original e o contexto. Ele pode pedir correções específicas. O leitor esperaria que esse link abrisse um tutorial?
+
+## Por que a interface vem primeiro
+
+Inglês e japonês podem avançar em paralelo. Em cada idioma, o coordenador processa a interface primeiro e repassa os rótulos relevantes já revisados aos agentes que traduzem e revisam o guia. Assim, o guia em inglês usa “Quick start”. Se a mesma frase em chinês abrir um aplicativo em outra tela, a tradução poderá ser diferente.
+
+## Experimente no seu cliente de IA
+
+Siga o [guia de configuração](/pt/docs/translation-kit/) e extraia o [exemplo](/examples/site-kit.zip) em `projects/site/`. Abra a raiz do espaço de trabalho em um cliente de IA que aceite chamadas de ferramentas. Inicie uma conversa com este pedido.
+
+> Traduza a interface e o guia de instalação para inglês e japonês. Traduza apenas as entradas pendentes. Salve cada guia como `installation.mdx` ao lado do respectivo `site.cliff`. Peça a outro agente que confira se o texto do link é o mesmo no guia e no rodapé.
+
+O coordenador distribui as tarefas por idioma. Os agentes de tradução preparam os rascunhos. O servidor MCP local grava os arquivos, lê o conteúdo salvo e o valida. O agente de revisão pode pedir ajustes. Seu rascunho pode ser diferente do exemplo. Compare os dois textos em cada pasta de idioma.
+
+Os arquivos são tratados localmente. Seu cliente de IA pode enviar texto ao provedor do modelo. Recomendamos começar com os arquivos de exemplo.

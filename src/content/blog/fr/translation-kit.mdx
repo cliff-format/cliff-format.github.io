@@ -1,0 +1,52 @@
+---
+title: "Découvrez CLIFF Translation Kit"
+description: "Nos outils pour agents de traduction CLIFF permettent de faire relire chaque traduction. Essayez-les sur un lien commun au pied de page et au guide d’installation."
+publishedAt: "2027-01-01"
+updatedAt: "2027-01-01"
+author: "Équipe CLIFF"
+tags: ["release","ai","tooling"]
+---
+
+Nous publions [CLIFF Translation Kit 1.3.0](https://github.com/cliff-format/cliff-translation-kit/releases/tag/v1.3.0). Dans votre client IA, un agent traduit vos ressources CLIFF et leur documentation Markdown ou MDX. Un autre relit les traductions.
+
+## Un lien à deux endroits
+
+Le guide vous invite à cliquer sur « Quick start », mais le pied de page affiche « Fast launch ». Quel lien choisir ?
+
+Le fichier anglais `en-US/site.cliff` donne un indice.
+
+```text
+context: "Link to the first tutorial on the CLIFF website."
+```
+
+Dans la [démonstration](/fr/#translation-kit), nous avons volontairement choisi « Fast launch » pour le premier jet. Ce libellé évoque le démarrage rapide d’une application. En comparant le texte chinois et son contexte, l’agent de relecture voit que le lien ouvre le premier tutoriel. Il demande « Quick start ». Le guide reprend ce libellé.
+
+## Pourquoi séparer validation et relecture ?
+
+Nous avons enregistré « Fast launch » dans l’exemple anglais. La validation n’a produit aucun avertissement. Voici toute la modification.
+
+```diff
+-status: initial
++target: "Fast launch"
++status: translated
+```
+
+Le fichier est valide, mais le libellé prête à confusion. Un outil peut détecter un argument manquant ou un dépassement de largeur. Pour savoir ce que le lecteur attend du clic, il faut interpréter le contexte. Nous avons donc prévu trois étapes.
+
+1. **Lire le contexte.** Le serveur MCP local transmet au traducteur le champ `type: label` hérité du groupe et le contexte de l’entrée. Même si le chinois se répète, cette traduction concerne <code>cliff.<wbr />site.<wbr />footer.<wbr />site-footer-quickstart</code>.
+2. **Modifier une seule entrée.** Le serveur vérifie le lot et la version du fichier avant d’appliquer la traduction par identifiant complet. Si vous modifiez la source entre-temps, il faut relire le lot pour éviter d’écraser votre modification.
+3. **Relire le texte enregistré.** Un autre agent compare le résultat au texte source et au contexte. Il peut demander une correction précise. Le lecteur peut-il deviner que ce lien ouvre un tutoriel ?
+
+## Pourquoi commencer par l’interface ?
+
+Les traductions anglaise et japonaise peuvent avancer en parallèle. Pour chaque langue, le coordinateur traite d’abord l’interface et transmet les libellés pertinents déjà relus aux agents de traduction et de relecture du guide. Le guide anglais reprend « Quick start ». Si les mêmes mots chinois servent ailleurs à lancer une application, ils peuvent recevoir une autre traduction.
+
+## Essayez dans votre client IA
+
+Suivez le [guide de configuration](/fr/docs/translation-kit/) et décompressez [l’exemple](/examples/site-kit.zip) dans `projects/site/`. Ouvrez la racine de l’espace de travail dans un client IA capable d’appeler des outils. Lancez une conversation avec cette demande.
+
+> Traduis l’interface et le guide d’installation en anglais et en japonais. Ne traduis que les entrées en attente. Enregistre chaque guide sous `installation.mdx` à côté du fichier `site.cliff` correspondant. Demande à un autre agent de vérifier que le lien porte le même nom dans le guide et en pied de page.
+
+Le coordinateur répartit les tâches par langue. Les agents de traduction proposent un premier jet. Le serveur MCP local écrit les fichiers, les relit et les valide. L’agent de relecture peut demander des corrections. Le premier jet peut varier. Comparez les deux libellés dans chaque dossier.
+
+Le traitement des fichiers est local. Votre client IA peut envoyer du texte au fournisseur du modèle. Commencez par les fichiers d’exemple.

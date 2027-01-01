@@ -685,3 +685,126 @@ status: translated
 source: "下载刚才的收件箱示例，选一套 SDK，试着解析、校验，再把它写回文件。"
 target: "받은편지함 예제를 내려받고 SDK를 골라 파싱, 검증, 저장해 보세요."
 status: translated
+
+[translation-kit]
+type: label
+
+<kit-heading>
+source: "一条指令，多语言协作。"
+target: "에이전트의 협업 과정"
+status: translated
+
+<kit-body>
+source: "用官网的“快速开始”按钮，看看一次任务怎样同步更新两种语言的界面和文档。"
+target: "공식 사이트의 빠른 시작 버튼을 예로 들어 영어와 일본어 화면과 가이드를 함께 번역합니다."
+status: translated
+
+<kit-request>
+source: "把官网译成英语和日语。"
+target: "사이트를 영어와 일본어로 번역해 주세요."
+status: translated
+
+<kit-coordinator>
+source: "协调器"
+target: "조정자"
+status: translated
+
+<kit-translator>
+source: "翻译 Agent"
+target: "번역자"
+status: translated
+
+<kit-mcp>
+source: "本地 MCP"
+target: "로컬 MCP"
+status: translated
+
+<kit-reviewer>
+source: "审校 Agent"
+target: "검토자"
+status: translated
+
+<kit-scan>
+source: "分派任务"
+target: "작업 배정"
+status: translated
+
+<kit-draft>
+source: "并行翻译"
+target: "병렬 번역"
+status: translated
+
+<kit-review>
+source: "独立审校"
+target: "독립 검토"
+status: translated
+
+<kit-revise>
+source: "返修复核"
+target: "수정 및 재검토"
+status: translated
+
+<kit-reuse>
+source: "复用译名"
+target: "용어 재사용"
+status: translated
+
+<kit-scan-detail>
+source: "协调器让本地 MCP 扫描文件。两份文件从同一句中文原文开始，分别交给英语和日语翻译 Agent。"
+target: "조정자는 로컬 MCP로 파일을 확인한 뒤 같은 중국어 원문을 영어와 일본어 번역 담당자에게 배정합니다."
+status: translated
+
+<kit-draft-detail>
+source: "英语和日语的翻译 Agent 分别提交初稿，由 MCP 写回各自的 site.cliff。"
+target: "영어와 일본어 번역 에이전트가 동시에 초안을 제출하면 MCP가 각 언어의 site.cliff에 저장합니다."
+status: translated
+
+<kit-review-detail>
+source: "审校 Agent 回读译文。“Fast launch”像是启动程序，但这个按钮打开的是入门指南。日语译文通过。"
+target: "다른 검토자가 저장된 번역을 읽습니다. 버튼을 누르면 가이드가 열리는데 ‘Fast launch’는 앱 실행을 뜻합니다. 일본어는 통과합니다."
+status: translated
+
+<kit-revise-detail>
+source: "翻译 Agent 将英文改为“Quick start”。MCP 保存后，另一位审校者重新核对。"
+target: "번역자가 영어를 ‘Quick start’로 고칩니다. MCP가 저장한 후 새 검토자가 다시 확인합니다."
+status: translated
+
+<kit-reuse-detail>
+source: "两份 installation.mdx 都沿用各自审过的按钮名。界面改动和文档译文可以一起核对。"
+target: "각 언어의 installation.mdx에 검토한 버튼 이름을 사용합니다. 화면과 가이드를 대조할 수 있습니다."
+status: translated
+
+<kit-guide>
+source: "上手指南"
+target: "설치 가이드"
+status: translated
+
+<kit-sample>
+source: "下载示例"
+target: "예제 받기"
+status: translated
+
+<kit-scan-short>
+source: "分派"
+target: "배정"
+status: translated
+
+<kit-draft-short>
+source: "翻译"
+target: "번역"
+status: translated
+
+<kit-review-short>
+source: "审校"
+target: "검토"
+status: translated
+
+<kit-revise-short>
+source: "返修"
+target: "수정"
+status: translated
+
+<kit-reuse-short>
+source: "复用"
+target: "재사용"
+status: translated

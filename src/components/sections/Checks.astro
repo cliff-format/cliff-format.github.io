@@ -1,4 +1,7 @@
 ---
+import { Code } from "astro:components";
+import { shikiConfig } from "../../lib/syntax.mjs";
+import ControlSurface from "../ui/ControlSurface.astro";
 import Card from "../ui/Card.astro";
 import ScrollStage from "./ScrollStage.astro";
 import Segmented from "../ui/Segmented.astro";
@@ -40,19 +43,24 @@ const notes = [
       </Card>
     </div>
 </ScrollStage>
-<ScrollStage id="review" class="review-notes" steps={notes.length}>
+<section id="review" class="review-notes">
     <div class="tour-title" data-reveal>
       <h2>{t(locale,"review-title")}</h2>
       <p>{t(locale,"review-body")}</p>
     </div>
-    <div class="field-notes">
+    <div class="kit-accordion field-notes">
       {notes.map(([key,code],i) => (
-        <details name="review" open={i===0}>
-          <summary>{t(locale,"review-"+key)}<Icon name="chevronDown" /></summary>
-          <p>{t(locale,"review-"+key+"-body")}</p>
-          <pre dir="ltr"><code>{code}{key==="validation" && <><span class="brace-error">{'\n− target: "'+greeting.unfinished+'"'}</span><span class="c-final">{'\n+ target: "'+greeting.unfinished+'}"'}</span></>}</code></pre>
-          <a href={localize(locale,"/docs/"+key+"/")}>{t(locale,"site-nav-docs")} <Icon name="arrowRight" /></a>
-        </details>
+        <ControlSurface compact>
+          <details class="relative z-3" name="review" open={i===0}>
+            <summary>{t(locale,"review-"+key)}<Icon name="chevronDown" /></summary>
+            <p>{t(locale,"review-"+key+"-body")}</p>
+            <div class="review-code" dir="ltr" data-surface="inset">
+              <Code code={code} lang={shikiConfig.langs[0]} themes={shikiConfig.themes} transformers={shikiConfig.transformers} />
+              {key==="validation" && <pre><code><span class="brace-error">{'− target: "'+greeting.unfinished+'"'}</span><span class="c-final">{'\n+ target: "'+greeting.unfinished+'}"'}</span></code></pre>}
+            </div>
+            <a href={localize(locale,"/docs/"+key+"/")}>{t(locale,"site-nav-docs")} <Icon name="arrowRight" /></a>
+          </details>
+        </ControlSurface>
       ))}
     </div>
-</ScrollStage>
+</section>

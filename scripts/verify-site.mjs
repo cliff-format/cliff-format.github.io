@@ -68,6 +68,7 @@ const docs = [
   "validation",
   "specification",
   "translation-workflow",
+  "translation-kit",
   "evidence",
 ];
 const posts = [
@@ -76,6 +77,7 @@ const posts = [
   "release-1-0",
   "release-1-1",
   "release-1-2",
+  "translation-kit",
 ];
 const redirects = {
   "glossary-as-output": "glossary",
@@ -84,7 +86,7 @@ const redirects = {
 };
 const editions = [
   ["1.0", ["specification", "migration", ...sdkDocs]],
-  ["1.1", docs.filter(slug => !["translation-workflow", "evidence"].includes(slug))],
+  ["1.1", docs.filter(slug => !["translation-workflow", "translation-kit", "evidence"].includes(slug))],
   ["1.2", docs],
 ];
 
@@ -252,10 +254,16 @@ for (const locale of LOCALES) {
   }
 }
 
-for (const example of ["player", "play", "inbox"]) {
+for (const example of ["player", "play", "inbox", "inbox.pending"]) {
   const text = await read("examples/" + example + ".cliff");
   assert.match(text, /^CLIFF 1\.2\r?\n/);
   assert.deepEqual(validate(text), []);
+  if (example === "inbox.pending") {
+    const entries = parse(text).groups.flatMap(group => group.entries);
+    assert.deepEqual(entries.map(({ id, status }) => [id, status]),
+      [["total", "reviewed"], ["send", "final"], ["reply", "initial"]]);
+    assert.equal(entries.find(entry => entry.id === "reply").target, undefined);
+  }
   if (example === "play") {
     const doc = parse(text);
     assert.deepEqual(doc.groups.map(g => g.entries[0].target), ["播放", "游玩", "戏剧"]);
@@ -287,11 +295,15 @@ for (const locale of LOCALES) {
   assert.equal((html.match(/class="scene-art"/g) ?? []).length, 3, file + ": overview devices");
   assert.ok(html.includes("data-film") && html.includes("data-skip") && html.includes("data-replay"));
   assert.ok(html.includes('src="/logos/film-python.webp"') && existsSync(path.join(dist, "logos/film-python.webp")));
-  assert.ok(html.includes('src="/audio/in-context.mp3?v=4"') && html.includes("data-sound") && existsSync(path.join(dist, "audio/in-context.mp3")));
+  assert.ok(html.includes('src="/audio/in-context.mp3?v=6"') && html.includes("data-sound") && existsSync(path.join(dist, "audio/in-context.mp3")));
   assert.doesNotMatch(html, /<video\b|<iframe\b|data-tutorial|\/game\//);
   assert.equal((html.match(/data-code-scene="/g) ?? []).length, 3);
   assert.ok(html.includes('href="/examples/play.cliff"'));
   assert.ok(html.includes('href="/examples/inbox.cliff"'));
+  assert.ok(html.includes('href="/examples/site-kit.zip"'));
+  assert.equal((html.match(/name="kit-step"/g) ?? []).length, 5);
+  assert.ok(html.includes('href="#translation-kit"') && html.includes('id="translation-kit"'));
+  assert.ok(html.includes('href="/' + prefix + 'docs/translation-kit/"'));
   assert.equal((html.match(/name="play-export"/g) ?? []).length, 4, file + ": format comparisons");
   assert.equal((html.match(/name="play-count"/g) ?? []).length, 3, file + ": MF2 counts");
   assert.equal((html.match(/name="play-width"/g) ?? []).length, 2, file + ": width examples");
@@ -478,7 +490,7 @@ const copyText = text => Buffer.from(text).toString();
 for (const full of pages) {
   if (redirectFiles.has(full)) continue;
   const html = await read(path.relative(dist, full));
-  if (/^(?:[a-z]{2}\/)?(?:docs|blog)\//.test(path.relative(dist, full).split(path.sep).join("/"))) {
+  if (/^(?:[a-z]{2}\/)?(?:(?:docs|blog)\/|index\.html$)/.test(path.relative(dist, full).split(path.sep).join("/"))) {
     const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(match => copyText(match[1])));
     anchors.set(full, ids);
     for (const [, href, route, hash] of html.matchAll(/\shref="((\/[^"?#]*)?#([^"]+))"/g)) {

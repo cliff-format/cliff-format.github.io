@@ -1,0 +1,52 @@
+---
+title: "CLIFF Translation Kit ist da"
+description: "Unsere neuen Werkzeuge für CLIFF-Übersetzungen verbinden Übersetzung und unabhängige Prüfung. Ein Link in der Fußzeile und in der Anleitung zeigt, wie das funktioniert."
+publishedAt: "2027-01-01"
+updatedAt: "2027-01-01"
+author: "CLIFF-Team"
+tags: ["release","ai","tooling"]
+---
+
+Wir haben [CLIFF Translation Kit 1.3.0](https://github.com/cliff-format/cliff-translation-kit/releases/tag/v1.3.0) veröffentlicht. Damit können KI-Agenten in Ihrem KI-Client CLIFF-Ressourcen zusammen mit der zugehörigen Markdown- und MDX-Dokumentation übersetzen und prüfen.
+
+## Ein Link an zwei Stellen
+
+Die Anleitung fordert Sie auf, auf „Quick start“ zu klicken. In der Fußzeile steht aber „Fast launch“. Welchen Link würden Sie wählen?
+
+Die englische Ressourcendatei `en-US/site.cliff` liefert einen Hinweis.
+
+```text
+context: "Link to the first tutorial on the CLIFF website."
+```
+
+In der [Demo](/de/#translation-kit) haben wir bewusst „Fast launch“ als ersten Entwurf gewählt. Das klingt nach einem schnelleren Programmstart. Ein unabhängiger Prüfagent vergleicht den chinesischen Ausgangstext mit dem Kontext. Der Link führt zum ersten Tutorial. Daher fordert der Agent „Quick start“ als Korrektur an. Die Anleitung übernimmt diese Bezeichnung.
+
+## Warum wir Dateiprüfung und sprachliche Prüfung trennen
+
+Wir haben „Fast launch“ in der englischen Beispieldatei gespeichert. Die Validierung meldete keine Warnung. Das ist die gesamte Änderung.
+
+```diff
+-status: initial
++target: "Fast launch"
++status: translated
+```
+
+Die Datei ist gültig, doch die Beschriftung weckt falsche Erwartungen. Ein Werkzeug erkennt fehlende Argumente und überschrittene Breitenvorgaben. Was Leser nach einem Klick erwarten, ergibt sich aus dem Kontext. Deshalb gehen wir in drei Schritten vor.
+
+1. **Kontext lesen.** Der lokale MCP-Server übergibt dem Übersetzungsagenten die Gruppenangabe `type: label` und den Kontext des Eintrags. Auch wenn der gleiche Text mehrfach vorkommt, gehört diese Übersetzung zu <code>cliff.<wbr />site.<wbr />footer.<wbr />site-footer-quickstart</code>.
+2. **Einen Eintrag ändern.** Der Server prüft Arbeitspaket und Dateiversion und schreibt die Übersetzung anhand der vollständigen ID. Ändern Sie währenddessen die Quelldatei, muss der Agent sie erneut lesen. So bleibt Ihre Änderung erhalten.
+3. **Gespeicherten Text prüfen.** Ein anderer Agent vergleicht das Ergebnis mit Original und Kontext und kann gezielte Korrekturen anfordern. Erwarten Leser bei diesem Link ein Tutorial?
+
+## Warum die Oberfläche zuerst kommt
+
+Englisch und Japanisch können parallel bearbeitet werden. Innerhalb einer Sprache bearbeitet der Koordinator zuerst die Oberfläche. Er übergibt die passenden geprüften Bezeichnungen an beide Agenten für die Übersetzung und Prüfung der Anleitung. So übernimmt die englische Anleitung „Quick start“. Wenn derselbe chinesische Text anderswo tatsächlich ein Programm startet, kann er dort anders übersetzt werden.
+
+## Im KI-Client ausprobieren
+
+Folgen Sie der [Einrichtungsanleitung](/de/docs/translation-kit/) und entpacken Sie das [Beispiel](/examples/site-kit.zip) in `projects/site/`. Öffnen Sie das Stammverzeichnis des Arbeitsbereichs in einem KI-Client mit Werkzeugaufrufen. Starten Sie einen neuen Chat mit dieser Bitte.
+
+> Übersetze die Oberfläche und die Installationsanleitung ins Englische und Japanische. Bearbeite nur unübersetzte Einträge. Speichere jede Anleitung als `installation.mdx` neben der jeweiligen `site.cliff`. Lass einen anderen Agenten prüfen, ob die Linktexte in Anleitung und Fußzeile übereinstimmen.
+
+Der Koordinator verteilt die Aufgaben nach Sprache. Die Übersetzungsagenten erstellen Entwürfe. Der lokale MCP-Server schreibt die Dateien, liest sie wieder ein und validiert sie. Der Prüfagent kann Änderungen anfordern. Ihr Entwurf kann von der Demo abweichen. Vergleichen Sie die Linktexte in jedem Sprachordner.
+
+Die Dateizugriffe erfolgen lokal. Ihr KI-Client kann Texte an den Modellanbieter senden. Beginnen Sie daher mit den Beispieldateien.

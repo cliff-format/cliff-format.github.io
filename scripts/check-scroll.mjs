@@ -10,7 +10,7 @@ const failures = [];
 async function checkChineseCopy(page) {
   const paragraphs = await page.evaluate(() => {
     const range = document.createRange();
-    const selector = ".tour-title p, .product-copy > p:not(.section-index), .field-notes p, .readings p, .compare-caption p + p, .flow-track p";
+    const selector = ".tour-title p, .product-copy > p:not(.section-index), .field-notes p, .readings p, .compare-caption p + p, .scene-copy p";
     return [...document.querySelectorAll(selector)].map(p => {
       const rows = new Map();
       const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
@@ -96,11 +96,14 @@ async function checkPhoneChapters(page) {
   await checkStructureScroll(page);
   // Hold the small viewport steady as the Edge toolbar retracts.
   await page.addStyleTag({content:`
-    .demo-track { --small-viewport:691px !important; }
+    .home-mode { --small-viewport:691px !important; }
     .launch { height:691px; min-height:691px !important; }
     .demo-stage * { animation:none !important; }
   `});
+  // Remove perspective while grouping glyphs by their exact screen Y coordinate.
+  const flat = await page.addStyleTag({content:".reel .step {transform:none !important}"});
   await checkChineseCopy(page);
+  await flat.evaluate(el=>el.remove());
   for (const track of await page.locator(".demo-track").all()) {
     const id = await track.getAttribute("id");
     const index = Number(await track.getAttribute("data-steps"))-1;
@@ -109,6 +112,16 @@ async function checkPhoneChapters(page) {
       scrollBy({top:t.getBoundingClientRect().top+stride*(index+.5),behavior:"instant"});
     },index);
     await track.locator(`[data-pinned][data-step="${index}"]`).waitFor({timeout:5000});
+    if (id==="lifecycle") {
+      const current = track.locator(".step[data-current]");
+      for (const height of [691,821,691]) {
+        await page.setViewportSize({width:400,height});
+        await page.waitForFunction(() => document.querySelectorAll(".transport input")[3].checked);
+        const slide = await current.boundingBox();
+        assert.ok(Math.abs(slide.x + slide.width / 2 - 200) < 2);
+      }
+      continue;
+    }
     let before = await track.boundingBox();
     const card = track.locator(".ui-card, .mail-stage, .review-notes .field-notes").first();
     const original = await card.boundingBox();
@@ -162,7 +175,10 @@ try {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForSelector(".demo-stage[data-step]");
     const stages = page.locator(".demo-track");
-    assert.equal(await stages.count(), 9);
+    assert.equal(await stages.count(), 5);
+    assert.equal(await page.locator(".auto-switch").count(), 4);
+    assert.equal(await page.locator(".auto-track .demo-progress, #lifecycle .demo-progress").count(), 0);
+    assert.equal(await page.locator(".demo-track .demo-progress").count(), 4);
     const compare = page.locator("#compare");
     const pane = compare.locator(".card-pane").first();
     await pane.and(page.locator("[data-glass-offscreen]")).waitFor({ state: "visible" });
@@ -192,24 +208,24 @@ try {
             visible: !rect || (rect.top>=66 && rect.bottom<=innerHeight-(innerWidth<=600?80:0)),
           };
         },index);
-        if (width<=600) assert.ok(state.distance/n <= height*.25+1, `${id} pins too long`);
+        if (width<=600) assert.ok(state.distance/n <= height*(["context","lifecycle"].includes(id) ? .35 : .25)+1, `${id} pins too long`);
         if (state.distance<=0 || state.drift>2 || state.selected!==index || !state.visible) {
           failures.push({width,id,index,state});
         }
       }
     }
-    // The two chapters share an edge, but neither owns the gap between pins.
+    // Free-scrolling examples between the two pins have no fixed progress bar.
     for (const [id, delta, expected] of [
-      ["inbox",-24,["inbox"]], ["inbox",96,[]], ["checks",-24,[]],
-      ["checks",24,["checks"]], ["checks",-24,[]], ["inbox",-24,["inbox"]],
+      ["structure",-24,["structure"]], ["structure",96,[]], ["checks",-24,[]],
+      ["checks",24,["checks"]], ["checks",-24,[]], ["structure",-24,["structure"]],
     ]) {
       await page.locator("#"+id).evaluate((track,delta) => {
         const stage = track.firstElementChild;
-        const end = track.id==="inbox" ? track.offsetHeight-stage.offsetHeight : 0;
+        const end = track.id==="structure" ? track.offsetHeight-stage.offsetHeight : 0;
         const top = track.getBoundingClientRect().top - parseFloat(getComputedStyle(stage).top);
         scrollBy({top:top+end+delta,behavior:"instant"});
       },delta);
-      await page.waitForFunction(ids => [...document.querySelectorAll(".demo-progress")].every(meter =>
+      await page.waitForFunction(ids => [...document.querySelectorAll(".demo-track .demo-progress")].every(meter =>
         Number(getComputedStyle(meter).opacity) === Number(ids.includes(meter.closest(".demo-track").id))
       ), expected, {timeout:2500});
     }
@@ -246,7 +262,32 @@ try {
     });
     assert.ok(sizes.pads.every(p=>p>=19.5), JSON.stringify(sizes));
     assert.ok(Math.abs(sizes.extra-4)<1 && sizes.lip===(width<=600?8:10),JSON.stringify(sizes));
+    if (width === 1440) {
+      const slide = page.locator("#lifecycle .step[data-current]");
+      await page.locator(".transport input").nth(1).click();
+      await page.waitForFunction(() => Number(document.querySelector(".delivery").style.getPropertyValue("--slide")) === 1);
+      assert.match(await slide.innerText(), /translated/);
+      await page.locator(".transport input").nth(1).press("ArrowRight");
+      await page.waitForFunction(() => Number(document.querySelector(".delivery").style.getPropertyValue("--slide")) === 2);
+      assert.match(await slide.innerText(), /reviewed/);
+      const kit = page.locator("#translation-kit");
+      await kit.evaluate(el => el.scrollIntoView({behavior:"instant", block:"center"}));
+      await kit.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      const y = await page.evaluate(() => scrollY);
+      await kit.locator('input[value="02"]:checked').waitFor({timeout:8500});
+      assert.ok(Math.abs(await page.evaluate(() => scrollY) - y) <= 1, "The Kit can play without advancing the page");
+      await kit.locator("input").nth(3).check();
+      await kit.locator(".auto-switch[data-stopped]").waitFor();
+      await kit.locator(".auto-switch").click();
+      await kit.locator(".auto-switch:not([data-stopped])").waitFor();
+    }
     await page.emulateMedia({reducedMotion:"reduce"});
+    assert.equal(await page.locator(".auto-switch:visible").count(),0);
+    await page.locator(".transport input").nth(3).click();
+    await page.waitForFunction(() => {
+      const slide = document.querySelector("#lifecycle .step[data-current]").getBoundingClientRect();
+      return Math.abs(slide.left + slide.width/2 - innerWidth/2) < 2;
+    },null,{timeout:3000});
     await page.waitForFunction(()=>getComputedStyle(document.querySelector(".demo-stage")).position!=="sticky");
     await compare.locator("input").first().check();
     assert.ok(await compare.locator('[data-panel="cliff"]').isVisible());

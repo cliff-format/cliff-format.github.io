@@ -1,0 +1,63 @@
+---
+title: "Traduire avec CLIFF Translation Kit"
+description: "Demandez à l’IA de traduire un bouton en quelques mots et reprenez le libellé validé dans un guide."
+section: start
+order: 3
+updatedAt: 2027-01-01
+---
+
+Une fois l’espace de travail configuré, dites à l’IA ce que vous souhaitez traduire. Si la conversation précise déjà le fichier et la langue cible, quelques mots suffisent.
+
+> Traduis.
+
+Le kit lit la langue cible, le contexte et la largeur maximale dans le fichier CLIFF. Il enregistre et valide la traduction, puis organise une révision indépendante. Inutile de répéter ces consignes. En cas de doute sur le périmètre, indiquez le fichier ou le dossier.
+
+## Installer l’espace de travail
+
+Utilisez Node.js 22.14 ou une version ultérieure. Connectez-vous à un [client IA](https://github.com/cliff-format/cliff-translation-kit/blob/v1.3.0/docs/clients.md) qui prend en charge les appels d’outils, comme Codex, OpenCode ou GitHub Copilot. Téléchargez [cliff-translation-kit.mjs](https://github.com/cliff-format/cliff-translation-kit/releases/download/v1.3.0/cliff-translation-kit.mjs) et exécutez cette commande dans le dossier de téléchargement. Aucune installation avec npm n’est nécessaire.
+
+```bash
+node cliff-translation-kit.mjs
+```
+
+Sélectionnez les clients avec la barre d’espace et confirmez avec Entrée. Acceptez `cliff-translate` dans votre dossier personnel ou choisissez un autre dossier. Le programme vérifie le service MCP local sans appeler de modèle.
+
+## Analyser en lecture seule
+
+Enregistrez [inbox.pending.cliff](/examples/inbox.pending.cliff) dans `projects/demo/` dans l’espace de travail. Ouvrez la racine de cet espace dans le client, vérifiez les paramètres du projet et démarrez une conversation.
+
+Les appels au modèle peuvent consommer des crédits et transmettre du texte au fournisseur. Vérifiez ce que vous pouvez partager avant d’envoyer cette demande.
+
+> Que reste-t-il à traduire dans `projects/demo/` ? Ne modifie rien pour le moment.
+
+La langue cible est `zh-CN`. Les états `pending`, `reviewed` et `final` comptent chacun une entrée. Si l’outil manque, vérifiez que vous avez ouvert la racine de l’espace et redémarrez le client.
+
+## Traduire un bouton
+
+Seul le bouton `Reply` reste à traduire. Dans la même conversation, « Traduis » suffit. Vous pouvez aussi préciser votre demande.
+
+> Traduis uniquement le bouton `Reply` de la barre d’outils.
+
+La barre d’outils autorise quatre cellules. 回复 en occupe quatre et 回复邮件 en occupe huit. Après révision, suivez le [processus de traduction](/fr/docs/translation-workflow/) pour finaliser l’entrée.
+
+## Reprendre le libellé dans un guide
+
+Créez `help.en-US.mdx` dans le même dossier avec cette ligne.
+
+```mdx
+Select **Reply**.
+```
+
+Fournissez ensemble la ressource d’interface et le guide. Demandez une traduction du guide en chinois simplifié dans `help.zh-CN.mdx`. Vérifiez que le libellé en gras correspond à l’interface. Consultez les [tâches combinées et la reprise du travail](https://github.com/cliff-format/cliff-translation-kit/blob/v1.3.0/docs/workflow.md).
+
+## Suivre les agents sur le site CLIFF
+
+Décompressez [l’exemple du site](/examples/site-kit.zip) dans `projects/site/` dans l’espace de travail. Le coordinateur répartit les tâches par langue. Les traducteurs rendent leurs brouillons. Le service MCP local enregistre puis relit les fichiers. Un réviseur indépendant peut demander des corrections.
+
+> Traduis l’interface et le guide d’installation de `projects/site/` en anglais et en japonais. Dans chaque guide, reprends le libellé du bouton pour le lien.
+
+Précisez où enregistrer chaque traduction du guide.
+
+> Enregistrez les guides dans `en-US/installation.mdx` et `ja-JP/installation.mdx`, chacun à côté du fichier `site.cliff` correspondant.
+
+Le [schéma](/fr/#translation-kit) présente une erreur volontaire, « Fast launch ». Le lien ouvre un tutoriel, d’où la correction « Quick start ». La traduction réelle peut varier.

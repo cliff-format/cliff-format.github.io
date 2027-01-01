@@ -1,4 +1,5 @@
 ---
+import AutoPlay from "../AutoPlay.astro";
 import { t, type Locale } from "../../i18n";
 import { benchmark as data } from "../../lib/scenes";
 import Card from "../ui/Card.astro";
@@ -16,8 +17,11 @@ function barPercent(value: number, column: number) {
 }
 ---
 <figure class="benchmark" dir="ltr">
-  <figcaption aria-live="polite">
-    {views.map((view,i) => <span data-unit hidden={i!==0}>{t(locale, "metrics-unit-" + view)} · {scales[i]}</span>)}
+  <figcaption class="auto-controls">
+    <span aria-live="polite">
+      {views.map((view,i) => <span data-unit hidden={i!==0}>{t(locale, "metrics-unit-" + view)} · {scales[i]}</span>)}
+    </span>
+    <AutoPlay {locale} />
   </figcaption>
   <Segmented name="play-metric" label={t(locale,"metrics-caption")} options={labels} />
   <Card class="benchmark-pane">

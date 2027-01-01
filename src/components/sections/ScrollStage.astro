@@ -1,12 +1,13 @@
 ---
-interface Props { id: string; steps: number; class: string }
-const { id, steps, class: className } = Astro.props;
+import "../../styles/motion.css";
+interface Props { auto?: boolean; id: string; steps: number; class: string }
+const { auto, id, steps, class: className } = Astro.props;
 ---
-<section id={id} class="demo-track" data-steps={steps} style={{"--steps":steps}}>
+<section id={id} class={auto ? "auto-track" : "demo-track"} data-steps={steps} style={{"--steps":steps}}>
   <div class:list={["demo-stage", className]}>
     <slot />
-    <div aria-hidden="true" class="demo-progress" dir="ltr">
+    {!auto && id !== "lifecycle" && <div aria-hidden="true" class="demo-progress" dir="ltr">
       {Array.from({length:steps}, (_,i) => <span style={{"--i":i}}></span>)}
-    </div>
+    </div>}
   </div>
 </section>

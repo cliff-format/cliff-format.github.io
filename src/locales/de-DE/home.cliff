@@ -685,3 +685,126 @@ status: translated
 source: "下载刚才的收件箱示例，选一套 SDK，试着解析、校验，再把它写回文件。"
 target: "Lade das Postfachbeispiel herunter und wähle ein SDK zum Einlesen, Prüfen und Speichern."
 status: translated
+
+[translation-kit]
+type: label
+
+<kit-heading>
+source: "一条指令，多语言协作。"
+target: "So arbeiten die Agenten zusammen"
+status: translated
+
+<kit-body>
+source: "用官网的“快速开始”按钮，看看一次任务怎样同步更新两种语言的界面和文档。"
+target: "Verfolgen Sie die Schnellstart-Schaltfläche von der CLIFF-Website bis in die englische und japanische Anleitung."
+status: translated
+
+<kit-request>
+source: "把官网译成英语和日语。"
+target: "Übersetze die Website ins Englische und Japanische."
+status: translated
+
+<kit-coordinator>
+source: "协调器"
+target: "Koordinator"
+status: translated
+
+<kit-translator>
+source: "翻译 Agent"
+target: "Übersetzer"
+status: translated
+
+<kit-mcp>
+source: "本地 MCP"
+target: "Lokaler MCP"
+status: translated
+
+<kit-reviewer>
+source: "审校 Agent"
+target: "Prüfer"
+status: translated
+
+<kit-scan>
+source: "分派任务"
+target: "Aufteilung"
+status: translated
+
+<kit-draft>
+source: "并行翻译"
+target: "Parallelentwürfe"
+status: translated
+
+<kit-review>
+source: "独立审校"
+target: "Prüfung"
+status: translated
+
+<kit-revise>
+source: "返修复核"
+target: "Korrektur"
+status: translated
+
+<kit-reuse>
+source: "复用译名"
+target: "Übernahme"
+status: translated
+
+<kit-scan-detail>
+source: "协调器让本地 MCP 扫描文件。两份文件从同一句中文原文开始，分别交给英语和日语翻译 Agent。"
+target: "Der Koordinator lässt den lokalen MCP-Dienst die Dateien prüfen und weist denselben chinesischen Text den Übersetzungsagenten für Englisch und Japanisch zu."
+status: translated
+
+<kit-draft-detail>
+source: "英语和日语的翻译 Agent 分别提交初稿，由 MCP 写回各自的 site.cliff。"
+target: "Die Agenten liefern parallel englische und japanische Entwürfe. MCP speichert sie in der jeweiligen site.cliff."
+status: translated
+
+<kit-review-detail>
+source: "审校 Agent 回读译文。“Fast launch”像是启动程序，但这个按钮打开的是入门指南。日语译文通过。"
+target: "Ein zweiter Agent liest den gespeicherten Text. „Fast launch“ klingt nach einem Programmstart. Die Schaltfläche öffnet eine Anleitung. Die japanische Fassung passt."
+status: translated
+
+<kit-revise-detail>
+source: "翻译 Agent 将英文改为“Quick start”。MCP 保存后，另一位审校者重新核对。"
+target: "Der Übersetzer ändert den englischen Text in „Quick start“. MCP speichert die Änderung und ein neuer Prüfer kontrolliert sie."
+status: translated
+
+<kit-reuse-detail>
+source: "两份 installation.mdx 都沿用各自审过的按钮名。界面改动和文档译文可以一起核对。"
+target: "Jede installation.mdx übernimmt die geprüfte Bezeichnung ihrer Sprache. Vergleichen Sie Anleitung und Oberfläche."
+status: translated
+
+<kit-guide>
+source: "上手指南"
+target: "Kit-Anleitung"
+status: translated
+
+<kit-sample>
+source: "下载示例"
+target: "Beispiel laden"
+status: translated
+
+<kit-scan-short>
+source: "分派"
+target: "Planen"
+status: translated
+
+<kit-draft-short>
+source: "翻译"
+target: "Entwurf"
+status: translated
+
+<kit-review-short>
+source: "审校"
+target: "Prüfen"
+status: translated
+
+<kit-revise-short>
+source: "返修"
+target: "Ändern"
+status: translated
+
+<kit-reuse-short>
+source: "复用"
+target: "Nutzen"
+status: translated

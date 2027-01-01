@@ -1,9 +1,10 @@
 ---
+import { insideGlass } from "@/lib/lens-glass/context";
 import Steps from "@/components/ui/Steps.astro";
 import { pageLocale, t } from "@/i18n";
 const locale = pageLocale(Astro.url);
 const tr = (key: string) => t(locale, "ui-" + key);
 ---
-<Steps label={tr("steps")} index={1} items={["import","translate","review"].map(key => ({
+<Steps standalone={!insideGlass.getStore()} label={tr("steps")} index={1} items={["import","translate","review"].map(key => ({
   title:tr(key), body:tr(key+"-note"),
 }))} />

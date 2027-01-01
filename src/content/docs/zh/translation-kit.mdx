@@ -1,0 +1,63 @@
+---
+title: "用 CLIFF Translation Kit 翻译和审校"
+description: "用日常语言请 AI 翻译按钮和文档，让审校通过的译名在两处保持一致。"
+section: start
+order: 3
+updatedAt: 2027-01-01
+---
+
+配置好工作区后，直接告诉 AI 你想翻译什么。如果对话里已经说清楚要翻译哪个文件、译成哪种语言，两个字就够了。
+
+> 翻译。
+
+Kit 会读取 CLIFF 文件里的目标语言、语境和长度限制，保存并校验译文，安排独立审校。你无需重复这些规则。范围不清楚时，补充文件名或目录即可。
+
+## 安装工作区
+
+准备 Node.js 22.14 或更高版本，登录支持工具调用的 [AI 客户端](https://github.com/cliff-format/cliff-translation-kit/blob/v1.3.0/docs/clients.md)，例如 Codex、OpenCode 或 GitHub Copilot。下载 [cliff-translation-kit.mjs](https://github.com/cliff-format/cliff-translation-kit/releases/download/v1.3.0/cliff-translation-kit.mjs)，在下载目录运行下面的命令。无需安装 npm 依赖。
+
+```bash
+node cliff-translation-kit.mjs
+```
+
+用空格键选择客户端，按回车键确认。接受主目录下的 `cliff-translate` 或指定新目录。安装程序会检查本地 MCP 服务，期间不会调用模型。
+
+## 只读扫描
+
+把 [inbox.pending.cliff](/examples/inbox.pending.cliff) 放进工作区的 `projects/demo/`。在客户端打开工作区根目录，检查项目配置后新建对话。
+
+模型调用可能消耗额度，并将文本发送给服务商。确认可以分享后，再发送下面的请求。
+
+> `projects/demo/` 里还有哪些内容没翻译？先别改文件。
+
+这份示例的目标语言是 `zh-CN`。`pending`、`reviewed` 和 `final` 各有一条。若找不到工具，请确认打开的是工作区根目录，并重启客户端。
+
+## 翻译一个按钮
+
+这份文件只有 `Reply` 待译。在同一段对话里，说“翻译”就可以了。要明确限定范围，也可以这样说。
+
+> 只翻译工具栏里的 `Reply` 按钮。
+
+工具栏限制为四格。“回复”刚好占四格，“回复邮件”占八格。审校通过后再按[翻译工作流](/docs/translation-workflow/)定稿。
+
+## 让文档沿用按钮名
+
+在同一目录新建 `help.en-US.mdx`，写入下面一行。
+
+```mdx
+Select **Reply**.
+```
+
+把界面资源和这份文档一起交给 Kit，要求将文档译为简体中文，另存为 `help.zh-CN.mdx`。检查加粗的按钮名是否与界面一致。详见[联合翻译与断点续作](https://github.com/cliff-format/cliff-translation-kit/blob/v1.3.0/docs/workflow.md)。
+
+## 跟着官网示例看 Agent 协作
+
+把[官网示例](/examples/site-kit.zip)解压到工作区的 `projects/site/`。这里用“快速开始”链接演示。协调器按语言分派任务，翻译 Agent 提交初稿，本地 MCP 服务保存并回读文件。独立审校 Agent 可以要求返修。
+
+> 把 `projects/site/` 里的界面和安装指南译成英语和日语。指南里的链接文字要和按钮名一致。
+
+翻译安装指南时，请指定各语言的保存位置。
+
+> 英语版存到 `en-US/installation.mdx`，日语版存到 `ja-JP/installation.mdx`，各自和对应的 `site.cliff` 放在一起。
+
+在[协作图](/#translation-kit)里，“Fast launch”是刻意设计的错译。按钮打开教程，应译作“Quick start”。真实模型的初稿可能不同。
