@@ -13,12 +13,14 @@
   --depth: 0;
   min-height: max(45rem, var(--small-viewport));
   position: relative;
-  overflow: clip;
+  /* Let the file's glow fade into the next chapter without horizontal overflow. */
+  overflow-x: clip;
   display: grid;
   grid-template-rows: auto 1fr;
   text-align: center;
   padding-top: max(7.6rem, 13svh);
 }
+.in-film .launch { overflow: clip; }
 .launch-copy {
   position: relative;
   z-index: 2;
