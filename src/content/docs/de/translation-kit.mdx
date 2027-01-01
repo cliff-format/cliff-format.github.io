@@ -1,0 +1,63 @@
+---
+title: "Mit CLIFF Translation Kit übersetzen"
+description: "Bitten Sie die KI in eigenen Worten, eine Schaltfläche zu übersetzen, und übernehmen Sie die geprüfte Bezeichnung in eine Anleitung."
+section: start
+order: 3
+updatedAt: 2027-01-01
+---
+
+Sobald der Arbeitsbereich eingerichtet ist, sagen Sie der KI in eigenen Worten, was sie übersetzen soll. Sind Datei und Zielsprache im Gespräch bereits klar, genügt ein Wort.
+
+> Übersetzen.
+
+Das Kit liest Zielsprache, Kontext und maximale Breite aus der CLIFF-Datei. Es speichert und validiert die Übersetzung und veranlasst eine unabhängige Prüfung. Diese Schritte müssen Sie nicht eigens anfordern. Ist der Umfang unklar, nennen Sie die Datei oder den Ordner.
+
+## Arbeitsbereich einrichten
+
+Verwenden Sie Node.js 22.14 oder neuer. Melden Sie sich bei einem [KI-Client](https://github.com/cliff-format/cliff-translation-kit/blob/v1.3.0/docs/clients.md) mit Werkzeugaufrufen an, etwa Codex, OpenCode oder GitHub Copilot. Laden Sie [cliff-translation-kit.mjs](https://github.com/cliff-format/cliff-translation-kit/releases/download/v1.3.0/cliff-translation-kit.mjs) herunter und führen Sie diesen Befehl im Downloadordner aus. Eine Installation mit npm entfällt.
+
+```bash
+node cliff-translation-kit.mjs
+```
+
+Wählen Sie die Clients mit der Leertaste aus und bestätigen Sie mit der Eingabetaste. Übernehmen Sie `cliff-translate` im Basisverzeichnis oder wählen Sie einen neuen Ordner. Das Installationsprogramm prüft den lokalen MCP-Dienst ohne Modellaufruf.
+
+## Dateien schreibgeschützt prüfen
+
+Speichern Sie [inbox.pending.cliff](/examples/inbox.pending.cliff) im Arbeitsbereich unter `projects/demo/`. Öffnen Sie dessen Stammverzeichnis im Client, prüfen Sie die Projekteinstellungen und starten Sie einen neuen Chat.
+
+Modellaufrufe können Guthaben verbrauchen und Text an den Anbieter senden. Prüfen Sie vor der Anfrage, welche Inhalte Sie teilen dürfen.
+
+> Was ist in `projects/demo/` noch zu übersetzen? Ändere vorerst keine Dateien.
+
+Die Zielsprache ist `zh-CN`. Für `pending`, `reviewed` und `final` sollte jeweils ein Eintrag erscheinen. Falls das Werkzeug fehlt, prüfen Sie, ob das Stammverzeichnis des Arbeitsbereichs geöffnet ist, und starten Sie den Client neu.
+
+## Eine Schaltfläche übersetzen
+
+Nur `Reply` ist noch offen. Im selben Chat genügt „Übersetzen“. Sie können den Auftrag auch genauer eingrenzen.
+
+> Übersetze nur die Schaltfläche `Reply` in der Symbolleiste.
+
+Die Symbolleiste lässt vier Zellen zu. 回复 belegt genau vier, 回复邮件 dagegen acht. Folgen Sie nach der Prüfung dem [Übersetzungsablauf](/de/docs/translation-workflow/), um den Eintrag freizugeben.
+
+## Die Bezeichnung in der Anleitung verwenden
+
+Erstellen Sie im selben Ordner `help.en-US.mdx` mit folgender Zeile.
+
+```mdx
+Select **Reply**.
+```
+
+Übergeben Sie die Oberflächenressource zusammen mit der Anleitung. Lassen Sie die Anleitung ins vereinfachte Chinesisch übersetzen und in `help.zh-CN.mdx` speichern. Vergleichen Sie die fett gedruckte Bezeichnung mit der Oberfläche. Mehr zum [Kombinieren und Fortsetzen von Aufgaben](https://github.com/cliff-format/cliff-translation-kit/blob/v1.3.0/docs/workflow.md).
+
+## Agenten bei der Arbeit an der CLIFF-Website
+
+Entpacken Sie das [Website-Beispiel](/examples/site-kit.zip) im Arbeitsbereich unter `projects/site/`. Der Koordinator verteilt Aufgaben nach Sprache. Übersetzer liefern Entwürfe. Der lokale MCP-Dienst speichert die Dateien und liest sie erneut ein. Ein unabhängiger Prüfer kann Korrekturen anfordern.
+
+> Übersetze die Oberfläche und die Installationsanleitung in `projects/site/` ins Englische und Japanische. Verwende die jeweilige Beschriftung der Schaltfläche als Linktext in der Anleitung.
+
+Geben Sie den Speicherort für jede Sprachfassung der Anleitung an.
+
+> Speichern Sie die Anleitungen als `en-US/installation.mdx` und `ja-JP/installation.mdx` im selben Ordner wie die jeweilige Datei `site.cliff`.
+
+Das [Diagramm](/de/#translation-kit) zeigt absichtlich den Fehler „Fast launch“. Der Link öffnet eine Anleitung, deshalb lautet die Korrektur „Quick start“. Der tatsächliche Entwurf kann abweichen.

@@ -1,0 +1,91 @@
+---
+import { localize, t, type Locale } from "../../i18n";
+import Steps from "../ui/Steps.astro";
+import AutoPlay from "../AutoPlay.astro";
+import Action from "../ui/Action.astro";
+import Icon from "../Icon.astro";
+import KitExample from "../KitExample.astro";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const title = t(locale,"kit-heading");
+const steps = ["scan", "draft", "review", "revise", "reuse"];
+---
+<section id="translation-kit" class="product-row kit-story" data-reveal>
+  <div class="product-copy">
+    <div class="kit-heading-bar"><p class="section-index" dir="ltr">CLIFF Translation Kit</p><AutoPlay {locale} /></div>
+    <h2>{locale === "zh-CN" && title.includes("多语言") ? <>{title.split("多语言")[0]}<br /><em>多语言</em>{title.split("多语言")[1]}</> : title}</h2>
+    <p>{t(locale,"kit-body")}</p>
+  </div>
+  <div class="kit-controls">
+    <Steps standalone name="kit-step" label={title} items={steps.map(step => ({
+      title: t(locale,"kit-"+step+"-short"),
+      heading: t(locale,"kit-"+step),
+      body: t(locale,"kit-"+step+"-detail"),
+    }))} />
+  </div>
+  <div class="kit-preview">
+    <KitExample {locale} />
+  </div>
+  <div class="launch-actions">
+    <Action brand href={localize(locale,"/docs/translation-kit/")}>{t(locale,"kit-guide")}</Action>
+    <Action href="/examples/site-kit.zip" download><Icon name="download" />{t(locale,"kit-sample")}</Action>
+  </div>
+</section>
+
+<script>
+  import { kitRoles } from "../../lib/kit-roles";
+  const chapter = document.querySelector("#translation-kit")!;
+  const phases = chapter.querySelectorAll<HTMLElement>("[data-phase]");
+  const nodes = chapter.querySelectorAll<HTMLElement>("[data-role]");
+  function selectStep(index: number) {
+    phases.forEach(el => el.toggleAttribute("data-active", Number(el.dataset.phase) === index));
+    nodes.forEach(el => el.toggleAttribute("data-active", kitRoles[index].includes(el.dataset.role!)));
+  }
+  chapter.addEventListener("step-change", event => selectStep((event as CustomEvent<number>).detail));
+  selectStep(0);
+</script>
+
+<style>
+  .kit-story {
+    padding-block: clamp(5rem, 8vw, 10rem);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1.65rem 3vw;
+  }
+  .kit-story .launch-actions { flex-wrap: wrap; justify-content: start; margin: 0; }
+  .kit-story .kit-preview { grid-area: 1 / 2 / 4; }
+  .kit-preview { width: 100%; }
+
+  .kit-story .product-copy h2 { font-size: clamp(2.4rem,4.7vw,5.6rem); text-wrap: balance; word-break: normal; }
+  .product-copy h2 em { font-style: normal; color: var(--accent-text); }
+  .kit-heading-bar { display:flex; align-items:center; gap:1rem; margin-bottom:.8rem; }
+  .section-index { text-align: match-parent; }
+  .product-copy > p:last-child { margin: 0; }
+  .kit-controls :global(.step-notes) { display:grid; font-size:clamp(1rem,1.35vw,1.4rem); line-height:1.55; }
+  .kit-controls :global(.step-notes p) { grid-area:1 / 1; text-wrap:pretty; }
+  .kit-controls :global(.step-notes strong) { color:var(--accent-text); margin-inline-end:.35em; }
+  .kit-controls :global(.step-notes p[hidden]) { display:block; visibility:hidden; }
+  .kit-controls :global(.kit-steps) { --marker-size:clamp(2.25rem, 2.6vw, 3rem); font-size:clamp(1rem,1.2vw,1.35rem); }
+  @media (max-width: 820px) {
+    .kit-story { padding-block: 5rem var(--dock-clearance, 5rem); grid-template-columns: minmax(0,1fr); gap: 1rem; }
+    .kit-story .kit-preview { grid-area: 2 / 1; width: min(100%, max(18rem, 40svh), 34rem); margin-inline: auto; }
+    .kit-story .launch-actions { justify-content: center; }
+    .kit-controls { width: min(100%,34rem); margin-inline: auto; }
+
+    .kit-heading-bar { justify-content:center; margin-bottom:.35rem; }
+    .kit-story .kit-controls { margin-top:.5rem; }
+
+    .kit-story .product-copy h2 { font-size: clamp(1.9rem,7vw,3rem); margin-bottom:.75rem; }
+  }
+  @media (max-width:600px) and (max-height:800px) {
+    .kit-story { padding-block:4.625rem calc(var(--dock-clearance) - .375rem); gap:.625rem; }
+    .kit-story .product-copy h2 { font-size:clamp(1.5rem,7.5vw,2rem); margin-bottom:.35rem; }
+    .kit-story .product-copy br { display:none; }
+    .kit-story .product-copy > p { font-size:1rem; line-height:1.4; }
+    .kit-story:lang(zh) .kit-preview { width:min(100%, max(15.5rem, 37svh)); }
+    .kit-story .kit-controls { margin-top:0; }
+    .kit-controls :global(.kit-steps) { --marker-size:2rem; }
+    .kit-controls :global(.step-choice) { gap:.25rem; }
+    .kit-controls :global(.step-notes p) { margin-top:.5rem; line-height:1.4; }
+  }
+</style>

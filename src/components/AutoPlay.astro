@@ -1,0 +1,95 @@
+---
+import { t, type Locale } from "../i18n";
+import GlassTool from "./ui/GlassTool.astro";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+<GlassTool class="auto-tool">
+  <button type="button" class="tool auto-switch" data-pause-label={t(locale,"film-pause")} data-play-label={t(locale,"film-resume")} aria-label={t(locale,"film-pause")}>
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <path class="stop" d="M14 13h4v14h-4zM22 13h4v14h-4z"/>
+      <path class="start" d="M15 12v16l13-8Z"/>
+    </svg>
+  </button>
+</GlassTool>
+<script>
+  const motion = matchMedia("(prefers-reduced-motion:no-preference) and (forced-colors:none)");
+  const root = document.documentElement;
+  function initPlayer(button: HTMLButtonElement) {
+    const area = button.closest<HTMLElement>("section")!;
+    const inputs = [...area.querySelectorAll<HTMLInputElement>("input[type=radio]")];
+    const liveRegions = area.querySelectorAll("[aria-live]");
+    const pause = button.dataset.pauseLabel!;
+    const play = button.dataset.playLabel!;
+    let enabled = true;
+    let visible = false;
+    const duration = area.id === "translation-kit" ? 5400 : 4300;
+    const edge = button.animate([
+      {"--auto-sweep":"0turn"}, {"--auto-sweep":"1turn"}
+    ], {duration,fill:"both"});
+    edge.onfinish = () => {
+      const next = inputs[(inputs.findIndex(input => input.checked)+1) % inputs.length];
+      next.checked = true;
+      next.dispatchEvent(new Event("input",{bubbles:true}));
+      next.dispatchEvent(new Event("change",{bubbles:true}));
+      edge.currentTime = 0;
+      sync();
+    };
+    function sync() {
+      button.setAttribute("aria-label", enabled ? pause : play);
+      button.toggleAttribute("data-stopped", !enabled);
+      const running = enabled && visible && motion.matches && !document.hidden &&
+        !root.hasAttribute("data-static") && !root.classList.contains("in-film");
+      liveRegions.forEach(node => node.setAttribute("aria-live",running ? "off" : "polite"));
+      if (running) edge.play();
+      else edge.pause();
+    }
+    function stop() {
+      enabled = false;
+      edge.currentTime = 0;
+      sync();
+    }
+    button.addEventListener("click", () => {
+      enabled = !enabled;
+      sync();
+    });
+    for (const input of inputs) {
+      input.addEventListener("focus", stop);
+      input.addEventListener("click", stop);
+      input.addEventListener("input", event => { if (event.isTrusted) stop(); });
+    }
+    const view = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .45;
+      sync();
+    }, {rootMargin:"-60px 0px",threshold:.45});
+    view.observe(area.querySelector(".kit-preview, .mail-preview, .format-pane, .benchmark-pane") ?? button);
+    sync();
+    return sync;
+  }
+  const players = Array.from(document.querySelectorAll<HTMLButtonElement>(".auto-switch"), initPlayer);
+  const syncPlayers = () => players.forEach(sync => sync());
+  document.addEventListener("visibilitychange", syncPlayers);
+  motion.addEventListener("change", syncPlayers);
+  new MutationObserver(syncPlayers).observe(root, {attributes:true, attributeFilter:["class","data-static"]});
+</script>
+<style>
+  svg {width:2rem;height:2rem;fill:currentColor;}
+  @property --auto-sweep {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0turn;
+  }
+  .auto-switch::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: var(--radius-tool);
+    corner-shape: var(--corner);
+    background: conic-gradient(var(--accent-text) var(--auto-sweep), transparent 0);
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  [data-stopped] .stop,.auto-switch:not([data-stopped]) .start {display:none;}
+</style>

@@ -115,8 +115,8 @@ async function checkLandingLenses(page, touch, time) {
   });
   assert.deepEqual(layers, {
     file: true,
-    buttons: !touch || time > 55040,
-    dock: !touch || time > 55400,
+    buttons: !touch || time > 59040,
+    dock: !touch || time > 59400,
   }, "stagger only the refracting layers at " + time + " ms");
 }
 
@@ -125,8 +125,8 @@ async function checkFilm(page, touch) {
   const pause = dialog.locator("[data-pause]");
   await pause.waitFor();
   if (await dialog.evaluate(el => el.matches(":lang(zh)"))) {
-    const title = dialog.locator('[data-film-note="inherit"] h2 span');
-    assert.deepEqual(await title.allTextContents(), ["写一次", "一组共用"]);
+    const title = dialog.locator('[data-film-note="diff"] h2 span');
+    assert.deepEqual(await title.allTextContents(), ["逐行写", "逐行审"]);
     assert.ok(await dialog.locator(".film-note, .film-delivery h2").evaluateAll(notes =>
       notes.every(note => !/[，。]/.test(note.textContent))));
   }
@@ -134,10 +134,10 @@ async function checkFilm(page, touch) {
   else await page.keyboard.press("Space");
   await page.locator("[data-film][data-paused]").waitFor();
   const audio = dialog.locator("audio");
-  assert.equal(await dialog.evaluate(el => el.getAnimations().find(a => a.id === "film-clock").effect.getTiming().duration), 56000);
+  assert.equal(await dialog.evaluate(el => el.getAnimations().find(a => a.id === "film-clock").effect.getTiming().duration), 60000);
   assert.ok(await audio.evaluate(el => el.paused));
   await page.waitForFunction(() => document.querySelector("[data-film] audio").readyState >= 1);
-  assert.ok(await audio.evaluate(el => Math.abs(el.duration - 56) < .1), "score matches the full timeline");
+  assert.ok(await audio.evaluate(el => Math.abs(el.duration - 60) < .1), "score matches the full timeline");
   assert.equal(await dialog.locator(".film-progress, .film-controls .lens-glass").count(), 0);
   const controls = dialog.locator(".film-controls button");
   assert.equal(await controls.count(), 3);
@@ -173,25 +173,15 @@ async function checkFilm(page, touch) {
     return box.left < innerWidth * .15 && box.top < innerHeight * .15 &&
       !el.closest(".lens-glass, a, button");
   }), "keep the film wordmark in the top left without adding a control");
-  const player = await onScreen(1700,".film-words [data-scene=player]");
+  const player = await onScreen(3250,".film-context[data-scene=player] strong");
   assert.equal(await player.innerText(),"播放");
   await checkPerspective(dialog.locator(".film-opening"), touch);
-  assert.ok(await page.locator(".film-tree, .file-stage, .backdrop").evaluateAll(elements =>
-    elements.length === 3 && elements.every(el => getComputedStyle(el).visibility === "hidden" && el.offsetWidth > 0)),
-    "keep the editor and file laid out for camera measurements");
-  const game = await onScreen(3450,".film-words [data-scene=console]");
+  const game = await onScreen(5650,".film-context[data-scene=console] strong");
   assert.equal(await game.innerText(),"游玩");
-  // The title stays visible until the editor has painted the same word.
-  await onScreen(4210, ".film-words [data-scene=console]");
-  const target = await onScreen(4450, ".film-word");
-  const from = await game.boundingBox();
-  const to = await target.boundingBox();
-  assert.ok(await game.evaluate(el => el.checkVisibility({opacityProperty:true})));
-  for (const [axis, length] of [["x", "width"], ["y", "height"]]) {
-    const distance = from[axis] + from[length] / 2 - to[axis] - to[length] / 2;
-    assert.ok(Math.abs(distance) < 10, "keep the translation centered through the cut");
-  }
-  // A font-size switch at 5.08 s used to lose the bottom half of the file.
+  assert.ok(await player.isVisible(), "compare both translations side by side");
+  assert.ok(await dialog.locator(".film-rig").evaluate(el => getComputedStyle(el).visibility === "hidden"));
+  const target = await onScreen(9500, ".film-word");
+  assert.equal(await target.innerText(),await game.textContent());
   const rig = dialog.locator(".film-rig");
   const size = () => rig.evaluate(el => [el.offsetWidth, el.offsetHeight, getComputedStyle(el).scale]);
   const initial = await size();
@@ -212,7 +202,7 @@ async function checkFilm(page, touch) {
     return Math.abs(sampling - Math.min(2, devicePixelRatio)) < .02 &&
       Math.abs(parseFloat(lens.width) * new DOMMatrix(lens.transform).a - el.offsetWidth) < 1;
   }), "scale only the soft refraction pass and keep it aligned with the editor");
-  for (const ms of [5040, 5090]) {
+  for (const ms of [9600, 10500]) {
     await onScreen(ms, ".film-word");
     assert.deepEqual(await size(), initial, "keep the editor backing size stable through the pullback");
   }
@@ -228,52 +218,54 @@ async function checkFilm(page, touch) {
   }
   await checkGreenText(target);
   if (!touch) await checkRefraction(page);
-  await seek(6800);
+  await seek(11400);
   await checkPerspective(rig, touch);
   await checkRefraction(page);
-  const diff = await onScreen(7550,".film-diff");
+  const diff = await onScreen(11800,".film-diff");
   assert.match(await diff.innerText(),/status: translated[\s\S]+status: reviewed/);
   await checkGreenText(diff.locator("ins"));
-  assert.ok(await dialog.locator(".film-match, .film-tree, .film-entry, .film-delivery").evaluateAll(pages =>
-    pages.length === 4 && pages.every(el => getComputedStyle(el).visibility === "hidden")),
+  assert.ok(await dialog.locator(".film-match, .film-metric, .film-entry, .film-kit, .film-delivery").evaluateAll(pages =>
+    pages.length === 5 && pages.every(el => getComputedStyle(el).visibility === "hidden")),
     "defer later pages during the Git shot");
-  const metric = await onScreen(13300, ".film-metric h2");
-  assert.match(await metric.innerText(),/22\.9%/);
-  assert.deepEqual(await dialog.locator(".film-bars span").allTextContents(),["61,484","47,375"]);
-  await onScreen(17000, ".film-report p:first-child");
-  const brace = dialog.locator(".film-repair strong");
-  assert.equal(await brace.evaluate(el => el.offsetWidth), 0);
-  await onScreen(18900, ".film-report p:last-child");
-  assert.ok(await brace.evaluate(el => el.offsetWidth > 0));
-  assert.equal(await dialog.locator(".film-repair").textContent(),'target: "你好，{name}"');
-  const empty = await onScreen(22000, '[data-mail="0"] strong');
-  assert.equal(await empty.innerText(), "收件箱为空");
-  await onScreen(23550, '[data-mail="3"] strong');
-  const messages = await onScreen(26100, '[data-mail="12"] strong');
-  assert.equal(await messages.innerText(), "12 封新邮件");
-  for (const ms of [31800, 32490, 34600]) {
-    const commands = await onScreen(ms, ".film-commands");
-    assert.deepEqual(await commands.locator("div > span").allTextContents(), ["Inbox Toolbar", "Inbox Toolbar"]);
-    assert.deepEqual(await commands.locator("code:last-child").allTextContents(), ["verb · 4", "verb · 4"]);
-    // Compare local layout dimensions before the camera tilts the glass.
-    assert.ok(await commands.evaluate(row => {
-      const tree = row.offsetParent;
-      const bottom = tree.offsetHeight - row.offsetTop - row.offsetHeight;
-      return row.offsetLeft > 0 && Math.abs(bottom - row.offsetLeft) <= 2 &&
-        [...row.children].every(item => item.scrollHeight <= item.clientHeight + 1);
-    }), "leave equal space below and beside the inherited entries at " + ms);
+  for (const [ms,n,text] of [[15800,0,"收件箱为空"],[17800,3,"3 封新邮件"],[19200,12,"12 封新邮件"]]) {
+    const output = await onScreen(ms, '[data-mail="'+n+'"] strong');
+    assert.equal(await output.innerText(),text);
   }
-  const wide = await onScreen(38600, "[data-width=fail] code");
+  for (const ms of [19200, 19440, 19800, 20000, 20300, 20550]) {
+    await seek(ms);
+    const gap = await dialog.evaluate(el => {
+      // Measure the seam before perspective projects the tilted editor.
+      const y = page => new DOMMatrixReadOnly(getComputedStyle(page).transform).m42;
+      const mail = el.querySelector(".film-match");
+      return y(el.querySelector(".film-entry")) - y(mail) - mail.offsetHeight;
+    });
+    assert.ok(Math.abs(gap) < 1, "separate the mail and width pages at " + ms);
+  }
+  const wide = await onScreen(22200, "[data-width=fail] code");
   assert.equal(await wide.innerText(), "8 / 4");
-  await onScreen(39350, ".film-ruler");
-  const fits = await onScreen(41200, "[data-width=pass] code");
+  const fits = await onScreen(24500, "[data-width=pass] code");
   assert.equal(await fits.innerText(), "4 / 4");
-  for (const [index, state] of ["initial", "translated", "reviewed", "final"].entries()) {
-    const status = await onScreen(43400 + index * 1000, ".film-stages code span:nth-child(" + (index+1) + ")");
-    assert.equal(await status.innerText(), state);
-    assert.equal(await dialog.locator(".film-identity code").innerText(), "demo.inbox.mail.toolbar.reply");
+  assert.equal(await dialog.locator(".film-identity code").innerText(), "demo.inbox.mail.toolbar.reply");
+  const metric = await onScreen(30200, ".film-metric h2");
+  assert.match(await metric.innerText(), /22\.9%/);
+  assert.deepEqual(await dialog.locator(".film-bars span").allTextContents(),["61,484","47,375"]);
+  await onScreen(33900, ".film-kit h2");
+  const glass = dialog.locator(".film-kit .lens-glass");
+  assert.equal(await glass.count(),7);
+  assert.ok(await glass.evaluateAll(els => els.every(el =>
+    !el.querySelector(".lens-glass") && getComputedStyle(el,"::before").backdropFilter.includes("#cliff-"))));
+  for (const [index,text] of ["快速开始","Fast launch","Fast launch","Quick start","installation.mdx"].entries()) {
+    const ms = 34000 + index*4000;
+    await onScreen(ms,'.film-kit .kit-head [data-phase="'+index+'"]');
+    assert.equal(await rig.evaluate(el => getComputedStyle(el).visibility), "hidden", "keep the editor off the glass workbench");
+    const output = await onScreen(ms,'.film-kit .resource:first-child .outputs[data-phase="'+index+'"]');
+    assert.ok((await output.innerText()).includes(text));
+    const japanese = await onScreen(ms,'.film-kit .resource:last-child .outputs[data-phase="'+index+'"]');
+    assert.ok((await japanese.innerText()).includes(index ? "クイックスタート" : "快速开始"));
+    if (!index) assert.deepEqual(await dialog.locator(".outputs:visible small").allTextContents(), ["source","source"]);
+    assert.equal(await dialog.locator(".film-kit .outputs:visible").count(),2);
   }
-  const sdk = await onScreen(49750, ".film-sdks");
+  const sdk = await onScreen(53750, ".film-sdks");
   assert.deepEqual(await sdk.locator("p").allTextContents(),["JavaScript","Python",".NET"]);
   assert.ok(await sdk.evaluate(el => !!el.closest(".film-glass")), "keep the SDK logos on the editor pane");
   const lenses = page.locator(".film-glass, .file-glass");
@@ -281,7 +273,11 @@ async function checkFilm(page, touch) {
   assert.ok(await lenses.evaluateAll(nodes => nodes.every(el => el.matches(".lens-glass") &&
     el.querySelector(".lg-content[data-embedded] [data-glass-code]") &&
     getComputedStyle(el,"::before").backdropFilter.includes(el.matches(".film-glass") ? "#cliff-film-lens" : "#cliff-live-panel"))));
-  await seek(51700);
+  for (const ms of [55560, 56000]) {
+    await seek(ms);
+    assert.equal(await rig.locator(".film-glass").evaluate(el =>
+      getComputedStyle(el, "::before").opacity), "0", "avoid refracting the live file at " + ms);
+  }
   const copy = page.locator(".launch-copy");
   assert.ok(await copy.isVisible(), "keep the localized introduction rendered behind the sky");
   assert.ok(await brand.evaluate(el => el.checkVisibility({ opacityProperty: true })), "keep the wordmark through the SDK shot");
@@ -296,14 +292,14 @@ async function checkFilm(page, touch) {
   }
   const headerBrand = page.locator(".site-head .brand img:visible");
   const navLens = page.locator(".site-head .head-nav .track-lens");
-  await seek(52900);
+  await seek(56900);
   assert.ok(await copy.isVisible(), "prepare the buttons before the sky fades");
   const navFilter = await navLens.evaluate(el => getComputedStyle(el, "::before").backdropFilter);
   assert.ok(navFilter.includes(touch ? "#cliff-live-button" : "#cliff-lens-button"));
   assert.ok(navFilter.includes("#cliff-aa-button"));
   assert.ok(await page.locator(".launch-actions .lg-frost").first().isVisible(), "keep the glass finish while moving");
   const start = await brand.boundingBox();
-  for (const ms of [53400, 54100, 55100, 55600, 55900]) {
+  for (const ms of [57400, 58100, 59100, 59600, 59900]) {
     await seek(ms);
     await checkLandingLenses(page, touch, ms);
     if (await headerBrand.isVisible()) {
@@ -447,19 +443,47 @@ try {
       assert.equal(previews.length, 4);
       assert.ok(previews.every(Boolean), "Arabic format examples stay above the refraction layer");
     }
-    for (const width of [1440,820,620,390,320]) {
-      await page.setViewportSize({width,height:840});
+    // Measure the resting layout, without the offscreen entrance translation.
+    await page.addStyleTag({content: ".demo-stage { --approach: 0 !important; }"});
+    for (const width of [1440,820,620,390,375,320]) {
+      await page.setViewportSize({width,height:width===375 ? 667 : 840});
       const issues = await page.evaluate(async () => {
         await new Promise(requestAnimationFrame);
         const failures = [];
+        for (const section of document.querySelectorAll(".launch, .demo-stage, .review-notes, .quality, .kit-story, .sdk-story")) {
+          if (section.offsetHeight < innerHeight - 1)
+            failures.push(["short chapter", section.id || section.parentElement.id || section.className, section.offsetHeight]);
+        }
+        if (document.querySelectorAll(".sdk-strip .docs-quick-card.lens-glass a").length !== 3)
+          failures.push(["missing SDK cards"]);
+        if (innerWidth <= 600) {
+          for (const tool of document.querySelectorAll(".auto-tool")) {
+            const box = tool.getBoundingClientRect();
+            const stage = tool.closest(".demo-stage, .kit-story").getBoundingClientRect();
+            if (box.width && (box.width > 36 || box.height > 36 || stage.bottom - box.bottom < 76))
+              failures.push(["mobile playback control", tool.closest("section").id]);
+          }
+        }
         const ui = parseFloat(getComputedStyle(document.documentElement).fontSize);
         for (const el of document.querySelectorAll(".nav-tab, .chapter-tabs a, .kit-segments label, .launch-actions .btn")) {
           if (el.offsetWidth && parseFloat(getComputedStyle(el).fontSize) < ui) failures.push(["small control", el.textContent]);
         }
-        for (const el of document.querySelectorAll(".head-nav, .nav-tab, .chapter-tabs, .launch h1, .sdk-strip, .snippet, .kit-segments, .benchmark, .launch-actions, .product-copy, .file-map, .mail-stage, .width-lab, .compare-pane, .quality ul, .review-notes, .flow-track")) {
+        for (const el of document.querySelectorAll(".head-nav, .nav-tab, .chapter-tabs, .launch h1, .sdk-strip, .snippet, .kit-segments, .benchmark, .launch-actions, .product-copy, .file-map, .mail-stage, .width-lab, .compare-pane, .quality ul, .review-notes, .transport, .auto-controls, .kit-controls, .kit-example")) {
           const box = el.getBoundingClientRect();
           if (box.width && (box.left < -1 || box.right > innerWidth+1 || el.scrollWidth > el.clientWidth+2))
             failures.push([el.className,Math.round(box.left),Math.round(box.right),el.scrollWidth]);
+        }
+        const names = Array.from(document.querySelectorAll(".kit-preview .agent-name"), el => el.getBoundingClientRect());
+        for (const wire of document.querySelectorAll(".kit-preview .wires > path")) {
+          const matrix = wire.getScreenCTM();
+          const length = wire.getTotalLength();
+          for (let d = 0; d <= length; d += 2) {
+            const {x,y} = wire.getPointAtLength(d).matrixTransform(matrix);
+            if (names.some(box => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom)) {
+              failures.push(["wire crosses label", wire.getAttribute("d")]);
+              break;
+            }
+          }
         }
         if (document.documentElement.scrollWidth > innerWidth) failures.push("viewport");
         return failures;
@@ -508,7 +532,7 @@ try {
     assert.ok(await dialog.isHidden());
     await page.click("[data-lang-close]");
     await page.locator('input[name="play-context"]').nth(2).check();
-    await page.locator('[data-output="theater"]').waitFor();
+    await page.locator('[data-output="theater"][aria-hidden="false"]').waitFor();
     await page.check('input[name="play-format"][value="mf1"]');
     assert.equal(await page.locator('[data-example-format="mf1"] p').innerText(),"Hello, CLIFF");
     await page.check('input[name="play-format"][value="mf2"]');
@@ -517,6 +541,10 @@ try {
     else await page.locator(".anatomy summary").last().click();
     assert.ok(await page.locator(".anatomy details p").last().isVisible());
     assert.equal(await page.locator(".anatomy details[open]").count(),1);
+    assert.equal(await page.locator("#review .review-code[data-surface=inset] .astro-code").count(),4);
+    const contours = await page.locator(".reel .contour").evaluateAll(items =>
+      items.map(item => item.querySelector("path").getAttribute("d")));
+    assert.equal(new Set(contours).size, 4);
     assert.equal(await page.locator(".file-map .full-id").innerText(), "demo.inbox.mail.toolbar.reply");
     for (const [index,text] of ["收件箱为空","3 封新邮件","12 封新邮件"].entries()) {
       await page.locator('input[name="play-count"]').nth(index).check();
@@ -544,6 +572,18 @@ try {
         const widths = await page.locator(".benchmark li i").evaluateAll(bars => bars.map(bar => bar.style.width));
         assert.deepEqual(widths.slice(0,3), ["92.8%", "82.8%", "4.6%"]);
       }
+    }
+    assert.deepEqual(await page.locator(".kit-story .outputs[data-active] b").allTextContents(), ["快速开始","快速开始"]);
+    for (const index of [1, 2, 3, 4, 0]) {
+      await page.locator('input[name="kit-step"]').nth(index).check();
+      const steps = page.locator(".kit-controls .step-choice");
+      assert.equal(await steps.nth(index).getAttribute("aria-current"), "step");
+      assert.equal(await page.locator(".kit-controls [data-complete] .lg-btn-brand").count(), index);
+      const result = page.locator(".kit-story .outputs[data-active]");
+      assert.equal(await result.count(), 2);
+      if (index === 3 || index === 4) assert.deepEqual(await result.locator("b").allTextContents(), ["Quick start","クイックスタート"]);
+      assert.equal(await result.first().getAttribute("data-phase"), String(index));
+      assert.equal(await page.locator(".kit-controls .step-notes p:not([hidden])").count(), 1);
     }
     if (!touch) {
       await page.click('.launch-actions a');
@@ -613,7 +653,7 @@ try {
   await page.waitForURL(origin+"/");
   assert.equal(await page.locator("html").getAttribute("lang"),"zh-CN");
   await page.close();
-  for (const path of ["/?static=1", "/#structure", "/#context", "/#checks", "/#compare", "/#tokens"]) {
+  for (const path of ["/?static=1", "/#structure", "/#context", "/#checks", "/#compare", "/#tokens", "/#translation-kit"]) {
     const anchored = await open("zh-CN",mobile,path);
     await anchored.waitForLoadState("load");
     assert.ok(await anchored.locator("[data-film]").isHidden());

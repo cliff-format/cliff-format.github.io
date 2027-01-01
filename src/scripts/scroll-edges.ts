@@ -13,9 +13,7 @@ const scrollAreas = [
   ".tour-stage [data-code-scene]",
   ".anatomy .file-blocks",
   ".compare-pane [data-panel]",
-  ".review-notes .field-notes",
   ".benchmark ol",
-  ".demo-stage .flow-track",
 ].join(", ");
 
 const directions = {

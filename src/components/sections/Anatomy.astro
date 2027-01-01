@@ -1,4 +1,5 @@
 ---
+import ControlSurface from "../ui/ControlSurface.astro";
 import Card from "../ui/Card.astro";
 import Segmented from "../ui/Segmented.astro";
 import ScrollStage from "./ScrollStage.astro";
@@ -20,13 +21,15 @@ if (validate(blocks.join("\n\n")).length) throw new Error("Invalid reply excerpt
   <div class="product-copy" data-reveal>
     <p class="section-index">{t(locale, "play-structure")} · CLIFF 1.2</p>
     <h2>{t(locale,"anatomy-title")}</h2>
-    <div class="field-notes">
+    <div class="kit-accordion field-notes">
       <Segmented name="play-structure" label={t(locale,"play-structure")} options={labels} />
       {parts.map((part,i) => (
-        <details name="anatomy" open={i===0}>
-          <summary><span dir="ltr">0{i+1}</span>{labels[i]}<Icon name="chevronDown" /></summary>
-          <p>{t(locale,"anatomy-"+part+"-body")}</p>
-        </details>
+        <ControlSurface compact>
+          <details name="anatomy" open={i===0}>
+            <summary><span dir="ltr">0{i+1}</span>{labels[i]}<Icon name="chevronDown" /></summary>
+            <p>{t(locale,"anatomy-"+part+"-body")}</p>
+          </details>
+        </ControlSurface>
       ))}
     </div>
     <a href={context}>{t(locale,"features-context-tag")} <Icon name="arrowRight" /></a>

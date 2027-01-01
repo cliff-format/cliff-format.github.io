@@ -27,7 +27,7 @@ for (let run = 1; run <= runs; run++) {
           previous ??= stamp - time;
           frames.push({ time, gap: stamp - previous });
           previous = stamp;
-          if (time >= 6500) {
+          if (time >= 12000) {
             window.filmFrames = frames;
             return;
           }
@@ -41,7 +41,7 @@ for (let run = 1; run <= runs; run++) {
     assert.deepEqual(errors, []);
     const frames = await page.evaluate(() => window.filmFrames);
     console.log(`Run ${run} first frame: ${frames[0].gap.toFixed(1)} ms after playback started`);
-    for (const [shot, start, end] of [["opening", 0, 3350], ["pullback", 3350, 5950], ["Git", 5950, 6500]]) {
+    for (const [shot, start, end] of [["opening", 0, 4000], ["devices", 4000, 8000], ["Git", 8000, 12000]]) {
       const samples = frames.filter(f => f.time >= start && f.time < end).sort((a, b) => a.gap - b.gap);
       assert.ok(samples.length, "Missing animation frames in " + shot);
       const p95 = samples[Math.ceil(samples.length * .95) - 1];

@@ -46,7 +46,7 @@ For example, with English saved, `/?t=light` opens `/en/?t=light`, while
 `/#context` stays on the Chinese page and offers English. Switching keeps
 the documentation version, query string and fragment.
 
-The 56-second product film plays on the first homepage visit. Select
+The 60-second product film plays on the first homepage visit. Select
 **Watch film** or append `#intro` to replay it. Use the pause button or
 press Space to pause and resume. If the browser blocks autoplay with audio,
 select the speaker icon to join the soundtrack at the current frame.
@@ -152,13 +152,19 @@ The film and overview share the entries in [play.cliff](public/examples/play.cli
 and the benchmark counts in [scenes.ts](src/lib/scenes.ts). The build validates
 the sample, checks the MF1 syntax error and verifies the corrected message.
 The [inbox example](src/lib/film-inbox.ts) supplies the MF2 branches, toolbar
-rules, width checks and review stages. The site serves the validated final
-file at `/examples/inbox.cliff`. Open `/#compare` to compare excerpts for
+rules, width checks and review stages. The [Translation Kit chapter](https://cliff-format.github.io/en/#translation-kit)
+shows agents translating the site in parallel. Download the [sample project](public/examples/site-kit.zip)
+and read [how the agents share reviewed labels](https://cliff-format.github.io/en/blog/translation-kit/).
+Follow the [setup guide](https://cliff-format.github.io/en/docs/translation-kit/).
+The guide also uses the pending inbox at `/examples/inbox.pending.cliff`.
+The site serves the validated final file at `/examples/inbox.cliff`. Open `/#compare` to compare excerpts for
 the same Reply command in CLIFF, JSON, PO and XLIFF. Open `/#tokens` for
 the separate ten-export benchmark and the UI translation study.
-Scroll down to advance each demonstration or up to revisit earlier steps.
-Selecting a tab moves the page to that step. Reduced motion and `?static=1`
-keep manual controls available without pinning the demonstrations.
+Scroll through context, file structure, checks, format comparison and delivery.
+Select a step to jump directly to it. The message, inbox, benchmark and
+Translation Kit examples advance while visible. Choose an option to stop
+automatic playback or use the play button to resume it. Reduced motion and
+`?static=1` keep the controls available without pinning or autoplay.
 The browser animates the page elements and plays the original instrumental
 [In Context](public/audio/in-context.mp3), generated with Sound.
 

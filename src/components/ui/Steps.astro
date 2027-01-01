@@ -1,30 +1,56 @@
 ---
+import { insideGlass } from "@/lib/lens-glass/context";
 import ControlSurface from "./ControlSurface.astro";
+import GlassButton from "../GlassButton.astro";
 import Icon from "../Icon.astro";
-interface Props { label: string; items: {title:string; body:string}[]; index?:number }
-const {label,items,index=0}=Astro.props;
+interface Props {
+  label: string;
+  items: { title: string; body: string; heading?: string }[];
+  index?: number;
+  standalone?: boolean;
+  name?: string;
+}
+const { label, items, index=0, standalone, name } = Astro.props;
+const Surface = standalone || insideGlass.getStore() ? Fragment : ControlSurface;
+const Entry = name ? "label" : "button";
 ---
-<ControlSurface>
-  <div class="kit-steps">
-    <div role="group" aria-label={label}>
-      {items.map(({title},i)=><button type="button" aria-current={i===index?"step":undefined} data-complete={i < index || undefined}>
-        <span><Icon name="check" /><span>{i+1}</span></span>{title}
-      </button>)}
+<Surface>
+  <div class="kit-steps" data-standalone={standalone || undefined}>
+    <div role={name ? "radiogroup" : "group"} aria-label={label}>
+      {items.map(({title, heading},i) => (
+        <Entry class="step-choice" type={name ? undefined : "button"} aria-current={i===index?"step":undefined} data-complete={i < index || undefined}>
+          {standalone ? (
+            <GlassButton inline radius="copy" brand={i < index} class="step-marker">
+              <Icon name="check" /><span class="step-number">{i+1}</span>
+            </GlassButton>
+          ) : (
+            <span class="step-marker"><Icon name="check" /><span class="step-number">{i+1}</span></span>
+          )}
+          {title}
+          {name && <input type="radio" {name} value={String(i+1).padStart(2,"0")} checked={i===index} aria-label={heading ?? title} />}
+        </Entry>
+      ))}
     </div>
-    <div aria-live="polite">{items.map(({body},i)=><p hidden={i!==index}>{body}</p>)}</div>
+    <div aria-live="polite" class="step-notes">
+      {items.map(({body,heading},i) => <p hidden={i!==index}>{heading && <strong>{heading}</strong>}{body}</p>)}
+    </div>
   </div>
-</ControlSurface>
+</Surface>
 <script>
   for (const root of document.querySelectorAll(".kit-steps")) {
-    const buttons = root.querySelectorAll("button");
+    const buttons = root.querySelectorAll(".step-choice");
     const panels = root.querySelectorAll("p");
-    buttons.forEach((button,index)=>button.addEventListener("click",()=>{
-      buttons.forEach((other,i)=>{
-        other.toggleAttribute("data-complete", i < index);
-        other.ariaCurrent = i===index ? "step" : null;
-        panels[i].hidden = i!==index;
+    buttons.forEach((button,index)=>{
+      const radio = button.querySelector("input");
+      (radio ?? button).addEventListener(radio ? "input" : "click",()=>{
+        buttons.forEach((other,i)=>{
+          other.toggleAttribute("data-complete", i < index);
+          other.querySelector(".lens-glass")?.classList.toggle("lg-btn-brand", i < index);
+          other.ariaCurrent = i===index ? "step" : null;
+          panels[i].hidden = i!==index;
+        });
+        root.dispatchEvent(new CustomEvent("step-change",{bubbles:true,detail:index}));
       });
-      root.dispatchEvent(new CustomEvent("step-change",{bubbles:true,detail:index}));
-    }));
+    });
   }
 </script>

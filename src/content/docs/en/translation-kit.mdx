@@ -1,0 +1,63 @@
+---
+title: "Translate with CLIFF Translation Kit"
+description: "Ask your AI client to translate a button in plain language and reuse its reviewed label in a guide."
+section: start
+order: 3
+updatedAt: 2027-01-01
+---
+
+Once the workspace is set up, tell your AI client what you want translated. If the conversation already identifies the file and target language, one word can be enough.
+
+> Translate.
+
+The kit reads the target language, context and width limits from the CLIFF file. It saves and validates translations and arranges an independent review. You can leave those details out of your request. If the scope is unclear, name a file or folder.
+
+## Install the workspace
+
+Use Node.js 22.14 or later and sign in to an [AI client](https://github.com/cliff-format/cliff-translation-kit/blob/v1.3.0/docs/clients.md) with tool calling, such as Codex, OpenCode or GitHub Copilot. Download [cliff-translation-kit.mjs](https://github.com/cliff-format/cliff-translation-kit/releases/download/v1.3.0/cliff-translation-kit.mjs) and run this command from the download directory. No npm install is required.
+
+```bash
+node cliff-translation-kit.mjs
+```
+
+Press Space to select clients and Enter to confirm. Accept `cliff-translate` in your home directory or choose a new folder. The installer checks the local MCP service without calling a model.
+
+## Run a read-only scan
+
+Save [inbox.pending.cliff](/examples/inbox.pending.cliff) in `projects/demo/` inside the workspace. Open the workspace root in your client, check the project settings and start a new chat.
+
+Model calls can use credits and send text to your provider. Check what you can share before sending this request.
+
+> What still needs translation in `projects/demo/`? Leave the files unchanged for now.
+
+The sample targets `zh-CN`. Expect one entry each for `pending`, `reviewed` and `final`. If the tool is missing, check that you opened the workspace root and restart the client.
+
+## Translate one button
+
+Only `Reply` needs a translation. In the same chat, “Translate” is enough. You can also be more specific.
+
+> Translate just the `Reply` button on the toolbar.
+
+The toolbar allows four cells. 回复 fits exactly. 回复邮件 takes eight. After review, follow the [translation workflow](/en/docs/translation-workflow/) to finalize the entry.
+
+## Reuse the label in a guide
+
+Create `help.en-US.mdx` in the same folder with this line.
+
+```mdx
+Select **Reply**.
+```
+
+Give the kit both the UI resource and the guide. Ask it to translate the guide into Simplified Chinese at `help.zh-CN.mdx`. Check that the bold label matches the interface. See [combined tasks and resuming work](https://github.com/cliff-format/cliff-translation-kit/blob/v1.3.0/docs/workflow.md).
+
+## Follow the agents on the CLIFF site
+
+Extract the [site example](/examples/site-kit.zip) into `projects/site/` in the workspace. The coordinator splits tasks by language. Translation agents submit drafts. The local MCP service saves and reads the files back. An independent reviewer can request revisions.
+
+> Translate the interface and installation guide in `projects/site/` into English and Japanese. Use the button label as the link text in each guide.
+
+Specify where to save each translation of the guide.
+
+> Save the guides as `en-US/installation.mdx` and `ja-JP/installation.mdx`, each next to its own `site.cliff`.
+
+The [diagram](/en/#translation-kit) uses “Fast launch” as a deliberate mistake. The link opens a tutorial, so the reviewer expects “Quick start”. Actual drafts may vary.

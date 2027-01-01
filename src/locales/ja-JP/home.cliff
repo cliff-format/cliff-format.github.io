@@ -685,3 +685,126 @@ status: translated
 source: "下载刚才的收件箱示例，选一套 SDK，试着解析、校验，再把它写回文件。"
 target: "受信箱の例をダウンロードし、SDK を選んで解析、検証、書き出しを試しましょう。"
 status: translated
+
+[translation-kit]
+type: label
+
+<kit-heading>
+source: "一条指令，多语言协作。"
+target: "エージェントの連携を見る"
+status: translated
+
+<kit-body>
+source: "用官网的“快速开始”按钮，看看一次任务怎样同步更新两种语言的界面和文档。"
+target: "公式サイトの「クイックスタート」ボタンを例に、英語と日本語の画面とガイドを一緒に翻訳します。"
+status: translated
+
+<kit-request>
+source: "把官网译成英语和日语。"
+target: "サイトを英語と日本語に翻訳して。"
+status: translated
+
+<kit-coordinator>
+source: "协调器"
+target: "調整役"
+status: translated
+
+<kit-translator>
+source: "翻译 Agent"
+target: "翻訳担当"
+status: translated
+
+<kit-mcp>
+source: "本地 MCP"
+target: "ローカル MCP"
+status: translated
+
+<kit-reviewer>
+source: "审校 Agent"
+target: "レビュー担当"
+status: translated
+
+<kit-scan>
+source: "分派任务"
+target: "割り当て"
+status: translated
+
+<kit-draft>
+source: "并行翻译"
+target: "並行翻訳"
+status: translated
+
+<kit-review>
+source: "独立审校"
+target: "レビュー"
+status: translated
+
+<kit-revise>
+source: "返修复核"
+target: "修正と再確認"
+status: translated
+
+<kit-reuse>
+source: "复用译名"
+target: "訳語の共有"
+status: translated
+
+<kit-scan-detail>
+source: "协调器让本地 MCP 扫描文件。两份文件从同一句中文原文开始，分别交给英语和日语翻译 Agent。"
+target: "調整役がローカル MCP にファイルを調べさせ、同じ中国語の原文を英語と日本語の翻訳担当に割り当てます。"
+status: translated
+
+<kit-draft-detail>
+source: "英语和日语的翻译 Agent 分别提交初稿，由 MCP 写回各自的 site.cliff。"
+target: "英語と日本語の翻訳担当が並行して訳を提出し、MCP が各言語の site.cliff に保存します。"
+status: translated
+
+<kit-review-detail>
+source: "审校 Agent 回读译文。“Fast launch”像是启动程序，但这个按钮打开的是入门指南。日语译文通过。"
+target: "別の担当者が保存された訳を確認します。「Fast launch」はアプリの起動を連想させますが、ボタンはガイドを開きます。日本語は合格です。"
+status: translated
+
+<kit-revise-detail>
+source: "翻译 Agent 将英文改为“Quick start”。MCP 保存后，另一位审校者重新核对。"
+target: "翻訳担当が英語を「Quick start」に修正します。MCP が保存し、新しい担当者が再確認します。"
+status: translated
+
+<kit-reuse-detail>
+source: "两份 installation.mdx 都沿用各自审过的按钮名。界面改动和文档译文可以一起核对。"
+target: "各言語の installation.mdx が確認済みのボタン名を使います。画面とガイドを照合できます。"
+status: translated
+
+<kit-guide>
+source: "上手指南"
+target: "導入ガイド"
+status: translated
+
+<kit-sample>
+source: "下载示例"
+target: "サンプルを入手"
+status: translated
+
+<kit-scan-short>
+source: "分派"
+target: "分配"
+status: translated
+
+<kit-draft-short>
+source: "翻译"
+target: "翻訳"
+status: translated
+
+<kit-review-short>
+source: "审校"
+target: "校閲"
+status: translated
+
+<kit-revise-short>
+source: "返修"
+target: "修正"
+status: translated
+
+<kit-reuse-short>
+source: "复用"
+target: "再利用"
+status: translated

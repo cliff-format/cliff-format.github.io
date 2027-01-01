@@ -12,6 +12,9 @@ const { locale } = Astro.props;
 const labels = scenes.map(scene => t(locale, "play-scene-" + scene.key));
 ---
 <ScrollStage class="tour tour-stage" id="context" steps={scenes.length}>
+    <div class="scene-sky" aria-hidden="true">
+      {scenes.map((item,i) => <div data-scene={item.key} style={{"--i":i}}></div>)}
+    </div>
     <div class="tour-title" data-reveal>
       <h2>{t(locale,"features-context-title")}</h2>
       <p>{t(locale,"features-context-body")}</p>
@@ -34,7 +37,7 @@ const labels = scenes.map(scene => t(locale, "play-scene-" + scene.key));
       </svg>
       <div class="output">
         {scenes.map((item,i) => (
-          <div class="is-on" data-output={item.key} hidden={i!==0}>
+          <div class="is-on" data-output={item.key} data-scene={item.key} style={{"--i":i}} hidden={i!==0}>
             <SceneArt scene={item.key} prefix="tour" />
             <p>{item.source} <Icon name="arrowRight" /> <strong lang="zh-CN">{item.target}</strong></p>
           </div>

@@ -1,0 +1,63 @@
+---
+title: "CLIFF Translation Kit で翻訳する"
+description: "普段の言葉で AI にボタンの翻訳を依頼し、レビュー済みの訳をガイドにも使います。"
+section: start
+order: 3
+updatedAt: 2027-01-01
+---
+
+ワークスペースの設定が済んだら、翻訳したいものを普段の言葉で AI に伝えます。会話の中ですでにファイルと翻訳先の言語が決まっていれば、ひと言で依頼できます。
+
+> 翻訳して。
+
+Kit は CLIFF ファイルから翻訳先の言語、文脈、表示幅の上限を読み取り、訳を保存して検証し、別の担当者にレビューを依頼します。こうした手順を毎回書く必要はありません。対象が曖昧な場合はファイル名かフォルダ名を添えてください。
+
+## ワークスペースを設定する
+
+Node.js 22.14 以降を用意し、ツール呼び出しに対応した [AI クライアント](https://github.com/cliff-format/cliff-translation-kit/blob/v1.3.0/docs/clients.md)（Codex、OpenCode、GitHub Copilot など）にログインします。[cliff-translation-kit.mjs](https://github.com/cliff-format/cliff-translation-kit/releases/download/v1.3.0/cliff-translation-kit.mjs) をダウンロードし、保存先で次のコマンドを実行します。npm でのインストールは不要です。
+
+```bash
+node cliff-translation-kit.mjs
+```
+
+スペースキーでクライアントを選び、Enter キーで確定します。ホームディレクトリの `cliff-translate` を使うか、新しいフォルダを指定します。インストーラはモデルを呼び出さずにローカルの MCP サービスを確認します。
+
+## 読み取り専用でスキャンする
+
+[inbox.pending.cliff](/examples/inbox.pending.cliff) をワークスペースの `projects/demo/` に保存します。クライアントでワークスペースのルートを開き、プロジェクト設定を確認して新しいチャットを開始します。
+
+モデルの呼び出しでクレジットを消費し、テキストがプロバイダに送信される場合があります。共有できる内容を確認してから依頼します。
+
+> `projects/demo/` の未翻訳の箇所を教えて。まだファイルは変更しないで。
+
+翻訳先は `zh-CN` です。`pending`、`reviewed`、`final` が各 1 件あります。ツールが見つからない場合は、ルートを開いたことを確認し、クライアントを再起動します。
+
+## ボタンを 1 つ翻訳する
+
+未翻訳なのは `Reply` だけです。同じ会話なら「翻訳して」で十分です。対象を明示することもできます。
+
+> ツールバーの `Reply` ボタンだけ訳して。
+
+ツールバーの上限は 4 セルです。「回复」は 4 セル、「回复邮件」は 8 セルです。確認後に[翻訳ワークフロー](/ja/docs/translation-workflow/)に沿って確定します。
+
+## ガイドでも同じ表記を使う
+
+同じフォルダに `help.en-US.mdx` を作り、次の行を入力します。
+
+```mdx
+Select **Reply**.
+```
+
+画面のリソースとガイドをまとめて渡し、ガイドを簡体字中国語に訳して `help.zh-CN.mdx` に保存するよう依頼します。太字のラベルが画面と一致するか確認します。[一括翻訳と作業の再開](https://github.com/cliff-format/cliff-translation-kit/blob/v1.3.0/docs/workflow.md)も参照してください。
+
+## 公式サイトでのエージェント連携
+
+[サイトの例](/examples/site-kit.zip)をワークスペースの `projects/site/` に展開します。調整役が言語別に配分し、翻訳担当が訳を提出します。ローカル MCP が保存して読み直し、独立した担当者が必要に応じて修正を求めます。
+
+> `projects/site/` の画面とインストールガイドを英語と日本語に訳して。ガイドのリンクには画面のボタンと同じ表記を使って。
+
+ガイドの保存先を言語ごとに指定します。
+
+> ガイドは各言語の `site.cliff` と同じフォルダに、`en-US/installation.mdx` と `ja-JP/installation.mdx` として保存します。
+
+[連携図](/ja/#translation-kit)の「Fast launch」は意図的な誤訳です。リンクは入門ガイドを開くので「Quick start」に直します。実際の訳は異なる場合があります。

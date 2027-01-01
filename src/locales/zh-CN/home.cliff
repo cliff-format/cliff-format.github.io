@@ -557,3 +557,102 @@ status: initial
 <sdk-body>
 source: "下载刚才的收件箱示例，选一套 SDK，试着解析、校验，再把它写回文件。"
 status: initial
+
+[translation-kit]
+type: label
+
+<kit-heading>
+source: "一条指令，多语言协作。"
+status: initial
+
+<kit-body>
+source: "用官网的“快速开始”按钮，看看一次任务怎样同步更新两种语言的界面和文档。"
+status: initial
+
+<kit-request>
+source: "把官网译成英语和日语。"
+status: initial
+
+<kit-coordinator>
+source: "协调器"
+status: initial
+
+<kit-translator>
+source: "翻译 Agent"
+status: initial
+
+<kit-mcp>
+source: "本地 MCP"
+status: initial
+
+<kit-reviewer>
+source: "审校 Agent"
+status: initial
+
+<kit-scan>
+source: "分派任务"
+status: initial
+
+<kit-draft>
+source: "并行翻译"
+status: initial
+
+<kit-review>
+source: "独立审校"
+status: initial
+
+<kit-revise>
+source: "返修复核"
+status: initial
+
+<kit-reuse>
+source: "复用译名"
+status: initial
+
+<kit-scan-detail>
+source: "协调器让本地 MCP 扫描文件。两份文件从同一句中文原文开始，分别交给英语和日语翻译 Agent。"
+status: initial
+
+<kit-draft-detail>
+source: "英语和日语的翻译 Agent 分别提交初稿，由 MCP 写回各自的 site.cliff。"
+status: initial
+
+<kit-review-detail>
+source: "审校 Agent 回读译文。“Fast launch”像是启动程序，但这个按钮打开的是入门指南。日语译文通过。"
+status: initial
+
+<kit-revise-detail>
+source: "翻译 Agent 将英文改为“Quick start”。MCP 保存后，另一位审校者重新核对。"
+status: initial
+
+<kit-reuse-detail>
+source: "两份 installation.mdx 都沿用各自审过的按钮名。界面改动和文档译文可以一起核对。"
+status: initial
+
+<kit-guide>
+source: "上手指南"
+status: initial
+
+<kit-sample>
+source: "下载示例"
+status: initial
+
+<kit-scan-short>
+source: "分派"
+status: initial
+
+<kit-draft-short>
+source: "翻译"
+status: initial
+
+<kit-review-short>
+source: "审校"
+status: initial
+
+<kit-revise-short>
+source: "返修"
+status: initial
+
+<kit-reuse-short>
+source: "复用"
+status: initial

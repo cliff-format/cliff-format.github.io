@@ -1,7 +1,9 @@
 ---
 import { messageLanguage, t, type Locale } from "../i18n";
-import { benchmark, gameEntry, greeting, reviewStatus, scenes } from "../lib/scenes";
+import { benchmark, gameEntry, reviewStatus, scenes } from "../lib/scenes";
 import { inbox } from "../lib/film-inbox";
+import SceneArt from "./SceneArt.astro";
+import KitExample from "./KitExample.astro";
 import Icon from "./Icon.astro";
 import FilmLens from "../lib/lens-glass/FilmLens.astro";
 import LensGlass from "../lib/lens-glass/LensGlass.astro";
@@ -30,7 +32,7 @@ const sdks = [
 <dialog id="intro-film" data-film dir="ltr" lang={messageLanguage(locale, "film-diff")}
   aria-label="CLIFF" aria-describedby="film-summary" data-pagefind-ignore autofocus>
   <p class="sr-only" id="film-summary" lang={messageLanguage(locale, "film-summary")} dir="auto">{copy("summary")}</p>
-  <audio preload="none" src="/audio/in-context.mp3?v=4"></audio>
+  <audio preload="none" src="/audio/in-context.mp3?v=6"></audio>
   <span class="brand film-brand" aria-hidden="true">
     <img src="/logos/cliff-wordmark-dark.svg" width="75" height="24" alt="" />
   </span>
@@ -38,38 +40,35 @@ const sdks = [
     <div class="film-opening">
       <div class="film-meaning">
         <div class="film-key">{gameEntry.source}</div>
-        <Icon name="arrowRight" />
-        <div class="film-words" lang="zh-CN">
-          {scenes.slice(0,2).map(entry => (
-            <strong data-scene={entry.key}>{entry.target}
-              {entry.key === "console" && <span class="film-ink" data-word={entry.target}></span>}
-            </strong>
-          ))}
+      </div>
+      {scenes.slice(0,2).map((entry,i) => (
+        <div class="film-context" data-scene={entry.key}>
+          <SceneArt scene={entry.key} prefix="film" />
+          <p dir="auto">{copy(i ? "in-game" : "in-player")}</p>
+          <strong lang="zh-CN">{entry.target}</strong>
         </div>
-      </div>
-      <div class="film-context">
-        {scenes.slice(0,2).map((entry,i) => (
-          <div data-scene={entry.key}>
-            <p dir="auto">{copy(i ? "in-game" : "in-player")}</p>
-            <code>context: <b>"{entry.context}"</b></code>
-          </div>
-        ))}
-      </div>
+      ))}
     </div>
-    <div class="film-note film-edit" dir="auto">
-      <h2>{caption("diff").map(line => <span>{line}</span>)}</h2>
-      <p>{caption("changed").map(line => <span>{line}</span>)}</p>
-    </div>
-    <div class="film-note film-validation" dir="auto">
-      <h2>{caption("check").map(line => <span>{line}</span>)}</h2>
-    </div>
-    {["branch","inherit","width","stages"].map(key => (
-      <div class="film-note film-aside" data-film-note={key} dir="auto">
+    {["diff","branch","width"].map(key => (
+      <div class="film-note" data-film-note={key} dir="auto">
         <h2>{caption(key).map(line => <span>{line}</span>)}</h2>
-        <p>{caption(key+"-detail").map(line => <span>{line}</span>)}</p>
+        <p>{caption(key==="diff" ? "changed" : key+"-detail").map(line => <span>{line}</span>)}</p>
       </div>
     ))}
-    <div class="film-rig" style={{"--bar-x": (22 * cliff[1] / po[1] - 11) + "em"}}>
+    <div class="film-kit">
+      <div class="kit-head">
+        <h2>CLIFF Translation Kit</h2>
+        <div>{["scan","draft","review","revise","reuse"].map((step,i) => (
+          <span data-phase={i}>
+            <small dir="ltr">0{i+1} / 05</small>
+            <strong dir="auto">{t(locale,"kit-"+step)}</strong>
+            <code dir="ltr">{["zh-CN → en-US + ja-JP","site.cliff","/docs/getting-started/","Fast launch → Quick start","site.cliff → .mdx"][i]}</code>
+          </span>
+        ))}</div>
+      </div>
+      <KitExample {locale} film />
+    </div>
+    <div class="film-rig">
       <i class="film-shadow"></i>
       <LensGlass class="card-pane film-glass" radius="card">
         <div class="film-bars">
@@ -92,7 +91,6 @@ const sdks = [
             <del><span>−</span>status: {gameEntry.status}</del>
             <ins><span>+</span>status: {reviewStatus}</ins>
           </code>
-          <i class="film-pointer"></i>
         </div>
         <div class="film-metric">
           <h2>
@@ -100,21 +98,6 @@ const sdks = [
             <span class="film-saving" dir="auto">{copy("fewer")}<strong>{saving}<small>%</small></strong></span>
           </h2>
           <p>{copy("sample")}<small>o200k_base</small></p>
-        </div>
-        <div class="film-review">
-          <div class="film-bar"><Icon name="file" />welcome.cliff</div>
-          <code class="film-lines" data-glass-code>
-            <span><em>&lt;hello&gt;</em></span>
-            <span>format: <i>mf1</i></span>
-            <span>source: <b>"{greeting.source}"</b></span>
-            <span class="film-repair">target: <b lang="zh-CN">"{greeting.unfinished}<strong>{"}"}</strong>"</b></span>
-            <span>status: <i>{reviewStatus}</i></span>
-          </code>
-          <div class="film-report">
-            <p><Icon name="caution" />{copy("syntax")}</p>
-            <p><Icon name="check" />{copy("valid")}</p>
-          </div>
-          <i class="film-scan"></i>
         </div>
         <div class="film-match">
           <div class="film-bar">
@@ -134,24 +117,6 @@ const sdks = [
             </svg>
             {inbox.outputs.map(({n,text}) => (
               <div data-mail={n}><code>$n = {n}</code><strong lang="zh-CN">{text}</strong></div>
-            ))}
-          </div>
-        </div>
-        <div class="film-tree">
-          <div class="film-bar"><Icon name="file" />inbox.cliff</div>
-          <code data-glass-code>
-            <span><em>[mail]</em> <span>context: <b>"Inbox"</b></span></span>
-            <span><em>[{inbox.group}]</em> <span>context: <b>"Toolbar"</b></span></span>
-            <span class="film-rules"><span>type: <b>{inbox.reply.type}</b></span><span>max-width: <b>{inbox.reply.maxWidth}</b></span></span>
-          </code>
-          <div class="film-fork"><i></i><i></i></div>
-          <div class="film-commands">
-            {inbox.commands.map(command => (
-              <div data-command={command.id}>
-                <code>&lt;{command.id}&gt;</code>
-                <span>{command.context}</span>
-                <code>{command.type} · {command.maxWidth}</code>
-              </div>
             ))}
           </div>
         </div>
@@ -175,19 +140,6 @@ const sdks = [
                 ))}
               </div>
             </div>
-            <div class="film-stages">
-              <div class="film-text">
-                <span>{inbox.reply.source}</span><Icon name="arrowRight" />
-                <strong lang="zh-CN">{inbox.reply.target}</strong>
-              </div>
-              <code>status: <b>{inbox.states.map(state => <span>{state}</span>)}</b></code>
-              <div class="film-rail">
-                <i></i>
-                {["extract","translate","review","deliver"].map((key, i) => (
-                  <span data-stage={inbox.states[i]}>{t(locale,"lifecycle-"+key+"-title")}</span>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
         <div class="film-delivery">
@@ -201,7 +153,6 @@ const sdks = [
             ))}
           </div>
         </div>
-        <i class="film-caret"></i>
       </LensGlass>
     </div>
   </div>

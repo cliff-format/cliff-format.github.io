@@ -37,10 +37,11 @@ await mkdir("shots", { recursive: true });
 
 // The fade is part of the landing. Report it separately to isolate the busiest frames.
 const intervals = [
-  ["opening", 0, 5950],
-  ["editor", 5950, 49800],
-  ["landing", 49800, Infinity],
-  ["fade", 52910, 55360],
+  ["opening", 0, 8000],
+  ["editor", 8000, 32000],
+  ["translation-kit", 32000, 52000],
+  ["landing", 52000, Infinity],
+  ["fade", 56910, 59360],
 ];
 
 function summarize(frames, start, end) {

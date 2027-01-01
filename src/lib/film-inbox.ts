@@ -67,4 +67,4 @@ if (outputs[0].text !== "收件箱为空" || outputs[2].text !== "12 封新邮�
     commands.some(item => item.context !== "Inbox Toolbar" || item.type !== "verb" || item.maxWidth !== 4)) {
   throw new Error("The inbox film must match the SDK results.");
 }
-export const inbox = { branches, outputs, group: group.path, commands, reply, id, cells, states, finalFile };
+export const inbox = { branches, outputs, group: group.path, commands, reply, id, cells, states, pendingFile: documents[0], finalFile };

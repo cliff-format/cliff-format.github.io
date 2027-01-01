@@ -164,18 +164,24 @@ try {
     console.log(width,"pickers passed");
     await press(el(".kit-pages button").last());
     assert.equal(await el(".page-example output").innerText(),"04 / 12");
-    await press(el(".kit-steps button").last());
-    assert.equal(await el(".kit-steps button").last().getAttribute("aria-current"),"step");
-    assert.ok(await el(".kit-steps button").evaluateAll(buttons => buttons.every((button, index) => {
-      const marker = button.firstElementChild;
-      const mark = [...marker.children].find(el => el.getBoundingClientRect().width);
-      const box = marker.getBoundingClientRect();
-      const icon = mark.getBoundingClientRect();
-      const line = getComputedStyle(button, "::before");
-      return Math.abs(icon.x + icon.width / 2 - box.x - box.width / 2) < 0.1 &&
-        Math.abs(icon.y + icon.height / 2 - box.y - box.height / 2) < 0.1 &&
-        (!index || parseFloat(line.top) + parseFloat(line.height) / 2 === box.height / 2);
-    })), "step icons, numbers and connectors share the marker center");
+    for (const side of ["standalone", "inset"]) {
+      const steps = el(`[data-example-source="Workflow"] [data-placement="${side}"] .kit-steps`);
+      assert.equal(await steps.locator(".step-marker.lens-glass").count(), side === "standalone" ? 3 : 0);
+      const choices = steps.locator("button");
+      assert.equal(await choices.nth(1).getAttribute("aria-current"), "step");
+      await press(choices.last());
+      assert.equal(await choices.last().getAttribute("aria-current"),"step");
+      assert.ok(await choices.evaluateAll(buttons => buttons.every((button, index) => {
+        const marker = button.firstElementChild;
+        const visible = marker.querySelector(button.hasAttribute("data-complete") ? ".ico" : ".step-number");
+        const box = marker.getBoundingClientRect();
+        const icon = visible.getBoundingClientRect();
+        const line = getComputedStyle(button, "::before");
+        return Math.abs(icon.x + icon.width / 2 - box.x - box.width / 2) < 0.1 &&
+          Math.abs(icon.y + icon.height / 2 - box.y - box.height / 2) < 0.1 &&
+          (!index || parseFloat(line.top) + parseFloat(line.height) / 2 === box.height / 2);
+      })), "step icons, numbers and connectors share the marker center");
+    }
     const branch = tree.locator("summary").last();
     await press(branch);
     assert.equal(await tree.locator("details[open]").count(),1);

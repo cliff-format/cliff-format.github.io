@@ -45,7 +45,7 @@ touchscreen. Open **View code** for the Astro imports and markup.
 | [Input and selection](http://localhost:4321/en/ui/#inputs) | Use `NumberField` with `stepper` for bounded numeric input. `PasswordField` toggles visibility. `FileUpload` exposes a native file input for selection and drag and drop. The preview keeps files local. |
 | [Input and selection](http://localhost:4321/en/ui/#inputs) | `Segmented` and `Rating` use radio groups. Give each group a unique name. `RangeSlider` submits two values in lower and upper order. `ComboBox` filters editable text or submits one value per selection with `multiple`. |
 | [Date, time and color](http://localhost:4321/en/ui/#pickers) | `Calendar` and `DatePicker` use local dates in `YYYY-MM-DD` format. Move by day or week with the arrow keys. Use Page Up or Page Down to change months and hold Shift to change years. `TimePicker` uses 24-hour `HH:mm`. `ColorPicker` accepts six-digit hex colors with a leading `#`. |
-| [Navigation and layout](http://localhost:4321/en/ui/#structure) | Listen for `page-change` on `Pagination` (one-based page), `step-change` on `Steps` (zero-based index) and `split-change` on `SplitPane` (percentage). Read the new number from `event.detail`. Use `TreeMenu` for nested links, `Accordion` for collapsible content and `Divider` for visual groups. |
+| [Navigation and layout](http://localhost:4321/en/ui/#structure) | Use `<Steps standalone />` for individual glass markers on the page and `<Steps />` for inset markers inside a card. Listen for `page-change` on `Pagination` (one-based page), `step-change` on `Steps` (zero-based index) and `split-change` on `SplitPane` (percentage). Read the new number from `event.detail`. Use `TreeMenu` for nested links, `Accordion` for collapsible content and `Divider` for visual groups. |
 | [Menus and drawers](http://localhost:4321/en/ui/#overlays) | Give each `Popover` a unique ID. Set the trigger's `popovertarget` to that ID. Open `ContextMenu` by right-clicking, tapping or activating its button. Listen for `menu-select` to read the selected value. Open `Drawer` with `command="show-modal"` and `commandfor`. |
 | [Data display](http://localhost:4321/en/ui/#display-kit) | Use `Badge` for counts or states, `Tag` for categories, `Avatar` for a person, and `Keycap` for a key. Replace `Skeleton` with the loaded content or an `EmptyState`. |
 | [Control states](http://localhost:4321/en/ui/#variants) | Use `ButtonGroup` to group actions, `ToggleButton` for a persistent on/off choice and `SplitButton` for a primary link with secondary destinations. Set `mixed` on a checkbox for partial selection and `showValue` on a slider to display its current value. |
@@ -501,7 +501,7 @@ so long translations can wrap independently.
 
 ### Homepage film
 
-Play the 56-second film on the first unanchored visit to a homepage.
+Play the 60-second film on the first unanchored visit to a homepage.
 Resolve any language suggestion before opening the film. When visitors
 keep the current language or click the close button, request audio during
 that gesture. After a language switch, the destination page requests playback.
@@ -518,16 +518,15 @@ when the tab becomes visible.
 
 Set keyframes in [film.ts](../src/scripts/film.ts) in seconds from the
 start of the original score [In Context](../public/audio/in-context.mp3).
-The continuous 56-second take has a 120 BPM pulse from 3.98 seconds to
-47.98 seconds. The last chord lands at 51.89 seconds. During playback,
+The film runs for 60 seconds. During playback,
 correct drift on the animation timeline. Seek the audio only when starting
 or resuming sound. If the browser blocks audio, keep the picture moving
 and display the muted speaker icon. Stop audio on close.
 
 Use the entries in [play.cliff](../public/examples/play.cliff) for the
 context and review shots. Keep the token comparison scoped to the 392
-entries with context. The validation shot fixes a missing brace in an MF1
-message. The build checks both versions with the SDK.
+entries with context. The editor switches from the MF2 inbox to the width check. The SDK
+measures the translated label against the four-cell limit.
 
 Use the [SDK export workflow](../README.md#localize-the-interface) for film text.
 The `film` clan groups the player controls in `[controls]`, captions in
@@ -562,9 +561,14 @@ page half a second before it slides into view. Hide outgoing pages with
 `visibility` so the camera can still measure them after a rotation.
 Crop the moving background bands to the visible part of each gradient.
 
-Overlap the opening word and the editor target at 4.45 seconds. Use the two
-diff highlights as the token bars and carry the end of the CLIFF bar
-into the MF1 edit. Insert the closing brace on the accent at 18.26 seconds.
+Keep the entrance and exit of each editor page on one transform track.
+At 19.44–20.56 seconds, the inbox and width example share a moving edge.
+Check the transition before perspective is applied. A second animation
+with backwards fill can replace the entrance transform and overlay the text.
+
+The Translation Kit sequence runs from 32 to 52 seconds. Give each of the
+five steps four seconds. Hide the editor during the agent diagram and
+bring it back for the SDKs.
 
 Use [the inbox example](../src/lib/film-inbox.ts) for the MF2 branches,
 inherited context and width checks. The SDK renders the counts and measures
@@ -600,11 +604,12 @@ of the face. Keep them above the refracting rim so the first and last
 lines remain straight. Check the transition in both themes and in portrait
 orientation. Leave the SDK links as the last actions before the footer.
 
-Prepare the hero buttons after the editor leaves at 52.24 seconds and
-before the sky fades at 52.91 seconds. On touch screens, keep the file
+Disable the film refraction at 55.37 seconds so it cannot bend the live
+wordmark or code. The editor leaves at 56.24 seconds. Prepare the hero
+buttons before the sky fades at 56.91 seconds. On touch screens, keep the file
 lens active throughout the transition. Leave the tint, frost, highlights
 and labels on the controls while they move. Fade in only their refracting
-layers over 360 ms, starting at 55.04 seconds for the hero and 55.4 seconds
+layers over 360 ms, starting at 59.04 seconds for the hero and 59.4 seconds
 for the dock. Use the live navigation lens with rim smoothing until the
 film closes. Restore the resting lens on both completion and skip.
 
@@ -615,6 +620,17 @@ lay out the file and headline together while the HTML streams. The context
 tour reuses the same SVG devices. Keep manual scene selection available
 when reduced motion disables scroll effects. Visitors without JavaScript
 can read the overview and download the example.
+
+Use scroll progress only for pinned chapters. Delivery uses its own slide
+controls. Keep timed examples out of the scroll measurement loop and
+use the play button’s glass edge to show time remaining. Pause timers
+when the example leaves view, the tab is hidden or the film is playing.
+Manual selection stops autoplay until the visitor chooses to resume it.
+
+At 375 × 667 CSS pixels, check that the compact playback control sits
+beside the options or heading and clears the bottom dock. Use standalone
+Steps for the five Translation Kit stages. Test both variants in the UI
+reference and check that changing one leaves the other unchanged.
 
 On narrow screens, keep navigation, chapter tabs, segmented controls and
 action labels at least 1 rem. Reduce horizontal spacing first. Allow long
@@ -1133,7 +1149,7 @@ no screen or audio. Only the local preview injects the probe.
 
 Compare the mean and 95th percentile of animation callback intervals on
 the same device. The landing starts at 49.8 seconds. The `fade` row isolates
-the busiest part of the landing, from 52.91 to 55.36 seconds. The summary
+the busiest part of the landing, from 56.91 to 59.36 seconds. The summary
 excludes gaps after a pause or a switch to another tab. Regular callbacks
 can coincide with missing pixels. Use a separate screen recording to
 confirm visual defects on the device.

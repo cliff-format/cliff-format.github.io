@@ -1,0 +1,52 @@
+---
+title: "Introducing CLIFF Translation Kit"
+description: "Our new agent tools for CLIFF translation pair a translator with an independent reviewer. Try them on a footer link that also appears in the installation guide."
+publishedAt: "2027-01-01"
+updatedAt: "2027-01-01"
+author: "CLIFF Team"
+tags: ["release","ai","tooling"]
+---
+
+We’ve released [CLIFF Translation Kit 1.3.0](https://github.com/cliff-format/cliff-translation-kit/releases/tag/v1.3.0), a set of tools for AI agents working on CLIFF translation tasks. Use it in your AI client to translate CLIFF resources alongside their Markdown and MDX documentation.
+
+## One link, two places
+
+The CLIFF footer links to the first tutorial. Imagine the guide tells you to click “Quick start”, but the footer says “Fast launch”. Which link would you look for?
+
+Open `en-US/site.cliff`. The translator has a useful clue.
+
+```text
+context: "Link to the first tutorial on the CLIFF website."
+```
+
+In the [site demo](/en/#translation-kit), we deliberately start with “Fast launch”. That sounds like a way to start an app faster. An independent review agent checks the Chinese source against the context, sees that the link opens a tutorial and requests “Quick start”. The guide uses the same wording.
+
+## Why file checks and language review are separate
+
+We tried saving “Fast launch” in the English sample. The kit reported no validation warnings. Here’s the entire change.
+
+```diff
+-status: initial
++target: "Fast launch"
++status: translated
+```
+
+The file is valid, yet the label sets the wrong expectation. Tools can check for missing message arguments and text that exceeds a declared width. Deciding what a reader expects after a click takes a different kind of judgment. We split the work into three steps.
+
+1. **Read the context.** The local MCP server resolves the group’s `type: label` and passes it to the translator with the entry’s context. Even if the same Chinese phrase appears elsewhere, this translation belongs to <code>cliff.<wbr />site.<wbr />footer.<wbr />site-footer-quickstart</code>.
+2. **Write one entry.** The server checks the batch and file version before applying a translation by its full ID. Edit the source while the agent works and the old batch becomes stale. The agent must read it again before writing, protecting your edit.
+3. **Review the saved text.** A separate reviewer compares the saved translation with the source and context. It can send specific feedback to the translator for revision. Here the question is simple. Would a reader expect this link to open a tutorial?
+
+## Why the interface comes first
+
+English and Japanese can proceed in parallel. Within each language, the guide depends on the interface. The coordinator handles the UI first and gives matching reviewed labels to both the document translator and reviewer. The English guide can now reuse “Quick start”. On another screen, the same Chinese words could actually launch an app and warrant a different translation.
+
+## Try it in your AI client
+
+Follow the [setup guide](/en/docs/translation-kit/) and unpack the [site example](/examples/site-kit.zip) into `projects/site/`. Open the workspace root in an AI client that supports tool calls. Start a new conversation and send this request.
+
+> Translate the interface and installation guide into English and Japanese. Only translate pending entries. Save each guide as `installation.mdx` next to the corresponding `site.cliff`. Have an independent reviewer check that the link text matches the footer.
+
+The coordinator splits the work by language. Translation agents draft the text. A local MCP server writes the files, reads them back and validates them. The reviewer can request revisions. Your first draft may differ from the demo. Open each language folder and compare the footer label with the link in the guide.
+
+The MCP server handles files locally. Your AI client may send text to a model provider, so we recommend starting with the sample files.

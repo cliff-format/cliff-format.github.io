@@ -1,4 +1,5 @@
 ---
+import AutoPlay from "../AutoPlay.astro";
 import Icon from "../Icon.astro";
 import ScrollStage from "./ScrollStage.astro";
 import Card from "../ui/Card.astro";
@@ -31,7 +32,7 @@ status: initial`;
   return {format, source, result};
 });
 ---
-<ScrollStage class="show-formats product-row" id="messages" steps={examples.length}>
+<ScrollStage auto class="show-formats product-row" id="messages" steps={examples.length}>
   <div class="product-copy" data-reveal>
     <p class="section-index" dir="ltr">CLIFF 1.2 / MessageFormat</p>
     <h2>{t(locale, "play-format-title")}</h2>
@@ -39,7 +40,10 @@ status: initial`;
     <a href={localize(locale, "/docs/icu/")}>{t(locale,"features-icu-tag")} <Icon name="arrowRight" /></a>
   </div>
   <div class="format-lab" dir="ltr">
-    <Segmented name="play-format" label="format" options={examples.map(item => item.format)} />
+    <div class="auto-controls">
+      <Segmented name="play-format" label="format" options={examples.map(item => item.format)} />
+      <AutoPlay {locale} />
+    </div>
     <Card class="format-pane">
       <div aria-live="polite">
       {examples.map(({format,source,result},i) => (

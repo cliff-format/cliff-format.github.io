@@ -31,7 +31,8 @@ const Entry = vertical ? "li" : Fragment;
           <a class={header ? "nav-tab" : undefined} href={item.href} hreflang={item.hreflang}
             aria-current={item.href === current ? "page" : undefined}>
             {item.icon && <Icon name={item.icon} />}
-            {vertical ? <span class="track-label">{item.label}</span> : item.label}
+            {vertical ? <span class="track-label">{item.label}</span> :
+              chapters && item.icon ? <span class="chapter-label">{item.label}</span> : item.label}
           </a>
         </Entry>
       ))}
